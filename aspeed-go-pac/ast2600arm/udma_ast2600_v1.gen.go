@@ -65,118 +65,118 @@ func (p UDMA) WriteRXIRQStatus(v UDMAChannelsW1c) { reg.Write32(p.Base+0x3c, uin
 
 // ReadUARTTXRptr reads UART_TX_RPTR n, 0 to 11: Read pointer of the transmit buffer, in bytes. The hardware moves it. Undefined after reset.
 func (p UDMA) ReadUARTTXRptr(n int) UDMAUARTTXRptr {
-	return UDMAUARTTXRptr(reg.Read32(p.Base + 0x40 + uintptr(n)*0x20))
+	return UDMAUARTTXRptr(reg.Read32(p.Base + 0x40 + index(n, 12)*0x20))
 }
 
 // ReadUARTTXWptr reads UART_TX_WPTR n, 0 to 11: Write pointer of the transmit buffer, in bytes. Software moves it to hand data to the UART. Undefined after reset.
 func (p UDMA) ReadUARTTXWptr(n int) UDMAUARTTXWptr {
-	return UDMAUARTTXWptr(reg.Read32(p.Base + 0x44 + uintptr(n)*0x20))
+	return UDMAUARTTXWptr(reg.Read32(p.Base + 0x44 + index(n, 12)*0x20))
 }
 
 // WriteUARTTXWptr writes UART_TX_WPTR n, 0 to 11.
 func (p UDMA) WriteUARTTXWptr(n int, v UDMAUARTTXWptr) {
-	reg.Write32(p.Base+0x44+uintptr(n)*0x20, uint32(v))
+	reg.Write32(p.Base+0x44+index(n, 12)*0x20, uint32(v))
 }
 
 // ReadTXBase reads TX_BASE n, 0 to 13: Physical address of the transmit buffer, 4-byte aligned. Entries 0 to 11 are the UARTs, entries 12 and 13 the virtual UARTs. Undefined after reset.
 func (p UDMA) ReadTXBase(n int) UDMATXBase {
-	return UDMATXBase(reg.Read32(p.Base + 0x48 + uintptr(n)*0x20))
+	return UDMATXBase(reg.Read32(p.Base + 0x48 + index(n, 14)*0x20))
 }
 
 // WriteTXBase writes TX_BASE n, 0 to 13.
-func (p UDMA) WriteTXBase(n int, v UDMATXBase) { reg.Write32(p.Base+0x48+uintptr(n)*0x20, uint32(v)) }
+func (p UDMA) WriteTXBase(n int, v UDMATXBase) { reg.Write32(p.Base+0x48+index(n, 14)*0x20, uint32(v)) }
 
 // ReadUARTTXCtrl reads UART_TX_CTRL n, 0 to 11: Transmit buffer settings. Reset 0.
 func (p UDMA) ReadUARTTXCtrl(n int) UDMAUARTTXCtrl {
-	return UDMAUARTTXCtrl(reg.Read32(p.Base + 0x4c + uintptr(n)*0x20))
+	return UDMAUARTTXCtrl(reg.Read32(p.Base + 0x4c + index(n, 12)*0x20))
 }
 
 // WriteUARTTXCtrl writes UART_TX_CTRL n, 0 to 11.
 func (p UDMA) WriteUARTTXCtrl(n int, v UDMAUARTTXCtrl) {
-	reg.Write32(p.Base+0x4c+uintptr(n)*0x20, uint32(v))
+	reg.Write32(p.Base+0x4c+index(n, 12)*0x20, uint32(v))
 }
 
 // ReadUARTRXRptr reads UART_RX_RPTR n, 0 to 11: Read pointer of the receive buffer, in bytes. Software moves it after it has taken data. Undefined after reset.
 func (p UDMA) ReadUARTRXRptr(n int) UDMAUARTRXRptr {
-	return UDMAUARTRXRptr(reg.Read32(p.Base + 0x50 + uintptr(n)*0x20))
+	return UDMAUARTRXRptr(reg.Read32(p.Base + 0x50 + index(n, 12)*0x20))
 }
 
 // WriteUARTRXRptr writes UART_RX_RPTR n, 0 to 11.
 func (p UDMA) WriteUARTRXRptr(n int, v UDMAUARTRXRptr) {
-	reg.Write32(p.Base+0x50+uintptr(n)*0x20, uint32(v))
+	reg.Write32(p.Base+0x50+index(n, 12)*0x20, uint32(v))
 }
 
 // ReadUARTRXWptr reads UART_RX_WPTR n, 0 to 11: Write pointer of the receive buffer, in bytes. The hardware moves it. Undefined after reset.
 func (p UDMA) ReadUARTRXWptr(n int) UDMAUARTRXWptr {
-	return UDMAUARTRXWptr(reg.Read32(p.Base + 0x54 + uintptr(n)*0x20))
+	return UDMAUARTRXWptr(reg.Read32(p.Base + 0x54 + index(n, 12)*0x20))
 }
 
 // ReadRXBase reads RX_BASE n, 0 to 13: Physical address of the receive buffer, 4-byte aligned. Entries 0 to 11 are the UARTs, entries 12 and 13 the virtual UARTs. Undefined after reset.
 func (p UDMA) ReadRXBase(n int) UDMARXBase {
-	return UDMARXBase(reg.Read32(p.Base + 0x58 + uintptr(n)*0x20))
+	return UDMARXBase(reg.Read32(p.Base + 0x58 + index(n, 14)*0x20))
 }
 
 // WriteRXBase writes RX_BASE n, 0 to 13.
-func (p UDMA) WriteRXBase(n int, v UDMARXBase) { reg.Write32(p.Base+0x58+uintptr(n)*0x20, uint32(v)) }
+func (p UDMA) WriteRXBase(n int, v UDMARXBase) { reg.Write32(p.Base+0x58+index(n, 14)*0x20, uint32(v)) }
 
 // ReadUARTRXCtrl reads UART_RX_CTRL n, 0 to 11: Receive buffer settings. Reset 0.
 func (p UDMA) ReadUARTRXCtrl(n int) UDMAUARTRXCtrl {
-	return UDMAUARTRXCtrl(reg.Read32(p.Base + 0x5c + uintptr(n)*0x20))
+	return UDMAUARTRXCtrl(reg.Read32(p.Base + 0x5c + index(n, 12)*0x20))
 }
 
 // WriteUARTRXCtrl writes UART_RX_CTRL n, 0 to 11.
 func (p UDMA) WriteUARTRXCtrl(n int, v UDMAUARTRXCtrl) {
-	reg.Write32(p.Base+0x5c+uintptr(n)*0x20, uint32(v))
+	reg.Write32(p.Base+0x5c+index(n, 12)*0x20, uint32(v))
 }
 
 // ReadVUARTTXRptr reads VUART_TX_RPTR n, 0 to 1: Read pointer of the transmit buffer of a virtual UART, in bytes. The hardware moves it. Undefined after reset.
 func (p UDMA) ReadVUARTTXRptr(n int) UDMAVUARTTXRptr {
-	return UDMAVUARTTXRptr(reg.Read32(p.Base + 0x1c0 + uintptr(n)*0x20))
+	return UDMAVUARTTXRptr(reg.Read32(p.Base + 0x1c0 + index(n, 2)*0x20))
 }
 
 // ReadVUARTTXWptr reads VUART_TX_WPTR n, 0 to 1: Write pointer of the transmit buffer of a virtual UART, in bytes. Software moves it. Undefined after reset.
 func (p UDMA) ReadVUARTTXWptr(n int) UDMAVUARTTXWptr {
-	return UDMAVUARTTXWptr(reg.Read32(p.Base + 0x1c4 + uintptr(n)*0x20))
+	return UDMAVUARTTXWptr(reg.Read32(p.Base + 0x1c4 + index(n, 2)*0x20))
 }
 
 // WriteVUARTTXWptr writes VUART_TX_WPTR n, 0 to 1.
 func (p UDMA) WriteVUARTTXWptr(n int, v UDMAVUARTTXWptr) {
-	reg.Write32(p.Base+0x1c4+uintptr(n)*0x20, uint32(v))
+	reg.Write32(p.Base+0x1c4+index(n, 2)*0x20, uint32(v))
 }
 
 // ReadVUARTTXCtrl reads VUART_TX_CTRL n, 0 to 1: Transmit buffer settings of a virtual UART. Reset 0.
 func (p UDMA) ReadVUARTTXCtrl(n int) UDMAVUARTTXCtrl {
-	return UDMAVUARTTXCtrl(reg.Read32(p.Base + 0x1cc + uintptr(n)*0x20))
+	return UDMAVUARTTXCtrl(reg.Read32(p.Base + 0x1cc + index(n, 2)*0x20))
 }
 
 // WriteVUARTTXCtrl writes VUART_TX_CTRL n, 0 to 1.
 func (p UDMA) WriteVUARTTXCtrl(n int, v UDMAVUARTTXCtrl) {
-	reg.Write32(p.Base+0x1cc+uintptr(n)*0x20, uint32(v))
+	reg.Write32(p.Base+0x1cc+index(n, 2)*0x20, uint32(v))
 }
 
 // ReadVUARTRXRptr reads VUART_RX_RPTR n, 0 to 1: Read pointer of the receive buffer of a virtual UART, in bytes. Software moves it. Undefined after reset.
 func (p UDMA) ReadVUARTRXRptr(n int) UDMAVUARTRXRptr {
-	return UDMAVUARTRXRptr(reg.Read32(p.Base + 0x1d0 + uintptr(n)*0x20))
+	return UDMAVUARTRXRptr(reg.Read32(p.Base + 0x1d0 + index(n, 2)*0x20))
 }
 
 // WriteVUARTRXRptr writes VUART_RX_RPTR n, 0 to 1.
 func (p UDMA) WriteVUARTRXRptr(n int, v UDMAVUARTRXRptr) {
-	reg.Write32(p.Base+0x1d0+uintptr(n)*0x20, uint32(v))
+	reg.Write32(p.Base+0x1d0+index(n, 2)*0x20, uint32(v))
 }
 
 // ReadVUARTRXWptr reads VUART_RX_WPTR n, 0 to 1: Write pointer of the receive buffer of a virtual UART, in bytes. The hardware moves it. Undefined after reset.
 func (p UDMA) ReadVUARTRXWptr(n int) UDMAVUARTRXWptr {
-	return UDMAVUARTRXWptr(reg.Read32(p.Base + 0x1d4 + uintptr(n)*0x20))
+	return UDMAVUARTRXWptr(reg.Read32(p.Base + 0x1d4 + index(n, 2)*0x20))
 }
 
 // ReadVUARTRXCtrl reads VUART_RX_CTRL n, 0 to 1: Receive buffer settings of a virtual UART. Reset 0.
 func (p UDMA) ReadVUARTRXCtrl(n int) UDMAVUARTRXCtrl {
-	return UDMAVUARTRXCtrl(reg.Read32(p.Base + 0x1dc + uintptr(n)*0x20))
+	return UDMAVUARTRXCtrl(reg.Read32(p.Base + 0x1dc + index(n, 2)*0x20))
 }
 
 // WriteVUARTRXCtrl writes VUART_RX_CTRL n, 0 to 1.
 func (p UDMA) WriteVUARTRXCtrl(n int, v UDMAVUARTRXCtrl) {
-	reg.Write32(p.Base+0x1dc+uintptr(n)*0x20, uint32(v))
+	reg.Write32(p.Base+0x1dc+index(n, 2)*0x20, uint32(v))
 }
 
 // UDMAChannels: One bit per channel.

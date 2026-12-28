@@ -110,14 +110,14 @@ func (p USBHUB) ReadDMASync() USBHUBDMASync { return USBHUBDMASync(reg.Read32(p.
 
 // ReadSetupData reads SETUP_DATA n, 0 to 15: Eight-byte SETUP packet buffers as two words each. Words 0 and 1 are the hub, then devices 1 to 7 follow.
 func (p USBHUB) ReadSetupData(n int) USBHUBValue32 {
-	return USBHUBValue32(reg.Read32(p.Base + 0x80 + uintptr(n)*0x4))
+	return USBHUBValue32(reg.Read32(p.Base + 0x80 + index(n, 16)*0x4))
 }
 
 // Dev returns DEV n, 0 to 6: Downstream devices 1 to 7.
-func (p USBHUB) Dev(n int) USBHUBDev { return USBHUBDev{p.Base + 0x100 + uintptr(n)*0x10} }
+func (p USBHUB) Dev(n int) USBHUBDev { return USBHUBDev{p.Base + 0x100 + index(n, 7)*0x10} }
 
 // Ep returns EP n, 0 to 20: Pool of programmable endpoints.
-func (p USBHUB) Ep(n int) USBHUBEp { return USBHUBEp{p.Base + 0x200 + uintptr(n)*0x10} }
+func (p USBHUB) Ep(n int) USBHUBEp { return USBHUBEp{p.Base + 0x200 + index(n, 21)*0x10} }
 
 // PHY returns PHY: PHY control.
 func (p USBHUB) PHY() USBHUBPHY { return USBHUBPHY{p.Base + 0x800} }

@@ -35,20 +35,20 @@ func (p FMC) WriteCmdCtrl(v FMCCmdCtrl) { reg.Write32(p.Base+0xc, uint32(v)) }
 
 // ReadCeNCtrl reads CE_N_CTRL n, 0 to 2: Control of a chip select. Reset 0x00000400.
 func (p FMC) ReadCeNCtrl(n int) FMCCeNCtrl {
-	return FMCCeNCtrl(reg.Read32(p.Base + 0x10 + uintptr(n)*0x4))
+	return FMCCeNCtrl(reg.Read32(p.Base + 0x10 + index(n, 3)*0x4))
 }
 
 // WriteCeNCtrl writes CE_N_CTRL n, 0 to 2.
-func (p FMC) WriteCeNCtrl(n int, v FMCCeNCtrl) { reg.Write32(p.Base+0x10+uintptr(n)*0x4, uint32(v)) }
+func (p FMC) WriteCeNCtrl(n int, v FMCCeNCtrl) { reg.Write32(p.Base+0x10+index(n, 3)*0x4, uint32(v)) }
 
 // ReadCeNAddrRange reads CE_N_ADDR_RANGE n, 0 to 2: Address range of a chip select. CE0 starts with 0x07F0_0000, 128 MiB, the others with 0 = off.
 func (p FMC) ReadCeNAddrRange(n int) FMCAddrRange {
-	return FMCAddrRange(reg.Read32(p.Base + 0x30 + uintptr(n)*0x4))
+	return FMCAddrRange(reg.Read32(p.Base + 0x30 + index(n, 3)*0x4))
 }
 
 // WriteCeNAddrRange writes CE_N_ADDR_RANGE n, 0 to 2.
 func (p FMC) WriteCeNAddrRange(n int, v FMCAddrRange) {
-	reg.Write32(p.Base+0x30+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x30+index(n, 3)*0x4, uint32(v))
 }
 
 // ReadResetCmdCtrl reads RESET_CMD_CTRL: Software reset of the flash after a watchdog reset. Brings the boot flash back into its default state, for example out of QPI or 4-byte address mode: wait for idle, 0x66, 0x99, wait for idle. Reset 0.
@@ -121,12 +121,12 @@ func (p FMC) ReadDMAChecksum() FMCValue32 { return FMCValue32(reg.Read32(p.Base 
 
 // ReadReadTiming reads READ_TIMING n, 0 to 2: Read delays of a chip select, one byte for each fast clock. Reset 0.
 func (p FMC) ReadReadTiming(n int) FMCReadTiming {
-	return FMCReadTiming(reg.Read32(p.Base + 0x94 + uintptr(n)*0x4))
+	return FMCReadTiming(reg.Read32(p.Base + 0x94 + index(n, 3)*0x4))
 }
 
 // WriteReadTiming writes READ_TIMING n, 0 to 2.
 func (p FMC) WriteReadTiming(n int, v FMCReadTiming) {
-	reg.Write32(p.Base+0x94+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x94+index(n, 3)*0x4, uint32(v))
 }
 
 // ReadCmdFilterCtrl reads CMD_FILTER_CTRL: Command filter: allow only the commands in FQCD and AQCD. Reset 0.
@@ -157,33 +157,35 @@ func (p FMC) WriteLockWDT(v FMCLockCtrl) { reg.Write32(p.Base+0xac, uint32(v)) }
 
 // ReadWriteAddrFilter reads WRITE_ADDR_FILTER n, 0 to 7: Address range of a write address filter. Reset 0.
 func (p FMC) ReadWriteAddrFilter(n int) FMCWriteAddrFilter {
-	return FMCWriteAddrFilter(reg.Read32(p.Base + 0xb0 + uintptr(n)*0x4))
+	return FMCWriteAddrFilter(reg.Read32(p.Base + 0xb0 + index(n, 8)*0x4))
 }
 
 // WriteWriteAddrFilter writes WRITE_ADDR_FILTER n, 0 to 7.
 func (p FMC) WriteWriteAddrFilter(n int, v FMCWriteAddrFilter) {
-	reg.Write32(p.Base+0xb0+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0xb0+index(n, 8)*0x4, uint32(v))
 }
 
 // ReadFqcd reads FQCD n, 0 to 19: Commands that the command filter allows without a look at the address. After reset 0x03, 0x0B, 0x9F, 0x05, 0x01, 0x06, 0x04. The controller itself uses 0x03, 0x13, 0x05, 0x66 and 0x99.
-func (p FMC) ReadFqcd(n int) FMCFqcd { return FMCFqcd(reg.Read32(p.Base + 0x100 + uintptr(n)*0x4)) }
+func (p FMC) ReadFqcd(n int) FMCFqcd { return FMCFqcd(reg.Read32(p.Base + 0x100 + index(n, 20)*0x4)) }
 
 // WriteFqcd writes FQCD n, 0 to 19.
-func (p FMC) WriteFqcd(n int, v FMCFqcd) { reg.Write32(p.Base+0x100+uintptr(n)*0x4, uint32(v)) }
+func (p FMC) WriteFqcd(n int, v FMCFqcd) { reg.Write32(p.Base+0x100+index(n, 20)*0x4, uint32(v)) }
 
 // ReadAqcd reads AQCD n, 0 to 11: Commands that the command filter allows if the write address filters allow the address. After reset 0x02 and 0xD8.
-func (p FMC) ReadAqcd(n int) FMCAqcd { return FMCAqcd(reg.Read32(p.Base + 0x150 + uintptr(n)*0x4)) }
+func (p FMC) ReadAqcd(n int) FMCAqcd { return FMCAqcd(reg.Read32(p.Base + 0x150 + index(n, 12)*0x4)) }
 
 // WriteAqcd writes AQCD n, 0 to 11.
-func (p FMC) WriteAqcd(n int, v FMCAqcd) { reg.Write32(p.Base+0x150+uintptr(n)*0x4, uint32(v)) }
+func (p FMC) WriteAqcd(n int, v FMCAqcd) { reg.Write32(p.Base+0x150+index(n, 12)*0x4, uint32(v)) }
 
 // ReadDMABuffer reads DMA_BUFFER n, 0 to 63: Buffer of the DMA, 256 bytes. With the DMA off it is plain memory. In buffer mode the first word is the port of the FIFO: write it while the FIFO is not full, read it while it is not empty. Undefined after reset.
 func (p FMC) ReadDMABuffer(n int) FMCValue32 {
-	return FMCValue32(reg.Read32(p.Base + 0x200 + uintptr(n)*0x4))
+	return FMCValue32(reg.Read32(p.Base + 0x200 + index(n, 64)*0x4))
 }
 
 // WriteDMABuffer writes DMA_BUFFER n, 0 to 63.
-func (p FMC) WriteDMABuffer(n int, v FMCValue32) { reg.Write32(p.Base+0x200+uintptr(n)*0x4, uint32(v)) }
+func (p FMC) WriteDMABuffer(n int, v FMCValue32) {
+	reg.Write32(p.Base+0x200+index(n, 64)*0x4, uint32(v))
+}
 
 // SPI: SPI flash controller. SPI1 serves the host's flash with 2 chip selects, SPI2 has 3 chip selects.
 type SPI struct {
@@ -216,20 +218,20 @@ func (p SPI) WriteCmdCtrl(v SPICmdCtrl) { reg.Write32(p.Base+0xc, uint32(v)) }
 
 // ReadCeNCtrl reads CE_N_CTRL n, 0 to 2: Control of a chip select. CE2 only on SPI2. Reset 0x00000400.
 func (p SPI) ReadCeNCtrl(n int) FMCCeNCtrl {
-	return FMCCeNCtrl(reg.Read32(p.Base + 0x10 + uintptr(n)*0x4))
+	return FMCCeNCtrl(reg.Read32(p.Base + 0x10 + index(n, 3)*0x4))
 }
 
 // WriteCeNCtrl writes CE_N_CTRL n, 0 to 2.
-func (p SPI) WriteCeNCtrl(n int, v FMCCeNCtrl) { reg.Write32(p.Base+0x10+uintptr(n)*0x4, uint32(v)) }
+func (p SPI) WriteCeNCtrl(n int, v FMCCeNCtrl) { reg.Write32(p.Base+0x10+index(n, 3)*0x4, uint32(v)) }
 
 // ReadCeNAddrRange reads CE_N_ADDR_RANGE n, 0 to 2: Address range of a chip select. CE0 starts with 0x07F0_0000, 128 MiB, the others with 0 = off.
 func (p SPI) ReadCeNAddrRange(n int) FMCAddrRange {
-	return FMCAddrRange(reg.Read32(p.Base + 0x30 + uintptr(n)*0x4))
+	return FMCAddrRange(reg.Read32(p.Base + 0x30 + index(n, 3)*0x4))
 }
 
 // WriteCeNAddrRange writes CE_N_ADDR_RANGE n, 0 to 2.
 func (p SPI) WriteCeNAddrRange(n int, v FMCAddrRange) {
-	reg.Write32(p.Base+0x30+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x30+index(n, 3)*0x4, uint32(v))
 }
 
 // ReadDummyCycleData reads DUMMY_CYCLE_DATA: Data during the dummy cycles. Reset 0.
@@ -305,12 +307,12 @@ func (p SPI) ReadDMAChecksum() FMCValue32 { return FMCValue32(reg.Read32(p.Base 
 
 // ReadReadTiming reads READ_TIMING n, 0 to 2: Read delays of a chip select, one byte for each fast clock. Reset 0.
 func (p SPI) ReadReadTiming(n int) FMCReadTiming {
-	return FMCReadTiming(reg.Read32(p.Base + 0x94 + uintptr(n)*0x4))
+	return FMCReadTiming(reg.Read32(p.Base + 0x94 + index(n, 3)*0x4))
 }
 
 // WriteReadTiming writes READ_TIMING n, 0 to 2.
 func (p SPI) WriteReadTiming(n int, v FMCReadTiming) {
-	reg.Write32(p.Base+0x94+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x94+index(n, 3)*0x4, uint32(v))
 }
 
 // ReadCmdFilterCtrl reads CMD_FILTER_CTRL: Command filter: allow only the commands in FQCD and AQCD. Reset 0.
@@ -341,33 +343,35 @@ func (p SPI) WriteLockWDT(v SPILockCtrl) { reg.Write32(p.Base+0xac, uint32(v)) }
 
 // ReadWriteAddrFilter reads WRITE_ADDR_FILTER n, 0 to 5: Address range of a write address filter. Reset 0.
 func (p SPI) ReadWriteAddrFilter(n int) FMCWriteAddrFilter {
-	return FMCWriteAddrFilter(reg.Read32(p.Base + 0xb0 + uintptr(n)*0x4))
+	return FMCWriteAddrFilter(reg.Read32(p.Base + 0xb0 + index(n, 6)*0x4))
 }
 
 // WriteWriteAddrFilter writes WRITE_ADDR_FILTER n, 0 to 5.
 func (p SPI) WriteWriteAddrFilter(n int, v FMCWriteAddrFilter) {
-	reg.Write32(p.Base+0xb0+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0xb0+index(n, 6)*0x4, uint32(v))
 }
 
 // ReadFqcd reads FQCD n, 0 to 19: Commands that the command filter allows without a look at the address. After reset 0x03 and 0x13, 0x0B and 0x0C, 0x9F, 0x05, 0x01, 0x06, 0x04. The controller itself uses 0x03, 0x13, 0x05, 0x66 and 0x99.
-func (p SPI) ReadFqcd(n int) FMCFqcd { return FMCFqcd(reg.Read32(p.Base + 0x100 + uintptr(n)*0x4)) }
+func (p SPI) ReadFqcd(n int) FMCFqcd { return FMCFqcd(reg.Read32(p.Base + 0x100 + index(n, 20)*0x4)) }
 
 // WriteFqcd writes FQCD n, 0 to 19.
-func (p SPI) WriteFqcd(n int, v FMCFqcd) { reg.Write32(p.Base+0x100+uintptr(n)*0x4, uint32(v)) }
+func (p SPI) WriteFqcd(n int, v FMCFqcd) { reg.Write32(p.Base+0x100+index(n, 20)*0x4, uint32(v)) }
 
 // ReadAqcd reads AQCD n, 0 to 11: Commands that the command filter allows if the write address filters allow the address. After reset 0x02 and 0x12, 0xD8 and 0xDC.
-func (p SPI) ReadAqcd(n int) FMCAqcd { return FMCAqcd(reg.Read32(p.Base + 0x150 + uintptr(n)*0x4)) }
+func (p SPI) ReadAqcd(n int) FMCAqcd { return FMCAqcd(reg.Read32(p.Base + 0x150 + index(n, 12)*0x4)) }
 
 // WriteAqcd writes AQCD n, 0 to 11.
-func (p SPI) WriteAqcd(n int, v FMCAqcd) { reg.Write32(p.Base+0x150+uintptr(n)*0x4, uint32(v)) }
+func (p SPI) WriteAqcd(n int, v FMCAqcd) { reg.Write32(p.Base+0x150+index(n, 12)*0x4, uint32(v)) }
 
 // ReadDMABuffer reads DMA_BUFFER n, 0 to 63: Buffer of the DMA, 256 bytes. With the DMA off it is plain memory. In buffer mode the first word is the port of the FIFO: write it while the FIFO is not full, read it while it is not empty. Undefined after reset.
 func (p SPI) ReadDMABuffer(n int) FMCValue32 {
-	return FMCValue32(reg.Read32(p.Base + 0x200 + uintptr(n)*0x4))
+	return FMCValue32(reg.Read32(p.Base + 0x200 + index(n, 64)*0x4))
 }
 
 // WriteDMABuffer writes DMA_BUFFER n, 0 to 63.
-func (p SPI) WriteDMABuffer(n int, v FMCValue32) { reg.Write32(p.Base+0x200+uintptr(n)*0x4, uint32(v)) }
+func (p SPI) WriteDMABuffer(n int, v FMCValue32) {
+	reg.Write32(p.Base+0x200+index(n, 64)*0x4, uint32(v))
+}
 
 // FMCAddrRange: Address range of a chip select. Ranges must not overlap, and start on a multiple of the size of the flash. END equal to START switches the chip select off. Only address bits 27:20 count, so the unit is 1 MiB.
 type FMCAddrRange uint32

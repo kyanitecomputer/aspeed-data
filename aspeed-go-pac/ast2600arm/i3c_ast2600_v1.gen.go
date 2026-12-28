@@ -284,31 +284,31 @@ func (p I3C) ReadQueueSizeCapability() I3CQueueSizeCapability {
 
 // ReadDctPidLo reads DCT_PID_LO n, 0 to 7: Master role: lower 32 bits of the provisional ID of device n+1, found by ENTDAA or DEFSLV. In the secondary master role the 32 words from 0x200 are one device each, in the layout 31:24 static address, 23:16 BCR, 15:8 DCR, 7:0 dynamic address. Device 1 is at 0x200, device 2 at 0x204, and so on up to 32 at 0x27C. Reset 0.
 func (p I3C) ReadDctPidLo(n int) I3CDctPidLo {
-	return I3CDctPidLo(reg.Read32(p.Base + 0x200 + uintptr(n)*0x10))
+	return I3CDctPidLo(reg.Read32(p.Base + 0x200 + index(n, 8)*0x10))
 }
 
 // ReadDctPidHi reads DCT_PID_HI n, 0 to 7: Master role: upper 16 bits of the provisional ID of device n+1. Layout of a secondary master as for DCT_PID_LO. Reset 0.
 func (p I3C) ReadDctPidHi(n int) I3CDctPidHi {
-	return I3CDctPidHi(reg.Read32(p.Base + 0x204 + uintptr(n)*0x10))
+	return I3CDctPidHi(reg.Read32(p.Base + 0x204 + index(n, 8)*0x10))
 }
 
 // ReadDctChar reads DCT_CHAR n, 0 to 7: Master role: bus and device characteristics of device n+1. Layout of a secondary master as for DCT_PID_LO. Reset 0.
 func (p I3C) ReadDctChar(n int) I3CDctChar {
-	return I3CDctChar(reg.Read32(p.Base + 0x208 + uintptr(n)*0x10))
+	return I3CDctChar(reg.Read32(p.Base + 0x208 + index(n, 8)*0x10))
 }
 
 // ReadDctDynAddr reads DCT_DYN_ADDR n, 0 to 7: Master role: dynamic address assigned to device n+1. Layout of a secondary master as for DCT_PID_LO. Reset 0.
 func (p I3C) ReadDctDynAddr(n int) I3CDctDynAddr {
-	return I3CDctDynAddr(reg.Read32(p.Base + 0x20c + uintptr(n)*0x10))
+	return I3CDctDynAddr(reg.Read32(p.Base + 0x20c + index(n, 8)*0x10))
 }
 
 // ReadDat reads DAT n, 0 to 7: Device address table, entry for device n+1. Reset 0.
 func (p I3C) ReadDat(n int) I3CDatEntry {
-	return I3CDatEntry(reg.Read32(p.Base + 0x280 + uintptr(n)*0x4))
+	return I3CDatEntry(reg.Read32(p.Base + 0x280 + index(n, 8)*0x4))
 }
 
 // WriteDat writes DAT n, 0 to 7.
-func (p I3C) WriteDat(n int, v I3CDatEntry) { reg.Write32(p.Base+0x280+uintptr(n)*0x4, uint32(v)) }
+func (p I3C) WriteDat(n int, v I3CDatEntry) { reg.Write32(p.Base+0x280+index(n, 8)*0x4, uint32(v)) }
 
 // I3CGlobal: I3C global registers: pad settings, deglitch filters, software control of the pins and slave identity for each of the six ports.
 type I3CGlobal struct {
@@ -317,32 +317,32 @@ type I3CGlobal struct {
 
 // ReadReg0 reads REG0 n, 0 to 5: Pad and filter settings of a port. Reset 0.
 func (p I3CGlobal) ReadReg0(n int) I3CGlobalReg0 {
-	return I3CGlobalReg0(reg.Read32(p.Base + 0x10 + uintptr(n)*0x10))
+	return I3CGlobalReg0(reg.Read32(p.Base + 0x10 + index(n, 6)*0x10))
 }
 
 // WriteReg0 writes REG0 n, 0 to 5.
 func (p I3CGlobal) WriteReg0(n int, v I3CGlobalReg0) {
-	reg.Write32(p.Base+0x10+uintptr(n)*0x10, uint32(v))
+	reg.Write32(p.Base+0x10+index(n, 6)*0x10, uint32(v))
 }
 
 // ReadReg1 reads REG1 n, 0 to 5: Pin override and slave settings of a port. Reset 0.
 func (p I3CGlobal) ReadReg1(n int) I3CGlobalReg1 {
-	return I3CGlobalReg1(reg.Read32(p.Base + 0x14 + uintptr(n)*0x10))
+	return I3CGlobalReg1(reg.Read32(p.Base + 0x14 + index(n, 6)*0x10))
 }
 
 // WriteReg1 writes REG1 n, 0 to 5.
 func (p I3CGlobal) WriteReg1(n int, v I3CGlobalReg1) {
-	reg.Write32(p.Base+0x14+uintptr(n)*0x10, uint32(v))
+	reg.Write32(p.Base+0x14+index(n, 6)*0x10, uint32(v))
 }
 
 // ReadDbg1 reads DBG1 n, 0 to 5: Debug state of the controller of a port, bit meanings depend on the role of the port. Reset 0.
 func (p I3CGlobal) ReadDbg1(n int) I3CGlobalDbg1 {
-	return I3CGlobalDbg1(reg.Read32(p.Base + 0x18 + uintptr(n)*0x10))
+	return I3CGlobalDbg1(reg.Read32(p.Base + 0x18 + index(n, 6)*0x10))
 }
 
 // ReadDbg2 reads DBG2 n, 0 to 5: Pin levels of a port and more debug state, bit meanings depend on the role of the port. Reset 0.
 func (p I3CGlobal) ReadDbg2(n int) I3CGlobalDbg2 {
-	return I3CGlobalDbg2(reg.Read32(p.Base + 0x1c + uintptr(n)*0x10))
+	return I3CGlobalDbg2(reg.Read32(p.Base + 0x1c + index(n, 6)*0x10))
 }
 
 // I3CBusFreeTiming: Bus free counts.

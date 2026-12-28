@@ -28,10 +28,10 @@ func (p Plda) ReadHeader() uint32 { return reg.Read32(p.Base + 0xc) }
 func (p Plda) WriteHeader(v uint32) { reg.Write32(p.Base+0xc, v) }
 
 // ReadBAR reads BAR n, 0 to 1.
-func (p Plda) ReadBAR(n int) uint32 { return reg.Read32(p.Base + 0x10 + uintptr(n)*0x4) }
+func (p Plda) ReadBAR(n int) uint32 { return reg.Read32(p.Base + 0x10 + index(n, 2)*0x4) }
 
 // WriteBAR writes BAR n, 0 to 1.
-func (p Plda) WriteBAR(n int, v uint32) { reg.Write32(p.Base+0x10+uintptr(n)*0x4, v) }
+func (p Plda) WriteBAR(n int, v uint32) { reg.Write32(p.Base+0x10+index(n, 2)*0x4, v) }
 
 // ReadBusNumber reads BUS_NUMBER.
 func (p Plda) ReadBusNumber() BusNumber { return BusNumber(reg.Read32(p.Base + 0x18)) }
@@ -85,83 +85,89 @@ func (p Plda) ReadBridgeControl() BridgeControl { return BridgeControl(reg.Read3
 func (p Plda) WriteBridgeControl(v BridgeControl) { reg.Write32(p.Base+0x3c, uint32(v)) }
 
 // ReadPCIECap reads PCIE_CAP n, 0 to 14: PCI Express capability structure at 0x080..0x0bb.
-func (p Plda) ReadPCIECap(n int) uint32 { return reg.Read32(p.Base + 0x80 + uintptr(n)*0x4) }
+func (p Plda) ReadPCIECap(n int) uint32 { return reg.Read32(p.Base + 0x80 + index(n, 15)*0x4) }
 
 // WritePCIECap writes PCIE_CAP n, 0 to 14.
-func (p Plda) WritePCIECap(n int, v uint32) { reg.Write32(p.Base+0x80+uintptr(n)*0x4, v) }
+func (p Plda) WritePCIECap(n int, v uint32) { reg.Write32(p.Base+0x80+index(n, 15)*0x4, v) }
 
 // ReadPmCap reads PM_CAP n, 0 to 1: Power Management capability structure.
-func (p Plda) ReadPmCap(n int) uint32 { return reg.Read32(p.Base + 0xf8 + uintptr(n)*0x4) }
+func (p Plda) ReadPmCap(n int) uint32 { return reg.Read32(p.Base + 0xf8 + index(n, 2)*0x4) }
 
 // WritePmCap writes PM_CAP n, 0 to 1.
-func (p Plda) WritePmCap(n int, v uint32) { reg.Write32(p.Base+0xf8+uintptr(n)*0x4, v) }
+func (p Plda) WritePmCap(n int, v uint32) { reg.Write32(p.Base+0xf8+index(n, 2)*0x4, v) }
 
 // ReadVendorSpecificExtCap reads VENDOR_SPECIFIC_EXT_CAP n, 0 to 1.
 func (p Plda) ReadVendorSpecificExtCap(n int) uint32 {
-	return reg.Read32(p.Base + 0x100 + uintptr(n)*0x4)
+	return reg.Read32(p.Base + 0x100 + index(n, 2)*0x4)
 }
 
 // WriteVendorSpecificExtCap writes VENDOR_SPECIFIC_EXT_CAP n, 0 to 1.
-func (p Plda) WriteVendorSpecificExtCap(n int, v uint32) { reg.Write32(p.Base+0x100+uintptr(n)*0x4, v) }
+func (p Plda) WriteVendorSpecificExtCap(n int, v uint32) {
+	reg.Write32(p.Base+0x100+index(n, 2)*0x4, v)
+}
 
 // ReadLtrCap reads LTR_CAP n, 0 to 1: Latency Tolerance Reporting capability.
-func (p Plda) ReadLtrCap(n int) uint32 { return reg.Read32(p.Base + 0x108 + uintptr(n)*0x4) }
+func (p Plda) ReadLtrCap(n int) uint32 { return reg.Read32(p.Base + 0x108 + index(n, 2)*0x4) }
 
 // WriteLtrCap writes LTR_CAP n, 0 to 1.
-func (p Plda) WriteLtrCap(n int, v uint32) { reg.Write32(p.Base+0x108+uintptr(n)*0x4, v) }
+func (p Plda) WriteLtrCap(n int, v uint32) { reg.Write32(p.Base+0x108+index(n, 2)*0x4, v) }
 
 // ReadL1PmSubstatesCap reads L1_PM_SUBSTATES_CAP n, 0 to 3.
-func (p Plda) ReadL1PmSubstatesCap(n int) uint32 { return reg.Read32(p.Base + 0x110 + uintptr(n)*0x4) }
+func (p Plda) ReadL1PmSubstatesCap(n int) uint32 { return reg.Read32(p.Base + 0x110 + index(n, 4)*0x4) }
 
 // WriteL1PmSubstatesCap writes L1_PM_SUBSTATES_CAP n, 0 to 3.
-func (p Plda) WriteL1PmSubstatesCap(n int, v uint32) { reg.Write32(p.Base+0x110+uintptr(n)*0x4, v) }
+func (p Plda) WriteL1PmSubstatesCap(n int, v uint32) { reg.Write32(p.Base+0x110+index(n, 4)*0x4, v) }
 
 // ReadAriCap reads ARI_CAP n, 0 to 1: Alternate Routing ID Interpretation capability.
-func (p Plda) ReadAriCap(n int) uint32 { return reg.Read32(p.Base + 0x128 + uintptr(n)*0x4) }
+func (p Plda) ReadAriCap(n int) uint32 { return reg.Read32(p.Base + 0x128 + index(n, 2)*0x4) }
 
 // WriteAriCap writes ARI_CAP n, 0 to 1.
-func (p Plda) WriteAriCap(n int, v uint32) { reg.Write32(p.Base+0x128+uintptr(n)*0x4, v) }
+func (p Plda) WriteAriCap(n int, v uint32) { reg.Write32(p.Base+0x128+index(n, 2)*0x4, v) }
 
 // ReadDataLinkFeatureCap reads DATA_LINK_FEATURE_CAP n, 0 to 2.
 func (p Plda) ReadDataLinkFeatureCap(n int) uint32 {
-	return reg.Read32(p.Base + 0x1e0 + uintptr(n)*0x4)
+	return reg.Read32(p.Base + 0x1e0 + index(n, 3)*0x4)
 }
 
 // WriteDataLinkFeatureCap writes DATA_LINK_FEATURE_CAP n, 0 to 2.
-func (p Plda) WriteDataLinkFeatureCap(n int, v uint32) { reg.Write32(p.Base+0x1e0+uintptr(n)*0x4, v) }
+func (p Plda) WriteDataLinkFeatureCap(n int, v uint32) { reg.Write32(p.Base+0x1e0+index(n, 3)*0x4, v) }
 
 // ReadAerCap reads AER_CAP n, 0 to 17: Advanced Error Reporting capability.
-func (p Plda) ReadAerCap(n int) uint32 { return reg.Read32(p.Base + 0x200 + uintptr(n)*0x4) }
+func (p Plda) ReadAerCap(n int) uint32 { return reg.Read32(p.Base + 0x200 + index(n, 18)*0x4) }
 
 // WriteAerCap writes AER_CAP n, 0 to 17.
-func (p Plda) WriteAerCap(n int, v uint32) { reg.Write32(p.Base+0x200+uintptr(n)*0x4, v) }
+func (p Plda) WriteAerCap(n int, v uint32) { reg.Write32(p.Base+0x200+index(n, 18)*0x4, v) }
 
 // ReadSecondaryPCIECap reads SECONDARY_PCIE_CAP n, 0 to 10.
-func (p Plda) ReadSecondaryPCIECap(n int) uint32 { return reg.Read32(p.Base + 0x300 + uintptr(n)*0x4) }
+func (p Plda) ReadSecondaryPCIECap(n int) uint32 {
+	return reg.Read32(p.Base + 0x300 + index(n, 11)*0x4)
+}
 
 // WriteSecondaryPCIECap writes SECONDARY_PCIE_CAP n, 0 to 10.
-func (p Plda) WriteSecondaryPCIECap(n int, v uint32) { reg.Write32(p.Base+0x300+uintptr(n)*0x4, v) }
+func (p Plda) WriteSecondaryPCIECap(n int, v uint32) { reg.Write32(p.Base+0x300+index(n, 11)*0x4, v) }
 
 // ReadPHY16gtCap reads PHY_16GT_CAP n, 0 to 11: Physical Layer 16GT/s extended capability.
-func (p Plda) ReadPHY16gtCap(n int) uint32 { return reg.Read32(p.Base + 0x340 + uintptr(n)*0x4) }
+func (p Plda) ReadPHY16gtCap(n int) uint32 { return reg.Read32(p.Base + 0x340 + index(n, 12)*0x4) }
 
 // WritePHY16gtCap writes PHY_16GT_CAP n, 0 to 11.
-func (p Plda) WritePHY16gtCap(n int, v uint32) { reg.Write32(p.Base+0x340+uintptr(n)*0x4, v) }
+func (p Plda) WritePHY16gtCap(n int, v uint32) { reg.Write32(p.Base+0x340+index(n, 12)*0x4, v) }
 
 // ReadLaneMarginingCap reads LANE_MARGINING_CAP n, 0 to 17: Lane Margining at the Receiver extended capability.
-func (p Plda) ReadLaneMarginingCap(n int) uint32 { return reg.Read32(p.Base + 0x378 + uintptr(n)*0x4) }
+func (p Plda) ReadLaneMarginingCap(n int) uint32 {
+	return reg.Read32(p.Base + 0x378 + index(n, 18)*0x4)
+}
 
 // WriteLaneMarginingCap writes LANE_MARGINING_CAP n, 0 to 17.
-func (p Plda) WriteLaneMarginingCap(n int, v uint32) { reg.Write32(p.Base+0x378+uintptr(n)*0x4, v) }
+func (p Plda) WriteLaneMarginingCap(n int, v uint32) { reg.Write32(p.Base+0x378+index(n, 18)*0x4, v) }
 
 // ReadDeviceSerialNumberCap reads DEVICE_SERIAL_NUMBER_CAP n, 0 to 2.
 func (p Plda) ReadDeviceSerialNumberCap(n int) uint32 {
-	return reg.Read32(p.Base + 0x440 + uintptr(n)*0x4)
+	return reg.Read32(p.Base + 0x440 + index(n, 3)*0x4)
 }
 
 // WriteDeviceSerialNumberCap writes DEVICE_SERIAL_NUMBER_CAP n, 0 to 2.
 func (p Plda) WriteDeviceSerialNumberCap(n int, v uint32) {
-	reg.Write32(p.Base+0x440+uintptr(n)*0x4, v)
+	reg.Write32(p.Base+0x440+index(n, 3)*0x4, v)
 }
 
 // BridgeControl.

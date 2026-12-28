@@ -101,14 +101,14 @@ func (p USBHUB) WriteEp1Change(v USBHUBEp1Change) { reg.Write32(p.Base+0x3c, uin
 
 // ReadSetupData reads SETUP_DATA n, 0 to 11: Eight-byte SETUP packet buffers as two words each. Words 0 and 1 are the hub, then devices 1 to 5 follow.
 func (p USBHUB) ReadSetupData(n int) USBHUBValue32 {
-	return USBHUBValue32(reg.Read32(p.Base + 0x80 + uintptr(n)*0x4))
+	return USBHUBValue32(reg.Read32(p.Base + 0x80 + index(n, 12)*0x4))
 }
 
 // Dev returns DEV n, 0 to 4: Downstream devices 1 to 5.
-func (p USBHUB) Dev(n int) USBHUBDev { return USBHUBDev{p.Base + 0x100 + uintptr(n)*0x10} }
+func (p USBHUB) Dev(n int) USBHUBDev { return USBHUBDev{p.Base + 0x100 + index(n, 5)*0x10} }
 
 // Ep returns EP n, 0 to 14: Pool of programmable endpoints.
-func (p USBHUB) Ep(n int) USBHUBEp { return USBHUBEp{p.Base + 0x200 + uintptr(n)*0x10} }
+func (p USBHUB) Ep(n int) USBHUBEp { return USBHUBEp{p.Base + 0x200 + index(n, 15)*0x10} }
 
 // USBHUBDev: Downstream device controller. 5 of them from controller base + 0x100, 0x10 apart.
 type USBHUBDev struct {

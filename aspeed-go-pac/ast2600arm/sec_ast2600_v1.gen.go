@@ -310,28 +310,36 @@ func (p SEC) WriteCryptoFire(v SECValue32) { reg.Write32(p.Base+0x87c, uint32(v)
 
 // WriteCryptoData writes CRYPTO_DATA n, 0 to 3: Data for the crypto engine, 32 bits per register from the lowest; used by the boot MCU. Undefined after reset.
 func (p SEC) WriteCryptoData(n int, v SECValue32) {
-	reg.Write32(p.Base+0x880+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x880+index(n, 4)*0x4, uint32(v))
 }
 
 // WriteCryptoGhashTrig writes CRYPTO_GHASH_TRIG: Any write loads the GHASH key; used by the boot MCU. Reset 0.
 func (p SEC) WriteCryptoGhashTrig(v SECValue32) { reg.Write32(p.Base+0x890, uint32(v)) }
 
 // WriteCryptoKey writes CRYPTO_KEY n, 0 to 7: Key or initial vector for the crypto engine, 32 bits per register from the lowest; used by the boot MCU. Undefined after reset.
-func (p SEC) WriteCryptoKey(n int, v SECValue32) { reg.Write32(p.Base+0x8a0+uintptr(n)*0x4, uint32(v)) }
+func (p SEC) WriteCryptoKey(n int, v SECValue32) {
+	reg.Write32(p.Base+0x8a0+index(n, 8)*0x4, uint32(v))
+}
 
 // ReadImgDigest reads IMG_DIGEST n, 0 to 15: Digest of the boot image, 32 bits per register from the lowest. Undefined after reset.
 func (p SEC) ReadImgDigest(n int) SECValue32 {
-	return SECValue32(reg.Read32(p.Base + 0x8c0 + uintptr(n)*0x4))
+	return SECValue32(reg.Read32(p.Base + 0x8c0 + index(n, 16)*0x4))
 }
 
 // WriteImgDigest writes IMG_DIGEST n, 0 to 15.
-func (p SEC) WriteImgDigest(n int, v SECValue32) { reg.Write32(p.Base+0x8c0+uintptr(n)*0x4, uint32(v)) }
+func (p SEC) WriteImgDigest(n int, v SECValue32) {
+	reg.Write32(p.Base+0x8c0+index(n, 16)*0x4, uint32(v))
+}
 
 // WriteVaultKey1 writes VAULT_KEY1 n, 0 to 7: First vault key, 32 bits per register from the lowest. Undefined after reset.
-func (p SEC) WriteVaultKey1(n int, v SECValue32) { reg.Write32(p.Base+0x900+uintptr(n)*0x4, uint32(v)) }
+func (p SEC) WriteVaultKey1(n int, v SECValue32) {
+	reg.Write32(p.Base+0x900+index(n, 8)*0x4, uint32(v))
+}
 
 // WriteVaultKey2 writes VAULT_KEY2 n, 0 to 7: Second vault key, 32 bits per register from the lowest. Undefined after reset.
-func (p SEC) WriteVaultKey2(n int, v SECValue32) { reg.Write32(p.Base+0x920+uintptr(n)*0x4, uint32(v)) }
+func (p SEC) WriteVaultKey2(n int, v SECValue32) {
+	reg.Write32(p.Base+0x920+index(n, 8)*0x4, uint32(v))
+}
 
 // SECBootCount: Counts finished secure boots, passed or failed. Reset by SRST#.
 type SECBootCount uint32

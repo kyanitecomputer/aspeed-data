@@ -11,11 +11,13 @@ type Pciesec struct {
 
 // ReadDvsec3e reads DVSEC_3E n, 0 to 2: Header of the vendor specific capability 0x3E, which holds the digests. Resets to 0x2C010023, 0x05018086 and 0x0003003E.
 func (p Pciesec) ReadDvsec3e(n int) PciesecValue32 {
-	return PciesecValue32(reg.Read32(p.Base + uintptr(n)*0x4))
+	return PciesecValue32(reg.Read32(p.Base + index(n, 3)*0x4))
 }
 
 // WriteDvsec3e writes DVSEC_3E n, 0 to 2.
-func (p Pciesec) WriteDvsec3e(n int, v PciesecValue32) { reg.Write32(p.Base+uintptr(n)*0x4, uint32(v)) }
+func (p Pciesec) WriteDvsec3e(n int, v PciesecValue32) {
+	reg.Write32(p.Base+index(n, 3)*0x4, uint32(v))
+}
 
 // ReadDigestCtrl reads DIGEST_CTRL: Digest that the host can read. Reset 0x0000000D.
 func (p Pciesec) ReadDigestCtrl() PciesecDigestCtrl {
@@ -27,22 +29,22 @@ func (p Pciesec) WriteDigestCtrl(v PciesecDigestCtrl) { reg.Write32(p.Base+0xc, 
 
 // ReadDigest reads DIGEST n, 0 to 15: Words of the digest. Reset 0.
 func (p Pciesec) ReadDigest(n int) PciesecValue32 {
-	return PciesecValue32(reg.Read32(p.Base + 0x10 + uintptr(n)*0x4))
+	return PciesecValue32(reg.Read32(p.Base + 0x10 + index(n, 16)*0x4))
 }
 
 // WriteDigest writes DIGEST n, 0 to 15.
 func (p Pciesec) WriteDigest(n int, v PciesecValue32) {
-	reg.Write32(p.Base+0x10+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x10+index(n, 16)*0x4, uint32(v))
 }
 
 // ReadDvsec2e reads DVSEC_2E n, 0 to 2: Header of the vendor specific capability 0x2E, which holds the authentication mailbox. Resets to 0x80010023, 0x02418086 and 0x0000002E.
 func (p Pciesec) ReadDvsec2e(n int) PciesecValue32 {
-	return PciesecValue32(reg.Read32(p.Base + 0xc0 + uintptr(n)*0x4))
+	return PciesecValue32(reg.Read32(p.Base + 0xc0 + index(n, 3)*0x4))
 }
 
 // WriteDvsec2e writes DVSEC_2E n, 0 to 2.
 func (p Pciesec) WriteDvsec2e(n int, v PciesecValue32) {
-	reg.Write32(p.Base+0xc0+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0xc0+index(n, 3)*0x4, uint32(v))
 }
 
 // ReadAuthHeader reads AUTH_HEADER: Header of the authentication. Reset 0x00000100.

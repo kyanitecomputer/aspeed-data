@@ -48,10 +48,10 @@ func (p WDT) ReadResetWidth() ResetWidth { return ResetWidth(reg.Read32(p.Base +
 func (p WDT) WriteResetWidth(v ResetWidth) { reg.Write32(p.Base+0x18, uint32(v)) }
 
 // ReadResetMask reads RESET_MASK n, 0 to 4: Watchdog reset mask registers
-func (p WDT) ReadResetMask(n int) Mask { return Mask(reg.Read32(p.Base + 0x1c + uintptr(n)*0x4)) }
+func (p WDT) ReadResetMask(n int) Mask { return Mask(reg.Read32(p.Base + 0x1c + index(n, 5)*0x4)) }
 
 // WriteResetMask writes RESET_MASK n, 0 to 4.
-func (p WDT) WriteResetMask(n int, v Mask) { reg.Write32(p.Base+0x1c+uintptr(n)*0x4, uint32(v)) }
+func (p WDT) WriteResetMask(n int, v Mask) { reg.Write32(p.Base+0x1c+index(n, 5)*0x4, uint32(v)) }
 
 // ReadSwResetCtrl reads SW_RESET_CTRL: Software mode reset control register (WDT30).
 func (p WDT) ReadSwResetCtrl() SwResetCtrl { return SwResetCtrl(reg.Read32(p.Base + 0x30)) }
@@ -60,10 +60,10 @@ func (p WDT) ReadSwResetCtrl() SwResetCtrl { return SwResetCtrl(reg.Read32(p.Bas
 func (p WDT) WriteSwResetCtrl(v SwResetCtrl) { reg.Write32(p.Base+0x30, uint32(v)) }
 
 // ReadSwResetMask reads SW_RESET_MASK n, 0 to 4: Software mode reset mask registers
-func (p WDT) ReadSwResetMask(n int) Mask { return Mask(reg.Read32(p.Base + 0x34 + uintptr(n)*0x4)) }
+func (p WDT) ReadSwResetMask(n int) Mask { return Mask(reg.Read32(p.Base + 0x34 + index(n, 5)*0x4)) }
 
 // WriteSwResetMask writes SW_RESET_MASK n, 0 to 4.
-func (p WDT) WriteSwResetMask(n int, v Mask) { reg.Write32(p.Base+0x34+uintptr(n)*0x4, uint32(v)) }
+func (p WDT) WriteSwResetMask(n int, v Mask) { reg.Write32(p.Base+0x34+index(n, 5)*0x4, uint32(v)) }
 
 // ReadFunctionDisable reads FUNCTION_DISABLE: Function disable control register (WDT48), write-1-set until SRST#.
 func (p WDT) ReadFunctionDisable() FunctionDisable { return FunctionDisable(reg.Read32(p.Base + 0x48)) }
@@ -79,22 +79,22 @@ func (p WDT) WriteScratch(v Scratch) { reg.Write32(p.Base+0x4c, uint32(v)) }
 
 // ReadResetMaskWriteProtect reads RESET_MASK_WRITE_PROTECT n, 0 to 4: Reset mask write protection registers
 func (p WDT) ReadResetMaskWriteProtect(n int) Mask {
-	return Mask(reg.Read32(p.Base + 0x50 + uintptr(n)*0x4))
+	return Mask(reg.Read32(p.Base + 0x50 + index(n, 5)*0x4))
 }
 
 // WriteResetMaskWriteProtect writes RESET_MASK_WRITE_PROTECT n, 0 to 4.
 func (p WDT) WriteResetMaskWriteProtect(n int, v Mask) {
-	reg.Write32(p.Base+0x50+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x50+index(n, 5)*0x4, uint32(v))
 }
 
 // ReadSwResetMaskWriteProtect reads SW_RESET_MASK_WRITE_PROTECT n, 0 to 4: Software reset mask write protection registers
 func (p WDT) ReadSwResetMaskWriteProtect(n int) Mask {
-	return Mask(reg.Read32(p.Base + 0x64 + uintptr(n)*0x4))
+	return Mask(reg.Read32(p.Base + 0x64 + index(n, 5)*0x4))
 }
 
 // WriteSwResetMaskWriteProtect writes SW_RESET_MASK_WRITE_PROTECT n, 0 to 4.
 func (p WDT) WriteSwResetMaskWriteProtect(n int, v Mask) {
-	reg.Write32(p.Base+0x64+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x64+index(n, 5)*0x4, uint32(v))
 }
 
 // ReadWriteProtect reads WRITE_PROTECT: WDT register write protection register (WDT7C).

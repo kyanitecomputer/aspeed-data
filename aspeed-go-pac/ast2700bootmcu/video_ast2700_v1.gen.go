@@ -46,10 +46,10 @@ func (p Video) ReadScalingFactor() ScalingFactor { return ScalingFactor(reg.Read
 func (p Video) WriteScalingFactor(v ScalingFactor) { reg.Write32(p.Base+0x14, uint32(v)) }
 
 // ReadScalingFilter reads SCALING_FILTER n, 0 to 3: Scaling filter parameter registers 0..3.
-func (p Video) ReadScalingFilter(n int) uint32 { return reg.Read32(p.Base + 0x18 + uintptr(n)*0x4) }
+func (p Video) ReadScalingFilter(n int) uint32 { return reg.Read32(p.Base + 0x18 + index(n, 4)*0x4) }
 
 // WriteScalingFilter writes SCALING_FILTER n, 0 to 3.
-func (p Video) WriteScalingFilter(n int, v uint32) { reg.Write32(p.Base+0x18+uintptr(n)*0x4, v) }
+func (p Video) WriteScalingFilter(n int, v uint32) { reg.Write32(p.Base+0x18+index(n, 4)*0x4, v) }
 
 // ReadBcdCtrl reads BCD_CTRL.
 func (p Video) ReadBcdCtrl() BcdCtrl { return BcdCtrl(reg.Read32(p.Base + 0x2c)) }
@@ -251,7 +251,7 @@ func (p Video) ReadModeDetectStatus4k2k() ModeDetectStatus {
 func (p Video) WriteModeDetectStatus4k2k(v ModeDetectStatus) { reg.Write32(p.Base+0xbc, uint32(v)) }
 
 // ReadEngineStatus reads ENGINE_STATUS n, 0 to 3: Video engine status readback registers 1..4.
-func (p Video) ReadEngineStatus(n int) uint32 { return reg.Read32(p.Base + 0xc0 + uintptr(n)*0x4) }
+func (p Video) ReadEngineStatus(n int) uint32 { return reg.Read32(p.Base + 0xc0 + index(n, 4)*0x4) }
 
 // ReadExtraModeDetectStatus reads EXTRA_MODE_DETECT_STATUS.
 func (p Video) ReadExtraModeDetectStatus() uint32 { return reg.Read32(p.Base + 0xd0) }
@@ -392,13 +392,15 @@ func (p Video) WriteDataTruncation(v DataTruncation) { reg.Write32(p.Base+0x328,
 func (p Video) ReadWatchdogReadBack() uint32 { return reg.Read32(p.Base + 0x33c) }
 
 // ReadVGAScratchRemap reads VGA_SCRATCH_REMAP n, 0 to 9: VGA scratch remap readback registers.
-func (p Video) ReadVGAScratchRemap(n int) uint32 { return reg.Read32(p.Base + 0x340 + uintptr(n)*0x4) }
+func (p Video) ReadVGAScratchRemap(n int) uint32 {
+	return reg.Read32(p.Base + 0x340 + index(n, 10)*0x4)
+}
 
 // ReadTableSRAM reads TABLE_SRAM n, 0 to 127: Quantization/Huffman table SRAM window selected by GLOBAL_CTRL.
-func (p Video) ReadTableSRAM(n int) uint32 { return reg.Read32(p.Base + 0x400 + uintptr(n)*0x4) }
+func (p Video) ReadTableSRAM(n int) uint32 { return reg.Read32(p.Base + 0x400 + index(n, 128)*0x4) }
 
 // WriteTableSRAM writes TABLE_SRAM n, 0 to 127.
-func (p Video) WriteTableSRAM(n int, v uint32) { reg.Write32(p.Base+0x400+uintptr(n)*0x4, v) }
+func (p Video) WriteTableSRAM(n int, v uint32) { reg.Write32(p.Base+0x400+index(n, 128)*0x4, v) }
 
 // BcdCtrl.
 type BcdCtrl uint32

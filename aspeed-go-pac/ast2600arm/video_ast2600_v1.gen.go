@@ -47,12 +47,12 @@ func (p Video) WriteScale(v VideoScale) { reg.Write32(p.Base+0x14, uint32(v)) }
 
 // ReadScaleFilter reads SCALE_FILTER n, 0 to 3: Scaling filter weights of one output row of the 4x4 pixel neighbourhood. Undefined after reset.
 func (p Video) ReadScaleFilter(n int) ScaleTaps {
-	return ScaleTaps(reg.Read32(p.Base + 0x18 + uintptr(n)*0x4))
+	return ScaleTaps(reg.Read32(p.Base + 0x18 + index(n, 4)*0x4))
 }
 
 // WriteScaleFilter writes SCALE_FILTER n, 0 to 3.
 func (p Video) WriteScaleFilter(n int, v ScaleTaps) {
-	reg.Write32(p.Base+0x18+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x18+index(n, 4)*0x4, uint32(v))
 }
 
 // ReadBcdCtrl reads BCD_CTRL: Block change detection. Only the upper 16 bits are undefined after reset, the low 16 bits are 0. Undefined after reset.
@@ -477,21 +477,23 @@ func (p Video) ReadVGAVTiming() VideoVGAVTiming { return VideoVGAVTiming(reg.Rea
 
 // ReadCryptoVector reads CRYPTO_VECTOR n, 0 to 3: Initial vector of the AES128 stream encryption, 32 bits per register, lowest first. For RC4 only word 2 is used: initial i in bits 7:0, initial j in bits 15:8. Undefined after reset.
 func (p Video) ReadCryptoVector(n int) VideoValue32 {
-	return VideoValue32(reg.Read32(p.Base + 0x3f0 + uintptr(n)*0x4))
+	return VideoValue32(reg.Read32(p.Base + 0x3f0 + index(n, 4)*0x4))
 }
 
 // WriteCryptoVector writes CRYPTO_VECTOR n, 0 to 3.
 func (p Video) WriteCryptoVector(n int, v VideoValue32) {
-	reg.Write32(p.Base+0x3f0+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x3f0+index(n, 4)*0x4, uint32(v))
 }
 
 // ReadTable reads TABLE n, 0 to 127: Window into a table memory, chosen by GLOBAL_CTRL.TABLE_SEL. 0: RC4/AES key, 64 words (AES needs 44). 1: quantization tables, 128 words. 2: Huffman tables, 88 words. 3: multi-JPEG buffer, 16 entries of 2 words: word 0 is written with the window size (width in bits 25:13, height in bits 12:0) and read back with the compressed size in bytes in bits 23:0, word 1 is written with the source start address (bits 30:7) and read back with the next frame start offset from COMP_ADDR (bits 25:8) and a valid flag in bit 7. Undefined after reset.
 func (p Video) ReadTable(n int) VideoValue32 {
-	return VideoValue32(reg.Read32(p.Base + 0x400 + uintptr(n)*0x4))
+	return VideoValue32(reg.Read32(p.Base + 0x400 + index(n, 128)*0x4))
 }
 
 // WriteTable writes TABLE n, 0 to 127.
-func (p Video) WriteTable(n int, v VideoValue32) { reg.Write32(p.Base+0x400+uintptr(n)*0x4, uint32(v)) }
+func (p Video) WriteTable(n int, v VideoValue32) {
+	reg.Write32(p.Base+0x400+index(n, 128)*0x4, uint32(v))
+}
 
 // BcdCtrlF: Block change detection.
 type BcdCtrlF uint32

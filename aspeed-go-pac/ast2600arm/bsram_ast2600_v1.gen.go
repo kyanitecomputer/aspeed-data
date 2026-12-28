@@ -25,11 +25,13 @@ func (p BSRAM) WriteIntrusionCtrl(v BSRAMIntrusionCtrl) { reg.Write32(p.Base+0x1
 
 // ReadData reads DATA n, 0 to 31: Battery backed memory, 32 words. Contents are undefined until written once. Undefined after reset.
 func (p BSRAM) ReadData(n int) BSRAMValue32 {
-	return BSRAMValue32(reg.Read32(p.Base + 0x100 + uintptr(n)*0x4))
+	return BSRAMValue32(reg.Read32(p.Base + 0x100 + index(n, 32)*0x4))
 }
 
 // WriteData writes DATA n, 0 to 31.
-func (p BSRAM) WriteData(n int, v BSRAMValue32) { reg.Write32(p.Base+0x100+uintptr(n)*0x4, uint32(v)) }
+func (p BSRAM) WriteData(n int, v BSRAMValue32) {
+	reg.Write32(p.Base+0x100+index(n, 32)*0x4, uint32(v))
+}
 
 // BSRAMIntrusionCtrl: Chassis intrusion and power loss flags.
 type BSRAMIntrusionCtrl uint32

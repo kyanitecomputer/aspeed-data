@@ -10,28 +10,28 @@ type MBOX struct {
 }
 
 // ReadData0 reads DATA0 n, 0 to 3: Data bytes 0, 4, 8 and 12. Element n holds byte 4n. Bits 31:8 show bytes 4n + 3 to 4n + 1 for reading, write those bytes through DATA1 to DATA3. Undefined after reset.
-func (p MBOX) ReadData0(n int) MBOXData0 { return MBOXData0(reg.Read32(p.Base + uintptr(n)*0x10)) }
+func (p MBOX) ReadData0(n int) MBOXData0 { return MBOXData0(reg.Read32(p.Base + index(n, 4)*0x10)) }
 
 // WriteData0 writes DATA0 n, 0 to 3.
-func (p MBOX) WriteData0(n int, v MBOXData0) { reg.Write32(p.Base+uintptr(n)*0x10, uint32(v)) }
+func (p MBOX) WriteData0(n int, v MBOXData0) { reg.Write32(p.Base+index(n, 4)*0x10, uint32(v)) }
 
 // ReadData1 reads DATA1 n, 0 to 3: Data bytes 1, 5, 9 and 13. Element n holds byte 4n + 1. The host can read and write it too. Undefined after reset.
-func (p MBOX) ReadData1(n int) MBOXByte { return MBOXByte(reg.Read32(p.Base + 0x4 + uintptr(n)*0x10)) }
+func (p MBOX) ReadData1(n int) MBOXByte { return MBOXByte(reg.Read32(p.Base + 0x4 + index(n, 4)*0x10)) }
 
 // WriteData1 writes DATA1 n, 0 to 3.
-func (p MBOX) WriteData1(n int, v MBOXByte) { reg.Write32(p.Base+0x4+uintptr(n)*0x10, uint32(v)) }
+func (p MBOX) WriteData1(n int, v MBOXByte) { reg.Write32(p.Base+0x4+index(n, 4)*0x10, uint32(v)) }
 
 // ReadData2 reads DATA2 n, 0 to 3: Data bytes 2, 6, 10 and 14. Element n holds byte 4n + 2. The host can read and write it too. Undefined after reset.
-func (p MBOX) ReadData2(n int) MBOXByte { return MBOXByte(reg.Read32(p.Base + 0x8 + uintptr(n)*0x10)) }
+func (p MBOX) ReadData2(n int) MBOXByte { return MBOXByte(reg.Read32(p.Base + 0x8 + index(n, 4)*0x10)) }
 
 // WriteData2 writes DATA2 n, 0 to 3.
-func (p MBOX) WriteData2(n int, v MBOXByte) { reg.Write32(p.Base+0x8+uintptr(n)*0x10, uint32(v)) }
+func (p MBOX) WriteData2(n int, v MBOXByte) { reg.Write32(p.Base+0x8+index(n, 4)*0x10, uint32(v)) }
 
 // ReadData3 reads DATA3 n, 0 to 3: Data bytes 3, 7, 11 and 15. Element n holds byte 4n + 3. The host can read and write it too. Undefined after reset.
-func (p MBOX) ReadData3(n int) MBOXByte { return MBOXByte(reg.Read32(p.Base + 0xc + uintptr(n)*0x10)) }
+func (p MBOX) ReadData3(n int) MBOXByte { return MBOXByte(reg.Read32(p.Base + 0xc + index(n, 4)*0x10)) }
 
 // WriteData3 writes DATA3 n, 0 to 3.
-func (p MBOX) WriteData3(n int, v MBOXByte) { reg.Write32(p.Base+0xc+uintptr(n)*0x10, uint32(v)) }
+func (p MBOX) WriteData3(n int, v MBOXByte) { reg.Write32(p.Base+0xc+index(n, 4)*0x10, uint32(v)) }
 
 // ReadStatus0 reads STATUS0: Message status bits 7:0, bits 15:8 for reading, and copies of the interrupt flags of both sides. Write 1 to clear a bit of 7:0. Reset 0.
 func (p MBOX) ReadStatus0() MBOXStatus0 { return MBOXStatus0(reg.Read32(p.Base + 0x40)) }

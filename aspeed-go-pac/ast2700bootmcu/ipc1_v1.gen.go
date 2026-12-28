@@ -28,28 +28,28 @@ func (p Chan) ReadStatus() IDMask { return IDMask(reg.Read32(p.Base + 0x8)) }
 func (p Chan) WriteStatus(v IDMask) { reg.Write32(p.Base+0x8, uint32(v)) }
 
 // ReadData0 reads DATA0 n, 0 to 7: 32-byte payload for message ID 0 (8 × 32-bit words). The transmitter writes here before triggering; the receiver reads here after detecting STATUS[0].
-func (p Chan) ReadData0(n int) uint32 { return reg.Read32(p.Base + 0x10 + uintptr(n)*0x4) }
+func (p Chan) ReadData0(n int) uint32 { return reg.Read32(p.Base + 0x10 + index(n, 8)*0x4) }
 
 // WriteData0 writes DATA0 n, 0 to 7.
-func (p Chan) WriteData0(n int, v uint32) { reg.Write32(p.Base+0x10+uintptr(n)*0x4, v) }
+func (p Chan) WriteData0(n int, v uint32) { reg.Write32(p.Base+0x10+index(n, 8)*0x4, v) }
 
 // ReadData1 reads DATA1 n, 0 to 7: 32-byte payload for message ID 1 (8 × 32-bit words).
-func (p Chan) ReadData1(n int) uint32 { return reg.Read32(p.Base + 0x30 + uintptr(n)*0x4) }
+func (p Chan) ReadData1(n int) uint32 { return reg.Read32(p.Base + 0x30 + index(n, 8)*0x4) }
 
 // WriteData1 writes DATA1 n, 0 to 7.
-func (p Chan) WriteData1(n int, v uint32) { reg.Write32(p.Base+0x30+uintptr(n)*0x4, v) }
+func (p Chan) WriteData1(n int, v uint32) { reg.Write32(p.Base+0x30+index(n, 8)*0x4, v) }
 
 // ReadData2 reads DATA2 n, 0 to 7: 32-byte payload for message ID 2 (8 × 32-bit words).
-func (p Chan) ReadData2(n int) uint32 { return reg.Read32(p.Base + 0x50 + uintptr(n)*0x4) }
+func (p Chan) ReadData2(n int) uint32 { return reg.Read32(p.Base + 0x50 + index(n, 8)*0x4) }
 
 // WriteData2 writes DATA2 n, 0 to 7.
-func (p Chan) WriteData2(n int, v uint32) { reg.Write32(p.Base+0x50+uintptr(n)*0x4, v) }
+func (p Chan) WriteData2(n int, v uint32) { reg.Write32(p.Base+0x50+index(n, 8)*0x4, v) }
 
 // ReadData3 reads DATA3 n, 0 to 7: 32-byte payload for message ID 3 (Caliptra/reserved).
-func (p Chan) ReadData3(n int) uint32 { return reg.Read32(p.Base + 0x70 + uintptr(n)*0x4) }
+func (p Chan) ReadData3(n int) uint32 { return reg.Read32(p.Base + 0x70 + index(n, 8)*0x4) }
 
 // WriteData3 writes DATA3 n, 0 to 7.
-func (p Chan) WriteData3(n int, v uint32) { reg.Write32(p.Base+0x70+uintptr(n)*0x4, v) }
+func (p Chan) WriteData3(n int, v uint32) { reg.Write32(p.Base+0x70+index(n, 8)*0x4, v) }
 
 // IPC1: AST2700 BootMCU IPC1 bus — 4 sub-channels at stride 0x200. Sub-channel index: 0=secure-CA35, 1=non-secure-CA35, 2=SSP, 3=TSP. Base address: 0x14C39000 (IO-die, BootMCU view).
 type IPC1 struct {
@@ -57,7 +57,7 @@ type IPC1 struct {
 }
 
 // Ch returns CH n, 0 to 3: Sub-channels 0–3 (stride 0x200 each).
-func (p IPC1) Ch(n int) Subchan { return Subchan{p.Base + uintptr(n)*0x200} }
+func (p IPC1) Ch(n int) Subchan { return Subchan{p.Base + index(n, 4)*0x200} }
 
 // Subchan: One IPC1 sub-channel consisting of an RX half and a TX half. RX half (remote peer's TX) is at offset 0x000. TX half (this side's TX) is at offset 0x100.
 type Subchan struct {

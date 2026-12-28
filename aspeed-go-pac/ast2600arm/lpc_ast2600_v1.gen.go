@@ -62,24 +62,24 @@ func (p LPC) WriteCh12AddrLo(v LPCCh12AddrLo) { reg.Write32(p.Base+0x20, uint32(
 
 // ReadKCSIdr reads KCS_IDR n, 0 to 2: Input data of KCS channel 1, 2 and 3, the byte the host wrote. Element n is channel n + 1. Undefined after reset.
 func (p LPC) ReadKCSIdr(n int) LPCKCSIdr {
-	return LPCKCSIdr(reg.Read32(p.Base + 0x24 + uintptr(n)*0x4))
+	return LPCKCSIdr(reg.Read32(p.Base + 0x24 + index(n, 3)*0x4))
 }
 
 // ReadKCSOdr reads KCS_ODR n, 0 to 2: Output data of KCS channel 1, 2 and 3, the byte the host reads. Element n is channel n + 1. Undefined after reset.
 func (p LPC) ReadKCSOdr(n int) LPCKCSOdr {
-	return LPCKCSOdr(reg.Read32(p.Base + 0x30 + uintptr(n)*0x4))
+	return LPCKCSOdr(reg.Read32(p.Base + 0x30 + index(n, 3)*0x4))
 }
 
 // WriteKCSOdr writes KCS_ODR n, 0 to 2.
-func (p LPC) WriteKCSOdr(n int, v LPCKCSOdr) { reg.Write32(p.Base+0x30+uintptr(n)*0x4, uint32(v)) }
+func (p LPC) WriteKCSOdr(n int, v LPCKCSOdr) { reg.Write32(p.Base+0x30+index(n, 3)*0x4, uint32(v)) }
 
 // ReadKCSStr reads KCS_STR n, 0 to 2: Status of KCS channel 1, 2 and 3, as the host sees it. Element n is channel n + 1. Reset 0.
 func (p LPC) ReadKCSStr(n int) LPCKCSStr {
-	return LPCKCSStr(reg.Read32(p.Base + 0x3c + uintptr(n)*0x4))
+	return LPCKCSStr(reg.Read32(p.Base + 0x3c + index(n, 3)*0x4))
 }
 
 // WriteKCSStr writes KCS_STR n, 0 to 2.
-func (p LPC) WriteKCSStr(n int, v LPCKCSStr) { reg.Write32(p.Base+0x3c+uintptr(n)*0x4, uint32(v)) }
+func (p LPC) WriteKCSStr(n int, v LPCKCSStr) { reg.Write32(p.Base+0x3c+index(n, 3)*0x4, uint32(v)) }
 
 // ReadBTStatus0 reads BT_STATUS0: BT interrupt status, part 0. Write 0 to clear a flag. Reset 0x10000000.
 func (p LPC) ReadBTStatus0() LPCBTStatus0 { return LPCBTStatus0(reg.Read32(p.Base + 0x48)) }
@@ -396,7 +396,7 @@ func (p LPC) WriteIBTOem(v LPCIBTOem) { reg.Write32(p.Base+0x158, uint32(v)) }
 
 // ReadUARTStatus reads UART_STATUS n, 0 to 3: View of the host-side UART1 to 4 state. Element n is UART n + 1. Reset 0x1000.
 func (p LPC) ReadUARTStatus(n int) LPCUARTStatus {
-	return LPCUARTStatus(reg.Read32(p.Base + 0x160 + uintptr(n)*0x4))
+	return LPCUARTStatus(reg.Read32(p.Base + 0x160 + index(n, 4)*0x4))
 }
 
 // ReadSioScr0 reads SIO_SCR0: Copies of Super I/O registers 0x28 to 0x2B. Reset 0xA8.

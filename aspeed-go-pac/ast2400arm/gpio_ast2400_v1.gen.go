@@ -131,12 +131,12 @@ func (p GPIO) WriteEfghDebounce2(v GPIODebounce2P4) { reg.Write32(p.Base+0x4c, u
 
 // ReadDebounceTime reads DEBOUNCE_TIME n, 0 to 2: Debounce timers 1 to 3 that DEBOUNCE1 and DEBOUNCE2 select. Sampling period of a pin is PCLK period times VALUE. Reset 0.
 func (p GPIO) ReadDebounceTime(n int) GPIODebounceTime {
-	return GPIODebounceTime(reg.Read32(p.Base + 0x50 + uintptr(n)*0x4))
+	return GPIODebounceTime(reg.Read32(p.Base + 0x50 + index(n, 3)*0x4))
 }
 
 // WriteDebounceTime writes DEBOUNCE_TIME n, 0 to 2.
 func (p GPIO) WriteDebounceTime(n int, v GPIODebounceTime) {
-	reg.Write32(p.Base+0x50+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x50+index(n, 3)*0x4, uint32(v))
 }
 
 // ReadAbcdCmdSrc0 reads ABCD_CMD_SRC0: Master allowed to use ports A-D, low bit. With CMD_SRC1: 00 = main CPU, 01 = LPC, 10 = coprocessor, 11 = unused (high bit first). Reset 0.

@@ -226,92 +226,112 @@ func (p Sdrammc) ReadBISTFailAddr() uint32 { return reg.Read32(p.Base + 0xd4) }
 func (p Sdrammc) ReadPHYIfSts() PHYIfSts { return PHYIfSts(reg.Read32(p.Base + 0xf8)) }
 
 // ReadPortCfg reads PORT_CFG n, 0 to 4: QoS port configuration register. [7:4] = urgent count threshold; [3] = urgent mode enable; [2] = QoS enable. The usual setting is 0x8C.
-func (p Sdrammc) ReadPortCfg(n int) uint32 { return reg.Read32(p.Base + 0x200 + uintptr(n)*0x80) }
+func (p Sdrammc) ReadPortCfg(n int) uint32 { return reg.Read32(p.Base + 0x200 + index(n, 5)*0x80) }
 
 // WritePortCfg writes PORT_CFG n, 0 to 4.
-func (p Sdrammc) WritePortCfg(n int, v uint32) { reg.Write32(p.Base+0x200+uintptr(n)*0x80, v) }
+func (p Sdrammc) WritePortCfg(n int, v uint32) { reg.Write32(p.Base+0x200+index(n, 5)*0x80, v) }
 
 // ReadPortReadQos reads PORT_READ_QOS n, 0 to 4: QoS port read priority register. Four 4-bit priority fields packed into 32 bits. Field n (bits [4n+3:4n]) sets the AXI QoS priority for read transaction class n.  Higher value = higher priority.
-func (p Sdrammc) ReadPortReadQos(n int) uint32 { return reg.Read32(p.Base + 0x208 + uintptr(n)*0x80) }
+func (p Sdrammc) ReadPortReadQos(n int) uint32 { return reg.Read32(p.Base + 0x208 + index(n, 5)*0x80) }
 
 // WritePortReadQos writes PORT_READ_QOS n, 0 to 4.
-func (p Sdrammc) WritePortReadQos(n int, v uint32) { reg.Write32(p.Base+0x208+uintptr(n)*0x80, v) }
+func (p Sdrammc) WritePortReadQos(n int, v uint32) { reg.Write32(p.Base+0x208+index(n, 5)*0x80, v) }
 
 // ReadPortWriteQos reads PORT_WRITE_QOS n, 0 to 4: QoS port write priority register. Same encoding as PORT_READ_QOS but for write transactions.
-func (p Sdrammc) ReadPortWriteQos(n int) uint32 { return reg.Read32(p.Base + 0x210 + uintptr(n)*0x80) }
+func (p Sdrammc) ReadPortWriteQos(n int) uint32 { return reg.Read32(p.Base + 0x210 + index(n, 5)*0x80) }
 
 // WritePortWriteQos writes PORT_WRITE_QOS n, 0 to 4.
-func (p Sdrammc) WritePortWriteQos(n int, v uint32) { reg.Write32(p.Base+0x210+uintptr(n)*0x80, v) }
+func (p Sdrammc) WritePortWriteQos(n int, v uint32) { reg.Write32(p.Base+0x210+index(n, 5)*0x80, v) }
 
 // ReadMpuCtrl reads MPU_CTRL n, 0 to 15: MPU region control register. Bit 0 = enable.  Bits [7:4] = access permission matrix for CA35 (bit 4 = NS write, bit 5 = NS read, bit 6 = secure write, bit 7 = secure read).  Must write permissions before setting enable. Lock region after configuration via MPU_LOCK.
 func (p Sdrammc) ReadMpuCtrl(n int) MpuCtrl {
-	return MpuCtrl(reg.Read32(p.Base + 0x600 + uintptr(n)*0x40))
+	return MpuCtrl(reg.Read32(p.Base + 0x600 + index(n, 16)*0x40))
 }
 
 // WriteMpuCtrl writes MPU_CTRL n, 0 to 15.
-func (p Sdrammc) WriteMpuCtrl(n int, v MpuCtrl) { reg.Write32(p.Base+0x600+uintptr(n)*0x40, uint32(v)) }
+func (p Sdrammc) WriteMpuCtrl(n int, v MpuCtrl) {
+	reg.Write32(p.Base+0x600+index(n, 16)*0x40, uint32(v))
+}
 
 // ReadMpuRegionStart reads MPU_REGION_START n, 0 to 15: MPU region start address (physical address >> 4, 4 KB granularity). Inclusive lower bound of the protected region. For DRAM-relative regions: value = (dram_offset) >> 4.
 func (p Sdrammc) ReadMpuRegionStart(n int) uint32 {
-	return reg.Read32(p.Base + 0x608 + uintptr(n)*0x40)
+	return reg.Read32(p.Base + 0x608 + index(n, 16)*0x40)
 }
 
 // WriteMpuRegionStart writes MPU_REGION_START n, 0 to 15.
-func (p Sdrammc) WriteMpuRegionStart(n int, v uint32) { reg.Write32(p.Base+0x608+uintptr(n)*0x40, v) }
+func (p Sdrammc) WriteMpuRegionStart(n int, v uint32) { reg.Write32(p.Base+0x608+index(n, 16)*0x40, v) }
 
 // ReadMpuRegionEnd reads MPU_REGION_END n, 0 to 15: MPU region end address (physical address >> 4, 4 KB granularity). Inclusive upper bound of the protected region.
-func (p Sdrammc) ReadMpuRegionEnd(n int) uint32 { return reg.Read32(p.Base + 0x60c + uintptr(n)*0x40) }
+func (p Sdrammc) ReadMpuRegionEnd(n int) uint32 {
+	return reg.Read32(p.Base + 0x60c + index(n, 16)*0x40)
+}
 
 // WriteMpuRegionEnd writes MPU_REGION_END n, 0 to 15.
-func (p Sdrammc) WriteMpuRegionEnd(n int, v uint32) { reg.Write32(p.Base+0x60c+uintptr(n)*0x40, v) }
+func (p Sdrammc) WriteMpuRegionEnd(n int, v uint32) { reg.Write32(p.Base+0x60c+index(n, 16)*0x40, v) }
 
 // ReadMpuWrMaster0 reads MPU_WR_MASTER_0 n, 0 to 15: Write master block mask — lower 32 masters. Bit n = 1 blocks write access from master ID n. Write 0xFFFFFFFF to block all lower masters.
-func (p Sdrammc) ReadMpuWrMaster0(n int) uint32 { return reg.Read32(p.Base + 0x610 + uintptr(n)*0x40) }
+func (p Sdrammc) ReadMpuWrMaster0(n int) uint32 {
+	return reg.Read32(p.Base + 0x610 + index(n, 16)*0x40)
+}
 
 // WriteMpuWrMaster0 writes MPU_WR_MASTER_0 n, 0 to 15.
-func (p Sdrammc) WriteMpuWrMaster0(n int, v uint32) { reg.Write32(p.Base+0x610+uintptr(n)*0x40, v) }
+func (p Sdrammc) WriteMpuWrMaster0(n int, v uint32) { reg.Write32(p.Base+0x610+index(n, 16)*0x40, v) }
 
 // ReadMpuWrMaster1 reads MPU_WR_MASTER_1 n, 0 to 15: Write master block mask — upper masters. Bit 19 = SLIM (SLI MBUS); leave 0 to allow BootMCU DRAM access.
-func (p Sdrammc) ReadMpuWrMaster1(n int) uint32 { return reg.Read32(p.Base + 0x614 + uintptr(n)*0x40) }
+func (p Sdrammc) ReadMpuWrMaster1(n int) uint32 {
+	return reg.Read32(p.Base + 0x614 + index(n, 16)*0x40)
+}
 
 // WriteMpuWrMaster1 writes MPU_WR_MASTER_1 n, 0 to 15.
-func (p Sdrammc) WriteMpuWrMaster1(n int, v uint32) { reg.Write32(p.Base+0x614+uintptr(n)*0x40, v) }
+func (p Sdrammc) WriteMpuWrMaster1(n int, v uint32) { reg.Write32(p.Base+0x614+index(n, 16)*0x40, v) }
 
 // ReadMpuRdMaster0 reads MPU_RD_MASTER_0 n, 0 to 15: Read master block mask — lower 32 masters. Bit n = 1 blocks read access from master ID n.
-func (p Sdrammc) ReadMpuRdMaster0(n int) uint32 { return reg.Read32(p.Base + 0x618 + uintptr(n)*0x40) }
+func (p Sdrammc) ReadMpuRdMaster0(n int) uint32 {
+	return reg.Read32(p.Base + 0x618 + index(n, 16)*0x40)
+}
 
 // WriteMpuRdMaster0 writes MPU_RD_MASTER_0 n, 0 to 15.
-func (p Sdrammc) WriteMpuRdMaster0(n int, v uint32) { reg.Write32(p.Base+0x618+uintptr(n)*0x40, v) }
+func (p Sdrammc) WriteMpuRdMaster0(n int, v uint32) { reg.Write32(p.Base+0x618+index(n, 16)*0x40, v) }
 
 // ReadMpuRdMaster1 reads MPU_RD_MASTER_1 n, 0 to 15: Read master block mask — upper masters. Bit 19 = SLIM (SLI MBUS); leave 0 to allow BootMCU DRAM reads.
-func (p Sdrammc) ReadMpuRdMaster1(n int) uint32 { return reg.Read32(p.Base + 0x61c + uintptr(n)*0x40) }
+func (p Sdrammc) ReadMpuRdMaster1(n int) uint32 {
+	return reg.Read32(p.Base + 0x61c + index(n, 16)*0x40)
+}
 
 // WriteMpuRdMaster1 writes MPU_RD_MASTER_1 n, 0 to 15.
-func (p Sdrammc) WriteMpuRdMaster1(n int, v uint32) { reg.Write32(p.Base+0x61c+uintptr(n)*0x40, v) }
+func (p Sdrammc) WriteMpuRdMaster1(n int, v uint32) { reg.Write32(p.Base+0x61c+index(n, 16)*0x40, v) }
 
 // ReadMpuWrSecure0 reads MPU_WR_SECURE_0 n, 0 to 15: Secure write override mask — lower 32 masters. Bit n = 1 forces secure-write permission for master n (overrides the AXI AxPROT secure bit). Set to 0 to rely on AXI transaction attributes.
-func (p Sdrammc) ReadMpuWrSecure0(n int) uint32 { return reg.Read32(p.Base + 0x620 + uintptr(n)*0x40) }
+func (p Sdrammc) ReadMpuWrSecure0(n int) uint32 {
+	return reg.Read32(p.Base + 0x620 + index(n, 16)*0x40)
+}
 
 // WriteMpuWrSecure0 writes MPU_WR_SECURE_0 n, 0 to 15.
-func (p Sdrammc) WriteMpuWrSecure0(n int, v uint32) { reg.Write32(p.Base+0x620+uintptr(n)*0x40, v) }
+func (p Sdrammc) WriteMpuWrSecure0(n int, v uint32) { reg.Write32(p.Base+0x620+index(n, 16)*0x40, v) }
 
 // ReadMpuWrSecure1 reads MPU_WR_SECURE_1 n, 0 to 15: Secure write override mask — upper masters.
-func (p Sdrammc) ReadMpuWrSecure1(n int) uint32 { return reg.Read32(p.Base + 0x624 + uintptr(n)*0x40) }
+func (p Sdrammc) ReadMpuWrSecure1(n int) uint32 {
+	return reg.Read32(p.Base + 0x624 + index(n, 16)*0x40)
+}
 
 // WriteMpuWrSecure1 writes MPU_WR_SECURE_1 n, 0 to 15.
-func (p Sdrammc) WriteMpuWrSecure1(n int, v uint32) { reg.Write32(p.Base+0x624+uintptr(n)*0x40, v) }
+func (p Sdrammc) WriteMpuWrSecure1(n int, v uint32) { reg.Write32(p.Base+0x624+index(n, 16)*0x40, v) }
 
 // ReadMpuRdSecure0 reads MPU_RD_SECURE_0 n, 0 to 15: Secure read override mask — lower 32 masters.
-func (p Sdrammc) ReadMpuRdSecure0(n int) uint32 { return reg.Read32(p.Base + 0x628 + uintptr(n)*0x40) }
+func (p Sdrammc) ReadMpuRdSecure0(n int) uint32 {
+	return reg.Read32(p.Base + 0x628 + index(n, 16)*0x40)
+}
 
 // WriteMpuRdSecure0 writes MPU_RD_SECURE_0 n, 0 to 15.
-func (p Sdrammc) WriteMpuRdSecure0(n int, v uint32) { reg.Write32(p.Base+0x628+uintptr(n)*0x40, v) }
+func (p Sdrammc) WriteMpuRdSecure0(n int, v uint32) { reg.Write32(p.Base+0x628+index(n, 16)*0x40, v) }
 
 // ReadMpuRdSecure1 reads MPU_RD_SECURE_1 n, 0 to 15: Secure read override mask — upper masters.
-func (p Sdrammc) ReadMpuRdSecure1(n int) uint32 { return reg.Read32(p.Base + 0x62c + uintptr(n)*0x40) }
+func (p Sdrammc) ReadMpuRdSecure1(n int) uint32 {
+	return reg.Read32(p.Base + 0x62c + index(n, 16)*0x40)
+}
 
 // WriteMpuRdSecure1 writes MPU_RD_SECURE_1 n, 0 to 15.
-func (p Sdrammc) WriteMpuRdSecure1(n int, v uint32) { reg.Write32(p.Base+0x62c+uintptr(n)*0x40, v) }
+func (p Sdrammc) WriteMpuRdSecure1(n int, v uint32) { reg.Write32(p.Base+0x62c+index(n, 16)*0x40, v) }
 
 // ArbCtrl: SDRAMMC arbitration control register.
 type ArbCtrl uint32

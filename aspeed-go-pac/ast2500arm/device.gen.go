@@ -214,3 +214,11 @@ const (
 	// SPI flash controllers
 	SPIIRQ = 59
 )
+
+// index returns n and panics unless it is below count.
+func index(n, count int) uintptr {
+	if n < 0 || n >= count {
+		panic("register index out of range")
+	}
+	return uintptr(n)
+}

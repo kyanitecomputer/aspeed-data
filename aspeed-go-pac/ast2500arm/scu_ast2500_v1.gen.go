@@ -89,7 +89,7 @@ func (p SCU) WriteMisc2Ctrl(v SCUMisc2Ctrl) { reg.Write32(p.Base+0x4c, uint32(v)
 
 // ReadVGAScratch reads VGA_SCRATCH n, 0 to 7: VGA Scratch Registers (SCU50-SCU6C). Init = 0.  Written by the host CPU, read-only from the ARM side; bit meanings are software defined.
 func (p SCU) ReadVGAScratch(n int) SCUValue32 {
-	return SCUValue32(reg.Read32(p.Base + 0x50 + uintptr(n)*0x4))
+	return SCUValue32(reg.Read32(p.Base + 0x50 + index(n, 8)*0x4))
 }
 
 // ReadHwstrap reads HWSTRAP: Hardware Strap Register (SCU70). Init = strap pins.  Writes can only set bits to 1; to clear a bit, write 1 to the same position in HWSTRAP_CLR (SCU7C).

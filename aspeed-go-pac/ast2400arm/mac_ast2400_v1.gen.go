@@ -315,12 +315,12 @@ func (p MAC) WriteFilterProtocol1(v MACFilterProtocol1) { reg.Write32(p.Base+0xf
 
 // ReadFilterPort reads FILTER_PORT n, 0 to 7: Ports to drop, for filter n. Reset 0.
 func (p MAC) ReadFilterPort(n int) MACFilterPort {
-	return MACFilterPort(reg.Read32(p.Base + 0x100 + uintptr(n)*0x4))
+	return MACFilterPort(reg.Read32(p.Base + 0x100 + index(n, 8)*0x4))
 }
 
 // WriteFilterPort writes FILTER_PORT n, 0 to 7.
 func (p MAC) WriteFilterPort(n int, v MACFilterPort) {
-	reg.Write32(p.Base+0x100+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x100+index(n, 8)*0x4, uint32(v))
 }
 
 // ReadFilterSrcLadr0 reads FILTER_SRC_LADR0: Source address filter 0, bytes 2 to 5. Reset 0.

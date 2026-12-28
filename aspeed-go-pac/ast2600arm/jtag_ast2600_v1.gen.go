@@ -65,11 +65,11 @@ func (p JTAG) WriteShiftData1(v JTAGValue32) { reg.Write32(p.Base+0x24, uint32(v
 
 // ReadPadCtrl reads PAD_CTRL n, 0 to 1: Padding bits around the data. Register 0 is chosen with SHIFT_CTRL.PAD_SEL = 0, register 1 with 1. Reset 0.
 func (p JTAG) ReadPadCtrl(n int) JTAGPadCtrl {
-	return JTAGPadCtrl(reg.Read32(p.Base + 0x28 + uintptr(n)*0x4))
+	return JTAGPadCtrl(reg.Read32(p.Base + 0x28 + index(n, 2)*0x4))
 }
 
 // WritePadCtrl writes PAD_CTRL n, 0 to 1.
-func (p JTAG) WritePadCtrl(n int, v JTAGPadCtrl) { reg.Write32(p.Base+0x28+uintptr(n)*0x4, uint32(v)) }
+func (p JTAG) WritePadCtrl(n int, v JTAGPadCtrl) { reg.Write32(p.Base+0x28+index(n, 2)*0x4, uint32(v)) }
 
 // ReadShiftCtrl reads SHIFT_CTRL: One shift of hardware mode 2. Reset 0.
 func (p JTAG) ReadShiftCtrl() JTAGShiftCtrl { return JTAGShiftCtrl(reg.Read32(p.Base + 0x30)) }

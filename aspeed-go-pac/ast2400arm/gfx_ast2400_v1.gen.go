@@ -152,20 +152,20 @@ func (p GFX) WriteScratch(v GFXValue32) { reg.Write32(p.Base+0xbc, uint32(v)) }
 
 // ReadScaleCoef reads SCALE_COEF n, 0 to 1: Horizontal scaling coefficients, eight 4-bit entries per register. Register 0 holds entries 0 to 7, register 1 holds entries 8 to 15. Undefined after reset.
 func (p GFX) ReadScaleCoef(n int) ScaleCoef {
-	return ScaleCoef(reg.Read32(p.Base + 0xc0 + uintptr(n)*0x4))
+	return ScaleCoef(reg.Read32(p.Base + 0xc0 + index(n, 2)*0x4))
 }
 
 // WriteScaleCoef writes SCALE_COEF n, 0 to 1.
-func (p GFX) WriteScaleCoef(n int, v ScaleCoef) { reg.Write32(p.Base+0xc0+uintptr(n)*0x4, uint32(v)) }
+func (p GFX) WriteScaleCoef(n int, v ScaleCoef) { reg.Write32(p.Base+0xc0+index(n, 2)*0x4, uint32(v)) }
 
 // ReadOsdPalette reads OSD_PALETTE n, 0 to 7: Overlay colour palette, two entries per register, entry 2n in the low half. Undefined after reset.
 func (p GFX) ReadOsdPalette(n int) OsdPalettePair {
-	return OsdPalettePair(reg.Read32(p.Base + 0xe0 + uintptr(n)*0x4))
+	return OsdPalettePair(reg.Read32(p.Base + 0xe0 + index(n, 8)*0x4))
 }
 
 // WriteOsdPalette writes OSD_PALETTE n, 0 to 7.
 func (p GFX) WriteOsdPalette(n int, v OsdPalettePair) {
-	reg.Write32(p.Base+0xe0+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0xe0+index(n, 8)*0x4, uint32(v))
 }
 
 // GFXCtrl1: Display control and vertical interrupt.

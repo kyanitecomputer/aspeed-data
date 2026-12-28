@@ -128,3 +128,11 @@ const (
 	// JTAG_MASTER
 	JTAGMasterIRQ = 29
 )
+
+// index returns n and panics unless it is below count.
+func index(n, count int) uintptr {
+	if n < 0 || n >= count {
+		panic("register index out of range")
+	}
+	return uintptr(n)
+}

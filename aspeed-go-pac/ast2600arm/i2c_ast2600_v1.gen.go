@@ -172,11 +172,11 @@ type I2CBuf struct {
 
 // ReadData reads DATA n, 0 to 7: Buffer words. Bytes go in little endian order. Undefined after reset.
 func (p I2CBuf) ReadData(n int) I2CGlobalValue32 {
-	return I2CGlobalValue32(reg.Read32(p.Base + uintptr(n)*0x4))
+	return I2CGlobalValue32(reg.Read32(p.Base + index(n, 8)*0x4))
 }
 
 // WriteData writes DATA n, 0 to 7.
-func (p I2CBuf) WriteData(n int, v I2CGlobalValue32) { reg.Write32(p.Base+uintptr(n)*0x4, uint32(v)) }
+func (p I2CBuf) WriteData(n int, v I2CGlobalValue32) { reg.Write32(p.Base+index(n, 8)*0x4, uint32(v)) }
 
 // I2CGlobal: Global registers of the 16 I2C buses: interrupt summary, mode selection and the base dividers.
 type I2CGlobal struct {
@@ -202,13 +202,13 @@ func (p I2CGlobal) ReadClkDiv() I2CClkDiv { return I2CClkDiv(reg.Read32(p.Base +
 func (p I2CGlobal) WriteClkDiv(v I2CClkDiv) { reg.Write32(p.Base+0x10, uint32(v)) }
 
 // New returns NEW n, 0 to 15: The controllers in the new register mode.
-func (p I2CGlobal) New(n int) I2CNew { return I2CNew{p.Base + 0x80 + uintptr(n)*0x80} }
+func (p I2CGlobal) New(n int) I2CNew { return I2CNew{p.Base + 0x80 + index(n, 16)*0x80} }
 
 // Old returns OLD n, 0 to 15: The controllers in the old register mode.
-func (p I2CGlobal) Old(n int) I2COld { return I2COld{p.Base + 0x80 + uintptr(n)*0x80} }
+func (p I2CGlobal) Old(n int) I2COld { return I2COld{p.Base + 0x80 + index(n, 16)*0x80} }
 
 // Buf returns BUF n, 0 to 15: Pool buffers of the controllers.
-func (p I2CGlobal) Buf(n int) I2CBuf { return I2CBuf{p.Base + 0xc00 + uintptr(n)*0x20} }
+func (p I2CGlobal) Buf(n int) I2CBuf { return I2CBuf{p.Base + 0xc00 + index(n, 16)*0x20} }
 
 // I2CNew: I2C device in new register mode: master and slave have their own commands and interrupts, packet mode runs a whole transfer on its own, four DMA buffers.
 type I2CNew struct {

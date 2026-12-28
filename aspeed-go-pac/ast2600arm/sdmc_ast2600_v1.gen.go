@@ -107,12 +107,12 @@ func (p SDMC) WriteReqLimitMask(v SDMCReqMask) { reg.Write32(p.Base+0x3c, uint32
 
 // ReadMaxGrant reads MAX_GRANT n, 0 to 3: Maximum grant length. Register m has the requests 8m to 8m + 7. A field value n allows 2 * (n / 2 + 1) transfers of 128 bits, n / 2 rounded down. There are 31 requests, so the last field of register 3 is reserved. Reset 0.
 func (p SDMC) ReadMaxGrant(n int) SDMCMaxGrant {
-	return SDMCMaxGrant(reg.Read32(p.Base + 0x40 + uintptr(n)*0x4))
+	return SDMCMaxGrant(reg.Read32(p.Base + 0x40 + index(n, 4)*0x4))
 }
 
 // WriteMaxGrant writes MAX_GRANT n, 0 to 3.
 func (p SDMC) WriteMaxGrant(n int, v SDMCMaxGrant) {
-	reg.Write32(p.Base+0x40+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x40+index(n, 4)*0x4, uint32(v))
 }
 
 // ReadIntCtrl reads INT_CTRL: Interrupts and error counters. An access is blocked if it writes beyond the DRAM size or into a write protected region, or if it reads there while such reads are disabled. Reset 0.

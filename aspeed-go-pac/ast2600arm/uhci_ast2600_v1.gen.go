@@ -53,11 +53,11 @@ func (p UHCI) WriteSofmod(v UHCISofmod) { reg.Write32(p.Base+0x84, uint32(v)) }
 
 // ReadPortsc reads PORTSC n, 0 to 1: Port status and control of root hub port 1 and 2. Reset 0x80.
 func (p UHCI) ReadPortsc(n int) UHCIPortsc {
-	return UHCIPortsc(reg.Read32(p.Base + 0x88 + uintptr(n)*0x4))
+	return UHCIPortsc(reg.Read32(p.Base + 0x88 + index(n, 2)*0x4))
 }
 
 // WritePortsc writes PORTSC n, 0 to 1.
-func (p UHCI) WritePortsc(n int, v UHCIPortsc) { reg.Write32(p.Base+0x88+uintptr(n)*0x4, uint32(v)) }
+func (p UHCI) WritePortsc(n int, v UHCIPortsc) { reg.Write32(p.Base+0x88+index(n, 2)*0x4, uint32(v)) }
 
 // UHCICmd: Command.
 type UHCICmd uint32

@@ -98,11 +98,13 @@ func (p SDMC) WritePageMissMask(v SDMCPageMissMask) { reg.Write32(p.Base+0x38, u
 
 // ReadMaxGrant reads MAX_GRANT n, 0 to 3: Maximum Grant Length Registers #1-#4 (MCR40/MCR44/MCR48/MCR4C). Init = 0.  Element n holds the 4-bit grant lengths of REQ(8n)-REQ(8n+7); there are 23 requests (REQ0-REQ22).
 func (p SDMC) ReadMaxGrant(n int) SDMCValue32 {
-	return SDMCValue32(reg.Read32(p.Base + 0x40 + uintptr(n)*0x4))
+	return SDMCValue32(reg.Read32(p.Base + 0x40 + index(n, 4)*0x4))
 }
 
 // WriteMaxGrant writes MAX_GRANT n, 0 to 3.
-func (p SDMC) WriteMaxGrant(n int, v SDMCValue32) { reg.Write32(p.Base+0x40+uintptr(n)*0x4, uint32(v)) }
+func (p SDMC) WriteMaxGrant(n int, v SDMCValue32) {
+	reg.Write32(p.Base+0x40+index(n, 4)*0x4, uint32(v))
+}
 
 // ReadIntCtrl reads INT_CTRL: Interrupt Control/Status Register (MCR50). Init = 0.
 func (p SDMC) ReadIntCtrl() SDMCIntCtrl { return SDMCIntCtrl(reg.Read32(p.Base + 0x50)) }

@@ -35,20 +35,20 @@ func (p FMC) WriteCmdCtrl(v FMCCmdCtrl) { reg.Write32(p.Base+0xc, uint32(v)) }
 
 // ReadCeNCtrl reads CE_N_CTRL n, 0 to 2: CE0/CE1/CE2 Control Registers (FMC10/FMC14/FMC18). Init = 0. SPI flash interface layout.
 func (p FMC) ReadCeNCtrl(n int) FMCCeNCtrl {
-	return FMCCeNCtrl(reg.Read32(p.Base + 0x10 + uintptr(n)*0x4))
+	return FMCCeNCtrl(reg.Read32(p.Base + 0x10 + index(n, 3)*0x4))
 }
 
 // WriteCeNCtrl writes CE_N_CTRL n, 0 to 2.
-func (p FMC) WriteCeNCtrl(n int, v FMCCeNCtrl) { reg.Write32(p.Base+0x10+uintptr(n)*0x4, uint32(v)) }
+func (p FMC) WriteCeNCtrl(n int, v FMCCeNCtrl) { reg.Write32(p.Base+0x10+index(n, 3)*0x4, uint32(v)) }
 
 // ReadCeNAddrRange reads CE_N_ADDR_RANGE n, 0 to 2: CE0/CE1/CE2 Address Decoding Range Registers (FMC30/FMC34/FMC38). Init = 0x5040_0000 / 0x5450_0000 / 0x5854_0000.
 func (p FMC) ReadCeNAddrRange(n int) FMCAddrRange {
-	return FMCAddrRange(reg.Read32(p.Base + 0x30 + uintptr(n)*0x4))
+	return FMCAddrRange(reg.Read32(p.Base + 0x30 + index(n, 3)*0x4))
 }
 
 // WriteCeNAddrRange writes CE_N_ADDR_RANGE n, 0 to 2.
 func (p FMC) WriteCeNAddrRange(n int, v FMCAddrRange) {
-	reg.Write32(p.Base+0x30+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x30+index(n, 3)*0x4, uint32(v))
 }
 
 // ReadDummyCycleData reads DUMMY_CYCLE_DATA: SPI Dummy Cycle Data Register (FMC54). Init = 0. Data output at the head of dummy cycles, shared by all CEs.
@@ -124,12 +124,12 @@ func (p FMC) WriteLockWDT(v FMCLockCtrl) { reg.Write32(p.Base+0xac, uint32(v)) }
 
 // ReadWriteAddrFilter reads WRITE_ADDR_FILTER n, 0 to 4: Write Address Filter Registers #1-#5 (FMCB0-FMCC0). Init = 0. Segment: lower limit <= address <= upper limit; mode in FMCA4.
 func (p FMC) ReadWriteAddrFilter(n int) FMCWriteAddrFilter {
-	return FMCWriteAddrFilter(reg.Read32(p.Base + 0xb0 + uintptr(n)*0x4))
+	return FMCWriteAddrFilter(reg.Read32(p.Base + 0xb0 + index(n, 5)*0x4))
 }
 
 // WriteWriteAddrFilter writes WRITE_ADDR_FILTER n, 0 to 4.
 func (p FMC) WriteWriteAddrFilter(n int, v FMCWriteAddrFilter) {
-	reg.Write32(p.Base+0xb0+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0xb0+index(n, 5)*0x4, uint32(v))
 }
 
 // FMCAddrRange: CEx Address Decoding Range Register (FMC30-FMC38). Start and end are address bits A[30:23] (8 MB units); in each byte bits [7:6] hold A[30:29] and bits [5:0] hold A[28:23]. Valid segment: start <= address < end, within 0x2000_0000-0x2FFF_FFFF. CE0 start is read-only.  Segments must not overlap.

@@ -11,12 +11,12 @@ type SGPIOSlave struct {
 
 // ReadInitiatorData reads INITIATOR_DATA n, 0 to 2: Data from the initiator, parts 1 to 3. Reset 0.
 func (p SGPIOSlave) ReadInitiatorData(n int) SGPIOSlaveInitiatorData {
-	return SGPIOSlaveInitiatorData(reg.Read32(p.Base + uintptr(n)*0x4))
+	return SGPIOSlaveInitiatorData(reg.Read32(p.Base + index(n, 3)*0x4))
 }
 
 // ReadTargetData reads TARGET_DATA n, 0 to 2: Data from the target, parts 1 to 3. Reset 0.
 func (p SGPIOSlave) ReadTargetData(n int) SGPIOSlaveTargetData {
-	return SGPIOSlaveTargetData(reg.Read32(p.Base + 0xc + uintptr(n)*0x4))
+	return SGPIOSlaveTargetData(reg.Read32(p.Base + 0xc + index(n, 3)*0x4))
 }
 
 // ReadStatus reads STATUS: Monitor status. Reset 0.

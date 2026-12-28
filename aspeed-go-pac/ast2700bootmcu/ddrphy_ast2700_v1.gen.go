@@ -10,10 +10,10 @@ type DdrphyAPB struct {
 }
 
 // ReadWord reads WORD n, 0 to 1048575: 16-bit PHY APB word array covering PUB, INITENG, UCT, and DRTUB windows.
-func (p DdrphyAPB) ReadWord(n int) uint16 { return reg.Read16(p.Base + uintptr(n)*0x2) }
+func (p DdrphyAPB) ReadWord(n int) uint16 { return reg.Read16(p.Base + index(n, 1048576)*0x2) }
 
 // WriteWord writes WORD n, 0 to 1048575.
-func (p DdrphyAPB) WriteWord(n int, v uint16) { reg.Write16(p.Base+uintptr(n)*0x2, v) }
+func (p DdrphyAPB) WriteWord(n int, v uint16) { reg.Write16(p.Base+index(n, 1048576)*0x2, v) }
 
 // ReadCalZap reads CAL_ZAP: PHY calibration zap control used before mission-mode DFI initialization.
 func (p DdrphyAPB) ReadCalZap() uint16 { return reg.Read16(p.Base + 0x40112) }
@@ -22,18 +22,20 @@ func (p DdrphyAPB) ReadCalZap() uint16 { return reg.Read16(p.Base + 0x40112) }
 func (p DdrphyAPB) WriteCalZap(v uint16) { reg.Write16(p.Base+0x40112, v) }
 
 // ReadIniteng reads INITENG n, 0 to 255: PHY Init Engine (PIE) sequencer program window.
-func (p DdrphyAPB) ReadIniteng(n int) uint16 { return reg.Read16(p.Base + 0x120000 + uintptr(n)*0x2) }
+func (p DdrphyAPB) ReadIniteng(n int) uint16 {
+	return reg.Read16(p.Base + 0x120000 + index(n, 256)*0x2)
+}
 
 // WriteIniteng writes INITENG n, 0 to 255.
-func (p DdrphyAPB) WriteIniteng(n int, v uint16) { reg.Write16(p.Base+0x120000+uintptr(n)*0x2, v) }
+func (p DdrphyAPB) WriteIniteng(n int, v uint16) { reg.Write16(p.Base+0x120000+index(n, 256)*0x2, v) }
 
 // ReadUctMailbox reads UCT_MAILBOX n, 0 to 31: PHY microcontroller mailbox window.
 func (p DdrphyAPB) ReadUctMailbox(n int) uint16 {
-	return reg.Read16(p.Base + 0x180000 + uintptr(n)*0x2)
+	return reg.Read16(p.Base + 0x180000 + index(n, 32)*0x2)
 }
 
 // WriteUctMailbox writes UCT_MAILBOX n, 0 to 31.
-func (p DdrphyAPB) WriteUctMailbox(n int, v uint16) { reg.Write16(p.Base+0x180000+uintptr(n)*0x2, v) }
+func (p DdrphyAPB) WriteUctMailbox(n int, v uint16) { reg.Write16(p.Base+0x180000+index(n, 32)*0x2, v) }
 
 // ReadMicroContMuxSel reads MICRO_CONT_MUX_SEL: Microcontroller/APB CSR mux selection; set to isolate APB while firmware runs.
 func (p DdrphyAPB) ReadMicroContMuxSel() MicroContMuxSel {
@@ -55,10 +57,10 @@ type DdrphyMem struct {
 }
 
 // ReadDword reads DWORD n, 0 to 16383: 32-bit access words for PHY IMEM/DMEM firmware loading.
-func (p DdrphyMem) ReadDword(n int) uint32 { return reg.Read32(p.Base + uintptr(n)*0x4) }
+func (p DdrphyMem) ReadDword(n int) uint32 { return reg.Read32(p.Base + index(n, 16384)*0x4) }
 
 // WriteDword writes DWORD n, 0 to 16383.
-func (p DdrphyMem) WriteDword(n int, v uint32) { reg.Write32(p.Base+uintptr(n)*0x4, v) }
+func (p DdrphyMem) WriteDword(n int, v uint32) { reg.Write32(p.Base+index(n, 16384)*0x4, v) }
 
 // MicroContMuxSel.
 type MicroContMuxSel uint16

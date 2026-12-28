@@ -172,12 +172,12 @@ func (p GFX) WriteBbTermCount(v GFXBbTermCount) { reg.Write32(p.Base+0xd8, uint3
 
 // ReadOsdPalette reads OSD_PALETTE n, 0 to 7: Overlay colour palette, two entries per register, entry 2n in the low half. Undefined after reset.
 func (p GFX) ReadOsdPalette(n int) OsdPalettePair {
-	return OsdPalettePair(reg.Read32(p.Base + 0xe0 + uintptr(n)*0x4))
+	return OsdPalettePair(reg.Read32(p.Base + 0xe0 + index(n, 8)*0x4))
 }
 
 // WriteOsdPalette writes OSD_PALETTE n, 0 to 7.
 func (p GFX) WriteOsdPalette(n int, v OsdPalettePair) {
-	reg.Write32(p.Base+0xe0+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0xe0+index(n, 8)*0x4, uint32(v))
 }
 
 // GFXBb0Addr: Start address of the first back buffer.

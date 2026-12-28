@@ -20,7 +20,7 @@ func (p EHCIPCI) ReadHccparams() EHCIPCIHccparams { return EHCIPCIHccparams(reg.
 
 // ReadPortroute reads PORTROUTE n, 0 to 4: Companion port routing, one nibble for each port, only used when PORT_ROUTING is 1. Reset 0.
 func (p EHCIPCI) ReadPortroute(n int) EHCIPCIValue32 {
-	return EHCIPCIValue32(reg.Read32(p.Base + 0xc + uintptr(n)*0x4))
+	return EHCIPCIValue32(reg.Read32(p.Base + 0xc + index(n, 5)*0x4))
 }
 
 // ReadCmd reads CMD: Command. Reset 0x00080002.

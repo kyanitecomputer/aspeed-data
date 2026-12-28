@@ -181,22 +181,22 @@ func (p SCU) WriteVGAScratch1(v SCUValue32) { reg.Write32(p.Base+0x10c, uint32(v
 
 // ReadSmpScratch reads SMP_SCRATCH n, 0 to 11: Scratch registers, used to start the second CPU. Reset 0.
 func (p SCU) ReadSmpScratch(n int) SCUValue32 {
-	return SCUValue32(reg.Read32(p.Base + 0x180 + uintptr(n)*0x4))
+	return SCUValue32(reg.Read32(p.Base + 0x180 + index(n, 12)*0x4))
 }
 
 // WriteSmpScratch writes SMP_SCRATCH n, 0 to 11.
 func (p SCU) WriteSmpScratch(n int, v SCUValue32) {
-	reg.Write32(p.Base+0x180+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x180+index(n, 12)*0x4, uint32(v))
 }
 
 // ReadCPUScratch reads CPU_SCRATCH n, 0 to 19: Scratch registers, free for software. Reset 0.
 func (p SCU) ReadCPUScratch(n int) SCUValue32 {
-	return SCUValue32(reg.Read32(p.Base + 0x1b0 + uintptr(n)*0x4))
+	return SCUValue32(reg.Read32(p.Base + 0x1b0 + index(n, 20)*0x4))
 }
 
 // WriteCPUScratch writes CPU_SCRATCH n, 0 to 19.
 func (p SCU) WriteCPUScratch(n int, v SCUValue32) {
-	reg.Write32(p.Base+0x1b0+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x1b0+index(n, 20)*0x4, uint32(v))
 }
 
 // ReadHpll reads HPLL: H-PLL: clock of the CPUs and of the AHB, 1200 MHz after reset. Falls back to 800 MHz on a CPU reset if SCUF88[0] is set. Reset 0x1000408F.
@@ -658,17 +658,17 @@ func (p SCU) ReadCounterHigh() SCUCounterHigh { return SCUCounterHigh(reg.Read32
 
 // ReadUniqueID reads UNIQUE_ID n, 0 to 1: Unique number of the chip, 64 bits. Undefined after reset.
 func (p SCU) ReadUniqueID(n int) SCUValue32 {
-	return SCUValue32(reg.Read32(p.Base + 0x5b0 + uintptr(n)*0x4))
+	return SCUValue32(reg.Read32(p.Base + 0x5b0 + index(n, 2)*0x4))
 }
 
 // ReadReservedID0 reads RESERVED_ID0 n, 0 to 1: Reserved numbers, not unique. Undefined after reset.
 func (p SCU) ReadReservedID0(n int) SCUValue32 {
-	return SCUValue32(reg.Read32(p.Base + 0x5b8 + uintptr(n)*0x4))
+	return SCUValue32(reg.Read32(p.Base + 0x5b8 + index(n, 2)*0x4))
 }
 
 // ReadReservedID2 reads RESERVED_ID2 n, 0 to 1: Reserved numbers, not unique. Undefined after reset.
 func (p SCU) ReadReservedID2(n int) SCUValue32 {
-	return SCUValue32(reg.Read32(p.Base + 0x5d0 + uintptr(n)*0x4))
+	return SCUValue32(reg.Read32(p.Base + 0x5d0 + index(n, 2)*0x4))
 }
 
 // ReadGPIOPullDis0 reads GPIO_PULL_DIS0: Internal resistors of the GPIO pins, set 0. 1 switches the resistor off. Reset 0.
@@ -985,12 +985,12 @@ func (p SCU) WriteEHCIPCIID(v SCUEHCIPCIID) { reg.Write32(p.Base+0xc80, uint32(v
 
 // ReadVGAScratch reads VGA_SCRATCH n, 0 to 3: Scratch registers of the VGA, bits 127:0, written by the host for the firmware. Reset 0.
 func (p SCU) ReadVGAScratch(n int) SCUValue32 {
-	return SCUValue32(reg.Read32(p.Base + 0xe00 + uintptr(n)*0x4))
+	return SCUValue32(reg.Read32(p.Base + 0xe00 + index(n, 4)*0x4))
 }
 
 // ReadVGAScratch4 reads VGA_SCRATCH4 n, 0 to 3: Scratch registers of the VGA, bits 255:128. Reset 0.
 func (p SCU) ReadVGAScratch4(n int) SCUValue32 {
-	return SCUValue32(reg.Read32(p.Base + 0xe20 + uintptr(n)*0x4))
+	return SCUValue32(reg.Read32(p.Base + 0xe20 + index(n, 4)*0x4))
 }
 
 // ReadWriteProtect1 reads WRITE_PROTECT1: Write protection of the SCU, part 1. Write 1 to set a bit; only a reset clears it. Reset 0.

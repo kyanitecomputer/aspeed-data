@@ -59,7 +59,7 @@ func (p PCIEH) WriteKey(v PCIEHKey) { reg.Write32(p.Base+0x7c, uint32(v)) }
 
 // ReadLtssmHist reads LTSSM_HIST n, 0 to 3: Debug only. Link state history, 8 samples of 4 bits (bits 3:0 of the state) per register. Sample k of register n is the time 24 - 8n + k, so register 0 holds times 24 to 31. Reset 0x55.
 func (p PCIEH) ReadLtssmHist(n int) PCIEHLtssmHist {
-	return PCIEHLtssmHist(reg.Read32(p.Base + 0x80 + uintptr(n)*0x4))
+	return PCIEHLtssmHist(reg.Read32(p.Base + 0x80 + index(n, 4)*0x4))
 }
 
 // ReadPHYCtrl reads PHY_CTRL: PHY reset. Reset 0.

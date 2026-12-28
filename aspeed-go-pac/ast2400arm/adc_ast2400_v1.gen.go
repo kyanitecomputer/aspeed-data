@@ -34,22 +34,22 @@ func (p ADC) ReadClkCtrl() ADCClkCtrl { return ADCClkCtrl(reg.Read32(p.Base + 0x
 func (p ADC) WriteClkCtrl(v ADCClkCtrl) { reg.Write32(p.Base+0xc, uint32(v)) }
 
 // ReadData reads DATA n, 0 to 7: Results of channel pair 2n and 2n+1. Reset 0.
-func (p ADC) ReadData(n int) DataPair { return DataPair(reg.Read32(p.Base + 0x10 + uintptr(n)*0x4)) }
+func (p ADC) ReadData(n int) DataPair { return DataPair(reg.Read32(p.Base + 0x10 + index(n, 8)*0x4)) }
 
 // WriteData writes DATA n, 0 to 7.
-func (p ADC) WriteData(n int, v DataPair) { reg.Write32(p.Base+0x10+uintptr(n)*0x4, uint32(v)) }
+func (p ADC) WriteData(n int, v DataPair) { reg.Write32(p.Base+0x10+index(n, 8)*0x4, uint32(v)) }
 
 // ReadBound reads BOUND n, 0 to 15: Bounds of channel n. Reset 0.
-func (p ADC) ReadBound(n int) Bound { return Bound(reg.Read32(p.Base + 0x30 + uintptr(n)*0x4)) }
+func (p ADC) ReadBound(n int) Bound { return Bound(reg.Read32(p.Base + 0x30 + index(n, 16)*0x4)) }
 
 // WriteBound writes BOUND n, 0 to 15.
-func (p ADC) WriteBound(n int, v Bound) { reg.Write32(p.Base+0x30+uintptr(n)*0x4, uint32(v)) }
+func (p ADC) WriteBound(n int, v Bound) { reg.Write32(p.Base+0x30+index(n, 16)*0x4, uint32(v)) }
 
 // ReadHyst reads HYST n, 0 to 15: Hysteresis control and second bounds of channel n. Reset 0.
-func (p ADC) ReadHyst(n int) Hyst { return Hyst(reg.Read32(p.Base + 0x70 + uintptr(n)*0x4)) }
+func (p ADC) ReadHyst(n int) Hyst { return Hyst(reg.Read32(p.Base + 0x70 + index(n, 16)*0x4)) }
 
 // WriteHyst writes HYST n, 0 to 15.
-func (p ADC) WriteHyst(n int, v Hyst) { reg.Write32(p.Base+0x70+uintptr(n)*0x4, uint32(v)) }
+func (p ADC) WriteHyst(n int, v Hyst) { reg.Write32(p.Base+0x70+index(n, 16)*0x4, uint32(v)) }
 
 // ADCClkCtrl: Clock dividers.
 type ADCClkCtrl uint32

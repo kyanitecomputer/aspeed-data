@@ -45,50 +45,52 @@ func (p FSIOpb) WriteFSIDMABase(v FSIOpbFSIDMABase) { reg.Write32(p.Base+0xc, ui
 
 // ReadOpbSel reads OPB_SEL n, 0 to 1: Bus select of OPB0 (index 0) and OPB1 (index 1). Reset 0.
 func (p FSIOpb) ReadOpbSel(n int) FSIOpbOpbSel {
-	return FSIOpbOpbSel(reg.Read32(p.Base + 0x10 + uintptr(n)*0x18))
+	return FSIOpbOpbSel(reg.Read32(p.Base + 0x10 + index(n, 2)*0x18))
 }
 
 // WriteOpbSel writes OPB_SEL n, 0 to 1.
 func (p FSIOpb) WriteOpbSel(n int, v FSIOpbOpbSel) {
-	reg.Write32(p.Base+0x10+uintptr(n)*0x18, uint32(v))
+	reg.Write32(p.Base+0x10+index(n, 2)*0x18, uint32(v))
 }
 
 // ReadOpbRw reads OPB_RW n, 0 to 1: Direction of the access on OPB0 and OPB1. Reset 0.
 func (p FSIOpb) ReadOpbRw(n int) FSIOpbOpbRw {
-	return FSIOpbOpbRw(reg.Read32(p.Base + 0x14 + uintptr(n)*0x18))
+	return FSIOpbOpbRw(reg.Read32(p.Base + 0x14 + index(n, 2)*0x18))
 }
 
 // WriteOpbRw writes OPB_RW n, 0 to 1.
-func (p FSIOpb) WriteOpbRw(n int, v FSIOpbOpbRw) { reg.Write32(p.Base+0x14+uintptr(n)*0x18, uint32(v)) }
+func (p FSIOpb) WriteOpbRw(n int, v FSIOpbOpbRw) {
+	reg.Write32(p.Base+0x14+index(n, 2)*0x18, uint32(v))
+}
 
 // ReadOpbSize reads OPB_SIZE n, 0 to 1: Size of the access on OPB0 and OPB1. Reset 0.
 func (p FSIOpb) ReadOpbSize(n int) FSIOpbOpbSize {
-	return FSIOpbOpbSize(reg.Read32(p.Base + 0x18 + uintptr(n)*0x18))
+	return FSIOpbOpbSize(reg.Read32(p.Base + 0x18 + index(n, 2)*0x18))
 }
 
 // WriteOpbSize writes OPB_SIZE n, 0 to 1.
 func (p FSIOpb) WriteOpbSize(n int, v FSIOpbOpbSize) {
-	reg.Write32(p.Base+0x18+uintptr(n)*0x18, uint32(v))
+	reg.Write32(p.Base+0x18+index(n, 2)*0x18, uint32(v))
 }
 
 // ReadOpbAddr reads OPB_ADDR n, 0 to 1: Address of the access on OPB0 and OPB1. Reset 0.
 func (p FSIOpb) ReadOpbAddr(n int) FSIOpbValue32 {
-	return FSIOpbValue32(reg.Read32(p.Base + 0x1c + uintptr(n)*0x18))
+	return FSIOpbValue32(reg.Read32(p.Base + 0x1c + index(n, 2)*0x18))
 }
 
 // WriteOpbAddr writes OPB_ADDR n, 0 to 1.
 func (p FSIOpb) WriteOpbAddr(n int, v FSIOpbValue32) {
-	reg.Write32(p.Base+0x1c+uintptr(n)*0x18, uint32(v))
+	reg.Write32(p.Base+0x1c+index(n, 2)*0x18, uint32(v))
 }
 
 // ReadOpbWdata reads OPB_WDATA n, 0 to 1: Data to write on OPB0 and OPB1. Reset 0.
 func (p FSIOpb) ReadOpbWdata(n int) FSIOpbValue32 {
-	return FSIOpbValue32(reg.Read32(p.Base + 0x20 + uintptr(n)*0x18))
+	return FSIOpbValue32(reg.Read32(p.Base + 0x20 + index(n, 2)*0x18))
 }
 
 // WriteOpbWdata writes OPB_WDATA n, 0 to 1.
 func (p FSIOpb) WriteOpbWdata(n int, v FSIOpbValue32) {
-	reg.Write32(p.Base+0x20+uintptr(n)*0x18, uint32(v))
+	reg.Write32(p.Base+0x20+index(n, 2)*0x18, uint32(v))
 }
 
 // ReadDMAEn reads DMA_EN: Allows DMA on the channels of OPB1. Reset 0.
@@ -190,22 +192,22 @@ func (p FSIOpb) WriteDMADebug(v FSIOpbDMADebug) { reg.Write32(p.Base+0xc0, uint3
 
 // ReadDMAAddr reads DMA_ADDR n, 0 to 3: Memory address of a DMA channel. Reset 0.
 func (p FSIOpb) ReadDMAAddr(n int) FSIOpbDMAAddr {
-	return FSIOpbDMAAddr(reg.Read32(p.Base + 0xc4 + uintptr(n)*0x8))
+	return FSIOpbDMAAddr(reg.Read32(p.Base + 0xc4 + index(n, 4)*0x8))
 }
 
 // WriteDMAAddr writes DMA_ADDR n, 0 to 3.
 func (p FSIOpb) WriteDMAAddr(n int, v FSIOpbDMAAddr) {
-	reg.Write32(p.Base+0xc4+uintptr(n)*0x8, uint32(v))
+	reg.Write32(p.Base+0xc4+index(n, 4)*0x8, uint32(v))
 }
 
 // ReadDMACtrl reads DMA_CTRL n, 0 to 3: Direction and length of a DMA channel. Reset 0.
 func (p FSIOpb) ReadDMACtrl(n int) FSIOpbDMACtrl {
-	return FSIOpbDMACtrl(reg.Read32(p.Base + 0xc8 + uintptr(n)*0x8))
+	return FSIOpbDMACtrl(reg.Read32(p.Base + 0xc8 + index(n, 4)*0x8))
 }
 
 // WriteDMACtrl writes DMA_CTRL n, 0 to 3.
 func (p FSIOpb) WriteDMACtrl(n int, v FSIOpbDMACtrl) {
-	reg.Write32(p.Base+0xc8+uintptr(n)*0x8, uint32(v))
+	reg.Write32(p.Base+0xc8+index(n, 4)*0x8, uint32(v))
 }
 
 // ReadDMAStart reads DMA_START: Starts the DMA channels. Reset 0.

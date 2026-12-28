@@ -11,7 +11,7 @@ type SRAM struct {
 
 // ReadWpStatus reads WP_STATUS n, 0 to 31: Lock bits of the write-once area. Register N, bit M covers the byte at offset N*32+M from 0x1001_6000. 1 = already written and locked, 0 = can still be written. Cleared by a CPU reset. Reset 0.
 func (p SRAM) ReadWpStatus(n int) SRAMValue32 {
-	return SRAMValue32(reg.Read32(p.Base + uintptr(n)*0x4))
+	return SRAMValue32(reg.Read32(p.Base + index(n, 32)*0x4))
 }
 
 // SRAMValue32: A plain 32-bit value.

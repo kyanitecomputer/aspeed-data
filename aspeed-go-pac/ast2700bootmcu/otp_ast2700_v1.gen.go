@@ -67,10 +67,10 @@ func (p OTP) ReadCmdM1() Cmd { return Cmd(reg.Read32(p.Base + 0x24)) }
 func (p OTP) WriteCmdM1(v Cmd) { reg.Write32(p.Base+0x24, uint32(v)) }
 
 // ReadWdataM1 reads WDATA_M1 n, 0 to 3: Master 1 write-data words.
-func (p OTP) ReadWdataM1(n int) uint32 { return reg.Read32(p.Base + 0x28 + uintptr(n)*0x4) }
+func (p OTP) ReadWdataM1(n int) uint32 { return reg.Read32(p.Base + 0x28 + index(n, 4)*0x4) }
 
 // WriteWdataM1 writes WDATA_M1 n, 0 to 3.
-func (p OTP) WriteWdataM1(n int, v uint32) { reg.Write32(p.Base+0x28+uintptr(n)*0x4, v) }
+func (p OTP) WriteWdataM1(n int, v uint32) { reg.Write32(p.Base+0x28+index(n, 4)*0x4, v) }
 
 // ReadStatusM1 reads STATUS_M1: Master 1 command status register.
 func (p OTP) ReadStatusM1() OTPStatus { return OTPStatus(reg.Read32(p.Base + 0x38)) }
@@ -91,10 +91,10 @@ func (p OTP) ReadCmdM2() Cmd { return Cmd(reg.Read32(p.Base + 0x44)) }
 func (p OTP) WriteCmdM2(v Cmd) { reg.Write32(p.Base+0x44, uint32(v)) }
 
 // ReadWdataM2 reads WDATA_M2 n, 0 to 3: Master 2 write-data words.
-func (p OTP) ReadWdataM2(n int) uint32 { return reg.Read32(p.Base + 0x48 + uintptr(n)*0x4) }
+func (p OTP) ReadWdataM2(n int) uint32 { return reg.Read32(p.Base + 0x48 + index(n, 4)*0x4) }
 
 // WriteWdataM2 writes WDATA_M2 n, 0 to 3.
-func (p OTP) WriteWdataM2(n int, v uint32) { reg.Write32(p.Base+0x48+uintptr(n)*0x4, v) }
+func (p OTP) WriteWdataM2(n int, v uint32) { reg.Write32(p.Base+0x48+index(n, 4)*0x4, v) }
 
 // ReadStatusM2 reads STATUS_M2: Master 2 command status register.
 func (p OTP) ReadStatusM2() OTPStatus { return OTPStatus(reg.Read32(p.Base + 0x58)) }
@@ -115,10 +115,10 @@ func (p OTP) ReadCmdM3() Cmd { return Cmd(reg.Read32(p.Base + 0x64)) }
 func (p OTP) WriteCmdM3(v Cmd) { reg.Write32(p.Base+0x64, uint32(v)) }
 
 // ReadWdataM3 reads WDATA_M3 n, 0 to 3: Master 3 write-data words.
-func (p OTP) ReadWdataM3(n int) uint32 { return reg.Read32(p.Base + 0x68 + uintptr(n)*0x4) }
+func (p OTP) ReadWdataM3(n int) uint32 { return reg.Read32(p.Base + 0x68 + index(n, 4)*0x4) }
 
 // WriteWdataM3 writes WDATA_M3 n, 0 to 3.
-func (p OTP) WriteWdataM3(n int, v uint32) { reg.Write32(p.Base+0x68+uintptr(n)*0x4, v) }
+func (p OTP) WriteWdataM3(n int, v uint32) { reg.Write32(p.Base+0x68+index(n, 4)*0x4, v) }
 
 // ReadStatusM3 reads STATUS_M3: Master 3 command status register.
 func (p OTP) ReadStatusM3() OTPStatus { return OTPStatus(reg.Read32(p.Base + 0x78)) }
@@ -139,10 +139,10 @@ func (p OTP) ReadCmdM4() Cmd { return Cmd(reg.Read32(p.Base + 0x84)) }
 func (p OTP) WriteCmdM4(v Cmd) { reg.Write32(p.Base+0x84, uint32(v)) }
 
 // ReadWdataM4 reads WDATA_M4 n, 0 to 3: Master 4 write-data words.
-func (p OTP) ReadWdataM4(n int) uint32 { return reg.Read32(p.Base + 0x88 + uintptr(n)*0x4) }
+func (p OTP) ReadWdataM4(n int) uint32 { return reg.Read32(p.Base + 0x88 + index(n, 4)*0x4) }
 
 // WriteWdataM4 writes WDATA_M4 n, 0 to 3.
-func (p OTP) WriteWdataM4(n int, v uint32) { reg.Write32(p.Base+0x88+uintptr(n)*0x4, v) }
+func (p OTP) WriteWdataM4(n int, v uint32) { reg.Write32(p.Base+0x88+index(n, 4)*0x4, v) }
 
 // ReadStatusM4 reads STATUS_M4: Master 4 command status register.
 func (p OTP) ReadStatusM4() OTPStatus { return OTPStatus(reg.Read32(p.Base + 0x98)) }
@@ -163,10 +163,10 @@ func (p OTP) ReadCmdM5() Cmd { return Cmd(reg.Read32(p.Base + 0xa4)) }
 func (p OTP) WriteCmdM5(v Cmd) { reg.Write32(p.Base+0xa4, uint32(v)) }
 
 // ReadWdataM5 reads WDATA_M5 n, 0 to 3: Master 5 write-data words.
-func (p OTP) ReadWdataM5(n int) uint32 { return reg.Read32(p.Base + 0xa8 + uintptr(n)*0x4) }
+func (p OTP) ReadWdataM5(n int) uint32 { return reg.Read32(p.Base + 0xa8 + index(n, 4)*0x4) }
 
 // WriteWdataM5 writes WDATA_M5 n, 0 to 3.
-func (p OTP) WriteWdataM5(n int, v uint32) { reg.Write32(p.Base+0xa8+uintptr(n)*0x4, v) }
+func (p OTP) WriteWdataM5(n int, v uint32) { reg.Write32(p.Base+0xa8+index(n, 4)*0x4, v) }
 
 // ReadStatusM5 reads STATUS_M5: Master 5 command status register.
 func (p OTP) ReadStatusM5() OTPStatus { return OTPStatus(reg.Read32(p.Base + 0xb8)) }
