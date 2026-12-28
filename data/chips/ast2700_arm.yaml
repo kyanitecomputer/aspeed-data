@@ -654,6 +654,71 @@ peripherals:
     address: 0x14C36000
     description: "Timer of the boot MCU"
 
+  - name:    UART0
+    block:   uart_ast2700_v1::UART
+    address: 0x14C33000
+    description: "UART 0"
+
+  - name:    UART1
+    block:   uart_ast2700_v1::UART
+    address: 0x14C33100
+    description: "UART 1"
+
+  - name:    UART2
+    block:   uart_ast2700_v1::UART
+    address: 0x14C33200
+    description: "UART 2"
+
+  - name:    UART3
+    block:   uart_ast2700_v1::UART
+    address: 0x14C33300
+    description: "UART 3"
+
+  - name:    UART4
+    block:   uart_ast2700_v1::UART
+    address: 0x12C1A000
+    description: "UART 4"
+
+  - name:    UART5
+    block:   uart_ast2700_v1::UART
+    address: 0x14C33400
+    description: "UART 5"
+
+  - name:    UART6
+    block:   uart_ast2700_v1::UART
+    address: 0x14C33500
+    description: "UART 6"
+
+  - name:    UART7
+    block:   uart_ast2700_v1::UART
+    address: 0x14C33600
+    description: "UART 7"
+
+  - name:    UART8
+    block:   uart_ast2700_v1::UART
+    address: 0x14C33700
+    description: "UART 8"
+
+  - name:    UART9
+    block:   uart_ast2700_v1::UART
+    address: 0x14C33800
+    description: "UART 9"
+
+  - name:    UART10
+    block:   uart_ast2700_v1::UART
+    address: 0x14C33900
+    description: "UART 10"
+
+  - name:    UART11
+    block:   uart_ast2700_v1::UART
+    address: 0x14C33A00
+    description: "UART 11"
+
+  - name:    UART12
+    block:   uart_ast2700_v1::UART
+    address: 0x14C33B00
+    description: "UART 12"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.

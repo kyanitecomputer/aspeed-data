@@ -259,6 +259,32 @@ const (
 	Timer7Base = 0x12c101c0
 	// Timer of the boot MCU
 	MCUTimerBase = 0x14c36000
+	// UART 0
+	UART0Base = 0x14c33000
+	// UART 1
+	UART1Base = 0x14c33100
+	// UART 2
+	UART2Base = 0x14c33200
+	// UART 3
+	UART3Base = 0x14c33300
+	// UART 4
+	UART4Base = 0x12c1a000
+	// UART 5
+	UART5Base = 0x14c33400
+	// UART 6
+	UART6Base = 0x14c33500
+	// UART 7
+	UART7Base = 0x14c33600
+	// UART 8
+	UART8Base = 0x14c33700
+	// UART 9
+	UART9Base = 0x14c33800
+	// UART 10
+	UART10Base = 0x14c33900
+	// UART 11
+	UART11Base = 0x14c33a00
+	// UART 12
+	UART12Base = 0x14c33b00
 )
 
 // Interrupt numbers.
