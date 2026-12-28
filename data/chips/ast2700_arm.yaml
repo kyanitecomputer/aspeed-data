@@ -569,6 +569,16 @@ peripherals:
     address: 0x23000000
     description: "Direct window to the control registers of FSI master 1"
 
+  - name:    GFX2D0
+    block:   gfx2d_ast2700_v1::GFX2D
+    address: 0x120D0000
+    description: "2D engine 0"
+
+  - name:    GFX2D1
+    block:   gfx2d_ast2700_v1::GFX2D
+    address: 0x120D1000
+    description: "2D engine 1"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
