@@ -344,4 +344,14 @@ peripherals:
     address: 0x1E6F2000
     description: "Secure boot and OTP controller"
 
+  - name:    FSI1
+    block:   fsi_ast2600_v1::FSI_OPB
+    address: 0x1E79B000
+    description: "FSI master 1"
+
+  - name:    FSI2
+    block:   fsi_ast2600_v1::FSI_OPB
+    address: 0x1E79B100
+    description: "FSI master 2"
+
 interrupts: []

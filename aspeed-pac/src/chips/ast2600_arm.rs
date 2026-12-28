@@ -266,6 +266,14 @@ pub const WDT7: wdt_ast2600_v1::WDT = unsafe {
 pub const WDT8: wdt_ast2600_v1::WDT = unsafe {
     wdt_ast2600_v1::WDT::from_ptr(0x1e78_51c0usize as _)
 };
+///FSI master 1
+pub const FSI1: fsi_ast2600_v1::FSI_OPB = unsafe {
+    fsi_ast2600_v1::FSI_OPB::from_ptr(0x1e79_b000usize as _)
+};
+///FSI master 2
+pub const FSI2: fsi_ast2600_v1::FSI_OPB = unsafe {
+    fsi_ast2600_v1::FSI_OPB::from_ptr(0x1e79_b100usize as _)
+};
 pub mod acry_ast2600_v1 {
     ///ECC and RSA engine.
     #[derive(Copy, Clone, Eq, PartialEq)]
@@ -31632,6 +31640,2618 @@ pub mod fmc_ast2600_v1 {
                 self.FILTER1_MODE(), self.FILTER2_MODE(), self.FILTER3_MODE(), self
                 .FILTER4_MODE(), self.FILTER5_MODE(), self.FILTER6_MODE()
             )
+        }
+    }
+}
+pub mod fsi_ast2600_v1 {
+    ///FSI control registers of one master, reached through OPB0 at the address set in FSI_OPB.FSI_CTRL_BASE.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_CTRL {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for FSI_CTRL {}
+    unsafe impl Sync for FSI_CTRL {}
+    impl FSI_CTRL {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Mode of the FSI master. Reset 0.
+        #[inline(always)]
+        pub const fn MODE(self) -> crate::common::Reg<FSI_CTRL_MODE, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+    }
+    ///FSI master bridge: two APB-to-OPB bridges for access to the FSI control registers and to the remote side, with a four channel DMA engine on OPB1.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for FSI_OPB {}
+    unsafe impl Sync for FSI_OPB {}
+    impl FSI_OPB {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Version of the FSI master. Reset 0x000000A1.
+        #[inline(always)]
+        pub const fn VERSION(
+            self,
+        ) -> crate::common::Reg<FSI_OPB_VERSION, crate::common::R> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Engine start. Reset 0.
+        #[inline(always)]
+        pub const fn ENGINE_TRIG(
+            self,
+        ) -> crate::common::Reg<FSI_OPB_ENGINE_TRIG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Where the FSI control registers (block FSI_CTRL) are on OPB0. Reset 0.
+        #[inline(always)]
+        pub const fn FSI_CTRL_BASE(
+            self,
+        ) -> crate::common::Reg<FSI_OPB_FSI_CTRL_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Where the DMA window is. Reset 0.
+        #[inline(always)]
+        pub const fn FSI_DMA_BASE(
+            self,
+        ) -> crate::common::Reg<FSI_OPB_FSI_DMA_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Bus select of OPB0 (index 0) and OPB1 (index 1). Reset 0.
+        #[inline(always)]
+        pub const fn OPB_SEL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<FSI_OPB_OPB_SEL, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x10usize + n * 24usize) as _,
+                )
+            }
+        }
+        ///Direction of the access on OPB0 and OPB1. Reset 0.
+        #[inline(always)]
+        pub const fn OPB_RW(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<FSI_OPB_OPB_RW, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x14usize + n * 24usize) as _,
+                )
+            }
+        }
+        ///Size of the access on OPB0 and OPB1. Reset 0.
+        #[inline(always)]
+        pub const fn OPB_SIZE(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<FSI_OPB_OPB_SIZE, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x18usize + n * 24usize) as _,
+                )
+            }
+        }
+        ///Address of the access on OPB0 and OPB1. Reset 0.
+        #[inline(always)]
+        pub const fn OPB_ADDR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<FSI_OPB_VALUE32, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x1cusize + n * 24usize) as _,
+                )
+            }
+        }
+        ///Data to write on OPB0 and OPB1. Reset 0.
+        #[inline(always)]
+        pub const fn OPB_WDATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<FSI_OPB_VALUE32, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x20usize + n * 24usize) as _,
+                )
+            }
+        }
+        ///Allows DMA on the channels of OPB1. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_EN(
+            self,
+        ) -> crate::common::Reg<FSI_OPB_DMA_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Clock source gating. Reset 0.
+        #[inline(always)]
+        pub const fn CLK_GATE(
+            self,
+        ) -> crate::common::Reg<FSI_OPB_CLK_GATE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Clears all events at once. Reset 0.
+        #[inline(always)]
+        pub const fn IRQ_CLEAR_ALL(
+            self,
+        ) -> crate::common::Reg<FSI_OPB_IRQ_CLEAR_ALL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Interrupt enables. 0 = off, 1 = on. Reset 0.
+        #[inline(always)]
+        pub const fn IRQ_MASK(
+            self,
+        ) -> crate::common::Reg<FSI_IRQ_MASK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Interrupt events. Write 1 to a bit to clear that event. Reset 0.
+        #[inline(always)]
+        pub const fn IRQ_STATUS(
+            self,
+        ) -> crate::common::Reg<FSI_IRQ_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Byte routing of OPB0 writes, full-word and half-word accesses. Reset 0x0044EEE4.
+        #[inline(always)]
+        pub const fn OPB0_WR_ORDER1(
+            self,
+        ) -> crate::common::Reg<FSI_WR_ORDER1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Byte routing of OPB0 writes, byte accesses. Reset 0x0055AAFF.
+        #[inline(always)]
+        pub const fn OPB0_WR_ORDER2(
+            self,
+        ) -> crate::common::Reg<FSI_WR_ORDER2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Byte routing of OPB1 writes, full-word and half-word accesses. Reset 0x00117717.
+        #[inline(always)]
+        pub const fn OPB1_WR_ORDER1(
+            self,
+        ) -> crate::common::Reg<FSI_WR_ORDER1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Byte routing of OPB1 writes, byte accesses. Reset 0xFFAA5500.
+        #[inline(always)]
+        pub const fn OPB1_WR_ORDER2(
+            self,
+        ) -> crate::common::Reg<FSI_WR_ORDER2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///Byte routing of OPB0 reads. Reset 0x0044EEE4.
+        #[inline(always)]
+        pub const fn OPB0_RD_ORDER(
+            self,
+        ) -> crate::common::Reg<FSI_RD_ORDER, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _)
+            }
+        }
+        ///Byte routing of OPB1 reads. Reset 0x00117717.
+        #[inline(always)]
+        pub const fn OPB1_RD_ORDER(
+            self,
+        ) -> crate::common::Reg<FSI_RD_ORDER, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Number of retries on the OPB. Reset 0.
+        #[inline(always)]
+        pub const fn RETRY_COUNT(
+            self,
+        ) -> crate::common::Reg<FSI_OPB_RETRY_COUNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Result of the last access on OPB0. Reset 0.
+        #[inline(always)]
+        pub const fn OPB0_STATUS(
+            self,
+        ) -> crate::common::Reg<FSI_OPB_OPB0_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Data read from OPB0. Reset 0.
+        #[inline(always)]
+        pub const fn OPB0_RDATA(
+            self,
+        ) -> crate::common::Reg<FSI_OPB_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///DMA handshake state of OPB1, one bit per channel in each field. Reset 0.
+        #[inline(always)]
+        pub const fn OPB1_DMA_STATUS(
+            self,
+        ) -> crate::common::Reg<FSI_OPB_OPB1_DMA_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Result of the last access on OPB1. Reset 0.
+        #[inline(always)]
+        pub const fn OPB1_STATUS(
+            self,
+        ) -> crate::common::Reg<FSI_OPB_OPB1_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+        ///Data read from OPB1. Reset 0.
+        #[inline(always)]
+        pub const fn OPB1_RDATA(
+            self,
+        ) -> crate::common::Reg<FSI_OPB_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///DMA debugging, not for normal use. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_DEBUG(
+            self,
+        ) -> crate::common::Reg<FSI_OPB_DMA_DEBUG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc0usize) as _)
+            }
+        }
+        ///Memory address of a DMA channel. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_ADDR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<FSI_OPB_DMA_ADDR, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xc4usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Direction and length of a DMA channel. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_CTRL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<FSI_OPB_DMA_CTRL, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xc8usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Starts the DMA channels. Reset 0.
+        #[inline(always)]
+        pub const fn DMA_START(
+            self,
+        ) -> crate::common::Reg<FSI_OPB_DMA_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe4usize) as _)
+            }
+        }
+        ///Bus options. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<FSI_OPB_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe8usize) as _)
+            }
+        }
+    }
+    ///Mode of the FSI master.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_CTRL_MODE(pub u32);
+    impl FSI_CTRL_MODE {
+        ///Bit \[0\]: Port DMA and interrupt polling: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POLL_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Port DMA and interrupt polling: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_POLL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Retry of the bridge on a CRC error: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRC_RETRY(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Retry of the bridge on a CRC error: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_CRC_RETRY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Short address command: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SHORT_ADDR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Short address command: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_SHORT_ADDR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Parity check: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PARITY_CHECK(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Parity check: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_PARITY_CHECK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[13:4\]: Clock rate ratio 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_RATIO0(&self) -> u16 {
+            let val = (self.0 >> 4usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[13:4\]: Clock rate ratio 0.
+        #[inline(always)]
+        pub const fn set_CLK_RATIO0(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 4usize))
+                | (((val as u32) & 0x03ff) << 4usize);
+        }
+        ///Bits \[23:14\]: Clock rate ratio 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_RATIO1(&self) -> u16 {
+            let val = (self.0 >> 14usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[23:14\]: Clock rate ratio 1.
+        #[inline(always)]
+        pub const fn set_CLK_RATIO1(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 14usize))
+                | (((val as u32) & 0x03ff) << 14usize);
+        }
+    }
+    impl Default for FSI_CTRL_MODE {
+        #[inline(always)]
+        fn default() -> FSI_CTRL_MODE {
+            FSI_CTRL_MODE(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_CTRL_MODE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_CTRL_MODE")
+                .field("POLL_EN", &self.POLL_EN())
+                .field("CRC_RETRY", &self.CRC_RETRY())
+                .field("SHORT_ADDR", &self.SHORT_ADDR())
+                .field("PARITY_CHECK", &self.PARITY_CHECK())
+                .field("CLK_RATIO0", &self.CLK_RATIO0())
+                .field("CLK_RATIO1", &self.CLK_RATIO1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_CTRL_MODE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "FSI_CTRL_MODE {{ POLL_EN: {=bool:?}, CRC_RETRY: {=bool:?}, SHORT_ADDR: {=bool:?}, PARITY_CHECK: {=bool:?}, CLK_RATIO0: {=u16:?}, CLK_RATIO1: {=u16:?} }}",
+                self.POLL_EN(), self.CRC_RETRY(), self.SHORT_ADDR(), self.PARITY_CHECK(),
+                self.CLK_RATIO0(), self.CLK_RATIO1()
+            )
+        }
+    }
+    ///Interrupt enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_IRQ_MASK(pub u32);
+    impl FSI_IRQ_MASK {
+        ///Bits \[3:0\]: DMA channel end of transfer, one bit per channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_EOT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: DMA channel end of transfer, one bit per channel.
+        #[inline(always)]
+        pub const fn set_DMA_EOT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: DMA channel FIFO full, one bit per channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_FIFO_FULL(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: DMA channel FIFO full, one bit per channel.
+        #[inline(always)]
+        pub const fn set_DMA_FIFO_FULL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[11:8\]: DMA channel FIFO empty, one bit per channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_FIFO_EMPTY(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: DMA channel FIFO empty, one bit per channel.
+        #[inline(always)]
+        pub const fn set_DMA_FIFO_EMPTY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\]: DMA channel TCONT done, one bit per channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_TCONT_DONE(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\]: DMA channel TCONT done, one bit per channel.
+        #[inline(always)]
+        pub const fn set_DMA_TCONT_DONE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bit \[16\]: Acknowledge of an access on OPB0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OPB0_ACK(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Acknowledge of an access on OPB0.
+        #[inline(always)]
+        pub const fn set_OPB0_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Acknowledge of an access on OPB1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OPB1_ACK(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Acknowledge of an access on OPB1.
+        #[inline(always)]
+        pub const fn set_OPB1_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bits \[25:18\]: Interrupt of a remote slave, one bit per slave.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REMOTE_SLAVE(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[25:18\]: Interrupt of a remote slave, one bit per slave.
+        #[inline(always)]
+        pub const fn set_REMOTE_SLAVE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 18usize)) | (((val as u32) & 0xff) << 18usize);
+        }
+        ///Bit \[26\]: Hot plug event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOT_PLUG(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Hot plug event.
+        #[inline(always)]
+        pub const fn set_HOT_PLUG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Error of an FSI port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_ERR(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Error of an FSI port.
+        #[inline(always)]
+        pub const fn set_PORT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Error of the FSI master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER_ERR(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Error of the FSI master.
+        #[inline(always)]
+        pub const fn set_MASTER_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for FSI_IRQ_MASK {
+        #[inline(always)]
+        fn default() -> FSI_IRQ_MASK {
+            FSI_IRQ_MASK(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_IRQ_MASK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_IRQ_MASK")
+                .field("DMA_EOT", &self.DMA_EOT())
+                .field("DMA_FIFO_FULL", &self.DMA_FIFO_FULL())
+                .field("DMA_FIFO_EMPTY", &self.DMA_FIFO_EMPTY())
+                .field("DMA_TCONT_DONE", &self.DMA_TCONT_DONE())
+                .field("OPB0_ACK", &self.OPB0_ACK())
+                .field("OPB1_ACK", &self.OPB1_ACK())
+                .field("REMOTE_SLAVE", &self.REMOTE_SLAVE())
+                .field("HOT_PLUG", &self.HOT_PLUG())
+                .field("PORT_ERR", &self.PORT_ERR())
+                .field("MASTER_ERR", &self.MASTER_ERR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_IRQ_MASK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "FSI_IRQ_MASK {{ DMA_EOT: {=u8:?}, DMA_FIFO_FULL: {=u8:?}, DMA_FIFO_EMPTY: {=u8:?}, DMA_TCONT_DONE: {=u8:?}, OPB0_ACK: {=bool:?}, OPB1_ACK: {=bool:?}, REMOTE_SLAVE: {=u8:?}, HOT_PLUG: {=bool:?}, PORT_ERR: {=bool:?}, MASTER_ERR: {=bool:?} }}",
+                self.DMA_EOT(), self.DMA_FIFO_FULL(), self.DMA_FIFO_EMPTY(), self
+                .DMA_TCONT_DONE(), self.OPB0_ACK(), self.OPB1_ACK(), self.REMOTE_SLAVE(),
+                self.HOT_PLUG(), self.PORT_ERR(), self.MASTER_ERR()
+            )
+        }
+    }
+    ///Interrupt events.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_IRQ_STATUS(pub u32);
+    impl FSI_IRQ_STATUS {
+        ///Bits \[3:0\] (write 1 to clear): DMA channel end of transfer, one bit per channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_EOT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (write 1 to clear): DMA channel end of transfer, one bit per channel.
+        #[inline(always)]
+        pub const fn set_DMA_EOT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\] (write 1 to clear): DMA channel FIFO full, one bit per channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_FIFO_FULL(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\] (write 1 to clear): DMA channel FIFO full, one bit per channel.
+        #[inline(always)]
+        pub const fn set_DMA_FIFO_FULL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[11:8\] (write 1 to clear): DMA channel FIFO empty, one bit per channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_FIFO_EMPTY(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\] (write 1 to clear): DMA channel FIFO empty, one bit per channel.
+        #[inline(always)]
+        pub const fn set_DMA_FIFO_EMPTY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\] (write 1 to clear): DMA channel TCONT done, one bit per channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_TCONT_DONE(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\] (write 1 to clear): DMA channel TCONT done, one bit per channel.
+        #[inline(always)]
+        pub const fn set_DMA_TCONT_DONE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bit \[16\] (write 1 to clear): Acknowledge of an access on OPB0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OPB0_ACK(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): Acknowledge of an access on OPB0.
+        #[inline(always)]
+        pub const fn set_OPB0_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (write 1 to clear): Acknowledge of an access on OPB1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OPB1_ACK(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write 1 to clear): Acknowledge of an access on OPB1.
+        #[inline(always)]
+        pub const fn set_OPB1_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bits \[25:18\] (write 1 to clear): Interrupt of a remote slave, one bit per slave.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REMOTE_SLAVE(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[25:18\] (write 1 to clear): Interrupt of a remote slave, one bit per slave.
+        #[inline(always)]
+        pub const fn set_REMOTE_SLAVE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 18usize)) | (((val as u32) & 0xff) << 18usize);
+        }
+        ///Bit \[26\] (write 1 to clear): Hot plug event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOT_PLUG(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (write 1 to clear): Hot plug event.
+        #[inline(always)]
+        pub const fn set_HOT_PLUG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (write 1 to clear): Error of an FSI port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_ERR(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (write 1 to clear): Error of an FSI port.
+        #[inline(always)]
+        pub const fn set_PORT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\] (write 1 to clear): Error of the FSI master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER_ERR(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (write 1 to clear): Error of the FSI master.
+        #[inline(always)]
+        pub const fn set_MASTER_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for FSI_IRQ_STATUS {
+        #[inline(always)]
+        fn default() -> FSI_IRQ_STATUS {
+            FSI_IRQ_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_IRQ_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_IRQ_STATUS")
+                .field("DMA_EOT", &self.DMA_EOT())
+                .field("DMA_FIFO_FULL", &self.DMA_FIFO_FULL())
+                .field("DMA_FIFO_EMPTY", &self.DMA_FIFO_EMPTY())
+                .field("DMA_TCONT_DONE", &self.DMA_TCONT_DONE())
+                .field("OPB0_ACK", &self.OPB0_ACK())
+                .field("OPB1_ACK", &self.OPB1_ACK())
+                .field("REMOTE_SLAVE", &self.REMOTE_SLAVE())
+                .field("HOT_PLUG", &self.HOT_PLUG())
+                .field("PORT_ERR", &self.PORT_ERR())
+                .field("MASTER_ERR", &self.MASTER_ERR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_IRQ_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "FSI_IRQ_STATUS {{ DMA_EOT: {=u8:?}, DMA_FIFO_FULL: {=u8:?}, DMA_FIFO_EMPTY: {=u8:?}, DMA_TCONT_DONE: {=u8:?}, OPB0_ACK: {=bool:?}, OPB1_ACK: {=bool:?}, REMOTE_SLAVE: {=u8:?}, HOT_PLUG: {=bool:?}, PORT_ERR: {=bool:?}, MASTER_ERR: {=bool:?} }}",
+                self.DMA_EOT(), self.DMA_FIFO_FULL(), self.DMA_FIFO_EMPTY(), self
+                .DMA_TCONT_DONE(), self.OPB0_ACK(), self.OPB1_ACK(), self.REMOTE_SLAVE(),
+                self.HOT_PLUG(), self.PORT_ERR(), self.MASTER_ERR()
+            )
+        }
+    }
+    ///Clock source gating.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_CLK_GATE(pub u32);
+    impl FSI_OPB_CLK_GATE {
+        ///Bit \[0\]: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GATE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_GATE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for FSI_OPB_CLK_GATE {
+        #[inline(always)]
+        fn default() -> FSI_OPB_CLK_GATE {
+            FSI_OPB_CLK_GATE(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_CLK_GATE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_CLK_GATE").field("GATE", &self.GATE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_CLK_GATE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "FSI_OPB_CLK_GATE {{ GATE: {=bool:?} }}", self.GATE())
+        }
+    }
+    ///Bus options.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_CTRL(pub u32);
+    impl FSI_OPB_CTRL {
+        ///Bit \[0\]: Reverse the bit order of the address of OPB0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OPB0_ADDR_INV(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Reverse the bit order of the address of OPB0.
+        #[inline(always)]
+        pub const fn set_OPB0_ADDR_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Reverse the bit order of the write data of OPB0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OPB0_WDATA_INV(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Reverse the bit order of the write data of OPB0.
+        #[inline(always)]
+        pub const fn set_OPB0_WDATA_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Reverse the bit order of the read data of OPB0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OPB0_RDATA_INV(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Reverse the bit order of the read data of OPB0.
+        #[inline(always)]
+        pub const fn set_OPB0_RDATA_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[4\]: Reverse the bit order of the address of OPB1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OPB1_ADDR_INV(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Reverse the bit order of the address of OPB1.
+        #[inline(always)]
+        pub const fn set_OPB1_ADDR_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Reverse the bit order of the write data of OPB1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OPB1_WDATA_INV(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Reverse the bit order of the write data of OPB1.
+        #[inline(always)]
+        pub const fn set_OPB1_WDATA_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Reverse the bit order of the read data of OPB1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OPB1_RDATA_INV(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Reverse the bit order of the read data of OPB1.
+        #[inline(always)]
+        pub const fn set_OPB1_RDATA_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\]: For debugging: a rising edge of OPB_SEL of either bus acts like ENGINE_TRIG.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL_TRIG(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: For debugging: a rising edge of OPB_SEL of either bus acts like ENGINE_TRIG.
+        #[inline(always)]
+        pub const fn set_SEL_TRIG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Option of the bus, no description given.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OAUTOTRI(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Option of the bus, no description given.
+        #[inline(always)]
+        pub const fn set_OAUTOTRI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Option of the bus, no description given.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OAUTOINC(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Option of the bus, no description given.
+        #[inline(always)]
+        pub const fn set_OAUTOINC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+    }
+    impl Default for FSI_OPB_CTRL {
+        #[inline(always)]
+        fn default() -> FSI_OPB_CTRL {
+            FSI_OPB_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_CTRL")
+                .field("OPB0_ADDR_INV", &self.OPB0_ADDR_INV())
+                .field("OPB0_WDATA_INV", &self.OPB0_WDATA_INV())
+                .field("OPB0_RDATA_INV", &self.OPB0_RDATA_INV())
+                .field("OPB1_ADDR_INV", &self.OPB1_ADDR_INV())
+                .field("OPB1_WDATA_INV", &self.OPB1_WDATA_INV())
+                .field("OPB1_RDATA_INV", &self.OPB1_RDATA_INV())
+                .field("SEL_TRIG", &self.SEL_TRIG())
+                .field("OAUTOTRI", &self.OAUTOTRI())
+                .field("OAUTOINC", &self.OAUTOINC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "FSI_OPB_CTRL {{ OPB0_ADDR_INV: {=bool:?}, OPB0_WDATA_INV: {=bool:?}, OPB0_RDATA_INV: {=bool:?}, OPB1_ADDR_INV: {=bool:?}, OPB1_WDATA_INV: {=bool:?}, OPB1_RDATA_INV: {=bool:?}, SEL_TRIG: {=bool:?}, OAUTOTRI: {=bool:?}, OAUTOINC: {=bool:?} }}",
+                self.OPB0_ADDR_INV(), self.OPB0_WDATA_INV(), self.OPB0_RDATA_INV(), self
+                .OPB1_ADDR_INV(), self.OPB1_WDATA_INV(), self.OPB1_RDATA_INV(), self
+                .SEL_TRIG(), self.OAUTOTRI(), self.OAUTOINC()
+            )
+        }
+    }
+    ///Memory address of a DMA channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_DMA_ADDR(pub u32);
+    impl FSI_OPB_DMA_ADDR {
+        ///Bits \[30:2\]: Word aligned address bits 30:2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x1fff_ffff;
+            val as u32
+        }
+        ///Bits \[30:2\]: Word aligned address bits 30:2.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x1fff_ffff << 2usize))
+                | (((val as u32) & 0x1fff_ffff) << 2usize);
+        }
+    }
+    impl Default for FSI_OPB_DMA_ADDR {
+        #[inline(always)]
+        fn default() -> FSI_OPB_DMA_ADDR {
+            FSI_OPB_DMA_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_DMA_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_DMA_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_DMA_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "FSI_OPB_DMA_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Direction and length of a DMA channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_DMA_CTRL(pub u32);
+    impl FSI_OPB_DMA_CTRL {
+        ///Bits \[15:0\]: Number of double words to move.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Number of double words to move.
+        #[inline(always)]
+        pub const fn set_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bit \[16\]: 0 = write to FSI (memory to FSI), 1 = read from FSI (FSI to memory).
+        #[must_use]
+        #[inline(always)]
+        pub const fn READ(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 0 = write to FSI (memory to FSI), 1 = read from FSI (FSI to memory).
+        #[inline(always)]
+        pub const fn set_READ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for FSI_OPB_DMA_CTRL {
+        #[inline(always)]
+        fn default() -> FSI_OPB_DMA_CTRL {
+            FSI_OPB_DMA_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_DMA_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_DMA_CTRL")
+                .field("COUNT", &self.COUNT())
+                .field("READ", &self.READ())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_DMA_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "FSI_OPB_DMA_CTRL {{ COUNT: {=u16:?}, READ: {=bool:?} }}", self
+                .COUNT(), self.READ()
+            )
+        }
+    }
+    ///DMA debugging, not for normal use.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_DMA_DEBUG(pub u32);
+    impl FSI_OPB_DMA_DEBUG {
+        ///Bit \[0\]: 1 = DMA 0 does not read into its FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA0_READ_OFF(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = DMA 0 does not read into its FIFO.
+        #[inline(always)]
+        pub const fn set_DMA0_READ_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = DMA 1 does not read into its FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA1_READ_OFF(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = DMA 1 does not read into its FIFO.
+        #[inline(always)]
+        pub const fn set_DMA1_READ_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = DMA 2 does not read into its FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA2_READ_OFF(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = DMA 2 does not read into its FIFO.
+        #[inline(always)]
+        pub const fn set_DMA2_READ_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = DMA 3 does not read into its FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA3_READ_OFF(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = DMA 3 does not read into its FIFO.
+        #[inline(always)]
+        pub const fn set_DMA3_READ_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: DMA 0 read request on OPB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA0_READ_REQ(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: DMA 0 read request on OPB.
+        #[inline(always)]
+        pub const fn set_DMA0_READ_REQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: DMA 1 read request on OPB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA1_READ_REQ(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: DMA 1 read request on OPB.
+        #[inline(always)]
+        pub const fn set_DMA1_READ_REQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: DMA 2 read request on OPB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA2_READ_REQ(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: DMA 2 read request on OPB.
+        #[inline(always)]
+        pub const fn set_DMA2_READ_REQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: DMA 3 read request on OPB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA3_READ_REQ(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: DMA 3 read request on OPB.
+        #[inline(always)]
+        pub const fn set_DMA3_READ_REQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for FSI_OPB_DMA_DEBUG {
+        #[inline(always)]
+        fn default() -> FSI_OPB_DMA_DEBUG {
+            FSI_OPB_DMA_DEBUG(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_DMA_DEBUG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_DMA_DEBUG")
+                .field("DMA0_READ_OFF", &self.DMA0_READ_OFF())
+                .field("DMA1_READ_OFF", &self.DMA1_READ_OFF())
+                .field("DMA2_READ_OFF", &self.DMA2_READ_OFF())
+                .field("DMA3_READ_OFF", &self.DMA3_READ_OFF())
+                .field("DMA0_READ_REQ", &self.DMA0_READ_REQ())
+                .field("DMA1_READ_REQ", &self.DMA1_READ_REQ())
+                .field("DMA2_READ_REQ", &self.DMA2_READ_REQ())
+                .field("DMA3_READ_REQ", &self.DMA3_READ_REQ())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_DMA_DEBUG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "FSI_OPB_DMA_DEBUG {{ DMA0_READ_OFF: {=bool:?}, DMA1_READ_OFF: {=bool:?}, DMA2_READ_OFF: {=bool:?}, DMA3_READ_OFF: {=bool:?}, DMA0_READ_REQ: {=bool:?}, DMA1_READ_REQ: {=bool:?}, DMA2_READ_REQ: {=bool:?}, DMA3_READ_REQ: {=bool:?} }}",
+                self.DMA0_READ_OFF(), self.DMA1_READ_OFF(), self.DMA2_READ_OFF(), self
+                .DMA3_READ_OFF(), self.DMA0_READ_REQ(), self.DMA1_READ_REQ(), self
+                .DMA2_READ_REQ(), self.DMA3_READ_REQ()
+            )
+        }
+    }
+    ///Allows DMA on the channels of OPB1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_DMA_EN(pub u32);
+    impl FSI_OPB_DMA_EN {
+        ///Bit \[0\]: Channel 0: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Channel 0: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_CH0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Channel 1: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Channel 1: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_CH1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Channel 2: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Channel 2: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_CH2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Channel 3: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Channel 3: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_CH3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for FSI_OPB_DMA_EN {
+        #[inline(always)]
+        fn default() -> FSI_OPB_DMA_EN {
+            FSI_OPB_DMA_EN(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_DMA_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_DMA_EN")
+                .field("CH0", &self.CH0())
+                .field("CH1", &self.CH1())
+                .field("CH2", &self.CH2())
+                .field("CH3", &self.CH3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_DMA_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "FSI_OPB_DMA_EN {{ CH0: {=bool:?}, CH1: {=bool:?}, CH2: {=bool:?}, CH3: {=bool:?} }}",
+                self.CH0(), self.CH1(), self.CH2(), self.CH3()
+            )
+        }
+    }
+    ///Starts the DMA channels.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_DMA_START(pub u32);
+    impl FSI_OPB_DMA_START {
+        ///Bit \[0\]: Start channel 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Start channel 0.
+        #[inline(always)]
+        pub const fn set_CH0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Start channel 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Start channel 1.
+        #[inline(always)]
+        pub const fn set_CH1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Start channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Start channel 2.
+        #[inline(always)]
+        pub const fn set_CH2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Start channel 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Start channel 3.
+        #[inline(always)]
+        pub const fn set_CH3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for FSI_OPB_DMA_START {
+        #[inline(always)]
+        fn default() -> FSI_OPB_DMA_START {
+            FSI_OPB_DMA_START(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_DMA_START {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_DMA_START")
+                .field("CH0", &self.CH0())
+                .field("CH1", &self.CH1())
+                .field("CH2", &self.CH2())
+                .field("CH3", &self.CH3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_DMA_START {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "FSI_OPB_DMA_START {{ CH0: {=bool:?}, CH1: {=bool:?}, CH2: {=bool:?}, CH3: {=bool:?} }}",
+                self.CH0(), self.CH1(), self.CH2(), self.CH3()
+            )
+        }
+    }
+    ///Engine start.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_ENGINE_TRIG(pub u32);
+    impl FSI_OPB_ENGINE_TRIG {
+        ///Bit \[0\]: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIG(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_TRIG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for FSI_OPB_ENGINE_TRIG {
+        #[inline(always)]
+        fn default() -> FSI_OPB_ENGINE_TRIG {
+            FSI_OPB_ENGINE_TRIG(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_ENGINE_TRIG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_ENGINE_TRIG").field("TRIG", &self.TRIG()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_ENGINE_TRIG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "FSI_OPB_ENGINE_TRIG {{ TRIG: {=bool:?} }}", self.TRIG())
+        }
+    }
+    ///Where the FSI control registers (block FSI_CTRL) are on OPB0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_FSI_CTRL_BASE(pub u32);
+    impl FSI_OPB_FSI_CTRL_BASE {
+        ///Bits \[31:13\]: Address bits 31:13 of the 4 KiB window.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE(&self) -> u32 {
+            let val = (self.0 >> 13usize) & 0x0007_ffff;
+            val as u32
+        }
+        ///Bits \[31:13\]: Address bits 31:13 of the 4 KiB window.
+        #[inline(always)]
+        pub const fn set_BASE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0007_ffff << 13usize))
+                | (((val as u32) & 0x0007_ffff) << 13usize);
+        }
+    }
+    impl Default for FSI_OPB_FSI_CTRL_BASE {
+        #[inline(always)]
+        fn default() -> FSI_OPB_FSI_CTRL_BASE {
+            FSI_OPB_FSI_CTRL_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_FSI_CTRL_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_FSI_CTRL_BASE").field("BASE", &self.BASE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_FSI_CTRL_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "FSI_OPB_FSI_CTRL_BASE {{ BASE: {=u32:?} }}", self.BASE())
+        }
+    }
+    ///Where the DMA window is.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_FSI_DMA_BASE(pub u32);
+    impl FSI_OPB_FSI_DMA_BASE {
+        ///Bits \[31:22\]: Address bits 31:22.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE(&self) -> u16 {
+            let val = (self.0 >> 22usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[31:22\]: Address bits 31:22.
+        #[inline(always)]
+        pub const fn set_BASE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 22usize))
+                | (((val as u32) & 0x03ff) << 22usize);
+        }
+    }
+    impl Default for FSI_OPB_FSI_DMA_BASE {
+        #[inline(always)]
+        fn default() -> FSI_OPB_FSI_DMA_BASE {
+            FSI_OPB_FSI_DMA_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_FSI_DMA_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_FSI_DMA_BASE").field("BASE", &self.BASE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_FSI_DMA_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "FSI_OPB_FSI_DMA_BASE {{ BASE: {=u16:?} }}", self.BASE())
+        }
+    }
+    ///Clears all events at once.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_IRQ_CLEAR_ALL(pub u32);
+    impl FSI_OPB_IRQ_CLEAR_ALL {
+        ///Bit \[0\]: Write 1 to clear every event of IRQ_STATUS. The bit returns to 0 by itself.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLEAR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to clear every event of IRQ_STATUS. The bit returns to 0 by itself.
+        #[inline(always)]
+        pub const fn set_CLEAR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for FSI_OPB_IRQ_CLEAR_ALL {
+        #[inline(always)]
+        fn default() -> FSI_OPB_IRQ_CLEAR_ALL {
+            FSI_OPB_IRQ_CLEAR_ALL(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_IRQ_CLEAR_ALL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_IRQ_CLEAR_ALL")
+                .field("CLEAR", &self.CLEAR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_IRQ_CLEAR_ALL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "FSI_OPB_IRQ_CLEAR_ALL {{ CLEAR: {=bool:?} }}", self.CLEAR()
+            )
+        }
+    }
+    ///Result of the last access on OPB0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_OPB0_STATUS(pub u32);
+    impl FSI_OPB_OPB0_STATUS {
+        ///Bit \[0\] (read-only): Acknowledge of a half-word access.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_ACK(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Acknowledge of a half-word access.
+        #[inline(always)]
+        pub const fn set_HW_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Acknowledge of a full-word access.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FW_ACK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Acknowledge of a full-word access.
+        #[inline(always)]
+        pub const fn set_FW_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): The slave answered with an error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERR_ACK(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): The slave answered with an error.
+        #[inline(always)]
+        pub const fn set_ERR_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): The slave asked for a retry.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RETRY(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): The slave asked for a retry.
+        #[inline(always)]
+        pub const fn set_RETRY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): The access timed out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): The access timed out.
+        #[inline(always)]
+        pub const fn set_TIMEOUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+    }
+    impl Default for FSI_OPB_OPB0_STATUS {
+        #[inline(always)]
+        fn default() -> FSI_OPB_OPB0_STATUS {
+            FSI_OPB_OPB0_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_OPB0_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_OPB0_STATUS")
+                .field("HW_ACK", &self.HW_ACK())
+                .field("FW_ACK", &self.FW_ACK())
+                .field("ERR_ACK", &self.ERR_ACK())
+                .field("RETRY", &self.RETRY())
+                .field("TIMEOUT", &self.TIMEOUT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_OPB0_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "FSI_OPB_OPB0_STATUS {{ HW_ACK: {=bool:?}, FW_ACK: {=bool:?}, ERR_ACK: {=bool:?}, RETRY: {=bool:?}, TIMEOUT: {=bool:?} }}",
+                self.HW_ACK(), self.FW_ACK(), self.ERR_ACK(), self.RETRY(), self
+                .TIMEOUT()
+            )
+        }
+    }
+    ///DMA handshake state of OPB1, one bit per channel in each field.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_OPB1_DMA_STATUS(pub u32);
+    impl FSI_OPB_OPB1_DMA_STATUS {
+        ///Bits \[3:0\] (read-only): Request, seen on the OPB side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OPB_REQ(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (read-only): Request, seen on the OPB side.
+        #[inline(always)]
+        pub const fn set_OPB_REQ(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\] (read-only): End of transfer, seen on the OPB side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OPB_EOT(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\] (read-only): End of transfer, seen on the OPB side.
+        #[inline(always)]
+        pub const fn set_OPB_EOT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[11:8\] (read-only): Request, seen on the APB side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn APB_REQ(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\] (read-only): Request, seen on the APB side.
+        #[inline(always)]
+        pub const fn set_APB_REQ(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\] (read-only): End of transfer, seen on the APB side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn APB_EOT(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\] (read-only): End of transfer, seen on the APB side.
+        #[inline(always)]
+        pub const fn set_APB_EOT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+    }
+    impl Default for FSI_OPB_OPB1_DMA_STATUS {
+        #[inline(always)]
+        fn default() -> FSI_OPB_OPB1_DMA_STATUS {
+            FSI_OPB_OPB1_DMA_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_OPB1_DMA_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_OPB1_DMA_STATUS")
+                .field("OPB_REQ", &self.OPB_REQ())
+                .field("OPB_EOT", &self.OPB_EOT())
+                .field("APB_REQ", &self.APB_REQ())
+                .field("APB_EOT", &self.APB_EOT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_OPB1_DMA_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "FSI_OPB_OPB1_DMA_STATUS {{ OPB_REQ: {=u8:?}, OPB_EOT: {=u8:?}, APB_REQ: {=u8:?}, APB_EOT: {=u8:?} }}",
+                self.OPB_REQ(), self.OPB_EOT(), self.APB_REQ(), self.APB_EOT()
+            )
+        }
+    }
+    ///Result of the last access on OPB1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_OPB1_STATUS(pub u32);
+    impl FSI_OPB_OPB1_STATUS {
+        ///Bit \[0\] (read-only): Acknowledge of a half-word access.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_ACK(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Acknowledge of a half-word access.
+        #[inline(always)]
+        pub const fn set_HW_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Acknowledge of a full-word access.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FW_ACK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Acknowledge of a full-word access.
+        #[inline(always)]
+        pub const fn set_FW_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): The slave answered with an error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERR_ACK(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): The slave answered with an error.
+        #[inline(always)]
+        pub const fn set_ERR_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): The slave asked for a retry.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RETRY(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): The slave asked for a retry.
+        #[inline(always)]
+        pub const fn set_RETRY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): The access timed out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): The access timed out.
+        #[inline(always)]
+        pub const fn set_TIMEOUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+    }
+    impl Default for FSI_OPB_OPB1_STATUS {
+        #[inline(always)]
+        fn default() -> FSI_OPB_OPB1_STATUS {
+            FSI_OPB_OPB1_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_OPB1_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_OPB1_STATUS")
+                .field("HW_ACK", &self.HW_ACK())
+                .field("FW_ACK", &self.FW_ACK())
+                .field("ERR_ACK", &self.ERR_ACK())
+                .field("RETRY", &self.RETRY())
+                .field("TIMEOUT", &self.TIMEOUT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_OPB1_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "FSI_OPB_OPB1_STATUS {{ HW_ACK: {=bool:?}, FW_ACK: {=bool:?}, ERR_ACK: {=bool:?}, RETRY: {=bool:?}, TIMEOUT: {=bool:?} }}",
+                self.HW_ACK(), self.FW_ACK(), self.ERR_ACK(), self.RETRY(), self
+                .TIMEOUT()
+            )
+        }
+    }
+    ///Direction of the access on OPB0 and OPB1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_OPB_RW(pub u32);
+    impl FSI_OPB_OPB_RW {
+        ///Bit \[0\]: 0 = write, 1 = read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READ(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = write, 1 = read.
+        #[inline(always)]
+        pub const fn set_READ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for FSI_OPB_OPB_RW {
+        #[inline(always)]
+        fn default() -> FSI_OPB_OPB_RW {
+            FSI_OPB_OPB_RW(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_OPB_RW {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_OPB_RW").field("READ", &self.READ()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_OPB_RW {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "FSI_OPB_OPB_RW {{ READ: {=bool:?} }}", self.READ())
+        }
+    }
+    ///Bus select of OPB0 (index 0) and OPB1 (index 1).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_OPB_SEL(pub u32);
+    impl FSI_OPB_OPB_SEL {
+        ///Bit \[0\]: 0 = bus activity is off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = bus activity is off, 1 = on.
+        #[inline(always)]
+        pub const fn set_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for FSI_OPB_OPB_SEL {
+        #[inline(always)]
+        fn default() -> FSI_OPB_OPB_SEL {
+            FSI_OPB_OPB_SEL(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_OPB_SEL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_OPB_SEL").field("SEL", &self.SEL()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_OPB_SEL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "FSI_OPB_OPB_SEL {{ SEL: {=bool:?} }}", self.SEL())
+        }
+    }
+    ///Size of the access on OPB0 and OPB1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_OPB_SIZE(pub u32);
+    impl FSI_OPB_OPB_SIZE {
+        ///Bits \[1:0\]: Size. Do not use 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> FSI_OPB_SIZE {
+            let val = (self.0 >> 0usize) & 0x03;
+            FSI_OPB_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Size. Do not use 2.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: FSI_OPB_SIZE) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+    }
+    impl Default for FSI_OPB_OPB_SIZE {
+        #[inline(always)]
+        fn default() -> FSI_OPB_OPB_SIZE {
+            FSI_OPB_OPB_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_OPB_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_OPB_SIZE").field("SIZE", &self.SIZE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_OPB_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "FSI_OPB_OPB_SIZE {{ SIZE: {:?} }}", self.SIZE())
+        }
+    }
+    ///Number of retries on the OPB.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_RETRY_COUNT(pub u32);
+    impl FSI_OPB_RETRY_COUNT {
+        ///Bits \[15:0\]: Retries.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Retries.
+        #[inline(always)]
+        pub const fn set_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for FSI_OPB_RETRY_COUNT {
+        #[inline(always)]
+        fn default() -> FSI_OPB_RETRY_COUNT {
+            FSI_OPB_RETRY_COUNT(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_RETRY_COUNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_RETRY_COUNT").field("COUNT", &self.COUNT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_RETRY_COUNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "FSI_OPB_RETRY_COUNT {{ COUNT: {=u16:?} }}", self.COUNT())
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_VALUE32(pub u32);
+    impl FSI_OPB_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for FSI_OPB_VALUE32 {
+        #[inline(always)]
+        fn default() -> FSI_OPB_VALUE32 {
+            FSI_OPB_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "FSI_OPB_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Version of the FSI master.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_OPB_VERSION(pub u32);
+    impl FSI_OPB_VERSION {
+        ///Bits \[7:0\] (read-only): Version.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VERSION(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Version.
+        #[inline(always)]
+        pub const fn set_VERSION(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for FSI_OPB_VERSION {
+        #[inline(always)]
+        fn default() -> FSI_OPB_VERSION {
+            FSI_OPB_VERSION(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_OPB_VERSION {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_OPB_VERSION").field("VERSION", &self.VERSION()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_OPB_VERSION {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "FSI_OPB_VERSION {{ VERSION: {=u8:?} }}", self.VERSION())
+        }
+    }
+    ///For each kind of read, which byte lane (0 to 3) of the OPB data bus goes to each byte of the read data.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_RD_ORDER(pub u32);
+    impl FSI_RD_ORDER {
+        ///Bits \[1:0\]: Full-word read: source lane for byte 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FW_B0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Full-word read: source lane for byte 0.
+        #[inline(always)]
+        pub const fn set_FW_B0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[3:2\]: Full-word read: source lane for byte 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FW_B1(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[3:2\]: Full-word read: source lane for byte 1.
+        #[inline(always)]
+        pub const fn set_FW_B1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[5:4\]: Full-word read: source lane for byte 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FW_B2(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[5:4\]: Full-word read: source lane for byte 2.
+        #[inline(always)]
+        pub const fn set_FW_B2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 4usize)) | (((val as u32) & 0x03) << 4usize);
+        }
+        ///Bits \[7:6\]: Full-word read: source lane for byte 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FW_B3(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[7:6\]: Full-word read: source lane for byte 3.
+        #[inline(always)]
+        pub const fn set_FW_B3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
+        }
+        ///Bits \[9:8\]: Half-word read: source lane for byte 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_B0(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[9:8\]: Half-word read: source lane for byte 0.
+        #[inline(always)]
+        pub const fn set_HW_B0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
+        }
+        ///Bits \[11:10\]: Half-word read: source lane for byte 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_B1(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[11:10\]: Half-word read: source lane for byte 1.
+        #[inline(always)]
+        pub const fn set_HW_B1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 10usize)) | (((val as u32) & 0x03) << 10usize);
+        }
+        ///Bits \[13:12\]: Half-word read: source lane for byte 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_B2(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[13:12\]: Half-word read: source lane for byte 2.
+        #[inline(always)]
+        pub const fn set_HW_B2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 12usize)) | (((val as u32) & 0x03) << 12usize);
+        }
+        ///Bits \[15:14\]: Half-word read: source lane for byte 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_B3(&self) -> u8 {
+            let val = (self.0 >> 14usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[15:14\]: Half-word read: source lane for byte 3.
+        #[inline(always)]
+        pub const fn set_HW_B3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 14usize)) | (((val as u32) & 0x03) << 14usize);
+        }
+        ///Bits \[17:16\]: Byte read: source lane for byte 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY_B0(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[17:16\]: Byte read: source lane for byte 0.
+        #[inline(always)]
+        pub const fn set_BY_B0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 16usize)) | (((val as u32) & 0x03) << 16usize);
+        }
+        ///Bits \[19:18\]: Byte read: source lane for byte 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY_B1(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[19:18\]: Byte read: source lane for byte 1.
+        #[inline(always)]
+        pub const fn set_BY_B1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 18usize)) | (((val as u32) & 0x03) << 18usize);
+        }
+        ///Bits \[21:20\]: Byte read: source lane for byte 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY_B2(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[21:20\]: Byte read: source lane for byte 2.
+        #[inline(always)]
+        pub const fn set_BY_B2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 20usize)) | (((val as u32) & 0x03) << 20usize);
+        }
+        ///Bits \[23:22\]: Byte read: source lane for byte 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY_B3(&self) -> u8 {
+            let val = (self.0 >> 22usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[23:22\]: Byte read: source lane for byte 3.
+        #[inline(always)]
+        pub const fn set_BY_B3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 22usize)) | (((val as u32) & 0x03) << 22usize);
+        }
+    }
+    impl Default for FSI_RD_ORDER {
+        #[inline(always)]
+        fn default() -> FSI_RD_ORDER {
+            FSI_RD_ORDER(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_RD_ORDER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_RD_ORDER")
+                .field("FW_B0", &self.FW_B0())
+                .field("FW_B1", &self.FW_B1())
+                .field("FW_B2", &self.FW_B2())
+                .field("FW_B3", &self.FW_B3())
+                .field("HW_B0", &self.HW_B0())
+                .field("HW_B1", &self.HW_B1())
+                .field("HW_B2", &self.HW_B2())
+                .field("HW_B3", &self.HW_B3())
+                .field("BY_B0", &self.BY_B0())
+                .field("BY_B1", &self.BY_B1())
+                .field("BY_B2", &self.BY_B2())
+                .field("BY_B3", &self.BY_B3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_RD_ORDER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "FSI_RD_ORDER {{ FW_B0: {=u8:?}, FW_B1: {=u8:?}, FW_B2: {=u8:?}, FW_B3: {=u8:?}, HW_B0: {=u8:?}, HW_B1: {=u8:?}, HW_B2: {=u8:?}, HW_B3: {=u8:?}, BY_B0: {=u8:?}, BY_B1: {=u8:?}, BY_B2: {=u8:?}, BY_B3: {=u8:?} }}",
+                self.FW_B0(), self.FW_B1(), self.FW_B2(), self.FW_B3(), self.HW_B0(),
+                self.HW_B1(), self.HW_B2(), self.HW_B3(), self.BY_B0(), self.BY_B1(),
+                self.BY_B2(), self.BY_B3()
+            )
+        }
+    }
+    ///For each kind of write, which source byte (0 to 3) goes to each byte lane of the OPB data bus.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_WR_ORDER1(pub u32);
+    impl FSI_WR_ORDER1 {
+        ///Bits \[1:0\]: Full-word write: source for lane 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FW_B0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Full-word write: source for lane 0.
+        #[inline(always)]
+        pub const fn set_FW_B0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[3:2\]: Full-word write: source for lane 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FW_B1(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[3:2\]: Full-word write: source for lane 1.
+        #[inline(always)]
+        pub const fn set_FW_B1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[5:4\]: Full-word write: source for lane 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FW_B2(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[5:4\]: Full-word write: source for lane 2.
+        #[inline(always)]
+        pub const fn set_FW_B2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 4usize)) | (((val as u32) & 0x03) << 4usize);
+        }
+        ///Bits \[7:6\]: Full-word write: source for lane 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FW_B3(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[7:6\]: Full-word write: source for lane 3.
+        #[inline(always)]
+        pub const fn set_FW_B3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
+        }
+        ///Bits \[9:8\]: Half-word write at offset 0: source for lane 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW00_B0(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[9:8\]: Half-word write at offset 0: source for lane 0.
+        #[inline(always)]
+        pub const fn set_HW00_B0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
+        }
+        ///Bits \[11:10\]: Half-word write at offset 0: source for lane 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW00_B1(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[11:10\]: Half-word write at offset 0: source for lane 1.
+        #[inline(always)]
+        pub const fn set_HW00_B1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 10usize)) | (((val as u32) & 0x03) << 10usize);
+        }
+        ///Bits \[13:12\]: Half-word write at offset 0: source for lane 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW00_B2(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[13:12\]: Half-word write at offset 0: source for lane 2.
+        #[inline(always)]
+        pub const fn set_HW00_B2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 12usize)) | (((val as u32) & 0x03) << 12usize);
+        }
+        ///Bits \[15:14\]: Half-word write at offset 0: source for lane 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW00_B3(&self) -> u8 {
+            let val = (self.0 >> 14usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[15:14\]: Half-word write at offset 0: source for lane 3.
+        #[inline(always)]
+        pub const fn set_HW00_B3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 14usize)) | (((val as u32) & 0x03) << 14usize);
+        }
+        ///Bits \[17:16\]: Half-word write at offset 2: source for lane 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW10_B0(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[17:16\]: Half-word write at offset 2: source for lane 0.
+        #[inline(always)]
+        pub const fn set_HW10_B0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 16usize)) | (((val as u32) & 0x03) << 16usize);
+        }
+        ///Bits \[19:18\]: Half-word write at offset 2: source for lane 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW10_B1(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[19:18\]: Half-word write at offset 2: source for lane 1.
+        #[inline(always)]
+        pub const fn set_HW10_B1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 18usize)) | (((val as u32) & 0x03) << 18usize);
+        }
+        ///Bits \[21:20\]: Half-word write at offset 2: source for lane 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW10_B2(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[21:20\]: Half-word write at offset 2: source for lane 2.
+        #[inline(always)]
+        pub const fn set_HW10_B2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 20usize)) | (((val as u32) & 0x03) << 20usize);
+        }
+        ///Bits \[23:22\]: Half-word write at offset 2: source for lane 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW10_B3(&self) -> u8 {
+            let val = (self.0 >> 22usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[23:22\]: Half-word write at offset 2: source for lane 3.
+        #[inline(always)]
+        pub const fn set_HW10_B3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 22usize)) | (((val as u32) & 0x03) << 22usize);
+        }
+    }
+    impl Default for FSI_WR_ORDER1 {
+        #[inline(always)]
+        fn default() -> FSI_WR_ORDER1 {
+            FSI_WR_ORDER1(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_WR_ORDER1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_WR_ORDER1")
+                .field("FW_B0", &self.FW_B0())
+                .field("FW_B1", &self.FW_B1())
+                .field("FW_B2", &self.FW_B2())
+                .field("FW_B3", &self.FW_B3())
+                .field("HW00_B0", &self.HW00_B0())
+                .field("HW00_B1", &self.HW00_B1())
+                .field("HW00_B2", &self.HW00_B2())
+                .field("HW00_B3", &self.HW00_B3())
+                .field("HW10_B0", &self.HW10_B0())
+                .field("HW10_B1", &self.HW10_B1())
+                .field("HW10_B2", &self.HW10_B2())
+                .field("HW10_B3", &self.HW10_B3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_WR_ORDER1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "FSI_WR_ORDER1 {{ FW_B0: {=u8:?}, FW_B1: {=u8:?}, FW_B2: {=u8:?}, FW_B3: {=u8:?}, HW00_B0: {=u8:?}, HW00_B1: {=u8:?}, HW00_B2: {=u8:?}, HW00_B3: {=u8:?}, HW10_B0: {=u8:?}, HW10_B1: {=u8:?}, HW10_B2: {=u8:?}, HW10_B3: {=u8:?} }}",
+                self.FW_B0(), self.FW_B1(), self.FW_B2(), self.FW_B3(), self.HW00_B0(),
+                self.HW00_B1(), self.HW00_B2(), self.HW00_B3(), self.HW10_B0(), self
+                .HW10_B1(), self.HW10_B2(), self.HW10_B3()
+            )
+        }
+    }
+    ///For each byte write, which source byte (0 to 3) goes to each byte lane of the OPB data bus.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct FSI_WR_ORDER2(pub u32);
+    impl FSI_WR_ORDER2 {
+        ///Bits \[1:0\]: Byte write at offset 0: source for lane 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY00_B0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Byte write at offset 0: source for lane 0.
+        #[inline(always)]
+        pub const fn set_BY00_B0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[3:2\]: Byte write at offset 0: source for lane 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY00_B1(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[3:2\]: Byte write at offset 0: source for lane 1.
+        #[inline(always)]
+        pub const fn set_BY00_B1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[5:4\]: Byte write at offset 0: source for lane 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY00_B2(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[5:4\]: Byte write at offset 0: source for lane 2.
+        #[inline(always)]
+        pub const fn set_BY00_B2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 4usize)) | (((val as u32) & 0x03) << 4usize);
+        }
+        ///Bits \[7:6\]: Byte write at offset 0: source for lane 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY00_B3(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[7:6\]: Byte write at offset 0: source for lane 3.
+        #[inline(always)]
+        pub const fn set_BY00_B3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
+        }
+        ///Bits \[9:8\]: Byte write at offset 1: source for lane 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY01_B0(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[9:8\]: Byte write at offset 1: source for lane 0.
+        #[inline(always)]
+        pub const fn set_BY01_B0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
+        }
+        ///Bits \[11:10\]: Byte write at offset 1: source for lane 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY01_B1(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[11:10\]: Byte write at offset 1: source for lane 1.
+        #[inline(always)]
+        pub const fn set_BY01_B1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 10usize)) | (((val as u32) & 0x03) << 10usize);
+        }
+        ///Bits \[13:12\]: Byte write at offset 1: source for lane 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY01_B2(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[13:12\]: Byte write at offset 1: source for lane 2.
+        #[inline(always)]
+        pub const fn set_BY01_B2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 12usize)) | (((val as u32) & 0x03) << 12usize);
+        }
+        ///Bits \[15:14\]: Byte write at offset 1: source for lane 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY01_B3(&self) -> u8 {
+            let val = (self.0 >> 14usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[15:14\]: Byte write at offset 1: source for lane 3.
+        #[inline(always)]
+        pub const fn set_BY01_B3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 14usize)) | (((val as u32) & 0x03) << 14usize);
+        }
+        ///Bits \[17:16\]: Byte write at offset 2: source for lane 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY10_B0(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[17:16\]: Byte write at offset 2: source for lane 0.
+        #[inline(always)]
+        pub const fn set_BY10_B0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 16usize)) | (((val as u32) & 0x03) << 16usize);
+        }
+        ///Bits \[19:18\]: Byte write at offset 2: source for lane 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY10_B1(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[19:18\]: Byte write at offset 2: source for lane 1.
+        #[inline(always)]
+        pub const fn set_BY10_B1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 18usize)) | (((val as u32) & 0x03) << 18usize);
+        }
+        ///Bits \[21:20\]: Byte write at offset 2: source for lane 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY10_B2(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[21:20\]: Byte write at offset 2: source for lane 2.
+        #[inline(always)]
+        pub const fn set_BY10_B2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 20usize)) | (((val as u32) & 0x03) << 20usize);
+        }
+        ///Bits \[23:22\]: Byte write at offset 2: source for lane 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY10_B3(&self) -> u8 {
+            let val = (self.0 >> 22usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[23:22\]: Byte write at offset 2: source for lane 3.
+        #[inline(always)]
+        pub const fn set_BY10_B3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 22usize)) | (((val as u32) & 0x03) << 22usize);
+        }
+        ///Bits \[25:24\]: Byte write at offset 3: source for lane 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY11_B0(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[25:24\]: Byte write at offset 3: source for lane 0.
+        #[inline(always)]
+        pub const fn set_BY11_B0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 24usize)) | (((val as u32) & 0x03) << 24usize);
+        }
+        ///Bits \[27:26\]: Byte write at offset 3: source for lane 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY11_B1(&self) -> u8 {
+            let val = (self.0 >> 26usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[27:26\]: Byte write at offset 3: source for lane 1.
+        #[inline(always)]
+        pub const fn set_BY11_B1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 26usize)) | (((val as u32) & 0x03) << 26usize);
+        }
+        ///Bits \[29:28\]: Byte write at offset 3: source for lane 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY11_B2(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[29:28\]: Byte write at offset 3: source for lane 2.
+        #[inline(always)]
+        pub const fn set_BY11_B2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 28usize)) | (((val as u32) & 0x03) << 28usize);
+        }
+        ///Bits \[31:30\]: Byte write at offset 3: source for lane 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BY11_B3(&self) -> u8 {
+            let val = (self.0 >> 30usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[31:30\]: Byte write at offset 3: source for lane 3.
+        #[inline(always)]
+        pub const fn set_BY11_B3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 30usize)) | (((val as u32) & 0x03) << 30usize);
+        }
+    }
+    impl Default for FSI_WR_ORDER2 {
+        #[inline(always)]
+        fn default() -> FSI_WR_ORDER2 {
+            FSI_WR_ORDER2(0)
+        }
+    }
+    impl core::fmt::Debug for FSI_WR_ORDER2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("FSI_WR_ORDER2")
+                .field("BY00_B0", &self.BY00_B0())
+                .field("BY00_B1", &self.BY00_B1())
+                .field("BY00_B2", &self.BY00_B2())
+                .field("BY00_B3", &self.BY00_B3())
+                .field("BY01_B0", &self.BY01_B0())
+                .field("BY01_B1", &self.BY01_B1())
+                .field("BY01_B2", &self.BY01_B2())
+                .field("BY01_B3", &self.BY01_B3())
+                .field("BY10_B0", &self.BY10_B0())
+                .field("BY10_B1", &self.BY10_B1())
+                .field("BY10_B2", &self.BY10_B2())
+                .field("BY10_B3", &self.BY10_B3())
+                .field("BY11_B0", &self.BY11_B0())
+                .field("BY11_B1", &self.BY11_B1())
+                .field("BY11_B2", &self.BY11_B2())
+                .field("BY11_B3", &self.BY11_B3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for FSI_WR_ORDER2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "FSI_WR_ORDER2 {{ BY00_B0: {=u8:?}, BY00_B1: {=u8:?}, BY00_B2: {=u8:?}, BY00_B3: {=u8:?}, BY01_B0: {=u8:?}, BY01_B1: {=u8:?}, BY01_B2: {=u8:?}, BY01_B3: {=u8:?}, BY10_B0: {=u8:?}, BY10_B1: {=u8:?}, BY10_B2: {=u8:?}, BY10_B3: {=u8:?}, BY11_B0: {=u8:?}, BY11_B1: {=u8:?}, BY11_B2: {=u8:?}, BY11_B3: {=u8:?} }}",
+                self.BY00_B0(), self.BY00_B1(), self.BY00_B2(), self.BY00_B3(), self
+                .BY01_B0(), self.BY01_B1(), self.BY01_B2(), self.BY01_B3(), self
+                .BY10_B0(), self.BY10_B1(), self.BY10_B2(), self.BY10_B3(), self
+                .BY11_B0(), self.BY11_B1(), self.BY11_B2(), self.BY11_B3()
+            )
+        }
+    }
+    ///Size of an OPB access.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum FSI_OPB_SIZE {
+        ///Byte.
+        BYTE = 0x0,
+        ///Half-word, 16 bits.
+        HALF = 0x01,
+        _RESERVED_2 = 0x02,
+        ///Word, 32 bits.
+        WORD = 0x03,
+    }
+    impl FSI_OPB_SIZE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> FSI_OPB_SIZE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for FSI_OPB_SIZE {
+        #[inline(always)]
+        fn from(val: u8) -> FSI_OPB_SIZE {
+            FSI_OPB_SIZE::from_bits(val)
+        }
+    }
+    impl From<FSI_OPB_SIZE> for u8 {
+        #[inline(always)]
+        fn from(val: FSI_OPB_SIZE) -> u8 {
+            FSI_OPB_SIZE::to_bits(val)
         }
     }
 }
