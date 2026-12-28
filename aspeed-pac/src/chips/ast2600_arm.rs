@@ -18,6 +18,10 @@ pub const SPI1: fmc_ast2600_v1::SPI = unsafe {
 pub const SPI2: fmc_ast2600_v1::SPI = unsafe {
     fmc_ast2600_v1::SPI::from_ptr(0x1e63_1000usize as _)
 };
+///MDIO controllers 1 to 4
+pub const MDIO: mdio_ast2600_v1::MDIO = unsafe {
+    mdio_ast2600_v1::MDIO::from_ptr(0x1e65_0000usize as _)
+};
 ///SDRAM memory controller (SDMC)
 pub const SDMC: sdmc_ast2600_v1::SDMC = unsafe {
     sdmc_ast2600_v1::SDMC::from_ptr(0x1e6e_0000usize as _)
@@ -4325,6 +4329,371 @@ pub mod fmc_ast2600_v1 {
                 "SPI_WRITE_FILTER_CTRL {{ FILTER1_MODE: {=u8:?}, FILTER2_MODE: {=u8:?}, FILTER3_MODE: {=u8:?}, FILTER4_MODE: {=u8:?}, FILTER5_MODE: {=u8:?}, FILTER6_MODE: {=u8:?} }}",
                 self.FILTER1_MODE(), self.FILTER2_MODE(), self.FILTER3_MODE(), self
                 .FILTER4_MODE(), self.FILTER5_MODE(), self.FILTER6_MODE()
+            )
+        }
+    }
+}
+pub mod mdio_ast2600_v1 {
+    ///MDIO controllers for Ethernet PHYs, clause 22 and 45.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MDIO {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for MDIO {}
+    unsafe impl Sync for MDIO {}
+    impl MDIO {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///MDIO 1: start an access. Undefined after reset.
+        #[inline(always)]
+        pub const fn CTRL1(self) -> crate::common::Reg<MDIO_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///MDIO 1: result and timing. Reset 0xC0010000.
+        #[inline(always)]
+        pub const fn DATA1(self) -> crate::common::Reg<MDIO_DATA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///MDIO 2: start an access. Undefined after reset.
+        #[inline(always)]
+        pub const fn CTRL2(self) -> crate::common::Reg<MDIO_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///MDIO 2: result and timing. Reset 0xC0010000.
+        #[inline(always)]
+        pub const fn DATA2(self) -> crate::common::Reg<MDIO_DATA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///MDIO 3: start an access. Undefined after reset.
+        #[inline(always)]
+        pub const fn CTRL3(self) -> crate::common::Reg<MDIO_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///MDIO 3: result and timing. Reset 0xC0010000.
+        #[inline(always)]
+        pub const fn DATA3(self) -> crate::common::Reg<MDIO_DATA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///MDIO 4: start an access. Undefined after reset.
+        #[inline(always)]
+        pub const fn CTRL4(self) -> crate::common::Reg<MDIO_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///MDIO 4: result and timing. Reset 0xC0010000.
+        #[inline(always)]
+        pub const fn DATA4(self) -> crate::common::Reg<MDIO_DATA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Active level of the link inputs: 0 = low, 1 = high. Reset 0.
+        #[inline(always)]
+        pub const fn LINK_LEVEL(
+            self,
+        ) -> crate::common::Reg<MDIO_LINK_LEVEL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+    }
+    ///Access to a PHY.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MDIO_CTRL(pub u32);
+    impl MDIO_CTRL {
+        ///Bits \[15:0\]: Data to write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRITE_DATA(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Data to write.
+        #[inline(always)]
+        pub const fn set_WRITE_DATA(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[20:16\]: Register, or device address in clause 45.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REG_ADDR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[20:16\]: Register, or device address in clause 45.
+        #[inline(always)]
+        pub const fn set_REG_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 16usize)) | (((val as u32) & 0x1f) << 16usize);
+        }
+        ///Bits \[25:21\]: PHY address, or port address in clause 45.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_ADDR(&self) -> u8 {
+            let val = (self.0 >> 21usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[25:21\]: PHY address, or port address in clause 45.
+        #[inline(always)]
+        pub const fn set_PHY_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 21usize)) | (((val as u32) & 0x1f) << 21usize);
+        }
+        ///Bits \[27:26\]: Clause 22: 1 = write, 2 = read. Clause 45: 0 = address, 1 = write, 2 = read and go to the next address, 3 = read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OP(&self) -> u8 {
+            let val = (self.0 >> 26usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[27:26\]: Clause 22: 1 = write, 2 = read. Clause 45: 0 = address, 1 = write, 2 = read and go to the next address, 3 = read.
+        #[inline(always)]
+        pub const fn set_OP(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 26usize)) | (((val as u32) & 0x03) << 26usize);
+        }
+        ///Bit \[28\]: Frame: 0 = clause 45, 1 = clause 22.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLAUSE22(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Frame: 0 = clause 45, 1 = clause 22.
+        #[inline(always)]
+        pub const fn set_CLAUSE22(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[31\]: Write 1 to start; 0 when done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUSY(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to start; 0 when done.
+        #[inline(always)]
+        pub const fn set_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for MDIO_CTRL {
+        #[inline(always)]
+        fn default() -> MDIO_CTRL {
+            MDIO_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for MDIO_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MDIO_CTRL")
+                .field("WRITE_DATA", &self.WRITE_DATA())
+                .field("REG_ADDR", &self.REG_ADDR())
+                .field("PHY_ADDR", &self.PHY_ADDR())
+                .field("OP", &self.OP())
+                .field("CLAUSE22", &self.CLAUSE22())
+                .field("BUSY", &self.BUSY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MDIO_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MDIO_CTRL {{ WRITE_DATA: {=u16:?}, REG_ADDR: {=u8:?}, PHY_ADDR: {=u8:?}, OP: {=u8:?}, CLAUSE22: {=bool:?}, BUSY: {=bool:?} }}",
+                self.WRITE_DATA(), self.REG_ADDR(), self.PHY_ADDR(), self.OP(), self
+                .CLAUSE22(), self.BUSY()
+            )
+        }
+    }
+    ///Result and timing.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MDIO_DATA(pub u32);
+    impl MDIO_DATA {
+        ///Bits \[15:0\] (read-only): Data read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READ_DATA(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Data read.
+        #[inline(always)]
+        pub const fn set_READ_DATA(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bit \[16\] (read-only): The access is done, READ_DATA is valid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IDLE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): The access is done, READ_DATA is valid.
+        #[inline(always)]
+        pub const fn set_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bits \[22:20\]: For debugging: sample 0 to 3 MDC cycles later, or 4 to 7 = 4 to 1 cycles earlier.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LATCH_DELAY(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[22:20\]: For debugging: sample 0 to 3 MDC cycles later, or 4 to 7 = 4 to 1 cycles earlier.
+        #[inline(always)]
+        pub const fn set_LATCH_DELAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 20usize)) | (((val as u32) & 0x07) << 20usize);
+        }
+        ///Bit \[23\]: For debugging: sample MDIO on the falling edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LATCH_FALLING(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: For debugging: sample MDIO on the falling edge.
+        #[inline(always)]
+        pub const fn set_LATCH_FALLING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[31:24\]: Period of MDC: 2 * (n + 1) HCLK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MDC_DIV(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Period of MDC: 2 * (n + 1) HCLK.
+        #[inline(always)]
+        pub const fn set_MDC_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for MDIO_DATA {
+        #[inline(always)]
+        fn default() -> MDIO_DATA {
+            MDIO_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for MDIO_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MDIO_DATA")
+                .field("READ_DATA", &self.READ_DATA())
+                .field("IDLE", &self.IDLE())
+                .field("LATCH_DELAY", &self.LATCH_DELAY())
+                .field("LATCH_FALLING", &self.LATCH_FALLING())
+                .field("MDC_DIV", &self.MDC_DIV())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MDIO_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MDIO_DATA {{ READ_DATA: {=u16:?}, IDLE: {=bool:?}, LATCH_DELAY: {=u8:?}, LATCH_FALLING: {=bool:?}, MDC_DIV: {=u8:?} }}",
+                self.READ_DATA(), self.IDLE(), self.LATCH_DELAY(), self.LATCH_FALLING(),
+                self.MDC_DIV()
+            )
+        }
+    }
+    ///Active level of the link inputs: 0 = low, 1 = high.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MDIO_LINK_LEVEL(pub u32);
+    impl MDIO_LINK_LEVEL {
+        ///Bit \[0\]: Pin MAC1LINK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC1LINK(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Pin MAC1LINK.
+        #[inline(always)]
+        pub const fn set_MAC1LINK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Pin MAC2LINK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC2LINK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Pin MAC2LINK.
+        #[inline(always)]
+        pub const fn set_MAC2LINK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Pin MAC3LINK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC3LINK(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Pin MAC3LINK.
+        #[inline(always)]
+        pub const fn set_MAC3LINK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Pin MAC4LINK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC4LINK(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Pin MAC4LINK.
+        #[inline(always)]
+        pub const fn set_MAC4LINK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for MDIO_LINK_LEVEL {
+        #[inline(always)]
+        fn default() -> MDIO_LINK_LEVEL {
+            MDIO_LINK_LEVEL(0)
+        }
+    }
+    impl core::fmt::Debug for MDIO_LINK_LEVEL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MDIO_LINK_LEVEL")
+                .field("MAC1LINK", &self.MAC1LINK())
+                .field("MAC2LINK", &self.MAC2LINK())
+                .field("MAC3LINK", &self.MAC3LINK())
+                .field("MAC4LINK", &self.MAC4LINK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MDIO_LINK_LEVEL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MDIO_LINK_LEVEL {{ MAC1LINK: {=bool:?}, MAC2LINK: {=bool:?}, MAC3LINK: {=bool:?}, MAC4LINK: {=bool:?} }}",
+                self.MAC1LINK(), self.MAC2LINK(), self.MAC3LINK(), self.MAC4LINK()
             )
         }
     }

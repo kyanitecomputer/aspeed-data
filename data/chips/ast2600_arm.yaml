@@ -94,4 +94,9 @@ peripherals:
     address: 0x1E7851C0
     description: "Watchdog 8"
 
+  - name:    MDIO
+    block:   mdio_ast2600_v1::MDIO
+    address: 0x1E650000
+    description: "MDIO controllers 1 to 4"
+
 interrupts: []
