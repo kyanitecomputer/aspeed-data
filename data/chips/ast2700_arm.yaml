@@ -109,6 +109,16 @@ peripherals:
     address: 0x14C35000
     description: "LTPI link 1"
 
+  - name:    LTPI_GPIO0
+    block:   ltpi_gpio_ast2700_v1::LTPI_GPIO
+    address: 0x14C34C00
+    description: "GPIO over LTPI link 0"
+
+  - name:    LTPI_GPIO1
+    block:   ltpi_gpio_ast2700_v1::LTPI_GPIO
+    address: 0x14C35C00
+    description: "GPIO over LTPI link 1"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.

@@ -443,9 +443,17 @@ pub const OTP: otp_ast2700_v1::OTP = unsafe {
 pub const LTPI0: ltpi_ast2700_v1::LTPI = unsafe {
     ltpi_ast2700_v1::LTPI::from_ptr(0x14c3_4000usize as _)
 };
+///GPIO over LTPI link 0
+pub const LTPI_GPIO0: ltpi_gpio_ast2700_v1::LTPI_GPIO = unsafe {
+    ltpi_gpio_ast2700_v1::LTPI_GPIO::from_ptr(0x14c3_4c00usize as _)
+};
 ///LTPI link 1
 pub const LTPI1: ltpi_ast2700_v1::LTPI = unsafe {
     ltpi_ast2700_v1::LTPI::from_ptr(0x14c3_5000usize as _)
+};
+///GPIO over LTPI link 1
+pub const LTPI_GPIO1: ltpi_gpio_ast2700_v1::LTPI_GPIO = unsafe {
+    ltpi_gpio_ast2700_v1::LTPI_GPIO::from_ptr(0x14c3_5c00usize as _)
 };
 ///Mailbox of the I/O die
 pub const IPC1: ipc_ast2700_v1::IPC = unsafe {
@@ -8272,6 +8280,420 @@ pub mod ltpi_ast2700_v1 {
         #[inline(always)]
         fn from(val: LTPI_STATE) -> u8 {
             LTPI_STATE::to_bits(val)
+        }
+    }
+}
+pub mod ltpi_gpio_ast2700_v1 {
+    ///LTPI GPIO controller: 112 pins with data, direction, interrupt and reset-tolerance control.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_GPIO {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for LTPI_GPIO {}
+    unsafe impl Sync for LTPI_GPIO {}
+    impl LTPI_GPIO {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Control of pins 0 to 23. Reset 0.
+        #[inline(always)]
+        pub const fn PIN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LTPI_GPIO_PIN, crate::common::RW> {
+            assert!(n < 24usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Control of pins 24 to 31, with loopback. Reset 0.
+        #[inline(always)]
+        pub const fn PIN_LB(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LTPI_GPIO_PIN_LB, crate::common::RW> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x60usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Control of pins 32 to 111. Reset 0.
+        #[inline(always)]
+        pub const fn PIN_HI(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LTPI_GPIO_PIN, crate::common::RW> {
+            assert!(n < 80usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x80usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Interrupt status of 32 pins per register: bit n of register k is pin 32k + n. Mirror only; clear a pin in its PIN register. Reset 0.
+        #[inline(always)]
+        pub const fn INT_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LTPI_GPIO_VALUE32, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0200usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Control of one pin.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_GPIO_PIN(pub u32);
+    impl LTPI_GPIO_PIN {
+        ///Bit \[0\]: Output value, used when DIR is 1. Reads back the last value written.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Output value, used when DIR is 1. Reads back the last value written.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Direction: 0 = input, 1 = output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Direction: 0 = input, 1 = output.
+        #[inline(always)]
+        pub const fn set_DIR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Interrupt enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Interrupt enable.
+        #[inline(always)]
+        pub const fn set_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Interrupt mode bit 0: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_TYPE0(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Interrupt mode bit 0: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[inline(always)]
+        pub const fn set_INT_TYPE0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Interrupt mode bit 1: 0 = edge, 1 = level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_TYPE1(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Interrupt mode bit 1: 0 = edge, 1 = level.
+        #[inline(always)]
+        pub const fn set_INT_TYPE1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Interrupt mode bit 2: 1 = both edges, 0 = see INT_TYPE1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_TYPE2(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Interrupt mode bit 2: 1 = both edges, 0 = see INT_TYPE1.
+        #[inline(always)]
+        pub const fn set_INT_TYPE2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Reset tolerance: 0 = the DATA and DIR bits are reset by a SoC watchdog or external reset, 1 = they keep their value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Reset tolerance: 0 = the DATA and DIR bits are reset by a SoC watchdog or external reset, 1 = they keep their value.
+        #[inline(always)]
+        pub const fn set_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[12\] (write 1 to clear): 1 = interrupt pending. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_STATUS(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write 1 to clear): 1 = interrupt pending. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_INT_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Level on the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN_STATE(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Level on the pin.
+        #[inline(always)]
+        pub const fn set_PIN_STATE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+    }
+    impl Default for LTPI_GPIO_PIN {
+        #[inline(always)]
+        fn default() -> LTPI_GPIO_PIN {
+            LTPI_GPIO_PIN(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_GPIO_PIN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_GPIO_PIN")
+                .field("DATA", &self.DATA())
+                .field("DIR", &self.DIR())
+                .field("INT_EN", &self.INT_EN())
+                .field("INT_TYPE0", &self.INT_TYPE0())
+                .field("INT_TYPE1", &self.INT_TYPE1())
+                .field("INT_TYPE2", &self.INT_TYPE2())
+                .field("RESET_TOL", &self.RESET_TOL())
+                .field("INT_STATUS", &self.INT_STATUS())
+                .field("PIN_STATE", &self.PIN_STATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_GPIO_PIN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_GPIO_PIN {{ DATA: {=bool:?}, DIR: {=bool:?}, INT_EN: {=bool:?}, INT_TYPE0: {=bool:?}, INT_TYPE1: {=bool:?}, INT_TYPE2: {=bool:?}, RESET_TOL: {=bool:?}, INT_STATUS: {=bool:?}, PIN_STATE: {=bool:?} }}",
+                self.DATA(), self.DIR(), self.INT_EN(), self.INT_TYPE0(), self
+                .INT_TYPE1(), self.INT_TYPE2(), self.RESET_TOL(), self.INT_STATUS(), self
+                .PIN_STATE()
+            )
+        }
+    }
+    ///Control of one pin with loopback.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_GPIO_PIN_LB(pub u32);
+    impl LTPI_GPIO_PIN_LB {
+        ///Bit \[0\]: Output value, used when DIR is 1. Reads back the last value written.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Output value, used when DIR is 1. Reads back the last value written.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Direction: 0 = input, 1 = output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Direction: 0 = input, 1 = output.
+        #[inline(always)]
+        pub const fn set_DIR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Interrupt enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Interrupt enable.
+        #[inline(always)]
+        pub const fn set_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Interrupt mode bit 0: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_TYPE0(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Interrupt mode bit 0: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[inline(always)]
+        pub const fn set_INT_TYPE0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Interrupt mode bit 1: 0 = edge, 1 = level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_TYPE1(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Interrupt mode bit 1: 0 = edge, 1 = level.
+        #[inline(always)]
+        pub const fn set_INT_TYPE1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Interrupt mode bit 2: 1 = both edges, 0 = see INT_TYPE1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_TYPE2(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Interrupt mode bit 2: 1 = both edges, 0 = see INT_TYPE1.
+        #[inline(always)]
+        pub const fn set_INT_TYPE2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Reset tolerance: 0 = the DATA and DIR bits are reset by a SoC watchdog or external reset, 1 = they keep their value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_TOL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Reset tolerance: 0 = the DATA and DIR bits are reset by a SoC watchdog or external reset, 1 = they keep their value.
+        #[inline(always)]
+        pub const fn set_RESET_TOL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[12\] (write 1 to clear): 1 = interrupt pending. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_STATUS(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write 1 to clear): 1 = interrupt pending. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_INT_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Level on the pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN_STATE(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Level on the pin.
+        #[inline(always)]
+        pub const fn set_PIN_STATE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[29\]: Enable loopback.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOOPBACK(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Enable loopback.
+        #[inline(always)]
+        pub const fn set_LOOPBACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+    }
+    impl Default for LTPI_GPIO_PIN_LB {
+        #[inline(always)]
+        fn default() -> LTPI_GPIO_PIN_LB {
+            LTPI_GPIO_PIN_LB(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_GPIO_PIN_LB {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_GPIO_PIN_LB")
+                .field("DATA", &self.DATA())
+                .field("DIR", &self.DIR())
+                .field("INT_EN", &self.INT_EN())
+                .field("INT_TYPE0", &self.INT_TYPE0())
+                .field("INT_TYPE1", &self.INT_TYPE1())
+                .field("INT_TYPE2", &self.INT_TYPE2())
+                .field("RESET_TOL", &self.RESET_TOL())
+                .field("INT_STATUS", &self.INT_STATUS())
+                .field("PIN_STATE", &self.PIN_STATE())
+                .field("LOOPBACK", &self.LOOPBACK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_GPIO_PIN_LB {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LTPI_GPIO_PIN_LB {{ DATA: {=bool:?}, DIR: {=bool:?}, INT_EN: {=bool:?}, INT_TYPE0: {=bool:?}, INT_TYPE1: {=bool:?}, INT_TYPE2: {=bool:?}, RESET_TOL: {=bool:?}, INT_STATUS: {=bool:?}, PIN_STATE: {=bool:?}, LOOPBACK: {=bool:?} }}",
+                self.DATA(), self.DIR(), self.INT_EN(), self.INT_TYPE0(), self
+                .INT_TYPE1(), self.INT_TYPE2(), self.RESET_TOL(), self.INT_STATUS(), self
+                .PIN_STATE(), self.LOOPBACK()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LTPI_GPIO_VALUE32(pub u32);
+    impl LTPI_GPIO_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for LTPI_GPIO_VALUE32 {
+        #[inline(always)]
+        fn default() -> LTPI_GPIO_VALUE32 {
+            LTPI_GPIO_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for LTPI_GPIO_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LTPI_GPIO_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LTPI_GPIO_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LTPI_GPIO_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
         }
     }
 }
