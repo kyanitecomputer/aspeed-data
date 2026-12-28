@@ -1,0 +1,1635 @@
+# AST2600 eMMC host controller: one slot, with the same slot registers as the
+# SD/SDIO host controller. Common registers at 0x000 to 0x0FC, the slot at 0x100.
+# The slot supports 1, 4 and 8 bit buses. Registers at 0x10 to 0x18 let firmware
+# set the capability registers, which are read-only otherwise.
+# The 8-bit and 16-bit registers of the standard are packed into 32-bit words here.
+# Unlike the SD controller, the software reset bits do not clear by themselves:
+# set one, wait until it reads 1, clear it and wait until it reads 0.
+# Bring-up: SW_RESET_ALL, INT_CLK_EN, wait for INT_CLK_STABLE, set the divider,
+# SD_CLK_EN, then BUS_POWER and the voltage.
+
+block/EMMC:
+  description: >
+    eMMC host controller: common registers.
+  items:
+    - name: INFO
+      description: >
+        General information and global reset. Reset 0x00010000.
+      byte_offset: 0x0
+      fieldset: EMMC_INFO
+
+    - name: DEBOUNCE
+      description: >
+        Card detect debounce. Reset 0x00000005.
+      byte_offset: 0x4
+      fieldset: EMMC_DEBOUNCE
+
+    - name: BUS_CTRL
+      description: >
+        DMA burst size. Reset 0.
+      byte_offset: 0x8
+      fieldset: EMMC_BUS_CTRL
+
+    - name: SLOT0_CAP1_INIT
+      description: >
+        Writing sets the value that slot 0 reads in CAP1. Reset 0.
+      byte_offset: 0x10
+      fieldset: EMMC_VALUE32
+
+    - name: SLOT0_CAP2_INIT
+      description: >
+        Writing sets the value that slot 0 reads in CAP2. Reset 0.
+      byte_offset: 0x14
+      fieldset: EMMC_VALUE32
+
+    - name: SLOT0_MAXCUR_INIT
+      description: >
+        Writing sets the value that slot 0 reads in MAX_CURRENT. Reset 0.
+      byte_offset: 0x18
+      fieldset: EMMC_VALUE32
+
+    - name: WP_CTRL
+      description: >
+        Write protect switch polarity. Reset 0.
+      byte_offset: 0xf0
+      fieldset: EMMC_WP_CTRL
+
+    - name: CLK_PHASE
+      description: >
+        Phase of the input and output clocks of the slots. Each phase value
+        counts delay steps and only counts when its enable is set. Reset
+        0x00000101.
+      byte_offset: 0xf4
+      fieldset: EMMC_CLK_PHASE
+
+    - name: INT_STATUS
+      description: >
+        Interrupt pending. Reset 0x00010000.
+      byte_offset: 0xfc
+      fieldset: EMMC_INT_STATUS
+
+    - name: SLOT
+      description: >
+        The slot.
+      byte_offset: 0x100
+      block: EMMC_SLOT
+
+block/EMMC_SLOT:
+  description: >
+    eMMC slot, at base + 0x100.
+  items:
+    - name: SDMA_ADDR
+      description: >
+        System address of the SDMA transfer. After a DMA interrupt for a
+        buffer boundary, write the address to go on. Reset 0.
+      byte_offset: 0x0
+      fieldset: EMMC_VALUE32
+
+    - name: BLOCK
+      description: >
+        Block size and count. Reset 0.
+      byte_offset: 0x4
+      fieldset: EMMC_SLOT_BLOCK
+
+    - name: ARGUMENT
+      description: >
+        Argument of the command, bits 39:8 of the command. Reset 0.
+      byte_offset: 0x8
+      fieldset: EMMC_VALUE32
+
+    - name: CMD
+      description: >
+        Command and transfer mode. Reset 0.
+      byte_offset: 0xc
+      fieldset: EMMC_SLOT_CMD
+
+    - name: RESP
+      description: >
+        Response of the card, 128 bits in four words, lowest word first. Short
+        responses (R1, R3 to R6) are in word 0, the bits 39:8 of the response.
+        R2 (CID, CSD) is in the bits 119:0, bits 127:8 of the response. The
+        Auto CMD12 response is in word 3. Reset 0.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x10
+      access: Read
+      fieldset: EMMC_VALUE32
+
+    - name: BUF_DATA
+      description: >
+        Data port: read or write the data buffer one word at a time when DMA
+        is not used. Reset 0.
+      byte_offset: 0x20
+      fieldset: EMMC_VALUE32
+
+    - name: PRESENT_STATE
+      description: >
+        State of the slot. Reset 0.
+      byte_offset: 0x24
+      fieldset: EMMC_SLOT_PRESENT_STATE
+
+    - name: HOST_CTRL0
+      description: >
+        Bus width, power, DMA mode and block gap control. Reset 0.
+      byte_offset: 0x28
+      fieldset: EMMC_SLOT_HOST_CTRL0
+
+    - name: HOST_CTRL1
+      description: >
+        Clock, timeout and software reset. Reset bits stay set until cleared
+        by software. Reset 0.
+      byte_offset: 0x2c
+      fieldset: EMMC_SLOT_HOST_CTRL1
+
+    - name: INT_STATUS
+      description: >
+        Interrupt status. Set by the events. Clear a bit by writing 1. Reset
+        0.
+      byte_offset: 0x30
+      fieldset: EMMC_SLOT_INT_STATUS
+
+    - name: INT_STATUS_EN
+      description: >
+        Events allowed to set their bits in INT_STATUS. Reset 0.
+      byte_offset: 0x34
+      fieldset: EMMC_SLOT_INT_STATUS_EN
+
+    - name: INT_EN
+      description: >
+        Events that raise an interrupt. Reset 0.
+      byte_offset: 0x38
+      fieldset: EMMC_SLOT_INT_EN
+
+    - name: AUTO_CMD12_ERR
+      description: >
+        Errors of the automatic CMD12, and UHS mode control. Reset 0.
+      byte_offset: 0x3c
+      fieldset: EMMC_SLOT_AUTO_CMD12_ERR
+
+    - name: CAP1
+      description: >
+        Capabilities, part 1. Zero until set through the capability registers
+        of the common block. Reset 0.
+      byte_offset: 0x40
+      access: Read
+      fieldset: EMMC_SLOT_CAP1
+
+    - name: CAP2
+      description: >
+        Capabilities, part 2. Zero until set through the capability registers
+        of the common block. Reset 0.
+      byte_offset: 0x44
+      access: Read
+      fieldset: EMMC_SLOT_CAP2
+
+    - name: MAX_CURRENT
+      description: >
+        Largest current of the slot, in steps of 4 mA, 0 = find out another
+        way. Zero until set through the capability registers of the common
+        block. Reset 0.
+      byte_offset: 0x48
+      access: Read
+      fieldset: EMMC_SLOT_MAX_CURRENT
+
+    - name: FORCE_EVENT
+      description: >
+        Write 1 to make an event happen, for testing. Reset 0.
+      byte_offset: 0x50
+      access: Write
+      fieldset: EMMC_SLOT_FORCE_EVENT
+
+    - name: ADMA_ERR
+      description: >
+        ADMA error. Reset 0.
+      byte_offset: 0x54
+      fieldset: EMMC_SLOT_ADMA_ERR
+
+    - name: ADMA_ADDR
+      description: >
+        Address of the ADMA descriptor table. On reading: the next descriptor,
+        or after an error the one named by ADMA_ERR.STATE (the next one after
+        the failed descriptor for STOP and TRANSFER, the failed one for
+        FETCH). Reset 0.
+      byte_offset: 0x58
+      fieldset: EMMC_VALUE32
+
+fieldset/EMMC_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/EMMC_INFO:
+  description: >
+    General information and global reset.
+  fields:
+    - name: SW_RESET
+      description: >
+        Bit [0]: Reset all logic of the slot. Hardware clears it, wait for
+        that before going on.
+      bit_offset: 0
+      bit_size: 1
+    - name: SLOT0_AVAIL
+      description: >
+        Bit [16] (read-only): Slot is present.
+      bit_offset: 16
+      bit_size: 1
+    - name: S0_MMC8
+      description: >
+        Bit [24]: Slot bus width: 1 = 8 bits, 0 = 1 or 4 bits as set in the
+        slot's HOST_CTRL0.
+      bit_offset: 24
+      bit_size: 1
+
+fieldset/EMMC_DEBOUNCE:
+  description: >
+    Card detect debounce.
+  fields:
+    - name: PERIOD
+      description: >
+        Bits [23:0]: Debounce time in bus clock periods.
+      bit_offset: 0
+      bit_size: 24
+
+fieldset/EMMC_BUS_CTRL:
+  description: >
+    DMA burst size.
+  fields:
+    - name: BURST_LEN
+      description: >
+        Bits [3:0]: Largest number of beats in one DMA burst.
+      bit_offset: 0
+      bit_size: 4
+      enum: EmmcBurstLen
+
+fieldset/EMMC_WP_CTRL:
+  description: >
+    Write protect switch polarity.
+  fields:
+    - name: S0_WP_INVERT
+      description: >
+        Bit [0]: Invert the write protect input: 0 = no, 1 = yes.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/EMMC_CLK_PHASE:
+  description: >
+    Phase of the input and output clocks of the slots. Each phase value counts
+    delay steps and only counts when its enable is set.
+  fields:
+    - name: S0_OUT_PHASE_EN
+      description: >
+        Bits [1:0]: Use S0_OUT_PHASE: 3 = yes, any other value = no.
+      bit_offset: 0
+      bit_size: 2
+    - name: S0_IN_PHASE_EN
+      description: >
+        Bit [2]: Use S0_IN_PHASE: 0 = no, 1 = yes.
+      bit_offset: 2
+      bit_size: 1
+    - name: S0_OUT_PHASE
+      description: >
+        Bits [7:3]: Slot 0 output clock phase.
+      bit_offset: 3
+      bit_size: 5
+    - name: S1_OUT_PHASE_EN
+      description: >
+        Bits [9:8]: Use S1_OUT_PHASE: 3 = yes, any other value = no.
+      bit_offset: 8
+      bit_size: 2
+    - name: S1_IN_PHASE_EN
+      description: >
+        Bit [10]: Use S1_IN_PHASE: 0 = no, 1 = yes.
+      bit_offset: 10
+      bit_size: 1
+    - name: S1_OUT_PHASE
+      description: >
+        Bits [15:11]: Slot 1 output clock phase.
+      bit_offset: 11
+      bit_size: 5
+    - name: S0_IN_PHASE
+      description: >
+        Bits [20:16]: Slot 0 input clock phase.
+      bit_offset: 16
+      bit_size: 5
+    - name: S1_IN_PHASE
+      description: >
+        Bits [25:21]: Slot 1 input clock phase.
+      bit_offset: 21
+      bit_size: 5
+
+fieldset/EMMC_INT_STATUS:
+  description: >
+    Interrupt pending.
+  fields:
+    - name: SLOT0
+      description: >
+        Bit [0]: The slot has an interrupt pending.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/EMMC_SLOT_BLOCK:
+  description: >
+    Block size and count.
+  fields:
+    - name: BLOCK_SIZE
+      description: >
+        Bits [11:0]: Bytes in a block, up to 2048. 0 = no data transfer.
+      bit_offset: 0
+      bit_size: 12
+    - name: DMA_BOUNDARY
+      description: >
+        Bits [14:12]: SDMA buffer boundary where a DMA interrupt stops the
+        transfer.
+      bit_offset: 12
+      bit_size: 3
+      enum: EmmcDmaBoundary
+    - name: BLOCK_COUNT
+      description: >
+        Bits [31:16]: Number of blocks of the transfer, 0 to 65535.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/EMMC_SLOT_CMD:
+  description: >
+    Command and transfer mode.
+  fields:
+    - name: DMA_EN
+      description: >
+        Bit [0]: Move the data by DMA.
+      bit_offset: 0
+      bit_size: 1
+    - name: BLOCK_COUNT_EN
+      description: >
+        Bit [1]: Count blocks with BLOCK_COUNT.
+      bit_offset: 1
+      bit_size: 1
+    - name: AUTO_CMD12_EN
+      description: >
+        Bit [2]: Send CMD12 by itself after the last block of a multi-block
+        transfer.
+      bit_offset: 2
+      bit_size: 1
+    - name: READ
+      description: >
+        Bit [4]: Direction: 0 = write to the card, 1 = read from the card.
+      bit_offset: 4
+      bit_size: 1
+    - name: MULTI_BLOCK
+      description: >
+        Bit [5]: Transfer: 0 = one block, 1 = many blocks.
+      bit_offset: 5
+      bit_size: 1
+    - name: RESP_TYPE
+      description: >
+        Bits [17:16]: Length of the response.
+      bit_offset: 16
+      bit_size: 2
+      enum: EmmcRespType
+    - name: CRC_CHECK_EN
+      description: >
+        Bit [19]: Check the CRC of the response.
+      bit_offset: 19
+      bit_size: 1
+    - name: INDEX_CHECK_EN
+      description: >
+        Bit [20]: Check that the index of the response equals CMD_INDEX.
+      bit_offset: 20
+      bit_size: 1
+    - name: DATA_PRESENT
+      description: >
+        Bit [21]: The command moves data over the data lines: 0 = no, 1 = yes.
+      bit_offset: 21
+      bit_size: 1
+    - name: CMD_TYPE
+      description: >
+        Bits [23:22]: Kind of command.
+      bit_offset: 22
+      bit_size: 2
+      enum: EmmcCmdType
+    - name: CMD_INDEX
+      description: >
+        Bits [29:24]: Command number, CMD0 to CMD63 (also for application
+        commands).
+      bit_offset: 24
+      bit_size: 6
+
+fieldset/EMMC_SLOT_PRESENT_STATE:
+  description: >
+    State of the slot.
+  fields:
+    - name: CMD_INHIBIT
+      description: >
+        Bit [0] (read-only): No command can be started now.
+      bit_offset: 0
+      bit_size: 1
+    - name: CMD_INHIBIT_DAT
+      description: >
+        Bit [1] (read-only): A command that uses the data lines cannot be
+        started now.
+      bit_offset: 1
+      bit_size: 1
+    - name: DAT_ACTIVE
+      description: >
+        Bit [2] (read-only): The data lines are in use.
+      bit_offset: 2
+      bit_size: 1
+    - name: RETUNE_REQ
+      description: >
+        Bit [3]: Tuning has to be done again.
+      bit_offset: 3
+      bit_size: 1
+    - name: WRITE_ACTIVE
+      description: >
+        Bit [8] (read-only): A write transfer is running.
+      bit_offset: 8
+      bit_size: 1
+    - name: READ_ACTIVE
+      description: >
+        Bit [9] (read-only): A read transfer is running.
+      bit_offset: 9
+      bit_size: 1
+    - name: BUF_WRITE_EN
+      description: >
+        Bit [10] (read-only): There is room to write data into the buffer when
+        DMA is not used.
+      bit_offset: 10
+      bit_size: 1
+    - name: BUF_READ_EN
+      description: >
+        Bit [11] (read-only): Data is ready to read in the buffer when DMA is
+        not used.
+      bit_offset: 11
+      bit_size: 1
+    - name: CARD_INSERTED
+      description: >
+        Bit [16] (read-only): A card is in the slot. Always stable.
+      bit_offset: 16
+      bit_size: 1
+    - name: CD_STABLE
+      description: >
+        Bit [17] (read-only): Card detect pin is stable: 0 = no, 1 = yes.
+      bit_offset: 17
+      bit_size: 1
+    - name: CD_LEVEL
+      description: >
+        Bit [18] (read-only): Level of the card detect pin.
+      bit_offset: 18
+      bit_size: 1
+    - name: WP_LEVEL
+      description: >
+        Bit [19] (read-only): Level of the write protect pin.
+      bit_offset: 19
+      bit_size: 1
+    - name: DAT_LEVEL
+      description: >
+        Bits [23:20] (read-only): Level of the DAT lines, bit 23 is DAT3 and
+        bit 20 is DAT0.
+      bit_offset: 20
+      bit_size: 4
+    - name: CMD_LEVEL
+      description: >
+        Bit [24] (read-only): Level of the CMD line.
+      bit_offset: 24
+      bit_size: 1
+
+fieldset/EMMC_SLOT_HOST_CTRL0:
+  description: >
+    Bus width, power, DMA mode and block gap control.
+  fields:
+    - name: WIDTH_4BIT
+      description: >
+        Bit [1]: Bus width: 0 = 1 bit, 1 = 4 bits.
+      bit_offset: 1
+      bit_size: 1
+    - name: HIGH_SPEED
+      description: >
+        Bit [2]: High speed mode: 0 = off, 1 = on.
+      bit_offset: 2
+      bit_size: 1
+    - name: DMA_SEL
+      description: >
+        Bits [4:3]: DMA type.
+      bit_offset: 3
+      bit_size: 2
+      enum: EmmcDmaSel
+    - name: WIDTH_8BIT
+      description: >
+        Bit [5]: 8 bit bus. Same effect as the 8 bit control in the common
+        INFO register. 0 = width from WIDTH_4BIT.
+      bit_offset: 5
+      bit_size: 1
+    - name: CD_TEST_LEVEL
+      description: >
+        Bit [6]: Card detect level used with CD_TEST_SEL: 0 = no card, 1 =
+        card.
+      bit_offset: 6
+      bit_size: 1
+    - name: CD_TEST_SEL
+      description: >
+        Bit [7]: Source of card detect: 0 = the slot pin, 1 = CD_TEST_LEVEL.
+      bit_offset: 7
+      bit_size: 1
+    - name: BUS_POWER
+      description: >
+        Bit [8]: Power of the bus: 0 = the controller does not drive CMD, DAT
+        and the clock, 1 = on. Cleared by hardware when the card is removed.
+      bit_offset: 8
+      bit_size: 1
+    - name: BUS_VOLTAGE
+      description: >
+        Bits [11:9]: Voltage to tell the card.
+      bit_offset: 9
+      bit_size: 3
+      enum: EmmcBusVoltage
+    - name: STOP_AT_GAP
+      description: >
+        Bit [16]: Stop the transfer at the next block gap. Clear it before
+        CONTINUE_REQ.
+      bit_offset: 16
+      bit_size: 1
+    - name: CONTINUE_REQ
+      description: >
+        Bit [17]: Write 1 to go on with a transfer stopped by STOP_AT_GAP.
+        Clears itself.
+      bit_offset: 17
+      bit_size: 1
+    - name: READ_WAIT
+      description: >
+        Bit [18]: Use the read wait control: 0 = off, 1 = on.
+      bit_offset: 18
+      bit_size: 1
+    - name: INT_AT_GAP
+      description: >
+        Bit [19]: Detect card interrupts at block gaps of multi-block
+        transfers. Only with a 4 bit bus. Keep it 0 if the card cannot signal
+        then.
+      bit_offset: 19
+      bit_size: 1
+    - name: WAKE_ON_CARD_INT
+      description: >
+        Bit [24]: Wake-up event on a card interrupt.
+      bit_offset: 24
+      bit_size: 1
+    - name: WAKE_ON_INSERT
+      description: >
+        Bit [25]: Wake-up event when a card is inserted.
+      bit_offset: 25
+      bit_size: 1
+    - name: WAKE_ON_REMOVAL
+      description: >
+        Bit [26]: Wake-up event when the card is removed.
+      bit_offset: 26
+      bit_size: 1
+
+fieldset/EMMC_SLOT_HOST_CTRL1:
+  description: >
+    Clock, timeout and software reset. Reset bits stay set until cleared by
+    software.
+  fields:
+    - name: INT_CLK_EN
+      description: >
+        Bit [0]: Run SDMCLK.
+      bit_offset: 0
+      bit_size: 1
+    - name: INT_CLK_STABLE
+      description: >
+        Bit [1] (read-only): SDMCLK is stable: 0 = no, 1 = yes.
+      bit_offset: 1
+      bit_size: 1
+    - name: SD_CLK_EN
+      description: >
+        Bit [2]: Clock to the card: 0 = off, 1 = on.
+      bit_offset: 2
+      bit_size: 1
+    - name: PROG_CLK_MODE
+      description: >
+        Bit [5]: Clock generator: 0 = 10-bit divider, 1 = programmable clock.
+      bit_offset: 5
+      bit_size: 1
+    - name: CLK_DIV_HI
+      description: >
+        Bits [7:6]: High 2 bits of the clock divider N. The SD clock period is
+        2 * N times the SDMCLK period, N = 0 gives the full SDMCLK rate.
+      bit_offset: 6
+      bit_size: 2
+    - name: CLK_DIV_LO
+      description: >
+        Bits [15:8]: Low 8 bits of the clock divider N.
+      bit_offset: 8
+      bit_size: 8
+    - name: TIMEOUT
+      description: >
+        Bits [19:16]: Data timeout in clocks of SDMCLK: 2^(13 + n) for n from
+        0 to 14, 15 is reserved.
+      bit_offset: 16
+      bit_size: 4
+    - name: RESET_ALL
+      description: >
+        Bit [24]: Reset the whole slot. Stays set, clear it by hand.
+      bit_offset: 24
+      bit_size: 1
+    - name: RESET_CMD
+      description: >
+        Bit [25]: Reset command sending and response checking. Stays set,
+        clear it by hand.
+      bit_offset: 25
+      bit_size: 1
+    - name: RESET_DAT
+      description: >
+        Bit [26]: Reset the data path including buffer and DMA. Stays set,
+        clear it by hand.
+      bit_offset: 26
+      bit_size: 1
+
+fieldset/EMMC_SLOT_INT_STATUS:
+  description: >
+    Interrupt status. Set by the events. Clear a bit by writing 1.
+  fields:
+    - name: CMD_COMPLETE
+      description: >
+        Bit [0] (write 1 to clear): The end bit of the response arrived. Not
+        for the response of the automatic CMD12.
+      bit_offset: 0
+      bit_size: 1
+    - name: XFER_COMPLETE
+      description: >
+        Bit [1] (write 1 to clear): The transfer over the data lines is
+        complete.
+      bit_offset: 1
+      bit_size: 1
+    - name: BLOCK_GAP
+      description: >
+        Bit [2] (write 1 to clear): A transfer stopped at a block gap.
+      bit_offset: 2
+      bit_size: 1
+    - name: DMA_INT
+      description: >
+        Bit [3] (write 1 to clear): SDMA reached the buffer boundary, or an
+        ADMA descriptor with its interrupt flag was done.
+      bit_offset: 3
+      bit_size: 1
+    - name: BUF_WRITE_READY
+      description: >
+        Bit [4] (write 1 to clear): The buffer can be written.
+      bit_offset: 4
+      bit_size: 1
+    - name: BUF_READ_READY
+      description: >
+        Bit [5] (write 1 to clear): The buffer can be read.
+      bit_offset: 5
+      bit_size: 1
+    - name: CARD_INSERT
+      description: >
+        Bit [6] (write 1 to clear): A card was inserted. 0 also while
+        debouncing.
+      bit_offset: 6
+      bit_size: 1
+    - name: CARD_REMOVAL
+      description: >
+        Bit [7] (write 1 to clear): A card was removed. 0 also while
+        debouncing.
+      bit_offset: 7
+      bit_size: 1
+    - name: CARD_INT
+      description: >
+        Bit [8] (read-only): The card raises an interrupt.
+      bit_offset: 8
+      bit_size: 1
+    - name: RETUNE_EVENT
+      description: >
+        Bit [12] (write 1 to clear): RETUNE_REQ in PRESENT_STATE went from 0
+        to 1.
+      bit_offset: 12
+      bit_size: 1
+    - name: ERR_INT
+      description: >
+        Bit [15] (read-only): Any of the error bits 26:16 is set.
+      bit_offset: 15
+      bit_size: 1
+    - name: CMD_TIMEOUT_ERR
+      description: >
+        Bit [16] (write 1 to clear): No response within 64 SD clocks after the
+        command.
+      bit_offset: 16
+      bit_size: 1
+    - name: CMD_CRC_ERR
+      description: >
+        Bit [17] (write 1 to clear): CRC error in the response.
+      bit_offset: 17
+      bit_size: 1
+    - name: CMD_END_BIT_ERR
+      description: >
+        Bit [18] (write 1 to clear): The end bit of the response was 0.
+      bit_offset: 18
+      bit_size: 1
+    - name: CMD_INDEX_ERR
+      description: >
+        Bit [19] (write 1 to clear): The index of the response is wrong.
+      bit_offset: 19
+      bit_size: 1
+    - name: DATA_TIMEOUT_ERR
+      description: >
+        Bit [20] (write 1 to clear): Timeout: busy after a response or write
+        data, write CRC status or read data.
+      bit_offset: 20
+      bit_size: 1
+    - name: DATA_CRC_ERR
+      description: >
+        Bit [21] (write 1 to clear): CRC error in read data, or the write CRC
+        status was not 010.
+      bit_offset: 21
+      bit_size: 1
+    - name: DATA_END_BIT_ERR
+      description: >
+        Bit [22] (write 1 to clear): The end bit of read data or of the write
+        CRC status was 0.
+      bit_offset: 22
+      bit_size: 1
+    - name: CURRENT_LIMIT_ERR
+      description: >
+        Bit [23] (write 1 to clear): The card is not powered because of a
+        fault.
+      bit_offset: 23
+      bit_size: 1
+    - name: AUTO_CMD12_ERR
+      description: >
+        Bit [24] (write 1 to clear): Error in the automatic CMD12.
+      bit_offset: 24
+      bit_size: 1
+    - name: ADMA_ERR
+      description: >
+        Bit [25] (write 1 to clear): Error during an ADMA transfer.
+      bit_offset: 25
+      bit_size: 1
+    - name: TUNING_ERR
+      description: >
+        Bit [26] (write 1 to clear): Tuning block was wrong.
+      bit_offset: 26
+      bit_size: 1
+
+fieldset/EMMC_SLOT_INT_STATUS_EN:
+  description: >
+    Events allowed to set their bits in INT_STATUS.
+  fields:
+    - name: CMD_COMPLETE
+      description: >
+        Bit [0]: The end bit of the response arrived. Not for the response of
+        the automatic CMD12. 0 = masked, 1 = lets the event set its status
+        bit.
+      bit_offset: 0
+      bit_size: 1
+    - name: XFER_COMPLETE
+      description: >
+        Bit [1]: The transfer over the data lines is complete. 0 = masked, 1 =
+        lets the event set its status bit.
+      bit_offset: 1
+      bit_size: 1
+    - name: BLOCK_GAP
+      description: >
+        Bit [2]: A transfer stopped at a block gap. 0 = masked, 1 = lets the
+        event set its status bit.
+      bit_offset: 2
+      bit_size: 1
+    - name: DMA_INT
+      description: >
+        Bit [3]: SDMA reached the buffer boundary, or an ADMA descriptor with
+        its interrupt flag was done. 0 = masked, 1 = lets the event set its
+        status bit.
+      bit_offset: 3
+      bit_size: 1
+    - name: BUF_WRITE_READY
+      description: >
+        Bit [4]: The buffer can be written. 0 = masked, 1 = lets the event set
+        its status bit.
+      bit_offset: 4
+      bit_size: 1
+    - name: BUF_READ_READY
+      description: >
+        Bit [5]: The buffer can be read. 0 = masked, 1 = lets the event set
+        its status bit.
+      bit_offset: 5
+      bit_size: 1
+    - name: CARD_INSERT
+      description: >
+        Bit [6]: A card was inserted. 0 also while debouncing. 0 = masked, 1 =
+        lets the event set its status bit.
+      bit_offset: 6
+      bit_size: 1
+    - name: CARD_REMOVAL
+      description: >
+        Bit [7]: A card was removed. 0 also while debouncing. 0 = masked, 1 =
+        lets the event set its status bit.
+      bit_offset: 7
+      bit_size: 1
+    - name: CARD_INT
+      description: >
+        Bit [8]: The card raises an interrupt. 0 = masked, 1 = lets the event
+        set its status bit.
+      bit_offset: 8
+      bit_size: 1
+    - name: RETUNE_EVENT
+      description: >
+        Bit [12]: RETUNE_REQ in PRESENT_STATE went from 0 to 1. 0 = masked, 1
+        = lets the event set its status bit.
+      bit_offset: 12
+      bit_size: 1
+    - name: CMD_TIMEOUT_ERR
+      description: >
+        Bit [16]: No response within 64 SD clocks after the command. 0 =
+        masked, 1 = lets the event set its status bit.
+      bit_offset: 16
+      bit_size: 1
+    - name: CMD_CRC_ERR
+      description: >
+        Bit [17]: CRC error in the response. 0 = masked, 1 = lets the event
+        set its status bit.
+      bit_offset: 17
+      bit_size: 1
+    - name: CMD_END_BIT_ERR
+      description: >
+        Bit [18]: The end bit of the response was 0. 0 = masked, 1 = lets the
+        event set its status bit.
+      bit_offset: 18
+      bit_size: 1
+    - name: CMD_INDEX_ERR
+      description: >
+        Bit [19]: The index of the response is wrong. 0 = masked, 1 = lets the
+        event set its status bit.
+      bit_offset: 19
+      bit_size: 1
+    - name: DATA_TIMEOUT_ERR
+      description: >
+        Bit [20]: Timeout: busy after a response or write data, write CRC
+        status or read data. 0 = masked, 1 = lets the event set its status
+        bit.
+      bit_offset: 20
+      bit_size: 1
+    - name: DATA_CRC_ERR
+      description: >
+        Bit [21]: CRC error in read data, or the write CRC status was not 010.
+        0 = masked, 1 = lets the event set its status bit.
+      bit_offset: 21
+      bit_size: 1
+    - name: DATA_END_BIT_ERR
+      description: >
+        Bit [22]: The end bit of read data or of the write CRC status was 0. 0
+        = masked, 1 = lets the event set its status bit.
+      bit_offset: 22
+      bit_size: 1
+    - name: CURRENT_LIMIT_ERR
+      description: >
+        Bit [23]: The card is not powered because of a fault. 0 = masked, 1 =
+        lets the event set its status bit.
+      bit_offset: 23
+      bit_size: 1
+    - name: AUTO_CMD12_ERR
+      description: >
+        Bit [24]: Error in the automatic CMD12. 0 = masked, 1 = lets the event
+        set its status bit.
+      bit_offset: 24
+      bit_size: 1
+    - name: ADMA_ERR
+      description: >
+        Bit [25]: Error during an ADMA transfer. 0 = masked, 1 = lets the
+        event set its status bit.
+      bit_offset: 25
+      bit_size: 1
+    - name: TUNING_ERR
+      description: >
+        Bit [26]: Tuning block was wrong. 0 = masked, 1 = lets the event set
+        its status bit.
+      bit_offset: 26
+      bit_size: 1
+
+fieldset/EMMC_SLOT_INT_EN:
+  description: >
+    Events that raise an interrupt.
+  fields:
+    - name: CMD_COMPLETE
+      description: >
+        Bit [0]: The end bit of the response arrived. Not for the response of
+        the automatic CMD12. 0 = masked, 1 = raises an interrupt for the
+        event.
+      bit_offset: 0
+      bit_size: 1
+    - name: XFER_COMPLETE
+      description: >
+        Bit [1]: The transfer over the data lines is complete. 0 = masked, 1 =
+        raises an interrupt for the event.
+      bit_offset: 1
+      bit_size: 1
+    - name: BLOCK_GAP
+      description: >
+        Bit [2]: A transfer stopped at a block gap. 0 = masked, 1 = raises an
+        interrupt for the event.
+      bit_offset: 2
+      bit_size: 1
+    - name: DMA_INT
+      description: >
+        Bit [3]: SDMA reached the buffer boundary, or an ADMA descriptor with
+        its interrupt flag was done. 0 = masked, 1 = raises an interrupt for
+        the event.
+      bit_offset: 3
+      bit_size: 1
+    - name: BUF_WRITE_READY
+      description: >
+        Bit [4]: The buffer can be written. 0 = masked, 1 = raises an
+        interrupt for the event.
+      bit_offset: 4
+      bit_size: 1
+    - name: BUF_READ_READY
+      description: >
+        Bit [5]: The buffer can be read. 0 = masked, 1 = raises an interrupt
+        for the event.
+      bit_offset: 5
+      bit_size: 1
+    - name: CARD_INSERT
+      description: >
+        Bit [6]: A card was inserted. 0 also while debouncing. 0 = masked, 1 =
+        raises an interrupt for the event.
+      bit_offset: 6
+      bit_size: 1
+    - name: CARD_REMOVAL
+      description: >
+        Bit [7]: A card was removed. 0 also while debouncing. 0 = masked, 1 =
+        raises an interrupt for the event.
+      bit_offset: 7
+      bit_size: 1
+    - name: CARD_INT
+      description: >
+        Bit [8] (read-only): The card raises an interrupt. 0 = masked, 1 =
+        raises an interrupt for the event.
+      bit_offset: 8
+      bit_size: 1
+    - name: RETUNE_EVENT
+      description: >
+        Bit [12]: RETUNE_REQ in PRESENT_STATE went from 0 to 1. 0 = masked, 1
+        = raises an interrupt for the event.
+      bit_offset: 12
+      bit_size: 1
+    - name: CMD_TIMEOUT_ERR
+      description: >
+        Bit [16]: No response within 64 SD clocks after the command. 0 =
+        masked, 1 = raises an interrupt for the event.
+      bit_offset: 16
+      bit_size: 1
+    - name: CMD_CRC_ERR
+      description: >
+        Bit [17]: CRC error in the response. 0 = masked, 1 = raises an
+        interrupt for the event.
+      bit_offset: 17
+      bit_size: 1
+    - name: CMD_END_BIT_ERR
+      description: >
+        Bit [18]: The end bit of the response was 0. 0 = masked, 1 = raises an
+        interrupt for the event.
+      bit_offset: 18
+      bit_size: 1
+    - name: CMD_INDEX_ERR
+      description: >
+        Bit [19]: The index of the response is wrong. 0 = masked, 1 = raises
+        an interrupt for the event.
+      bit_offset: 19
+      bit_size: 1
+    - name: DATA_TIMEOUT_ERR
+      description: >
+        Bit [20]: Timeout: busy after a response or write data, write CRC
+        status or read data. 0 = masked, 1 = raises an interrupt for the
+        event.
+      bit_offset: 20
+      bit_size: 1
+    - name: DATA_CRC_ERR
+      description: >
+        Bit [21]: CRC error in read data, or the write CRC status was not 010.
+        0 = masked, 1 = raises an interrupt for the event.
+      bit_offset: 21
+      bit_size: 1
+    - name: DATA_END_BIT_ERR
+      description: >
+        Bit [22]: The end bit of read data or of the write CRC status was 0. 0
+        = masked, 1 = raises an interrupt for the event.
+      bit_offset: 22
+      bit_size: 1
+    - name: CURRENT_LIMIT_ERR
+      description: >
+        Bit [23]: The card is not powered because of a fault. 0 = masked, 1 =
+        raises an interrupt for the event.
+      bit_offset: 23
+      bit_size: 1
+    - name: AUTO_CMD12_ERR
+      description: >
+        Bit [24]: Error in the automatic CMD12. 0 = masked, 1 = raises an
+        interrupt for the event.
+      bit_offset: 24
+      bit_size: 1
+    - name: ADMA_ERR
+      description: >
+        Bit [25]: Error during an ADMA transfer. 0 = masked, 1 = raises an
+        interrupt for the event.
+      bit_offset: 25
+      bit_size: 1
+    - name: TUNING_ERR
+      description: >
+        Bit [26]: Tuning block was wrong. 0 = masked, 1 = raises an interrupt
+        for the event.
+      bit_offset: 26
+      bit_size: 1
+
+fieldset/EMMC_SLOT_AUTO_CMD12_ERR:
+  description: >
+    Errors of the automatic CMD12, and UHS mode control.
+  fields:
+    - name: NOT_EXECUTED
+      description: >
+        Bit [0]: The Auto CMD12 could not be sent because of an error.
+      bit_offset: 0
+      bit_size: 1
+    - name: TIMEOUT_ERR
+      description: >
+        Bit [1] (read-only): No Auto CMD12 response within 64 SD clocks.
+      bit_offset: 1
+      bit_size: 1
+    - name: CRC_ERR
+      description: >
+        Bit [2] (read-only): CRC error in the Auto CMD12 response.
+      bit_offset: 2
+      bit_size: 1
+    - name: END_BIT_ERR
+      description: >
+        Bit [3] (read-only): End bit of the Auto CMD12 response was 0.
+      bit_offset: 3
+      bit_size: 1
+    - name: INDEX_ERR
+      description: >
+        Bit [4] (read-only): Wrong index in the Auto CMD12 response.
+      bit_offset: 4
+      bit_size: 1
+    - name: CMD_NOT_ISSUED
+      description: >
+        Bit [7] (read-only): The next command was not started because of an
+        Auto CMD12 error.
+      bit_offset: 7
+      bit_size: 1
+    - name: UHS_MODE
+      description: >
+        Bits [18:16]: Bus speed mode.
+      bit_offset: 16
+      bit_size: 3
+      enum: EmmcUhsMode
+    - name: SIGNAL_1V8
+      description: >
+        Bit [19]: Use 1.8 V signalling: 0 = 3.3 V, 1 = 1.8 V.
+      bit_offset: 19
+      bit_size: 1
+    - name: DRIVER_STRENGTH
+      description: >
+        Bits [21:20]: Driver strength to tell the card.
+      bit_offset: 20
+      bit_size: 2
+    - name: EXEC_TUNING
+      description: >
+        Bit [22]: Start tuning.
+      bit_offset: 22
+      bit_size: 1
+    - name: SAMPLING_CLK_SEL
+      description: >
+        Bit [23]: Tuned sampling clock. Write 0 to reset and disable the
+        tuning block, a read of 1 says tuning is done.
+      bit_offset: 23
+      bit_size: 1
+    - name: ASYNC_INT_EN
+      description: >
+        Bit [30]: Allow asynchronous interrupts.
+      bit_offset: 30
+      bit_size: 1
+    - name: PRESET_EN
+      description: >
+        Bit [31]: Take the clock and driver values from preset values.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/EMMC_SLOT_CAP1:
+  description: >
+    Capabilities, part 1. Zero until set through the capability registers of
+    the common block.
+  fields:
+    - name: TIMEOUT_CLK
+      description: >
+        Bits [5:0] (read-only): Clock of the data timeout in the unit above, 0
+        = find out another way.
+      bit_offset: 0
+      bit_size: 6
+    - name: TIMEOUT_UNIT
+      description: >
+        Bit [7] (read-only): Unit of TIMEOUT_CLK: 0 = kHz, 1 = MHz.
+      bit_offset: 7
+      bit_size: 1
+    - name: BASE_CLK
+      description: >
+        Bits [13:8] (read-only): Base clock of the SD clock in MHz, 0 = find
+        out another way.
+      bit_offset: 8
+      bit_size: 6
+    - name: MAX_BLOCK
+      description: >
+        Bits [17:16] (read-only): Longest block.
+      bit_offset: 16
+      bit_size: 2
+      enum: EmmcMaxBlock
+    - name: EMBEDDED_8BIT
+      description: >
+        Bit [18] (read-only): 8 bit embedded device is supported.
+      bit_offset: 18
+      bit_size: 1
+    - name: ADMA2
+      description: >
+        Bit [19] (read-only): ADMA2 is supported.
+      bit_offset: 19
+      bit_size: 1
+    - name: ADMA1
+      description: >
+        Bit [20] (read-only): ADMA1 is supported.
+      bit_offset: 20
+      bit_size: 1
+    - name: HIGH_SPEED
+      description: >
+        Bit [21] (read-only): High speed is supported.
+      bit_offset: 21
+      bit_size: 1
+    - name: SDMA
+      description: >
+        Bit [22] (read-only): SDMA is supported.
+      bit_offset: 22
+      bit_size: 1
+    - name: SUSPEND_RESUME
+      description: >
+        Bit [23] (read-only): Suspend and resume are supported.
+      bit_offset: 23
+      bit_size: 1
+    - name: V3V3
+      description: >
+        Bit [24] (read-only): 3.3 V is supported.
+      bit_offset: 24
+      bit_size: 1
+    - name: V3V0
+      description: >
+        Bit [25] (read-only): 3.0 V is supported.
+      bit_offset: 25
+      bit_size: 1
+    - name: V1V8
+      description: >
+        Bit [26] (read-only): 1.8 V is supported.
+      bit_offset: 26
+      bit_size: 1
+    - name: BUS64
+      description: >
+        Bit [28] (read-only): 64-bit system bus. Always 0.
+      bit_offset: 28
+      bit_size: 1
+    - name: ASYNC_INT
+      description: >
+        Bit [29] (read-only): Asynchronous interrupts are supported.
+      bit_offset: 29
+      bit_size: 1
+    - name: SLOT_TYPE
+      description: >
+        Bits [31:30] (read-only): Kind of slot.
+      bit_offset: 30
+      bit_size: 2
+      enum: EmmcSlotType
+
+fieldset/EMMC_SLOT_CAP2:
+  description: >
+    Capabilities, part 2. Zero until set through the capability registers of
+    the common block.
+  fields:
+    - name: SDR50
+      description: >
+        Bit [0] (read-only): SDR50 is supported.
+      bit_offset: 0
+      bit_size: 1
+    - name: SDR104
+      description: >
+        Bit [1] (read-only): SDR104 is supported.
+      bit_offset: 1
+      bit_size: 1
+    - name: DDR50
+      description: >
+        Bit [2] (read-only): DDR50 is supported.
+      bit_offset: 2
+      bit_size: 1
+    - name: DRV_A
+      description: >
+        Bit [4] (read-only): Type A driver at 1.8 V is supported.
+      bit_offset: 4
+      bit_size: 1
+    - name: DRV_C
+      description: >
+        Bit [5] (read-only): Type C driver at 1.8 V is supported.
+      bit_offset: 5
+      bit_size: 1
+    - name: DRV_D
+      description: >
+        Bit [6] (read-only): Type D driver at 1.8 V is supported.
+      bit_offset: 6
+      bit_size: 1
+    - name: RETUNE_TIMER
+      description: >
+        Bits [11:8] (read-only): Re-tuning timer: 0 = off, n = 2^(n-1) seconds
+        for 1 to 11, 15 = find out another way.
+      bit_offset: 8
+      bit_size: 4
+    - name: TUNE_SDR50
+      description: >
+        Bit [13] (read-only): Tuning is needed for SDR50.
+      bit_offset: 13
+      bit_size: 1
+    - name: RETUNE_MODE
+      description: >
+        Bits [15:14] (read-only): Re-tuning mode.
+      bit_offset: 14
+      bit_size: 2
+    - name: CLK_MULT
+      description: >
+        Bits [23:16] (read-only): Clock multiplier.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/EMMC_SLOT_MAX_CURRENT:
+  description: >
+    Largest current of the slot, in steps of 4 mA, 0 = find out another way.
+    Zero until set through the capability registers of the common block.
+  fields:
+    - name: I_3V3
+      description: >
+        Bits [7:0] (read-only): Current at 3.3 V.
+      bit_offset: 0
+      bit_size: 8
+    - name: I_3V0
+      description: >
+        Bits [15:8] (read-only): Current at 3.0 V.
+      bit_offset: 8
+      bit_size: 8
+    - name: I_1V8
+      description: >
+        Bits [23:16] (read-only): Current at 1.8 V.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/EMMC_SLOT_FORCE_EVENT:
+  description: >
+    Write 1 to make an event happen, for testing.
+  fields:
+    - name: CMD_COMPLETE
+      description: >
+        Bit [0] (write-only): Trigger the command complete event.
+      bit_offset: 0
+      bit_size: 1
+    - name: XFER_COMPLETE
+      description: >
+        Bit [1] (write-only): Trigger the transfer complete event.
+      bit_offset: 1
+      bit_size: 1
+    - name: BLOCK_GAP
+      description: >
+        Bit [2] (write-only): Trigger the block gap event.
+      bit_offset: 2
+      bit_size: 1
+    - name: DMA_INT
+      description: >
+        Bit [3] (write-only): Trigger the DMA interrupt event.
+      bit_offset: 3
+      bit_size: 1
+    - name: BUF_WRITE_READY
+      description: >
+        Bit [4] (write-only): Trigger the buffer write ready event.
+      bit_offset: 4
+      bit_size: 1
+    - name: CARD_REMOVAL
+      description: >
+        Bit [7] (write-only): Trigger the card removal event.
+      bit_offset: 7
+      bit_size: 1
+    - name: CMD_TIMEOUT_ERR
+      description: >
+        Bit [16] (write-only): Trigger the command timeout error event.
+      bit_offset: 16
+      bit_size: 1
+    - name: CMD_CRC_ERR
+      description: >
+        Bit [17] (write-only): Trigger the command CRC error event.
+      bit_offset: 17
+      bit_size: 1
+    - name: CMD_END_BIT_ERR
+      description: >
+        Bit [18] (write-only): Trigger the command end bit error event.
+      bit_offset: 18
+      bit_size: 1
+    - name: CMD_INDEX_ERR
+      description: >
+        Bit [19] (write-only): Trigger the command index error event.
+      bit_offset: 19
+      bit_size: 1
+    - name: DATA_TIMEOUT_ERR
+      description: >
+        Bit [20] (write-only): Trigger the data timeout error event.
+      bit_offset: 20
+      bit_size: 1
+    - name: DATA_CRC_ERR
+      description: >
+        Bit [21] (write-only): Trigger the data CRC error event.
+      bit_offset: 21
+      bit_size: 1
+    - name: DATA_END_BIT_ERR
+      description: >
+        Bit [22] (write-only): Trigger the data end bit error event.
+      bit_offset: 22
+      bit_size: 1
+    - name: CURRENT_LIMIT_ERR
+      description: >
+        Bit [23] (write-only): Trigger the current limit error event.
+      bit_offset: 23
+      bit_size: 1
+    - name: AUTO_CMD12_ERR
+      description: >
+        Bit [24] (write-only): Trigger the Auto CMD12 error event.
+      bit_offset: 24
+      bit_size: 1
+    - name: ADMA_ERR
+      description: >
+        Bit [25] (write-only): Trigger the ADMA error event.
+      bit_offset: 25
+      bit_size: 1
+
+fieldset/EMMC_SLOT_ADMA_ERR:
+  description: >
+    ADMA error.
+  fields:
+    - name: STATE
+      description: >
+        Bits [1:0]: State of the ADMA when it stopped.
+      bit_offset: 0
+      bit_size: 2
+      enum: EmmcAdmaState
+    - name: LEN_MISMATCH
+      description: >
+        Bit [2]: Set when the lengths of the descriptors do not match the
+        block count and size, or are not a multiple of the block size.
+      bit_offset: 2
+      bit_size: 1
+
+enum/EmmcBurstLen:
+  description: >
+    Beats in a DMA burst.
+  bit_size: 4
+  variants:
+    - name: BEATS_1
+      description: >
+        1.
+      value: 1
+    - name: BEATS_2
+      description: >
+        2.
+      value: 2
+    - name: BEATS_4
+      description: >
+        4.
+      value: 3
+    - name: BEATS_8
+      description: >
+        8.
+      value: 4
+    - name: BEATS_16
+      description: >
+        16.
+      value: 5
+    - name: BEATS_32
+      description: >
+        32.
+      value: 6
+    - name: BEATS_64
+      description: >
+        64.
+      value: 7
+    - name: BEATS_128
+      description: >
+        128.
+      value: 8
+    - name: BEATS_256
+      description: >
+        256.
+      value: 9
+    - name: BEATS_512
+      description: >
+        512.
+      value: 10
+    - name: BEATS_1024
+      description: >
+        1024.
+      value: 11
+    - name: BEATS_2048
+      description: >
+        2048, also for 0 and 13 to 15.
+      value: 12
+
+enum/EmmcDmaBoundary:
+  description: >
+    SDMA buffer boundary.
+  bit_size: 3
+  variants:
+    - name: KB4
+      description: >
+        4 KiB.
+      value: 0
+    - name: KB8
+      description: >
+        8 KiB.
+      value: 1
+    - name: KB16
+      description: >
+        16 KiB.
+      value: 2
+    - name: KB32
+      description: >
+        32 KiB.
+      value: 3
+    - name: KB64
+      description: >
+        64 KiB.
+      value: 4
+    - name: KB128
+      description: >
+        128 KiB.
+      value: 5
+    - name: KB256
+      description: >
+        256 KiB.
+      value: 6
+    - name: KB512
+      description: >
+        512 KiB.
+      value: 7
+
+enum/EmmcCmdType:
+  description: >
+    Kind of command.
+  bit_size: 2
+  variants:
+    - name: NORMAL
+      description: >
+        Normal.
+      value: 0
+    - name: RESUME
+      description: >
+        Resume.
+      value: 1
+    - name: SUSPEND
+      description: >
+        Suspend.
+      value: 2
+    - name: ABORT
+      description: >
+        Abort.
+      value: 3
+
+enum/EmmcRespType:
+  description: >
+    Length of the response.
+  bit_size: 2
+  variants:
+    - name: NONE
+      description: >
+        No response.
+      value: 0
+    - name: R136
+      description: >
+        136 bits.
+      value: 1
+    - name: R48
+      description: >
+        48 bits.
+      value: 2
+    - name: R48_BUSY
+      description: >
+        48 bits, then the card signals busy.
+      value: 3
+
+enum/EmmcBusVoltage:
+  description: >
+    Bus voltage.
+  bit_size: 3
+  variants:
+    - name: V1_8
+      description: >
+        1.8 V.
+      value: 5
+    - name: V3_0
+      description: >
+        3.0 V.
+      value: 6
+    - name: V3_3
+      description: >
+        3.3 V.
+      value: 7
+
+enum/EmmcDmaSel:
+  description: >
+    DMA type.
+  bit_size: 2
+  variants:
+    - name: SDMA
+      description: >
+        SDMA.
+      value: 0
+    - name: ADMA1
+      description: >
+        ADMA1.
+      value: 1
+    - name: ADMA2
+      description: >
+        ADMA2.
+      value: 2
+
+enum/EmmcUhsMode:
+  description: >
+    Bus speed mode.
+  bit_size: 3
+  variants:
+    - name: SDR12
+      description: >
+        SDR12.
+      value: 0
+    - name: SDR25
+      description: >
+        SDR25.
+      value: 1
+    - name: SDR50
+      description: >
+        SDR50.
+      value: 2
+    - name: SDR104
+      description: >
+        SDR104.
+      value: 3
+    - name: DDR50
+      description: >
+        DDR50.
+      value: 4
+
+enum/EmmcSlotType:
+  description: >
+    Kind of slot.
+  bit_size: 2
+  variants:
+    - name: REMOVABLE
+      description: >
+        Removable card slot.
+      value: 0
+    - name: EMBEDDED
+      description: >
+        Embedded slot for one device.
+      value: 1
+    - name: SHARED
+      description: >
+        Shared bus slot.
+      value: 2
+
+enum/EmmcMaxBlock:
+  description: >
+    Longest block.
+  bit_size: 2
+  variants:
+    - name: B512
+      description: >
+        512 bytes.
+      value: 0
+    - name: B1024
+      description: >
+        1024 bytes.
+      value: 1
+    - name: B2048
+      description: >
+        2048 bytes.
+      value: 2
+
+enum/EmmcAdmaState:
+  description: >
+    State of the ADMA.
+  bit_size: 2
+  variants:
+    - name: STOP
+      description: >
+        Stopped.
+      value: 0
+    - name: FETCH
+      description: >
+        Fetching a descriptor.
+      value: 1
+    - name: TRANSFER
+      description: >
+        Transferring data.
+      value: 3
