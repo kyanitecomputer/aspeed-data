@@ -269,4 +269,14 @@ peripherals:
     address: 0x1E6ED200
     description: "PCIe root complex"
 
+  - name:    SLI_HOST
+    block:   sli_ast2600_v1::SLI_HOST
+    address: 0x1E6F3000
+    description: "Link between the dies, host side"
+
+  - name:    SLI_CLIENT
+    block:   sli_ast2600_v1::SLI_CLIENT
+    address: 0x1E6F3800
+    description: "Link between the dies, client side"
+
 interrupts: []

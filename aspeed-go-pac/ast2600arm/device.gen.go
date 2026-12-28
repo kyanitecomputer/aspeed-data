@@ -105,4 +105,8 @@ const (
 	PCIEH0Base = 0x1e6ed000
 	// PCIe root complex
 	PCIEH1Base = 0x1e6ed200
+	// Link between the dies, host side
+	SLIHostBase = 0x1e6f3000
+	// Link between the dies, client side
+	SLIClientBase = 0x1e6f3800
 )
