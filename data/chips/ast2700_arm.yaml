@@ -509,6 +509,11 @@ peripherals:
     address: 0x14C1E000
     description: "I/O die end of the link between the dies"
 
+  - name:    DP
+    block:   dp_ast2700_v1::DP
+    address: 0x12C0A000
+    description: "DisplayPort transmitter"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
