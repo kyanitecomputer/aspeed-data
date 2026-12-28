@@ -1,353 +1,358 @@
-# AST2500 Watchdog Timer (WDT) registers.
-#
-# Base address: 0x1E78_5000 (ARM main-core view).
-# The AST2500 has 3 watchdog timers at stride 0x20:
-#   WDT1 = 0x1E78_5000 (WDT00-WDT1C)
-#   WDT2 = 0x1E78_5020 (WDT20-WDT3C)
-#   WDT3 = 0x1E78_5040 (WDT40-WDT5C)
-# This file models one instance.  Differences between instances:
-#   - WDT2 is the alternate (2nd) boot watchdog: CTRL.WDT_EN is loaded from
-#     strap SCU70[17] and firmware must disable it after booting.
-#   - WDT3 has no external reset output (CTRL bit 3 reserved) and no
-#     reset width register (WDT58 is reserved); CTRL bit 8 (SPI
-#     address mode toggling) exists on WDT3 only.  WDT3 is enabled at
-#     power on for SPI 3/4-byte address mode detection and firmware should
-#     disable it early.
-#
-# The AST2500 layout differs from wdt_v1 (AST2600): no software reset
-# registers, a clock select bit at CTRL[4] and a 2nd boot bit at CTRL[7].
+# AST2500 watchdogs: three timers of 8 registers each, 0x20 bytes apart (WDT1 at 0x1E785000, WDT2 at 0x1E785020, WDT3 at 0x1E785040).
+# This block describes one timer. Reset values are those of WDT1; the others differ:
+#   - WDT2: STATUS and RELOAD reset the same, CTRL resets to 0x52 and CTRL.WDT_EN is loaded from the second-boot strap. Firmware must clear it after a good boot.
+#   - WDT3: STATUS and RELOAD reset to 0x000F4240 (1 s), CTRL resets to 0x153, there is no RESET_WIDTH register and no output pin (CTRL.WDT_EXT is reserved).
+#     CTRL.SPI_ADDR_TOGGLE exists on WDT3 only. WDT3 starts enabled, to detect the SPI address mode; firmware should disable it early.
+# The counter counts down in microseconds with the 1 MHz clock; with PCLK it counts PCLK cycles.
 
 block/WDT:
   description: >
-    AST2500 Watchdog Timer register block (one of WDT1/WDT2/WDT3).
-    WDT1 base: 0x1E78_5000, stride: 0x20 (3 instances).
+    Watchdog timer: resets the SoC, the whole chip or only the CPU, pulses an
+    output pin, raises an interrupt, or switches to the second boot flash.
   items:
     - name: STATUS
       description: >
-        Counter Status Register (WDT00/WDT20/WDT40). Read-only.
-        Current down-counter value.  Loaded from RELOAD on reset or when
-        0x4755 is written to RESTART; holds its value while disabled.
-        Init = 0x014F_B180 (22 s) for WDT1/WDT2, 0x000F_4240 (1 s) for WDT3.
-      byte_offset: 0x00
+        Current counter value, 22 s after reset. Holds while the timer is
+        disabled. Reset 0x014FB180.
+      byte_offset: 0x0
       access: Read
       fieldset: WDT_COUNTER
 
     - name: RELOAD
       description: >
-        Counter Reload Value Register (WDT04/WDT24/WDT44).
-        Value loaded into STATUS on reset or restart.
-        Init = 0x014F_B180 for WDT1/WDT2, 0x000F_4240 for WDT3.
-      byte_offset: 0x04
+        Value that is copied into STATUS after a reset or a restart. Reset
+        0x014FB180.
+      byte_offset: 0x4
       fieldset: WDT_COUNTER
 
     - name: RESTART
       description: >
-        Counter Restart Register (WDT08/WDT28/WDT48). Write-only.
-        Write 0x4755 to reload STATUS from RELOAD and restart counting
-        (if CTRL.WDT_EN = 1).
-      byte_offset: 0x08
+        Restart: copy RELOAD into the counter. Reset 0.
+      byte_offset: 0x8
       access: Write
       fieldset: WDT_RESTART
 
     - name: CTRL
       description: >
-        Control Register (WDT0C/WDT2C/WDT4C).
-        Init = 0x10 (WDT1), 0x52 (WDT2, bit 0 from strap SCU70[17]),
-        0x153 (WDT3).
-      byte_offset: 0x0C
+        Timer control. Reset 0x10.
+      byte_offset: 0xc
       fieldset: WDT_CTRL
 
     - name: TIMEOUT_STATUS
       description: >
-        Timeout Status Register (WDT10/WDT30/WDT50). Read-only.
+        What the timer has done. Reset 0.
       byte_offset: 0x10
       access: Read
       fieldset: WDT_TIMEOUT_STATUS
 
     - name: CLEAR_TIMEOUT_STATUS
       description: >
-        Clear Timeout Status Register (WDT14/WDT34/WDT54). Write-only.
+        Clears bits of TIMEOUT_STATUS. Reset 0.
       byte_offset: 0x14
       access: Write
       fieldset: WDT_CLEAR_TIMEOUT_STATUS
 
     - name: RESET_WIDTH
       description: >
-        Reset Width Register (WDT18/WDT38). Init = 0xFF.
-        Not present on WDT3.
+        Output pulse of the reset pin. Not on WDT3. The two polarity bits (31
+        and 30) change only when bits 31:24 of the same write hold a key: 0xA5
+        sets ACTIVE_HIGH and 0x5A clears it, 0xA8 sets PUSH_PULL and 0x8A
+        clears it. Any other key leaves them as they are. Reset 0xFF.
       byte_offset: 0x18
       fieldset: WDT_RESET_WIDTH
 
     - name: RESET_MASK
       description: >
-        Reset Mask Register (WDT1C/WDT3C/WDT5C). Init = 0x023F_FFF3.
-        Selects the IPs reset by this watchdog's SOC reset event
-        (CTRL.RST_MODE = 00).
-      byte_offset: 0x1C
+        Parts of the chip that a watchdog SoC reset (RST_MODE 0) resets. Reset
+        0x023FFFF3.
+      byte_offset: 0x1c
       fieldset: WDT_RESET_MASK
 
-# ── Fieldsets ──────────────────────────────────────────────────────────────────
-
 fieldset/WDT_COUNTER:
-  description: 32-bit counter / reload value (WDT00 and WDT04 share this layout).
+  description: >
+    32-bit counter value or reload value.
   fields:
     - name: VALUE
-      description: Counter value (1 us units with the 1 MHz clock source).
+      description: >
+        Bits [31:0]: Value in microseconds with the 1 MHz clock.
       bit_offset: 0
       bit_size: 32
 
 fieldset/WDT_RESTART:
-  description: Counter Restart Register (WDT08).
+  description: >
+    Restart: copy RELOAD into the counter.
   fields:
     - name: KEY
-      description: Write 0x4755 to reload and restart the counter.
+      description: >
+        Bits [15:0] (write-only): Write 0x4755 to reload the counter and start
+        counting again, if the timer is enabled.
       bit_offset: 0
       bit_size: 16
 
 fieldset/WDT_CTRL:
   description: >
-    WDT Control Register (WDT0C).
-    Bits [11:9] reserved; bit 8 reserved on WDT1/WDT2.
+    Timer control.
   fields:
     - name: WDT_EN
       description: >
-        WDT0C[0]: WDT enable signal. 0 = disable; 1 = enable.
-        WDT2: loaded from strap SCU70[17]; firmware must clear it after a
-        successful boot.  WDT3: enabled at power on for SPI address mode
-        detection; firmware should clear it early.
+        Bit [0]: 1 = count down.
       bit_offset: 0
       bit_size: 1
     - name: RST_SYS
       description: >
-        WDT0C[1]: Reset system after timeout. In this mode the WDT is
-        cleared and disabled after the timeout.
+        Bit [1]: 1 = reset when the time is over. The timer clears and
+        disables itself then.
       bit_offset: 1
       bit_size: 1
     - name: WDT_INTR
       description: >
-        WDT0C[2]: Generate interrupt when the counter equals the
-        pre-timeout setting.
+        Bit [2]: 1 = raise an interrupt when the counter reaches the
+        PRE_TIMEOUT level.
       bit_offset: 2
       bit_size: 1
     - name: WDT_EXT
       description: >
-        WDT0C[3]: External signal enable after timeout (WDTRST1 pin T22 /
-        WDTRST2 pin R20); pulse width set by RESET_WIDTH.
-        Reserved on WDT3.
+        Bit [3]: 1 = drive the reset output pin with a pulse (width in
+        RESET_WIDTH) when the time is over. Not on WDT3.
       bit_offset: 3
       bit_size: 1
     - name: CLK_1MHZ
       description: >
-        WDT0C[4]: Clock select for WDT counter. 0 = PCLK; 1 = 1 MHz.
-        Writable.  The 1 MHz clock requires PCLK > 10 MHz.
+        Bit [4]: Counter clock: 0 = PCLK, 1 = 1 MHz. The 1 MHz choice needs
+        PCLK above 10 MHz.
       bit_offset: 4
       bit_size: 1
     - name: RST_MODE
       description: >
-        WDT0C[6:5]: Reset system mode.
-        00 = SOC system (gated by RESET_MASK); 01 = full chip;
-        1x = ARM CPU only (reboot firmware, no other IP reset).
+        Bits [6:5]: Reset kind: 0 = SoC parts that RESET_MASK selects, 1 =
+        full chip, 2 or 3 = only the CPU, which restarts its firmware.
       bit_offset: 5
       bit_size: 2
     - name: BOOT_2ND
       description: >
-        WDT0C[7]: Enable second boot code.
-        0 = use default boot code on WDT reset; 1 = use second boot code
-        (CE0/CE1 swapped) on WDT reset.
+        Bit [7]: 0 = boot from the normal flash after a reset by this timer, 1
+        = boot from the second one.
       bit_offset: 7
       bit_size: 1
     - name: SPI_ADDR_TOGGLE
       description: >
-        WDT4C[8] (WDT3 only): Toggle SPI address mode (3/4 bytes) on every
-        WDT reset.
+        Bit [8]: WDT3 only. 1 = switch the SPI flash address mode between 3
+        and 4 bytes on each watchdog reset.
       bit_offset: 8
       bit_size: 1
     - name: PRE_TIMEOUT
       description: >
-        WDT0C[31:12]: Pre-timeout value for interrupt generation.
-        Interrupt when STATUS[31:20] == 0 and STATUS[19:0] == PRE_TIMEOUT.
+        Bits [31:12]: Interrupt level: the interrupt fires when the upper 12
+        bits of the counter are 0 and its lower 20 bits equal this value.
       bit_offset: 12
       bit_size: 20
 
 fieldset/WDT_TIMEOUT_STATUS:
-  description: Timeout Status Register (WDT10).
+  description: >
+    What the timer has done.
   fields:
     - name: TIMEOUT
       description: >
-        WDT10[0]: Indicate timeout. 1 = a timeout has occurred.
+        Bit [0] (read-only): 1 = the time was over at least once.
       bit_offset: 0
       bit_size: 1
     - name: BOOT_2ND
       description: >
-        WDT10[1]: Indicate boot code source. 0 = default; 1 = second boot
-        code.  Firmware must clear it (CLEAR_TIMEOUT_STATUS.CLEAR) after
-        jumping to the physical flash address; on WDT2 this restores the
-        CE0/CE1 address mapping.
+        Bit [1] (read-only): 0 = the first boot flash is in use, 1 = the
+        second one. Clear it (CLEAR_TIMEOUT_STATUS.CLEAR) after jumping to the
+        flash address.
       bit_offset: 1
       bit_size: 1
     - name: INTR
       description: >
-        WDT10[2]: Indicate interrupt (counter matched the pre-timeout).
+        Bit [2] (read-only): The counter reached the pre-timeout level.
       bit_offset: 2
       bit_size: 1
     - name: EVENT_COUNT
-      description: "WDT10[15:8]: Watchdog timeout event counter."
+      description: >
+        Bits [15:8] (read-only): Number of time-outs that have happened.
       bit_offset: 8
       bit_size: 8
 
 fieldset/WDT_CLEAR_TIMEOUT_STATUS:
-  description: Clear Timeout Status Register (WDT14).
+  description: >
+    Clears bits of TIMEOUT_STATUS.
   fields:
     - name: CLEAR
       description: >
-        WDT14[0]: Write 1 to clear the timeout, boot code source and
-        interrupt status.
+        Bit [0] (write-only): Write 1 to clear TIMEOUT, BOOT_2ND and INTR.
       bit_offset: 0
       bit_size: 1
     - name: CLEAR_EVENT_COUNT
       description: >
-        WDT14[7:1]: Write 0x3B to clear the timeout event counter.
+        Bits [7:1] (write-only): Write 0x3B to reset EVENT_COUNT.
       bit_offset: 1
       bit_size: 7
 
 fieldset/WDT_RESET_WIDTH:
   description: >
-    Reset Width Register (WDT18).
-    Bits 31 and 30 only change when bits [31:24] are written with a key:
-    0xA5 sets bit 31, 0x5A clears it; 0xA8 sets bit 30, 0x8A clears it.
+    Output pulse of the reset pin. Not on WDT3. The two polarity bits (31 and
+    30) change only when bits 31:24 of the same write hold a key: 0xA5 sets
+    ACTIVE_HIGH and 0x5A clears it, 0xA8 sets PUSH_PULL and 0x8A clears it.
+    Any other key leaves them as they are.
   fields:
     - name: WIDTH
       description: >
-        WDT18[19:0]: Assertion duration of wdt_ext and wdt_rstarm.
-        Default 0xFF (256 us).  Decremented while the pulse is generated.
+        Bits [19:0]: Pulse length in microseconds, 256 after reset. The
+        hardware counts it down while the pulse runs and restores it
+        afterwards.
       bit_offset: 0
       bit_size: 20
     - name: KEY
       description: >
-        WDT18[31:24] (write): polarity/drive key (0xA5, 0x5A, 0xA8, 0x8A).
+        Bits [29:24] (write-only): Upper part of the key byte, see above. Bits
+        31 and 30 of the key byte are the two bits above.
       bit_offset: 24
-      bit_size: 8
+      bit_size: 6
     - name: PUSH_PULL
       description: >
-        WDT18[30] (read): Reset pulse output driving type.
-        0 = open-drain; 1 = push-pull.
+        Bit [30]: Output driver: 0 = open drain, 1 = push-pull.
       bit_offset: 30
       bit_size: 1
     - name: ACTIVE_HIGH
       description: >
-        WDT18[31] (read): Reset pulse polarity.
-        0 = active low; 1 = active high.
+        Bit [31]: Pulse level: 0 = low, 1 = high. Open drain output.
       bit_offset: 31
       bit_size: 1
 
 fieldset/WDT_RESET_MASK:
   description: >
-    Reset Mask Register (WDT1C). 1 = reset the IP on the watchdog SOC
-    reset event.  Bits [31:26] reserved.
+    Parts of the chip that a watchdog SoC reset (RST_MODE 0) resets.
   fields:
     - name: ARM
-      description: "WDT1C[0]: Enable reset ARM."
+      description: >
+        Bit [0]: 1 = reset the ARM CPU.
       bit_offset: 0
       bit_size: 1
     - name: COPROC
-      description: "WDT1C[1]: Enable reset coprocessor."
+      description: >
+        Bit [1]: 1 = reset the coprocessor.
       bit_offset: 1
       bit_size: 1
     - name: SDRAM
-      description: "WDT1C[2]: Enable reset SDRAM controller."
+      description: >
+        Bit [2]: 1 = reset the SDRAM controller.
       bit_offset: 2
       bit_size: 1
     - name: AHB
-      description: "WDT1C[3]: Enable reset AHB bridges."
+      description: >
+        Bit [3]: 1 = reset the AHB bridges.
       bit_offset: 3
       bit_size: 1
     - name: I2C
-      description: "WDT1C[4]: Enable reset I2C controller."
+      description: >
+        Bit [4]: 1 = reset the I2C controllers.
       bit_offset: 4
       bit_size: 1
     - name: MAC1
-      description: "WDT1C[5]: Enable reset MAC#1 controller."
+      description: >
+        Bit [5]: 1 = reset the first Ethernet MAC.
       bit_offset: 5
       bit_size: 1
     - name: MAC2
-      description: "WDT1C[6]: Enable reset MAC#2 controller."
+      description: >
+        Bit [6]: 1 = reset the second Ethernet MAC.
       bit_offset: 6
       bit_size: 1
     - name: GCRT
-      description: "WDT1C[7]: Enable reset Graphics CRT controller."
+      description: >
+        Bit [7]: 1 = reset the CRT graphics controller.
       bit_offset: 7
       bit_size: 1
     - name: USB20_HUB
-      description: "WDT1C[8]: Enable reset USB2.0 Host/Hub controller."
+      description: >
+        Bit [8]: 1 = reset the USB 2.0 host and hub.
       bit_offset: 8
       bit_size: 1
     - name: USB11_HOST
-      description: "WDT1C[9]: Enable reset USB1.1 Host controller."
+      description: >
+        Bit [9]: 1 = reset the USB 1.1 host.
       bit_offset: 9
       bit_size: 1
     - name: USB_PORT2
-      description: "WDT1C[10]: Enable reset USB1.1 HID/USB2.0 Host EHCI2 controller."
+      description: >
+        Bit [10]: 1 = reset the USB 1.1 HID device and the second USB 2.0
+        host.
       bit_offset: 10
       bit_size: 1
     - name: VIDEO
-      description: "WDT1C[11]: Enable reset Video engine."
+      description: >
+        Bit [11]: 1 = reset the video engine.
       bit_offset: 11
       bit_size: 1
     - name: HAC
-      description: "WDT1C[12]: Enable reset HAC engine."
+      description: >
+        Bit [12]: 1 = reset the hash and crypto engine.
       bit_offset: 12
       bit_size: 1
     - name: LPC
-      description: "WDT1C[13]: Enable reset LPC controller."
+      description: >
+        Bit [13]: 1 = reset the LPC controller.
       bit_offset: 13
       bit_size: 1
     - name: SDIO
-      description: "WDT1C[14]: Enable reset SD/SDIO controller."
+      description: >
+        Bit [14]: 1 = reset the SD/SDIO controller.
       bit_offset: 14
       bit_size: 1
     - name: MIC
-      description: "WDT1C[15]: Enable reset MIC controller."
+      description: >
+        Bit [15]: 1 = reset the MIC controller.
       bit_offset: 15
       bit_size: 1
     - name: CRT_2D
-      description: "WDT1C[16]: Enable reset CRT mode 2D engine."
+      description: >
+        Bit [16]: 1 = reset the 2D engine of the CRT mode.
       bit_offset: 16
       bit_size: 1
     - name: PWM
-      description: "WDT1C[17]: Enable reset PWM controller."
+      description: >
+        Bit [17]: 1 = reset the PWM controller.
       bit_offset: 17
       bit_size: 1
     - name: PECI
-      description: "WDT1C[18]: Enable reset PECI controller."
+      description: >
+        Bit [18]: 1 = reset the PECI controller.
       bit_offset: 18
       bit_size: 1
     - name: JTAG_MASTER
-      description: "WDT1C[19]: Enable reset JTAG master controller."
+      description: >
+        Bit [19]: 1 = reset the JTAG master.
       bit_offset: 19
       bit_size: 1
     - name: ADC
-      description: "WDT1C[20]: Enable reset ADC controller."
+      description: >
+        Bit [20]: 1 = reset the ADC.
       bit_offset: 20
       bit_size: 1
     - name: GPIO
-      description: "WDT1C[21]: Enable reset GPIO controller."
+      description: >
+        Bit [21]: 1 = reset the GPIO controller.
       bit_offset: 21
       bit_size: 1
     - name: MCTP
-      description: "WDT1C[22]: Enable reset MCTP controller."
+      description: >
+        Bit [22]: 1 = reset the MCTP controller.
       bit_offset: 22
       bit_size: 1
     - name: XDMA
-      description: "WDT1C[23]: Enable reset X-DMA controller."
+      description: >
+        Bit [23]: 1 = reset the X-DMA controller.
       bit_offset: 23
       bit_size: 1
     - name: SPI
-      description: "WDT1C[24]: Enable reset SPI controller."
+      description: >
+        Bit [24]: 1 = reset the SPI controller.
       bit_offset: 24
       bit_size: 1
     - name: MISC
       description: >
-        WDT1C[25]: Enable reset Misc. SOC controller (WDT, RTC, Timer,
-        UART, SRAM).
+        Bit [25]: 1 = reset the miscellaneous block: watchdogs, RTC, timers,
+        UARTs and SRAM.
       bit_offset: 25
       bit_size: 1
