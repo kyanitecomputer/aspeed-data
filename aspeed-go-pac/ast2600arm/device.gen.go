@@ -59,4 +59,6 @@ const (
 	JTAG2Base = 0x1e6e4100
 	// SoC display controller
 	GFXBase = 0x1e6e6000
+	// Real time clock
+	RTCBase = 0x1e781000
 )
