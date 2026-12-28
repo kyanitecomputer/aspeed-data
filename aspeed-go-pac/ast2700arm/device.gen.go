@@ -189,6 +189,10 @@ const (
 	SGPIO1Base = 0x14c0d000
 	// Serial GPIO slave
 	SgpiosBase = 0x14c3c000
+	// Serial GPIO monitor 0
+	Sgpiom0Base = 0x14c0e000
+	// Serial GPIO monitor 1
+	Sgpiom1Base = 0x14c0e800
 )
 
 // Interrupt numbers.

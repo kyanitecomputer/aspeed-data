@@ -1,0 +1,92 @@
+# AST2700 serial GPIO slave monitor (I/O die), two instances. Listens to the SGPIO bus between an initiator and
+# a target and records the frames. Up to 32 drives per channel. The monitor reads the data and load lines of the
+# initiator and the data line of the target.
+
+block/SGPIOM:
+  description: >
+    Serial GPIO slave monitor: captures the frames that an initiator and a
+    target exchange.
+  items:
+    - name: INITIATOR_DATA
+      description: >
+        Data from the initiator, parts 1 to 3. Reset 0.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x0
+      access: Read
+      fieldset: SGPIOM_INITIATOR_DATA
+
+    - name: TARGET_DATA
+      description: >
+        Data from the target, parts 1 to 3. Reset 0.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0xc
+      access: Read
+      fieldset: SGPIOM_TARGET_DATA
+
+    - name: STATUS
+      description: >
+        Monitor status. Reset 0.
+      byte_offset: 0x18
+      fieldset: SGPIOM_STATUS
+
+    - name: INT
+      description: >
+        Interrupt enable and status for new frames. Reset 0.
+      byte_offset: 0x1c
+      fieldset: SGPIOM_INT
+
+fieldset/SGPIOM_INITIATOR_DATA:
+  description: >
+    Frame data.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [31:0] (read-only): Data bits of the last frame sent by the
+        initiator.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SGPIOM_TARGET_DATA:
+  description: >
+    Frame data.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [31:0] (read-only): Data bits of the last frame sent by the
+        target.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SGPIOM_STATUS:
+  description: >
+    Monitor status.
+  fields:
+    - name: VALID_FRAME
+      description: >
+        Bit [0] (read-only): 1 = the data registers hold a complete frame.
+      bit_offset: 0
+      bit_size: 1
+    - name: SLOAD_PATTERN
+      description: >
+        Bits [19:16]: Pattern of the SLoad line that marks a frame.
+      bit_offset: 16
+      bit_size: 4
+
+fieldset/SGPIOM_INT:
+  description: >
+    Frame interrupt.
+  fields:
+    - name: NEW_FRAME
+      description: >
+        Bit [0] (write 1 to clear): A new frame arrived. Write 1 to clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: INT_EN
+      description: >
+        Bit [16]: 1 = raise an interrupt on a new frame.
+      bit_offset: 16
+      bit_size: 1
