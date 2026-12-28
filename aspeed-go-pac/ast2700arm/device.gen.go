@@ -45,6 +45,12 @@ const (
 	LtpiGPIO0Base = 0x14c34c00
 	// GPIO over LTPI link 1
 	LtpiGPIO1Base = 0x14c35c00
+	// Ethernet MAC 0
+	MAC0Base = 0x14050000
+	// Ethernet MAC 1
+	MAC1Base = 0x14060000
+	// Ethernet MAC 2
+	MAC2Base = 0x14070000
 )
 
 // Interrupt numbers.
