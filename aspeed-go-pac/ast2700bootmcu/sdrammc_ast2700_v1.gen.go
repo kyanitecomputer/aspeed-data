@@ -225,7 +225,7 @@ func (p Sdrammc) ReadBISTFailAddr() uint32 { return reg.Read32(p.Base + 0xd4) }
 // ReadPHYIfSts reads PHY_IF_STS: PHY Interface Status Register (read-only). DFI channel status and PHY-ready indicators.
 func (p Sdrammc) ReadPHYIfSts() PHYIfSts { return PHYIfSts(reg.Read32(p.Base + 0xf8)) }
 
-// ReadPortCfg reads PORT_CFG n, 0 to 4: QoS port configuration register. [7:4] = urgent count threshold; [3] = urgent mode enable; [2] = QoS enable.  Set by sdramc_qos_init() to (1<<2)|(1<<3)|(8<<4).
+// ReadPortCfg reads PORT_CFG n, 0 to 4: QoS port configuration register. [7:4] = urgent count threshold; [3] = urgent mode enable; [2] = QoS enable. The usual setting is 0x8C.
 func (p Sdrammc) ReadPortCfg(n int) uint32 { return reg.Read32(p.Base + 0x200 + uintptr(n)*0x80) }
 
 // WritePortCfg writes PORT_CFG n, 0 to 4.

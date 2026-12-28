@@ -42,9 +42,6 @@ func (p UART) WriteMcr(v Mcr) { reg.Write32(p.Base+0x10, uint32(v)) }
 // ReadLsr reads LSR: Line Status Register. TX/RX status flags.
 func (p UART) ReadLsr() Lsr { return Lsr(reg.Read32(p.Base + 0x14)) }
 
-// WriteLsr writes LSR.
-func (p UART) WriteLsr(v Lsr) { reg.Write32(p.Base+0x14, uint32(v)) }
-
 // ReadMsr reads MSR: Modem Status Register.
 func (p UART) ReadMsr() Msr { return Msr(reg.Read32(p.Base + 0x18)) }
 

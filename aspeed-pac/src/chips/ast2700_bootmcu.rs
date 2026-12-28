@@ -14362,7 +14362,7 @@ pub mod sdrammc_ast2700_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf8usize) as _)
             }
         }
-        ///QoS port configuration register. \[7:4\] = urgent count threshold; \[3\] = urgent mode enable; \[2\] = QoS enable. Set by sdramc_qos_init() to (1<<2)|(1<<3)|(8<<4).
+        ///QoS port configuration register. \[7:4\] = urgent count threshold; \[3\] = urgent mode enable; \[2\] = QoS enable. The usual setting is 0x8C.
         #[inline(always)]
         pub const fn PORT_CFG(
             self,
@@ -18737,7 +18737,7 @@ pub mod uart_v1 {
         }
         ///Line Status Register. TX/RX status flags.
         #[inline(always)]
-        pub const fn LSR(self) -> crate::common::Reg<LSR, crate::common::RW> {
+        pub const fn LSR(self) -> crate::common::Reg<LSR, crate::common::R> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
             }

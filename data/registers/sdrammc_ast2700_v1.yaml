@@ -329,7 +329,7 @@ block/SDRAMMC:
       description: >
         QoS port configuration register.
         [7:4] = urgent count threshold; [3] = urgent mode enable;
-        [2] = QoS enable.  Set by sdramc_qos_init() to (1<<2)|(1<<3)|(8<<4).
+        [2] = QoS enable. The usual setting is 0x8C.
       byte_offset: 0x200
       array:
         len: 5
