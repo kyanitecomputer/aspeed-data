@@ -285,6 +285,8 @@ const (
 	UART11Base = 0x14c33a00
 	// UART 12
 	UART12Base = 0x14c33b00
+	// DMA for the UARTs and virtual UARTs
+	UDMABase = 0x14c12000
 )
 
 // Interrupt numbers.
