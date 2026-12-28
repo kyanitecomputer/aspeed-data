@@ -1,0 +1,1804 @@
+# AST2500 parallel GPIO.
+#
+# Registers come in bank groups of up to four ports of 8 pins: ABCD, EFGH, IJKL, MNOP, QRST, UVWX, YZAAAB, AC.
+# Register names are <GROUP>_<FUNCTION>; fieldsets use PORT0..PORT3 for the ports of a group:
+# PORT0 = A, E, I, M, Q, U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D, H, L, P, T, X, AB.
+# Pin number of port letter L (A = 0) and bit b: 8 * L + b. W and X are input only.
+# Group YZAAAB = Y, Z, AA and AB: ports of 8 pins, AB of 4 pins (bits 3:0).
+# Group AC is one port of 8 pins.
+# The serial GPIO master of the same controller is in sgpio.reg.
+
+block/GPIO:
+  description: >
+    Parallel GPIO: data, direction, interrupts, debounce, watchdog tolerance
+    and master choice for 228 pins.
+  items:
+    - name: ABCD_DATA
+      description: >
+        Pin data of ports A-D. Reset 0.
+      byte_offset: 0x0
+      fieldset: GPIO_DATA_P4
+
+    - name: ABCD_DIR
+      description: >
+        Pin direction of ports A-D. Reset 0.
+      byte_offset: 0x4
+      fieldset: GPIO_DIR_P4
+
+    - name: ABCD_INT_EN
+      description: >
+        Interrupt enable of ports A-D. Reset 0.
+      byte_offset: 0x8
+      fieldset: GPIO_INT_EN_P4
+
+    - name: ABCD_INT_TYPE0
+      description: >
+        Interrupt polarity of ports A-D. Trigger mode of a pin from (TYPE2,
+        TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low level, 011
+        high level, 1xx both edges. Reset 0.
+      byte_offset: 0xc
+      fieldset: GPIO_INT_TYPE0_P4
+
+    - name: ABCD_INT_TYPE1
+      description: >
+        Interrupt edge or level choice of ports A-D. Reset 0.
+      byte_offset: 0x10
+      fieldset: GPIO_INT_TYPE1_P4
+
+    - name: ABCD_INT_TYPE2
+      description: >
+        Interrupt both-edges choice of ports A-D. Reset 0.
+      byte_offset: 0x14
+      fieldset: GPIO_INT_TYPE2_P4
+
+    - name: ABCD_INT_STATUS
+      description: >
+        Interrupt status of ports A-D. Reset 0.
+      byte_offset: 0x18
+      fieldset: GPIO_INT_STATUS_P4
+
+    - name: ABCD_TOLERANT
+      description: >
+        Watchdog reset tolerance of ports A-D. A marked pin keeps its DATA and
+        DIR bits over a watchdog reset. Reset 0.
+      byte_offset: 0x1c
+      fieldset: GPIO_TOLERANT_P4
+
+    - name: EFGH_DATA
+      description: >
+        Pin data of ports E-H. Reset 0.
+      byte_offset: 0x20
+      fieldset: GPIO_DATA_P4
+
+    - name: EFGH_DIR
+      description: >
+        Pin direction of ports E-H. Reset 0.
+      byte_offset: 0x24
+      fieldset: GPIO_DIR_P4
+
+    - name: EFGH_INT_EN
+      description: >
+        Interrupt enable of ports E-H. Reset 0.
+      byte_offset: 0x28
+      fieldset: GPIO_INT_EN_P4
+
+    - name: EFGH_INT_TYPE0
+      description: >
+        Interrupt polarity of ports E-H. Trigger mode of a pin from (TYPE2,
+        TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low level, 011
+        high level, 1xx both edges. Reset 0.
+      byte_offset: 0x2c
+      fieldset: GPIO_INT_TYPE0_P4
+
+    - name: EFGH_INT_TYPE1
+      description: >
+        Interrupt edge or level choice of ports E-H. Reset 0.
+      byte_offset: 0x30
+      fieldset: GPIO_INT_TYPE1_P4
+
+    - name: EFGH_INT_TYPE2
+      description: >
+        Interrupt both-edges choice of ports E-H. Reset 0.
+      byte_offset: 0x34
+      fieldset: GPIO_INT_TYPE2_P4
+
+    - name: EFGH_INT_STATUS
+      description: >
+        Interrupt status of ports E-H. Reset 0.
+      byte_offset: 0x38
+      fieldset: GPIO_INT_STATUS_P4
+
+    - name: EFGH_TOLERANT
+      description: >
+        Watchdog reset tolerance of ports E-H. A marked pin keeps its DATA and
+        DIR bits over a watchdog reset. Reset 0.
+      byte_offset: 0x3c
+      fieldset: GPIO_TOLERANT_P4
+
+    - name: ABCD_DEBOUNCE1
+      description: >
+        Debounce timer choice of ports A-D, low bit. With DEBOUNCE2: 00 =
+        none, 10 = DEBOUNCE_TIME[0], 01 = DEBOUNCE_TIME[1], 11 =
+        DEBOUNCE_TIME[2] (high bit first). Reset 0.
+      byte_offset: 0x40
+      fieldset: GPIO_DEBOUNCE1_P4
+
+    - name: ABCD_DEBOUNCE2
+      description: >
+        Debounce timer choice of ports A-D, high bit. See DEBOUNCE1. Reset 0.
+      byte_offset: 0x44
+      fieldset: GPIO_DEBOUNCE2_P4
+
+    - name: EFGH_DEBOUNCE1
+      description: >
+        Debounce timer choice of ports E-H, low bit. With DEBOUNCE2: 00 =
+        none, 10 = DEBOUNCE_TIME[0], 01 = DEBOUNCE_TIME[1], 11 =
+        DEBOUNCE_TIME[2] (high bit first). Reset 0.
+      byte_offset: 0x48
+      fieldset: GPIO_DEBOUNCE1_P4
+
+    - name: EFGH_DEBOUNCE2
+      description: >
+        Debounce timer choice of ports E-H, high bit. See DEBOUNCE1. Reset 0.
+      byte_offset: 0x4c
+      fieldset: GPIO_DEBOUNCE2_P4
+
+    - name: DEBOUNCE_TIME
+      description: >
+        Debounce timers 1 to 3 that DEBOUNCE1 and DEBOUNCE2 select. Sampling
+        period of a pin is PCLK period times VALUE. Reset 0.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x50
+      fieldset: GPIO_DEBOUNCE_TIME
+
+    - name: ABCD_CMD_SRC0
+      description: >
+        Master allowed to use ports A-D, low bit. With CMD_SRC1: 00 = main
+        CPU, 01 = LPC, 10 = coprocessor, 11 = unused (high bit first). Reset
+        0.
+      byte_offset: 0x60
+      fieldset: GPIO_CMD_SRC0_P4
+
+    - name: ABCD_CMD_SRC1
+      description: >
+        Master allowed to use ports A-D, high bit. See CMD_SRC0. Reset 0.
+      byte_offset: 0x64
+      fieldset: GPIO_CMD_SRC1_P4
+
+    - name: EFGH_CMD_SRC0
+      description: >
+        Master allowed to use ports E-H, low bit. With CMD_SRC1: 00 = main
+        CPU, 01 = LPC, 10 = coprocessor, 11 = unused (high bit first). Reset
+        0.
+      byte_offset: 0x68
+      fieldset: GPIO_CMD_SRC0_P4
+
+    - name: EFGH_CMD_SRC1
+      description: >
+        Master allowed to use ports E-H, high bit. See CMD_SRC0. Reset 0.
+      byte_offset: 0x6c
+      fieldset: GPIO_CMD_SRC1_P4
+
+    - name: IJKL_DATA
+      description: >
+        Pin data of ports I-L. Reset 0.
+      byte_offset: 0x70
+      fieldset: GPIO_DATA_P4
+
+    - name: IJKL_DIR
+      description: >
+        Pin direction of ports I-L. Reset 0.
+      byte_offset: 0x74
+      fieldset: GPIO_DIR_P4
+
+    - name: MNOP_DATA
+      description: >
+        Pin data of ports M-P. Reset 0.
+      byte_offset: 0x78
+      fieldset: GPIO_DATA_P4
+
+    - name: MNOP_DIR
+      description: >
+        Pin direction of ports M-P. Reset 0.
+      byte_offset: 0x7c
+      fieldset: GPIO_DIR_P4
+
+    - name: QRST_DATA
+      description: >
+        Pin data of ports Q-T. Reset 0.
+      byte_offset: 0x80
+      fieldset: GPIO_DATA_P4
+
+    - name: QRST_DIR
+      description: >
+        Pin direction of ports Q-T. Reset 0.
+      byte_offset: 0x84
+      fieldset: GPIO_DIR_P4
+
+    - name: UVWX_DATA
+      description: >
+        Pin data of ports U-X. Reset 0.
+      byte_offset: 0x88
+      fieldset: GPIO_DATA_UVWX
+
+    - name: UVWX_DIR
+      description: >
+        Pin direction of ports U-X. Reset 0.
+      byte_offset: 0x8c
+      fieldset: GPIO_DIR_UVWX
+
+    - name: IJKL_CMD_SRC0
+      description: >
+        Master allowed to use ports I-L, low bit. With CMD_SRC1: 00 = main
+        CPU, 01 = LPC, 10 = coprocessor, 11 = unused (high bit first). Reset
+        0.
+      byte_offset: 0x90
+      fieldset: GPIO_CMD_SRC0_P4
+
+    - name: IJKL_CMD_SRC1
+      description: >
+        Master allowed to use ports I-L, high bit. See CMD_SRC0. Reset 0.
+      byte_offset: 0x94
+      fieldset: GPIO_CMD_SRC1_P4
+
+    - name: IJKL_INT_EN
+      description: >
+        Interrupt enable of ports I-L. Reset 0.
+      byte_offset: 0x98
+      fieldset: GPIO_INT_EN_P4
+
+    - name: IJKL_INT_TYPE0
+      description: >
+        Interrupt polarity of ports I-L. Trigger mode of a pin from (TYPE2,
+        TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low level, 011
+        high level, 1xx both edges. Reset 0.
+      byte_offset: 0x9c
+      fieldset: GPIO_INT_TYPE0_P4
+
+    - name: IJKL_INT_TYPE1
+      description: >
+        Interrupt edge or level choice of ports I-L. Reset 0.
+      byte_offset: 0xa0
+      fieldset: GPIO_INT_TYPE1_P4
+
+    - name: IJKL_INT_TYPE2
+      description: >
+        Interrupt both-edges choice of ports I-L. Reset 0.
+      byte_offset: 0xa4
+      fieldset: GPIO_INT_TYPE2_P4
+
+    - name: IJKL_INT_STATUS
+      description: >
+        Interrupt status of ports I-L. Reset 0.
+      byte_offset: 0xa8
+      fieldset: GPIO_INT_STATUS_P4
+
+    - name: IJKL_TOLERANT
+      description: >
+        Watchdog reset tolerance of ports I-L. A marked pin keeps its DATA and
+        DIR bits over a watchdog reset. Reset 0.
+      byte_offset: 0xac
+      fieldset: GPIO_TOLERANT_P4
+
+    - name: IJKL_DEBOUNCE1
+      description: >
+        Debounce timer choice of ports I-L, low bit. With DEBOUNCE2: 00 =
+        none, 10 = DEBOUNCE_TIME[0], 01 = DEBOUNCE_TIME[1], 11 =
+        DEBOUNCE_TIME[2] (high bit first). Reset 0.
+      byte_offset: 0xb0
+      fieldset: GPIO_DEBOUNCE1_P4
+
+    - name: IJKL_DEBOUNCE2
+      description: >
+        Debounce timer choice of ports I-L, high bit. See DEBOUNCE1. Reset 0.
+      byte_offset: 0xb4
+      fieldset: GPIO_DEBOUNCE2_P4
+
+    - name: IJKL_INPUT_MASK
+      description: >
+        Input hold of ports I-L. Reset 0.
+      byte_offset: 0xb8
+      fieldset: GPIO_INPUT_MASK_P4
+
+    - name: ABCD_DATA_READ
+      description: >
+        The last value written to the DATA register of ports A-D. Reset 0.
+      byte_offset: 0xc0
+      access: Read
+      fieldset: GPIO_DATA_READ32
+
+    - name: EFGH_DATA_READ
+      description: >
+        The last value written to the DATA register of ports E-H. Reset 0.
+      byte_offset: 0xc4
+      access: Read
+      fieldset: GPIO_DATA_READ32
+
+    - name: IJKL_DATA_READ
+      description: >
+        The last value written to the DATA register of ports I-L. Reset 0.
+      byte_offset: 0xc8
+      access: Read
+      fieldset: GPIO_DATA_READ32
+
+    - name: MNOP_DATA_READ
+      description: >
+        The last value written to the DATA register of ports M-P. Reset 0.
+      byte_offset: 0xcc
+      access: Read
+      fieldset: GPIO_DATA_READ32
+
+    - name: QRST_DATA_READ
+      description: >
+        The last value written to the DATA register of ports Q-T. Reset 0.
+      byte_offset: 0xd0
+      access: Read
+      fieldset: GPIO_DATA_READ32
+
+    - name: UVWX_DATA_READ
+      description: >
+        The last value written to the DATA register of ports U-X. Reset 0.
+      byte_offset: 0xd4
+      access: Read
+      fieldset: GPIO_DATA_READ16
+
+    - name: YZAAAB_DATA_READ
+      description: >
+        The last value written to the DATA register of ports Y, Z, AA and AB.
+        Reset 0.
+      byte_offset: 0xd8
+      access: Read
+      fieldset: GPIO_DATA_READ28
+
+    - name: AC_DATA_READ
+      description: >
+        The last value written to the DATA register of ports AC. Reset 0.
+      byte_offset: 0xdc
+      access: Read
+      fieldset: GPIO_DATA_READ8
+
+    - name: MNOP_CMD_SRC0
+      description: >
+        Master allowed to use ports M-P, low bit. With CMD_SRC1: 00 = main
+        CPU, 01 = LPC, 10 = coprocessor, 11 = unused (high bit first). Reset
+        0.
+      byte_offset: 0xe0
+      fieldset: GPIO_CMD_SRC0_P4
+
+    - name: MNOP_CMD_SRC1
+      description: >
+        Master allowed to use ports M-P, high bit. See CMD_SRC0. Reset 0.
+      byte_offset: 0xe4
+      fieldset: GPIO_CMD_SRC1_P4
+
+    - name: MNOP_INT_EN
+      description: >
+        Interrupt enable of ports M-P. Reset 0.
+      byte_offset: 0xe8
+      fieldset: GPIO_INT_EN_P4
+
+    - name: MNOP_INT_TYPE0
+      description: >
+        Interrupt polarity of ports M-P. Trigger mode of a pin from (TYPE2,
+        TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low level, 011
+        high level, 1xx both edges. Reset 0.
+      byte_offset: 0xec
+      fieldset: GPIO_INT_TYPE0_P4
+
+    - name: MNOP_INT_TYPE1
+      description: >
+        Interrupt edge or level choice of ports M-P. Reset 0.
+      byte_offset: 0xf0
+      fieldset: GPIO_INT_TYPE1_P4
+
+    - name: MNOP_INT_TYPE2
+      description: >
+        Interrupt both-edges choice of ports M-P. Reset 0.
+      byte_offset: 0xf4
+      fieldset: GPIO_INT_TYPE2_P4
+
+    - name: MNOP_INT_STATUS
+      description: >
+        Interrupt status of ports M-P. Reset 0.
+      byte_offset: 0xf8
+      fieldset: GPIO_INT_STATUS_P4
+
+    - name: MNOP_TOLERANT
+      description: >
+        Watchdog reset tolerance of ports M-P. A marked pin keeps its DATA and
+        DIR bits over a watchdog reset. Reset 0.
+      byte_offset: 0xfc
+      fieldset: GPIO_TOLERANT_P4
+
+    - name: MNOP_DEBOUNCE1
+      description: >
+        Debounce timer choice of ports M-P, low bit. With DEBOUNCE2: 00 =
+        none, 10 = DEBOUNCE_TIME[0], 01 = DEBOUNCE_TIME[1], 11 =
+        DEBOUNCE_TIME[2] (high bit first). Reset 0.
+      byte_offset: 0x100
+      fieldset: GPIO_DEBOUNCE1_P4
+
+    - name: MNOP_DEBOUNCE2
+      description: >
+        Debounce timer choice of ports M-P, high bit. See DEBOUNCE1. Reset 0.
+      byte_offset: 0x104
+      fieldset: GPIO_DEBOUNCE2_P4
+
+    - name: MNOP_INPUT_MASK
+      description: >
+        Input hold of ports M-P. Reset 0.
+      byte_offset: 0x108
+      fieldset: GPIO_INPUT_MASK_P4
+
+    - name: QRST_CMD_SRC0
+      description: >
+        Master allowed to use ports Q-T, low bit. With CMD_SRC1: 00 = main
+        CPU, 01 = LPC, 10 = coprocessor, 11 = unused (high bit first). Reset
+        0.
+      byte_offset: 0x110
+      fieldset: GPIO_CMD_SRC0_P4
+
+    - name: QRST_CMD_SRC1
+      description: >
+        Master allowed to use ports Q-T, high bit. See CMD_SRC0. Reset 0.
+      byte_offset: 0x114
+      fieldset: GPIO_CMD_SRC1_P4
+
+    - name: QRST_INT_EN
+      description: >
+        Interrupt enable of ports Q-T. Reset 0.
+      byte_offset: 0x118
+      fieldset: GPIO_INT_EN_P4
+
+    - name: QRST_INT_TYPE0
+      description: >
+        Interrupt polarity of ports Q-T. Trigger mode of a pin from (TYPE2,
+        TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low level, 011
+        high level, 1xx both edges. Reset 0.
+      byte_offset: 0x11c
+      fieldset: GPIO_INT_TYPE0_P4
+
+    - name: QRST_INT_TYPE1
+      description: >
+        Interrupt edge or level choice of ports Q-T. Reset 0.
+      byte_offset: 0x120
+      fieldset: GPIO_INT_TYPE1_P4
+
+    - name: QRST_INT_TYPE2
+      description: >
+        Interrupt both-edges choice of ports Q-T. Reset 0.
+      byte_offset: 0x124
+      fieldset: GPIO_INT_TYPE2_P4
+
+    - name: QRST_INT_STATUS
+      description: >
+        Interrupt status of ports Q-T. Reset 0.
+      byte_offset: 0x128
+      fieldset: GPIO_INT_STATUS_P4
+
+    - name: QRST_TOLERANT
+      description: >
+        Watchdog reset tolerance of ports Q-T. A marked pin keeps its DATA and
+        DIR bits over a watchdog reset. Reset 0.
+      byte_offset: 0x12c
+      fieldset: GPIO_TOLERANT_P4
+
+    - name: QRST_DEBOUNCE1
+      description: >
+        Debounce timer choice of ports Q-T, low bit. With DEBOUNCE2: 00 =
+        none, 10 = DEBOUNCE_TIME[0], 01 = DEBOUNCE_TIME[1], 11 =
+        DEBOUNCE_TIME[2] (high bit first). Reset 0.
+      byte_offset: 0x130
+      fieldset: GPIO_DEBOUNCE1_P4
+
+    - name: QRST_DEBOUNCE2
+      description: >
+        Debounce timer choice of ports Q-T, high bit. See DEBOUNCE1. Reset 0.
+      byte_offset: 0x134
+      fieldset: GPIO_DEBOUNCE2_P4
+
+    - name: QRST_INPUT_MASK
+      description: >
+        Input hold of ports Q-T. Reset 0.
+      byte_offset: 0x138
+      fieldset: GPIO_INPUT_MASK_P4
+
+    - name: UVWX_CMD_SRC0
+      description: >
+        Master allowed to use ports U-X, low bit. With CMD_SRC1: 00 = main
+        CPU, 01 = LPC, 10 = coprocessor, 11 = unused (high bit first). Reset
+        0.
+      byte_offset: 0x140
+      fieldset: GPIO_CMD_SRC0_P4
+
+    - name: UVWX_CMD_SRC1
+      description: >
+        Master allowed to use ports U-X, high bit. See CMD_SRC0. Reset 0.
+      byte_offset: 0x144
+      fieldset: GPIO_CMD_SRC1_P4
+
+    - name: UVWX_INT_EN
+      description: >
+        Interrupt enable of ports U-X. Reset 0.
+      byte_offset: 0x148
+      fieldset: GPIO_INT_EN_P4
+
+    - name: UVWX_INT_TYPE0
+      description: >
+        Interrupt polarity of ports U-X. Trigger mode of a pin from (TYPE2,
+        TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low level, 011
+        high level, 1xx both edges. Reset 0.
+      byte_offset: 0x14c
+      fieldset: GPIO_INT_TYPE0_P4
+
+    - name: UVWX_INT_TYPE1
+      description: >
+        Interrupt edge or level choice of ports U-X. Reset 0.
+      byte_offset: 0x150
+      fieldset: GPIO_INT_TYPE1_P4
+
+    - name: UVWX_INT_TYPE2
+      description: >
+        Interrupt both-edges choice of ports U-X. Reset 0.
+      byte_offset: 0x154
+      fieldset: GPIO_INT_TYPE2_P4
+
+    - name: UVWX_INT_STATUS
+      description: >
+        Interrupt status of ports U-X. Reset 0.
+      byte_offset: 0x158
+      fieldset: GPIO_INT_STATUS_P4
+
+    - name: UVWX_TOLERANT
+      description: >
+        Watchdog reset tolerance of ports U-X. A marked pin keeps its DATA and
+        DIR bits over a watchdog reset. Reset 0.
+      byte_offset: 0x15c
+      fieldset: GPIO_TOLERANT_P4
+
+    - name: UVWX_DEBOUNCE1
+      description: >
+        Debounce timer choice of ports U-X, low bit. With DEBOUNCE2: 00 =
+        none, 10 = DEBOUNCE_TIME[0], 01 = DEBOUNCE_TIME[1], 11 =
+        DEBOUNCE_TIME[2] (high bit first). Reset 0.
+      byte_offset: 0x160
+      fieldset: GPIO_DEBOUNCE1_P4
+
+    - name: UVWX_DEBOUNCE2
+      description: >
+        Debounce timer choice of ports U-X, high bit. See DEBOUNCE1. Reset 0.
+      byte_offset: 0x164
+      fieldset: GPIO_DEBOUNCE2_P4
+
+    - name: UVWX_INPUT_MASK
+      description: >
+        Input hold of ports U-X. Reset 0.
+      byte_offset: 0x168
+      fieldset: GPIO_INPUT_MASK_P4
+
+    - name: YZAAAB_CMD_SRC0
+      description: >
+        Master allowed to use ports Y, Z, AA and AB, low bit. With CMD_SRC1:
+        00 = main CPU, 01 = LPC, 10 = coprocessor, 11 = unused (high bit
+        first). Reset 0.
+      byte_offset: 0x170
+      fieldset: GPIO_CMD_SRC0_YZAAAB
+
+    - name: YZAAAB_CMD_SRC1
+      description: >
+        Master allowed to use ports Y, Z, AA and AB, high bit. See CMD_SRC0.
+        Reset 0.
+      byte_offset: 0x174
+      fieldset: GPIO_CMD_SRC1_YZAAAB
+
+    - name: YZAAAB_INT_EN
+      description: >
+        Interrupt enable of ports Y, Z, AA and AB. Reset 0.
+      byte_offset: 0x178
+      fieldset: GPIO_INT_EN_YZAAAB
+
+    - name: YZAAAB_INT_TYPE0
+      description: >
+        Interrupt polarity of ports Y, Z, AA and AB. Trigger mode of a pin
+        from (TYPE2, TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low
+        level, 011 high level, 1xx both edges. Reset 0.
+      byte_offset: 0x17c
+      fieldset: GPIO_INT_TYPE0_YZAAAB
+
+    - name: YZAAAB_INT_TYPE1
+      description: >
+        Interrupt edge or level choice of ports Y, Z, AA and AB. Reset 0.
+      byte_offset: 0x180
+      fieldset: GPIO_INT_TYPE1_YZAAAB
+
+    - name: YZAAAB_INT_TYPE2
+      description: >
+        Interrupt both-edges choice of ports Y, Z, AA and AB. Reset 0.
+      byte_offset: 0x184
+      fieldset: GPIO_INT_TYPE2_YZAAAB
+
+    - name: YZAAAB_INT_STATUS
+      description: >
+        Interrupt status of ports Y, Z, AA and AB. Reset 0.
+      byte_offset: 0x188
+      fieldset: GPIO_INT_STATUS_YZAAAB
+
+    - name: YZAAAB_TOLERANT
+      description: >
+        Watchdog reset tolerance of ports Y, Z, AA and AB. A marked pin keeps
+        its DATA and DIR bits over a watchdog reset. Reset 0.
+      byte_offset: 0x18c
+      fieldset: GPIO_TOLERANT_YZAAAB
+
+    - name: YZAAAB_DEBOUNCE1
+      description: >
+        Debounce timer choice of ports Y, Z, AA and AB, low bit. With
+        DEBOUNCE2: 00 = none, 10 = DEBOUNCE_TIME[0], 01 = DEBOUNCE_TIME[1], 11
+        = DEBOUNCE_TIME[2] (high bit first). Reset 0.
+      byte_offset: 0x190
+      fieldset: GPIO_DEBOUNCE1_YZAAAB
+
+    - name: YZAAAB_DEBOUNCE2
+      description: >
+        Debounce timer choice of ports Y, Z, AA and AB, high bit. See
+        DEBOUNCE1. Reset 0.
+      byte_offset: 0x194
+      fieldset: GPIO_DEBOUNCE2_YZAAAB
+
+    - name: YZAAAB_INPUT_MASK
+      description: >
+        Input hold of ports Y, Z, AA and AB. Reset 0.
+      byte_offset: 0x198
+      fieldset: GPIO_INPUT_MASK_YZAAAB
+
+    - name: AC_CMD_SRC0
+      description: >
+        Master allowed to use ports AC, low bit. With CMD_SRC1: 00 = main CPU,
+        01 = LPC, 10 = coprocessor, 11 = unused (high bit first). Reset 0.
+      byte_offset: 0x1a0
+      fieldset: GPIO_CMD_SRC0_AC
+
+    - name: AC_CMD_SRC1
+      description: >
+        Master allowed to use ports AC, high bit. See CMD_SRC0. Reset 0.
+      byte_offset: 0x1a4
+      fieldset: GPIO_CMD_SRC1_AC
+
+    - name: AC_INT_EN
+      description: >
+        Interrupt enable of ports AC. Reset 0.
+      byte_offset: 0x1a8
+      fieldset: GPIO_INT_EN_AC
+
+    - name: AC_INT_TYPE0
+      description: >
+        Interrupt polarity of ports AC. Trigger mode of a pin from (TYPE2,
+        TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low level, 011
+        high level, 1xx both edges. Reset 0.
+      byte_offset: 0x1ac
+      fieldset: GPIO_INT_TYPE0_AC
+
+    - name: AC_INT_TYPE1
+      description: >
+        Interrupt edge or level choice of ports AC. Reset 0.
+      byte_offset: 0x1b0
+      fieldset: GPIO_INT_TYPE1_AC
+
+    - name: AC_INT_TYPE2
+      description: >
+        Interrupt both-edges choice of ports AC. Reset 0.
+      byte_offset: 0x1b4
+      fieldset: GPIO_INT_TYPE2_AC
+
+    - name: AC_INT_STATUS
+      description: >
+        Interrupt status of ports AC. Reset 0.
+      byte_offset: 0x1b8
+      fieldset: GPIO_INT_STATUS_AC
+
+    - name: AC_TOLERANT
+      description: >
+        Watchdog reset tolerance of ports AC. A marked pin keeps its DATA and
+        DIR bits over a watchdog reset. Reset 0.
+      byte_offset: 0x1bc
+      fieldset: GPIO_TOLERANT_AC
+
+    - name: AC_DEBOUNCE1
+      description: >
+        Debounce timer choice of ports AC, low bit. With DEBOUNCE2: 00 = none,
+        10 = DEBOUNCE_TIME[0], 01 = DEBOUNCE_TIME[1], 11 = DEBOUNCE_TIME[2]
+        (high bit first). Reset 0.
+      byte_offset: 0x1c0
+      fieldset: GPIO_DEBOUNCE1_AC
+
+    - name: AC_DEBOUNCE2
+      description: >
+        Debounce timer choice of ports AC, high bit. See DEBOUNCE1. Reset 0.
+      byte_offset: 0x1c4
+      fieldset: GPIO_DEBOUNCE2_AC
+
+    - name: AC_INPUT_MASK
+      description: >
+        Input hold of ports AC. Reset 0.
+      byte_offset: 0x1c8
+      fieldset: GPIO_INPUT_MASK_AC
+
+    - name: ABCD_INPUT_MASK
+      description: >
+        Input hold of ports A-D. Reset 0.
+      byte_offset: 0x1d0
+      fieldset: GPIO_INPUT_MASK_P4
+
+    - name: EFGH_INPUT_MASK
+      description: >
+        Input hold of ports E-H. Reset 0.
+      byte_offset: 0x1d4
+      fieldset: GPIO_INPUT_MASK_P4
+
+    - name: YZAAAB_DATA
+      description: >
+        Pin data of ports Y, Z, AA and AB. Reset 0.
+      byte_offset: 0x1e0
+      fieldset: GPIO_DATA_YZAAAB
+
+    - name: YZAAAB_DIR
+      description: >
+        Pin direction of ports Y, Z, AA and AB. Reset 0.
+      byte_offset: 0x1e4
+      fieldset: GPIO_DIR_YZAAAB
+
+    - name: AC_DATA
+      description: >
+        Pin data of ports AC. Reset 0.
+      byte_offset: 0x1e8
+      fieldset: GPIO_DATA_AC
+
+    - name: AC_DIR
+      description: >
+        Pin direction of ports AC. Reset 0.
+      byte_offset: 0x1ec
+      fieldset: GPIO_DIR_AC
+
+fieldset/GPIO_DATA_P4:
+  description: >
+    DATA bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y,
+    AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D,
+    H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port. Write: output level of pins that
+        are outputs. Read: level on the pin.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port. Write: output level of pins that
+        are outputs. Read: level on the pin.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port. Write: output level of pins that
+        are outputs. Read: level on the pin.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24]: Pins of the fourth port. Write: output level of pins
+        that are outputs. Read: level on the pin.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/GPIO_DIR_P4:
+  description: >
+    DIR bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y,
+    AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D,
+    H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = input, 1 = output.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 0 = input, 1 = output.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 0 = input, 1 = output.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24]: Pins of the fourth port: 0 = input, 1 = output.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/GPIO_INT_EN_P4:
+  description: >
+    INT_EN bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U,
+    Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 =
+    D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = no interrupt, 1 = interrupt
+        allowed.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 0 = no interrupt, 1 = interrupt
+        allowed.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 0 = no interrupt, 1 = interrupt
+        allowed.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24]: Pins of the fourth port: 0 = no interrupt, 1 = interrupt
+        allowed.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/GPIO_INT_TYPE0_P4:
+  description: >
+    INT_TYPE0 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = falling edge or low level, 1 =
+        rising edge or high level.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 0 = falling edge or low level, 1
+        = rising edge or high level.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 0 = falling edge or low level, 1
+        = rising edge or high level.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24]: Pins of the fourth port: 0 = falling edge or low level,
+        1 = rising edge or high level.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/GPIO_INT_TYPE1_P4:
+  description: >
+    INT_TYPE1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = edge, 1 = level.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 0 = edge, 1 = level.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 0 = edge, 1 = level.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24]: Pins of the fourth port: 0 = edge, 1 = level.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/GPIO_INT_TYPE2_P4:
+  description: >
+    INT_TYPE2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 1 = both edges, 0 = what TYPE0 and
+        TYPE1 say.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 1 = both edges, 0 = what TYPE0
+        and TYPE1 say.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 1 = both edges, 0 = what TYPE0
+        and TYPE1 say.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24]: Pins of the fourth port: 1 = both edges, 0 = what TYPE0
+        and TYPE1 say.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/GPIO_INT_STATUS_P4:
+  description: >
+    INT_STATUS bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0] (write 1 to clear): Pins of the first port: 1 = interrupt
+        pending, write 1 to clear.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8] (write 1 to clear): Pins of the second port: 1 = interrupt
+        pending, write 1 to clear.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16] (write 1 to clear): Pins of the third port: 1 = interrupt
+        pending, write 1 to clear.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24] (write 1 to clear): Pins of the fourth port: 1 =
+        interrupt pending, write 1 to clear.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/GPIO_TOLERANT_P4:
+  description: >
+    TOLERANT bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U,
+    Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 =
+    D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 1 = keep the DATA and DIR bit over
+        a watchdog reset.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 1 = keep the DATA and DIR bit
+        over a watchdog reset.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 1 = keep the DATA and DIR bit
+        over a watchdog reset.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24]: Pins of the fourth port: 1 = keep the DATA and DIR bit
+        over a watchdog reset.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/GPIO_DEBOUNCE1_P4:
+  description: >
+    DEBOUNCE1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: low bit of the debounce timer
+        choice.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: low bit of the debounce timer
+        choice.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: low bit of the debounce timer
+        choice.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24]: Pins of the fourth port: low bit of the debounce timer
+        choice.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/GPIO_DEBOUNCE2_P4:
+  description: >
+    DEBOUNCE2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: high bit of the debounce timer
+        choice.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: high bit of the debounce timer
+        choice.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: high bit of the debounce timer
+        choice.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24]: Pins of the fourth port: high bit of the debounce timer
+        choice.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/GPIO_CMD_SRC0_P4:
+  description: >
+    CMD_SRC0 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U,
+    Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 =
+    D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bit [0]: Low bit of the master allowed to use the first port.
+      bit_offset: 0
+      bit_size: 1
+    - name: PORT1
+      description: >
+        Bit [8]: Low bit of the master allowed to use the second port.
+      bit_offset: 8
+      bit_size: 1
+    - name: PORT2
+      description: >
+        Bit [16]: Low bit of the master allowed to use the third port.
+      bit_offset: 16
+      bit_size: 1
+    - name: PORT3
+      description: >
+        Bit [24]: Low bit of the master allowed to use the fourth port.
+      bit_offset: 24
+      bit_size: 1
+
+fieldset/GPIO_CMD_SRC1_P4:
+  description: >
+    CMD_SRC1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U,
+    Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 =
+    D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bit [0]: High bit of the master allowed to use the first port.
+      bit_offset: 0
+      bit_size: 1
+    - name: PORT1
+      description: >
+        Bit [8]: High bit of the master allowed to use the second port.
+      bit_offset: 8
+      bit_size: 1
+    - name: PORT2
+      description: >
+        Bit [16]: High bit of the master allowed to use the third port.
+      bit_offset: 16
+      bit_size: 1
+    - name: PORT3
+      description: >
+        Bit [24]: High bit of the master allowed to use the fourth port.
+      bit_offset: 24
+      bit_size: 1
+
+fieldset/GPIO_DATA_READ32:
+  description: >
+    Last written data, 32 bits.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [31:0] (read-only): Bits of the last written DATA value, port by
+        port.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/GPIO_INPUT_MASK_P4:
+  description: >
+    INPUT_MASK bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 1 = the DATA bit is held and does
+        not follow the pin.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 1 = the DATA bit is held and
+        does not follow the pin.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 1 = the DATA bit is held and
+        does not follow the pin.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24]: Pins of the fourth port: 1 = the DATA bit is held and
+        does not follow the pin.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/GPIO_DATA_UVWX:
+  description: >
+    DATA bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y,
+    AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D,
+    H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port. Write: output level of pins that
+        are outputs. Read: level on the pin.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port. Write: output level of pins that
+        are outputs. Read: level on the pin.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16] (read-only): Pins of the third port, input only: level on
+        the pin.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24] (read-only): Pins of the fourth port, input only: level
+        on the pin.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/GPIO_DIR_UVWX:
+  description: >
+    DIR bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y,
+    AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D,
+    H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = input, 1 = output.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 0 = input, 1 = output.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/GPIO_DATA_READ16:
+  description: >
+    Last written data, 16 bits.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [15:0] (read-only): Bits of the last written DATA value, port by
+        port.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/GPIO_DATA_YZAAAB:
+  description: >
+    DATA bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y,
+    AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D,
+    H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port. Write: output level of pins that
+        are outputs. Read: level on the pin.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port. Write: output level of pins that
+        are outputs. Read: level on the pin.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port. Write: output level of pins that
+        are outputs. Read: level on the pin.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [27:24]: Pins of the fourth port. Write: output level of pins
+        that are outputs. Read: level on the pin.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/GPIO_DIR_YZAAAB:
+  description: >
+    DIR bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y,
+    AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D,
+    H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = input, 1 = output.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 0 = input, 1 = output.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 0 = input, 1 = output.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [27:24]: Pins of the fourth port: 0 = input, 1 = output.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/GPIO_INT_EN_YZAAAB:
+  description: >
+    INT_EN bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U,
+    Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 =
+    D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = no interrupt, 1 = interrupt
+        allowed.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 0 = no interrupt, 1 = interrupt
+        allowed.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 0 = no interrupt, 1 = interrupt
+        allowed.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [27:24]: Pins of the fourth port: 0 = no interrupt, 1 = interrupt
+        allowed.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/GPIO_INT_TYPE0_YZAAAB:
+  description: >
+    INT_TYPE0 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = falling edge or low level, 1 =
+        rising edge or high level.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 0 = falling edge or low level, 1
+        = rising edge or high level.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 0 = falling edge or low level, 1
+        = rising edge or high level.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [27:24]: Pins of the fourth port: 0 = falling edge or low level,
+        1 = rising edge or high level.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/GPIO_INT_TYPE1_YZAAAB:
+  description: >
+    INT_TYPE1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = edge, 1 = level.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 0 = edge, 1 = level.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 0 = edge, 1 = level.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [27:24]: Pins of the fourth port: 0 = edge, 1 = level.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/GPIO_INT_TYPE2_YZAAAB:
+  description: >
+    INT_TYPE2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 1 = both edges, 0 = what TYPE0 and
+        TYPE1 say.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 1 = both edges, 0 = what TYPE0
+        and TYPE1 say.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 1 = both edges, 0 = what TYPE0
+        and TYPE1 say.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [27:24]: Pins of the fourth port: 1 = both edges, 0 = what TYPE0
+        and TYPE1 say.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/GPIO_INT_STATUS_YZAAAB:
+  description: >
+    INT_STATUS bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0] (write 1 to clear): Pins of the first port: 1 = interrupt
+        pending, write 1 to clear.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8] (write 1 to clear): Pins of the second port: 1 = interrupt
+        pending, write 1 to clear.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16] (write 1 to clear): Pins of the third port: 1 = interrupt
+        pending, write 1 to clear.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [27:24] (write 1 to clear): Pins of the fourth port: 1 =
+        interrupt pending, write 1 to clear.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/GPIO_TOLERANT_YZAAAB:
+  description: >
+    TOLERANT bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U,
+    Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 =
+    D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 1 = keep the DATA and DIR bit over
+        a watchdog reset.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 1 = keep the DATA and DIR bit
+        over a watchdog reset.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 1 = keep the DATA and DIR bit
+        over a watchdog reset.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [27:24]: Pins of the fourth port: 1 = keep the DATA and DIR bit
+        over a watchdog reset.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/GPIO_DEBOUNCE1_YZAAAB:
+  description: >
+    DEBOUNCE1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: low bit of the debounce timer
+        choice.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: low bit of the debounce timer
+        choice.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: low bit of the debounce timer
+        choice.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [27:24]: Pins of the fourth port: low bit of the debounce timer
+        choice.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/GPIO_DEBOUNCE2_YZAAAB:
+  description: >
+    DEBOUNCE2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: high bit of the debounce timer
+        choice.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: high bit of the debounce timer
+        choice.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: high bit of the debounce timer
+        choice.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [27:24]: Pins of the fourth port: high bit of the debounce timer
+        choice.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/GPIO_CMD_SRC0_YZAAAB:
+  description: >
+    CMD_SRC0 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U,
+    Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 =
+    D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bit [0]: Low bit of the master allowed to use the first port.
+      bit_offset: 0
+      bit_size: 1
+    - name: PORT1
+      description: >
+        Bit [8]: Low bit of the master allowed to use the second port.
+      bit_offset: 8
+      bit_size: 1
+    - name: PORT2
+      description: >
+        Bit [16]: Low bit of the master allowed to use the third port.
+      bit_offset: 16
+      bit_size: 1
+    - name: PORT3
+      description: >
+        Bit [24]: Low bit of the master allowed to use the fourth port.
+      bit_offset: 24
+      bit_size: 1
+
+fieldset/GPIO_CMD_SRC1_YZAAAB:
+  description: >
+    CMD_SRC1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U,
+    Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 =
+    D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bit [0]: High bit of the master allowed to use the first port.
+      bit_offset: 0
+      bit_size: 1
+    - name: PORT1
+      description: >
+        Bit [8]: High bit of the master allowed to use the second port.
+      bit_offset: 8
+      bit_size: 1
+    - name: PORT2
+      description: >
+        Bit [16]: High bit of the master allowed to use the third port.
+      bit_offset: 16
+      bit_size: 1
+    - name: PORT3
+      description: >
+        Bit [24]: High bit of the master allowed to use the fourth port.
+      bit_offset: 24
+      bit_size: 1
+
+fieldset/GPIO_DATA_READ28:
+  description: >
+    Last written data, 28 bits.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [27:0] (read-only): Bits of the last written DATA value, port by
+        port.
+      bit_offset: 0
+      bit_size: 28
+
+fieldset/GPIO_INPUT_MASK_YZAAAB:
+  description: >
+    INPUT_MASK bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 1 = the DATA bit is held and does
+        not follow the pin.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 1 = the DATA bit is held and
+        does not follow the pin.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 1 = the DATA bit is held and
+        does not follow the pin.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [27:24]: Pins of the fourth port: 1 = the DATA bit is held and
+        does not follow the pin.
+      bit_offset: 24
+      bit_size: 4
+
+fieldset/GPIO_DATA_AC:
+  description: >
+    DATA bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y,
+    AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D,
+    H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port. Write: output level of pins that
+        are outputs. Read: level on the pin.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/GPIO_DIR_AC:
+  description: >
+    DIR bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y,
+    AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D,
+    H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = input, 1 = output.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/GPIO_INT_EN_AC:
+  description: >
+    INT_EN bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U,
+    Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 =
+    D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = no interrupt, 1 = interrupt
+        allowed.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/GPIO_INT_TYPE0_AC:
+  description: >
+    INT_TYPE0 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = falling edge or low level, 1 =
+        rising edge or high level.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/GPIO_INT_TYPE1_AC:
+  description: >
+    INT_TYPE1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = edge, 1 = level.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/GPIO_INT_TYPE2_AC:
+  description: >
+    INT_TYPE2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 1 = both edges, 0 = what TYPE0 and
+        TYPE1 say.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/GPIO_INT_STATUS_AC:
+  description: >
+    INT_STATUS bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0] (write 1 to clear): Pins of the first port: 1 = interrupt
+        pending, write 1 to clear.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/GPIO_TOLERANT_AC:
+  description: >
+    TOLERANT bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U,
+    Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 =
+    D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 1 = keep the DATA and DIR bit over
+        a watchdog reset.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/GPIO_DEBOUNCE1_AC:
+  description: >
+    DEBOUNCE1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: low bit of the debounce timer
+        choice.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/GPIO_DEBOUNCE2_AC:
+  description: >
+    DEBOUNCE2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: high bit of the debounce timer
+        choice.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/GPIO_CMD_SRC0_AC:
+  description: >
+    CMD_SRC0 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U,
+    Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 =
+    D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bit [0]: Low bit of the master allowed to use the first port.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/GPIO_CMD_SRC1_AC:
+  description: >
+    CMD_SRC1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U,
+    Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 =
+    D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bit [0]: High bit of the master allowed to use the first port.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/GPIO_DATA_READ8:
+  description: >
+    Last written data, 8 bits.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [7:0] (read-only): Bits of the last written DATA value, port by
+        port.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/GPIO_INPUT_MASK_AC:
+  description: >
+    INPUT_MASK bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 1 = the DATA bit is held and does
+        not follow the pin.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/GPIO_DEBOUNCE_TIME:
+  description: >
+    Debounce timer.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [23:0]: Timer period in PCLK cycles. A pin needs a stable level
+        for twice this time.
+      bit_offset: 0
+      bit_size: 24

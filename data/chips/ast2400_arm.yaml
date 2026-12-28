@@ -183,6 +183,11 @@ peripherals:
     address: 0x1E740000
     description: "SD/SDIO host controller with two slots"
 
+  - name:    GPIO
+    block:   gpio_ast2400_v1::GPIO
+    address: 0x1E780000
+    description: "Parallel GPIO"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
