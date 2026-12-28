@@ -111,7 +111,8 @@ fieldset/WDT_CTRL:
     - name: WDT_EXT
       description: >
         WDT0C[3]: External signal enable after timeout (an active-high
-        pulse on the WDTRST pin, ended only by SRST#).
+        pulse on the WDTRST pin, RESET_WIDTH long; of the resets only SRST#
+        ends it early).
       bit_offset: 3
       bit_size: 1
     - name: CLK_1MHZ

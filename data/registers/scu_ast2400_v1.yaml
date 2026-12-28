@@ -106,7 +106,9 @@ fieldset/SCU_MPLL:
       bit_offset: 16
       bit_size: 1
     - name: BYPASS
-      description: "SCU20[17]: M-PLL bypass mode: the output is CLKIN."
+      description: >
+        SCU20[17]: M-PLL bypass mode: the output is CLKIN.  Set together
+        with POWER_DOWN after reset; do not rely on the output then.
       bit_offset: 17
       bit_size: 1
 

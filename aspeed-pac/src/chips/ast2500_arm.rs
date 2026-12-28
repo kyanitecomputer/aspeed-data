@@ -491,14 +491,14 @@ pub mod coproc_v1 {
         pub const fn set_ENDIAN_SWAP(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///BMC target base address bits \[31:20\] (1 MB-aligned). Example: to map ColdFire segment to BMC 0x1E780000, set BASE = 0x1E7.
+        ///BMC target base address bits \[31:20\] (1 MB-aligned). Example: BASE = 0x1E7 maps the segment to BMC 0x1E70_0000, where 0x1E78_0000 is at offset 0x8_0000.
         #[must_use]
         #[inline(always)]
         pub const fn BASE(&self) -> u16 {
             let val = (self.0 >> 20usize) & 0x0fff;
             val as u16
         }
-        ///BMC target base address bits \[31:20\] (1 MB-aligned). Example: to map ColdFire segment to BMC 0x1E780000, set BASE = 0x1E7.
+        ///BMC target base address bits \[31:20\] (1 MB-aligned). Example: BASE = 0x1E7 maps the segment to BMC 0x1E70_0000, where 0x1E78_0000 is at offset 0x8_0000.
         #[inline(always)]
         pub const fn set_BASE(&mut self, val: u16) {
             self.0 = (self.0 & !(0x0fff << 20usize))

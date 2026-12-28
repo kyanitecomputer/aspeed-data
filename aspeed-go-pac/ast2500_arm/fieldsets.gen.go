@@ -54,7 +54,7 @@ const (
     // ENDIANSWAP Byte-endian swap. 0 = pass bytes unchanged (little-endian view of BMC peripherals); 1 = swap bytes (big-endian ColdFire accessing little-endian BMC memory). Flash and DRAM windows need the swap.
     CoprocV1COPROCSEGBASEENDIANSWAPPos = 0
     CoprocV1COPROCSEGBASEENDIANSWAPMsk = 0x1 << 0
-    // BASE BMC target base address bits [31:20] (1 MB-aligned). Example: to map ColdFire segment to BMC 0x1E780000, set BASE = 0x1E7.
+    // BASE BMC target base address bits [31:20] (1 MB-aligned). Example: BASE = 0x1E7 maps the segment to BMC 0x1E70_0000, where 0x1E78_0000 is at offset 0x8_0000.
     CoprocV1COPROCSEGBASEBASEPos = 20
     CoprocV1COPROCSEGBASEBASEMsk = 0xfff << 20
 )
