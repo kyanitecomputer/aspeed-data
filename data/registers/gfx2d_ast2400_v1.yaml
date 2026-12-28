@@ -1,0 +1,656 @@
+# AST2400 2D graphics engine at 0x1E760000: rectangle fill and copy, 256 raster operations, clipping,
+# font expansion, line drawing, transparent copy, scaling, YUV conversion and alpha
+# blending. Commands are written to these registers, or fetched from a command queue
+# in the frame buffer. Many registers mean something else for the line, scale and
+# transparent copy commands, as each register says. Colour modes: 8, 16 or 24 bits per pixel (the colour mode field says 24, while the pitch limits and scale formats refer to 32).
+# Row pitches are in bytes and a multiple of 8, addresses are bits 27:3 of a DRAM address.
+# The same registers appear in the PCI memory map of the VGA, at the base address 1 of the
+# VGA plus 0x8000.
+
+block/GFX2D:
+  description: >
+    2D graphics engine.
+  items:
+    - name: SRC_BASE
+      description: >
+        Base address of the source bitmap. For enhanced font expansion: base
+        address of the font bitmap. Undefined after reset.
+      byte_offset: 0x0
+      fieldset: GFX2D_SRC_BASE
+
+    - name: SRC_PITCH
+      description: >
+        Row pitch of the source bitmap. Undefined after reset.
+      byte_offset: 0x4
+      fieldset: GFX2D_SRC_PITCH
+
+    - name: DST_BASE
+      description: >
+        Base address of the destination bitmap. Undefined after reset.
+      byte_offset: 0x8
+      fieldset: GFX2D_DST_BASE
+
+    - name: DST_PITCH
+      description: >
+        Row pitch and height of the destination bitmap. Undefined after reset.
+      byte_offset: 0xc
+      fieldset: GFX2D_DST_PITCH
+
+    - name: DST_COORD
+      description: >
+        Top-left corner of the destination, signed 11 bits. Line drawing
+        without setup engine: start point of the line. Line drawing with setup
+        engine: first point in bits 31:16 (X) and 15:0 (Y), in S11.4 or S11.0
+        as CMD.COORD_INT says. Undefined after reset.
+      byte_offset: 0x10
+      fieldset: GFX2D_DST_COORD
+
+    - name: SRC_COORD
+      description: >
+        Top-left corner of the source, signed 11 bits. Must be 0 for scale and
+        alpha blend commands (command types 2 and 3 of CMD). Line drawing with
+        setup engine: second point in bits 31:16 (X) and 15:0 (Y). Line
+        drawing without setup engine: bit 24 is the major axis (0 = Y, 1 = X)
+        and bits 21:0 the error term of the line algorithm. Undefined after
+        reset.
+      byte_offset: 0x14
+      fieldset: GFX2D_SRC_COORD
+
+    - name: DRAW_SIZE
+      description: >
+        Width and height of the area to draw. Width 1 to 2040 (8 bpp), 2044
+        (16 bpp) or 2046 (24 or 32 bpp). Line drawing with setup engine: bits
+        6:0 hold the number of points in the point registers, 0 to 64. Line
+        drawing without setup engine: bits 26:16 hold the length of the major
+        axis. Undefined after reset.
+      byte_offset: 0x18
+      fieldset: GFX2D_DRAW_SIZE
+
+    - name: PAT_FG
+      description: >
+        Foreground colour of the pattern. Transparent copy: high colour key of
+        the source. Scale: horizontal initial scaling factor, bits 18:0.
+        Undefined after reset.
+      byte_offset: 0x1c
+      fieldset: GFX2D_VALUE32
+
+    - name: PAT_BG
+      description: >
+        Background colour of the pattern. Transparent copy: low colour key of
+        the source. Scale: vertical initial scaling factor, bits 18:0.
+        Undefined after reset.
+      byte_offset: 0x20
+      fieldset: GFX2D_VALUE32
+
+    - name: SRC_FG
+      description: >
+        Foreground colour of the source. Line drawing without setup engine: K1
+        term of the line algorithm, bits 21:0. Transparent copy: high colour
+        key of the destination. Scale: horizontal scaling factor, bits 18:0.
+        Undefined after reset.
+      byte_offset: 0x24
+      fieldset: GFX2D_VALUE32
+
+    - name: SRC_BG
+      description: >
+        Background colour of the source. Line drawing without setup engine: K2
+        term of the line algorithm, bits 21:0. Transparent copy: low colour
+        key of the destination. Scale: vertical scaling factor, bits 18:0.
+        Undefined after reset.
+      byte_offset: 0x28
+      fieldset: GFX2D_VALUE32
+
+    - name: MASK0
+      description: >
+        Monochrome mask of the pattern, bits 31:0 of 64. Line drawing: bits
+        31:0 of the line style pattern. Undefined after reset.
+      byte_offset: 0x2c
+      fieldset: GFX2D_VALUE32
+
+    - name: MASK1
+      description: >
+        Monochrome mask of the pattern, bits 63:32. Line drawing: bits 63:32
+        of the line style pattern. Undefined after reset.
+      byte_offset: 0x30
+      fieldset: GFX2D_VALUE32
+
+    - name: CLIP_TL
+      description: >
+        Top-left corner of the clipping rectangle. Undefined after reset.
+      byte_offset: 0x34
+      fieldset: GFX2D_CLIP_TL
+
+    - name: CLIP_BR
+      description: >
+        Bottom-right corner of the clipping rectangle. Undefined after reset.
+      byte_offset: 0x38
+      fieldset: GFX2D_CLIP_BR
+
+    - name: CMD
+      description: >
+        Command. The write that starts a command is to this register, after
+        all others are set. Transparent copy uses bits 11:8 as the transparent
+        raster operation. Scale uses bit 31 (1 = block mode, 0 = line mode),
+        bit 30 (1 = HDTV, 0 = SDTV YUV), bits 29:24 (segment count), bit 23
+        (equal width), bits 15:14 (0 = RGB to RGB, 1 = YUV to RGB, 2 = RGB 32
+        to 16 bpp, 3 = RGB 16 to 32 bpp) and bits 13:12 (YUV order: 0 = YUYV,
+        1 = YVYU, 2 = UYVY, 3 = VYUY). Alpha blend uses bit 22 for the source
+        alpha (the polarity is stated both ways) and bits 15:8 for the
+        constant alpha. Reset 0.
+      byte_offset: 0x3c
+      fieldset: GFX2D_CMD
+
+    - name: FLIP
+      description: >
+        Flipping of the displayed frame. Reset 0.
+      byte_offset: 0x40
+      fieldset: GFX2D_FLIP
+
+    - name: CMDQ_CFG
+      description: >
+        Command queue. Layout with FEATURE.DRAM_512 clear. With it set, bits
+        25:0 are the base address (bits 28:3) and the available size, buffer
+        size and mode are in FEATURE. Reset 0.
+      byte_offset: 0x44
+      fieldset: GFX2D_CMDQ_CFG
+
+    - name: CMDQ_WPTR
+      description: >
+        Write pointer of the command queue. Reset 0.
+      byte_offset: 0x48
+      fieldset: GFX2D_CMDQ_WPTR
+
+    - name: STATUS
+      description: >
+        Engine status. Reset 0.
+      byte_offset: 0x4c
+      fieldset: GFX2D_STATUS
+
+    - name: INT_CTRL
+      description: >
+        Interrupt control. Reset 0.
+      byte_offset: 0x50
+      fieldset: GFX2D_INT_CTRL
+
+    - name: TAG
+      description: >
+        Tag register for software, for example to mark commands. Reset 0.
+      array:
+        len: 2
+        stride: 0x4
+      byte_offset: 0x58
+      fieldset: GFX2D_VALUE32
+
+    - name: FEATURE
+      description: >
+        Mode bits of the engine. Reset 0.
+      byte_offset: 0x60
+      fieldset: GFX2D_FEATURE
+
+    - name: PATTERN
+      description: >
+        Pattern registers for raster operations. They also hold the monochrome
+        bitmap of font expansion. For line drawing with the setup engine they
+        hold the line points, X in bits 31:16 and Y in bits 15:0, coded as
+        CMD.COORD_INT says. Undefined after reset.
+      array:
+        len: 64
+        stride: 0x4
+      byte_offset: 0x100
+      fieldset: GFX2D_VALUE32
+
+fieldset/GFX2D_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/GFX2D_SRC_BASE:
+  description: >
+    Base address of the source bitmap. For enhanced font expansion: base
+    address of the font bitmap.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [27:3]: Address bits 27:3 (8-byte aligned).
+      bit_offset: 3
+      bit_size: 25
+
+fieldset/GFX2D_SRC_PITCH:
+  description: >
+    Row pitch of the source bitmap.
+  fields:
+    - name: PITCH
+      description: >
+        Bits [28:16]: Row pitch in bytes, bits 12:0: width times bytes per
+        pixel. Range up to 0x7FF (8 bpp), 0xFFF (16 bpp) or 0x1FFF (24 or 32
+        bpp). For enhanced font expansion the same bits hold the pitch of the
+        font bitmap instead, as (DRAW_SIZE.WIDTH + 7) / 8.
+      bit_offset: 16
+      bit_size: 13
+
+fieldset/GFX2D_DST_BASE:
+  description: >
+    Base address of the destination bitmap.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [27:3]: Address bits 27:3 (8-byte aligned).
+      bit_offset: 3
+      bit_size: 25
+
+fieldset/GFX2D_DST_PITCH:
+  description: >
+    Row pitch and height of the destination bitmap.
+  fields:
+    - name: HEIGHT
+      description: >
+        Bits [10:0]: Height in lines, up to 0x7FF.
+      bit_offset: 0
+      bit_size: 11
+    - name: PITCH
+      description: >
+        Bits [28:19]: Row pitch in bytes, bits 12:3. Same ranges as SRC_PITCH,
+        with the low 3 bits 0.
+      bit_offset: 19
+      bit_size: 10
+
+fieldset/GFX2D_DST_COORD:
+  description: >
+    Top-left corner of the destination, signed 11 bits. Line drawing without
+    setup engine: start point of the line. Line drawing with setup engine:
+    first point in bits 31:16 (X) and 15:0 (Y), in S11.4 or S11.0 as
+    CMD.COORD_INT says.
+  fields:
+    - name: Y
+      description: >
+        Bits [11:0]: Y coordinate.
+      bit_offset: 0
+      bit_size: 12
+    - name: X
+      description: >
+        Bits [27:16]: X coordinate.
+      bit_offset: 16
+      bit_size: 12
+
+fieldset/GFX2D_SRC_COORD:
+  description: >
+    Top-left corner of the source, signed 11 bits. Must be 0 for scale and
+    alpha blend commands (command types 2 and 3 of CMD). Line drawing with
+    setup engine: second point in bits 31:16 (X) and 15:0 (Y). Line drawing
+    without setup engine: bit 24 is the major axis (0 = Y, 1 = X) and bits
+    21:0 the error term of the line algorithm.
+  fields:
+    - name: Y
+      description: >
+        Bits [11:0]: Y coordinate.
+      bit_offset: 0
+      bit_size: 12
+    - name: X
+      description: >
+        Bits [27:16]: X coordinate.
+      bit_offset: 16
+      bit_size: 12
+
+fieldset/GFX2D_DRAW_SIZE:
+  description: >
+    Width and height of the area to draw. Width 1 to 2040 (8 bpp), 2044 (16
+    bpp) or 2046 (24 or 32 bpp). Line drawing with setup engine: bits 6:0 hold
+    the number of points in the point registers, 0 to 64. Line drawing without
+    setup engine: bits 26:16 hold the length of the major axis.
+  fields:
+    - name: HEIGHT
+      description: >
+        Bits [10:0]: Height in lines.
+      bit_offset: 0
+      bit_size: 11
+    - name: WIDTH
+      description: >
+        Bits [26:16]: Width in pixels.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/GFX2D_CLIP_TL:
+  description: >
+    Top-left corner of the clipping rectangle.
+  fields:
+    - name: Y
+      description: >
+        Bits [11:0]: Y coordinate.
+      bit_offset: 0
+      bit_size: 12
+    - name: X
+      description: >
+        Bits [27:16]: X coordinate.
+      bit_offset: 16
+      bit_size: 12
+
+fieldset/GFX2D_CLIP_BR:
+  description: >
+    Bottom-right corner of the clipping rectangle.
+  fields:
+    - name: Y
+      description: >
+        Bits [11:0]: Y coordinate.
+      bit_offset: 0
+      bit_size: 12
+    - name: X
+      description: >
+        Bits [27:16]: X coordinate.
+      bit_offset: 16
+      bit_size: 12
+
+fieldset/GFX2D_CMD:
+  description: >
+    Command. The write that starts a command is to this register, after all
+    others are set. Transparent copy uses bits 11:8 as the transparent raster
+    operation. Scale uses bit 31 (1 = block mode, 0 = line mode), bit 30 (1 =
+    HDTV, 0 = SDTV YUV), bits 29:24 (segment count), bit 23 (equal width),
+    bits 15:14 (0 = RGB to RGB, 1 = YUV to RGB, 2 = RGB 32 to 16 bpp, 3 = RGB
+    16 to 32 bpp) and bits 13:12 (YUV order: 0 = YUYV, 1 = YVYU, 2 = UYVY, 3 =
+    VYUY). Alpha blend uses bit 22 for the source alpha (the polarity is
+    stated both ways) and bits 15:8 for the constant alpha.
+  fields:
+    - name: CMD_TYPE
+      description: >
+        Bits [2:0]: Command.
+      bit_offset: 0
+      bit_size: 3
+      enum: CMD_TYPE
+    - name: CLIP_EN
+      description: >
+        Bit [3]: 1 = clip to the clipping rectangle.
+      bit_offset: 3
+      bit_size: 1
+    - name: COLOR_MODE
+      description: >
+        Bits [5:4]: Colour mode. Value 3 is invalid.
+      bit_offset: 4
+      bit_size: 2
+      enum: COLOR_MODE
+    - name: SRC_CMDQ
+      description: >
+        Bit [6]: Source bitmap: 0 = from the frame buffer, 1 = from the
+        command queue. Not for line drawing.
+      bit_offset: 6
+      bit_size: 1
+    - name: MASK_TRANSPARENT
+      description: >
+        Bit [7]: Monochrome mask: 0 = opaque, 1 = transparent.
+      bit_offset: 7
+      bit_size: 1
+    - name: ROP
+      description: >
+        Bits [15:8]: Raster operation code, 0 to 255.
+      bit_offset: 8
+      bit_size: 8
+    - name: PAT_SEL
+      description: >
+        Bits [17:16]: Pattern source: 0 = foreground colour register, 1 =
+        monochrome mask registers, 2 = pattern registers. 3 is invalid.
+      bit_offset: 16
+      bit_size: 2
+    - name: FONT_TRANSPARENT
+      description: >
+        Bit [18]: Font expansion: 0 = opaque, 1 = transparent.
+      bit_offset: 18
+      bit_size: 1
+    - name: Y_NEG
+      description: >
+        Bit [20]: 0 = draw towards positive Y, 1 = towards negative Y.
+      bit_offset: 20
+      bit_size: 1
+    - name: X_NEG
+      description: >
+        Bit [21]: 0 = draw towards positive X, 1 = towards negative X.
+      bit_offset: 21
+      bit_size: 1
+    - name: COORD_INT
+      description: >
+        Bit [22]: Line drawing coordinate format: 0 = S11.4, 1 = S11.0.
+      bit_offset: 22
+      bit_size: 1
+    - name: END_POINT_EN
+      description: >
+        Bit [23]: Line drawing: 1 = draw the end point as well.
+      bit_offset: 23
+      bit_size: 1
+    - name: STYLE_PERIOD
+      description: >
+        Bits [29:24]: Length of the line style pattern in points, up to 64.
+      bit_offset: 24
+      bit_size: 6
+    - name: STYLE_EN
+      description: >
+        Bit [30]: Line drawing: 1 = use the line style pattern.
+      bit_offset: 30
+      bit_size: 1
+    - name: STYLE_RESET
+      description: >
+        Bit [31]: Line drawing: 1 = restart the line style at the start of a
+        new line.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/GFX2D_FLIP:
+  description: >
+    Flipping of the displayed frame.
+  fields:
+    - name: ID
+      description: >
+        Bits [2:0]: Identifier of the current flip.
+      bit_offset: 0
+      bit_size: 3
+    - name: BASE
+      description: >
+        Bits [27:3]: Base address of the flipped frame, bits 27:3.
+      bit_offset: 3
+      bit_size: 25
+    - name: FINISH_ID
+      description: >
+        Bits [30:28] (read-only): Identifier of the last flip that finished.
+      bit_offset: 28
+      bit_size: 3
+    - name: EN
+      description: >
+        Bit [31]: 1 = enable flipping.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/GFX2D_CMDQ_CFG:
+  description: >
+    Command queue. Layout with FEATURE.DRAM_512 clear. With it set, bits 25:0
+    are the base address (bits 28:3) and the available size, buffer size and
+    mode are in FEATURE.
+  fields:
+    - name: BASE
+      description: >
+        Bits [24:0]: Queue buffer base address, bits 27:3.
+      bit_offset: 0
+      bit_size: 25
+    - name: MMIO_MODE
+      description: >
+        Bit [25]: 0 = commands come from the frame buffer, 1 = commands come
+        as memory-mapped writes.
+      bit_offset: 25
+      bit_size: 1
+    - name: BUF_SIZE
+      description: >
+        Bits [27:26]: Size of the queue buffer.
+      bit_offset: 26
+      bit_size: 2
+      enum: QUEUE_SIZE
+    - name: AVAIL
+      description: >
+        Bits [31:28]: Free space of the hardware command queue: 0 = 8 bytes,
+        then 16 bytes more per step up to 15 = 248 bytes.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/GFX2D_CMDQ_WPTR:
+  description: >
+    Write pointer of the command queue.
+  fields:
+    - name: PTR
+      description: >
+        Bits [17:0]: Pointer as byte offset, bits 20:3.
+      bit_offset: 0
+      bit_size: 18
+
+fieldset/GFX2D_STATUS:
+  description: >
+    Engine status.
+  fields:
+    - name: CMDQ_RPTR
+      description: >
+        Bits [17:0] (read-only): Read pointer of the command queue as byte
+        offset, bits 20:3.
+      bit_offset: 0
+      bit_size: 18
+    - name: CMDQ_SPACE
+      description: >
+        Bit [20] (write 1 to clear): 1 = the free space of the command queue
+        reached the interrupt threshold.
+      bit_offset: 20
+      bit_size: 1
+    - name: IDLE
+      description: >
+        Bit [24] (write 1 to clear): 1 = the engine went idle.
+      bit_offset: 24
+      bit_size: 1
+    - name: BUSY
+      description: >
+        Bit [31] (read-only): 1 = engine is busy.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/GFX2D_INT_CTRL:
+  description: >
+    Interrupt control.
+  fields:
+    - name: CMDQ_THRESHOLD
+      description: >
+        Bits [17:0]: Free space threshold as byte offset, bits 20:3.
+      bit_offset: 0
+      bit_size: 18
+    - name: CMDQ_SPACE_INT_EN
+      description: >
+        Bit [20]: 1 = interrupt when the free space of the command queue
+        exceeds the threshold.
+      bit_offset: 20
+      bit_size: 1
+    - name: IDLE_INT_EN
+      description: >
+        Bit [24]: 1 = interrupt when the engine goes idle.
+      bit_offset: 24
+      bit_size: 1
+
+fieldset/GFX2D_FEATURE:
+  description: >
+    Mode bits of the engine.
+  fields:
+    - name: MMIO_MODE
+      description: >
+        Bit [1]: Only with DRAM_512: 0 = commands from the frame buffer, 1 =
+        memory-mapped writes.
+      bit_offset: 1
+      bit_size: 1
+    - name: BUF_SIZE
+      description: >
+        Bits [3:2]: Only with DRAM_512: size of the queue buffer.
+      bit_offset: 2
+      bit_size: 2
+      enum: QUEUE_SIZE
+    - name: AVAIL
+      description: >
+        Bits [7:4]: Only with DRAM_512: free space of the hardware command
+        queue, coded like CMDQ_CFG.AVAIL.
+      bit_offset: 4
+      bit_size: 4
+    - name: LINE_SETUP_EN
+      description: >
+        Bit [30]: 1 = enable the line setup engine.
+      bit_offset: 30
+      bit_size: 1
+    - name: DRAM_512
+      description: >
+        Bit [31]: 1 = DRAM 512 MB layout of the command queue settings, 0 =
+        DRAM 256 MB layout (see CMDQ_CFG).
+      bit_offset: 31
+      bit_size: 1
+
+enum/COLOR_MODE:
+  description: >
+    Colour mode.
+  bit_size: 2
+  variants:
+    - name: BPP8
+      description: >
+        256 colours, 8 bits per pixel.
+      value: 0
+    - name: BPP16
+      description: >
+        High colour, 16 bits per pixel.
+      value: 1
+    - name: BPP24
+      description: >
+        True colour, 24 bits per pixel.
+      value: 2
+
+enum/CMD_TYPE:
+  description: >
+    Type of command.
+  bit_size: 3
+  variants:
+    - name: BITBLT
+      description: >
+        Rectangle fill or copy with raster operation.
+      value: 0
+    - name: LINE
+      description: >
+        Line drawing.
+      value: 1
+    - name: FONT
+      description: >
+        Font expansion, patterns from registers.
+      value: 2
+    - name: FONT_ENH
+      description: >
+        Enhanced font expansion, patterns from the frame buffer.
+      value: 3
+    - name: TRANSPARENT
+      description: >
+        Transparent copy.
+      value: 4
+    - name: SCALE
+      description: >
+        Scale.
+      value: 5
+    - name: ALPHA
+      description: >
+        Alpha blend.
+      value: 6
+
+enum/QUEUE_SIZE:
+  description: >
+    Size of the command queue buffer.
+  bit_size: 2
+  variants:
+    - name: K256
+      description: >
+        256 KB.
+      value: 0
+    - name: K512
+      description: >
+        512 KB.
+      value: 1
+    - name: M1
+      description: >
+        1 MB.
+      value: 2
+    - name: M2
+      description: >
+        2 MB.
+      value: 3
