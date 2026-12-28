@@ -8,7 +8,7 @@
 # read the same silicon revision.
 #
 # Compare data/chips/ast2400.yaml, which describes the embedded ColdFire
-# coprocessor (C header output, 24-bit segment-mapped addresses).
+# coprocessor (24-bit segment-mapped addresses).
 #
 # CPU: ARM926EJ-S (ARMv5TEJ), built as armv5te-none-eabi.
 # Memory: 32 KB SRAM at 0x1E72_0000, DDR2/DDR3 at 0x4000_0000 (up to
@@ -87,6 +87,11 @@ peripherals:
     block:   uart_ast2500_v1::UART
     address: 0x1E78F000
     description: "UART4 (16550, 4-byte stride; not on the AST1250)"
+
+  - name:    AHBC
+    block:   ahbc_ast2400_v1::AHBC
+    address: 0x1E600000
+    description: "AHB bus controller"
 
 # Inputs of the VIC.
 interrupts:

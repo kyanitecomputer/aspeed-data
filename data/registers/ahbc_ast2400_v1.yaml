@@ -1,0 +1,110 @@
+# AST2400 AHB bus controller at 0x1E600000: bus arbitration and address remapping.
+# PRIORITY and REMAP only accept writes while KEY holds the unlock value.
+
+block/AHBC:
+  description: >
+    AHB bus controller: arbiter and address remap.
+  items:
+    - name: KEY
+      description: >
+        Protection key. Write 0xAEED1A03 to unlock PRIORITY and REMAP, any
+        other value locks them again. Reads 1 while unlocked and 0 while
+        locked. Reset 0.
+      byte_offset: 0x0
+      fieldset: AHBC_VALUE32
+
+    - name: PRIORITY
+      description: >
+        Arbiter level of each bus master. Key protected. Masters at the higher
+        level win over those at the lower level, inside a level they take
+        turns. Reset 0.
+      byte_offset: 0x80
+      fieldset: AHBC_PRIORITY
+
+    - name: REMAP
+      description: >
+        Address remapping, to speed up code fetches. Key protected. Reset 0.
+      byte_offset: 0x8c
+      fieldset: AHBC_REMAP
+
+fieldset/AHBC_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/AHBC_PRIORITY:
+  description: >
+    Arbiter level of each bus master. Key protected. Masters at the higher
+    level win over those at the lower level, inside a level they take turns.
+  fields:
+    - name: CPU_DATA
+      description: >
+        Bit [0]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 0
+      bit_size: 1
+    - name: CPU_INSTR
+      description: >
+        Bit [1]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 1
+      bit_size: 1
+    - name: PCIE_BRIDGE
+      description: >
+        Bit [2]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 2
+      bit_size: 1
+    - name: LPC_BRIDGE
+      description: >
+        Bit [3]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 3
+      bit_size: 1
+    - name: FLASH_DMA
+      description: >
+        Bit [4]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 4
+      bit_size: 1
+    - name: SD_DMA
+      description: >
+        Bit [5]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 5
+      bit_size: 1
+    - name: USB_HOST_DMA
+      description: >
+        Bit [6]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 6
+      bit_size: 1
+    - name: SPI_SLAVE_BRIDGE
+      description: >
+        Bit [7]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 7
+      bit_size: 1
+    - name: COPROCESSOR
+      description: >
+        Bit [8]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 8
+      bit_size: 1
+
+fieldset/AHBC_REMAP:
+  description: >
+    Address remapping, to speed up code fetches. Key protected.
+  fields:
+    - name: BOOT_REMAP
+      description: >
+        Bit [0]: What the low 256 MiB (0x00000000 to 0x0FFFFFFF) show: 0 =
+        static memory, 1 = DRAM.
+      bit_offset: 0
+      bit_size: 1
+    - name: PCI_REMAP0
+      description: >
+        Bit [4]: Map 0x70000000 to 0x7FFFFFFF to the PCI host controller: 0 =
+        off, 1 = on.
+      bit_offset: 4
+      bit_size: 1
+    - name: PCI_REMAP1
+      description: >
+        Bit [5]: Map 0x80000000 to 0xFFFFFFFF to the PCI host controller: 0 =
+        off, 1 = on.
+      bit_offset: 5
+      bit_size: 1

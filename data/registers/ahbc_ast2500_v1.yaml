@@ -1,0 +1,520 @@
+# AST2500 AHB bus controller at 0x1E600000: bus arbitration, address remapping, bus-lock watchdog and bus command recorder.
+# Registers marked key protected only accept writes while KEY holds the unlock value.
+
+block/AHBC:
+  description: >
+    AHB bus controller: arbiter, address remap, bus-lock watchdog and command
+    recorder.
+  items:
+    - name: KEY
+      description: >
+        Protection key. Write 0xAEED1A03 to unlock the key protected registers
+        (PRIORITY, INT_CTRL bits 15:0, TARGET_DISABLE, REMAP, WDT_RELOAD). Any
+        other value locks them again. Reset 0.
+      byte_offset: 0x0
+      fieldset: AHBC_VALUE32
+
+    - name: LOG_CTRL
+      description: >
+        Bus command recorder: watches one address and writes what it sees to a
+        log buffer in memory. Reset 0.
+      byte_offset: 0x40
+      fieldset: AHBC_LOG_CTRL
+
+    - name: LOG_BASE
+      description: >
+        Start of the log buffer, which also holds the write position. Write it
+        only while POLL_EN is 0. Undefined after reset.
+      byte_offset: 0x44
+      fieldset: AHBC_LOG_BASE
+
+    - name: POLL_ADDR
+      description: >
+        Address to watch, word aligned. Write it only while POLL_EN is 0.
+        Undefined after reset.
+      byte_offset: 0x48
+      fieldset: AHBC_POLL_ADDR
+
+    - name: FIFO_STATUS
+      description: >
+        State of the hardware FIFO of the recorder. Reset 0.
+      byte_offset: 0x4c
+      access: Read
+      fieldset: AHBC_FIFO_STATUS
+
+    - name: FIFO_MERGE
+      description: >
+        Bytes collected so far for the next FIFO word. Undefined after reset.
+      byte_offset: 0x5c
+      access: Read
+      fieldset: AHBC_VALUE32
+
+    - name: FIFO
+      description: >
+        Stages of the recorder FIFO, 0 to 7. Undefined after reset.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x60
+      access: Read
+      fieldset: AHBC_VALUE32
+
+    - name: PRIORITY
+      description: >
+        Arbiter level of each bus master. Key protected. Masters at the higher
+        level win over those at the lower level, inside a level they take
+        turns. Reset 0x1.
+      byte_offset: 0x80
+      fieldset: AHBC_PRIORITY
+
+    - name: INT_CTRL
+      description: >
+        Bus lock interrupt. Bits 15:0 are key protected. Reset 0.
+      byte_offset: 0x84
+      fieldset: AHBC_INT_CTRL
+
+    - name: TARGET_DISABLE
+      description: >
+        Switches targets of the bus off, so that they cannot hold it. Key
+        protected. The watchdog sets the bit of a target that kept the bus
+        busy for too long. The upper half only reports which APB device was
+        stuck. Reset 0.
+      byte_offset: 0x88
+      fieldset: AHBC_TARGET_DISABLE
+
+    - name: REMAP
+      description: >
+        Address remapping, to speed up code fetches. Key protected. Reset 0.
+      byte_offset: 0x8c
+      fieldset: AHBC_REMAP
+
+    - name: WDT_COUNT
+      description: >
+        Bus watchdog counter, in HCLK cycles. It counts down while the bus is
+        busy and reloads from WDT_RELOAD when the bus is idle. At 0 the target
+        that holds the bus is switched off in TARGET_DISABLE. Reset 0xC000.
+      byte_offset: 0x90
+      access: Read
+      fieldset: AHBC_VALUE32
+
+    - name: WDT_RELOAD
+      description: >
+        Reload value of the bus watchdog, 15:0. 0 turns the watchdog off. Key
+        protected. Reset 0xC000.
+      byte_offset: 0x94
+      fieldset: AHBC_VALUE32
+
+fieldset/AHBC_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/AHBC_LOG_CTRL:
+  description: >
+    Bus command recorder: watches one address and writes what it sees to a log
+    buffer in memory.
+  fields:
+    - name: POLL_EN
+      description: >
+        Bit [0]: 1 = record. Writing 0 resets the FIFO.
+      bit_offset: 0
+      bit_size: 1
+    - name: POLL_MODE
+      description: >
+        Bit [1]: Command to watch: 0 = reads, 1 = writes.
+      bit_offset: 1
+      bit_size: 1
+    - name: FLUSH
+      description: >
+        Bit [2]: Write 1 to move the data waiting in the hardware FIFO to the
+        log buffer. A last item that is not a full 32-bit word stays behind.
+      bit_offset: 2
+      bit_size: 1
+    - name: POLL_SIZE
+      description: >
+        Bits [6:4]: Which part of the watched word is recorded.
+      bit_offset: 4
+      bit_size: 3
+      enum: AHBC_POLL_SIZE
+    - name: BUF_SIZE
+      description: >
+        Bits [10:8]: Size of the log buffer.
+      bit_offset: 8
+      bit_size: 3
+      enum: AHBC_LOG_SIZE
+
+fieldset/AHBC_LOG_BASE:
+  description: >
+    Start of the log buffer, which also holds the write position. Write it
+    only while POLL_EN is 0.
+  fields:
+    - name: WRAPPED
+      description: >
+        Bit [0]: 1 = the buffer was filled once and writing started again from
+        its start. A write clears it.
+      bit_offset: 0
+      bit_size: 1
+    - name: PTR
+      description: >
+        Bits [31:2]: Buffer address in the upper bits, the position of the
+        next write in the lower bits. The split depends on LOG_CTRL.BUF_SIZE:
+        a 4 KiB buffer keeps the address in 31:12 and the position in 11:2,
+        each doubling of the size moves the split up by one bit. The new data
+        goes to the position, so the last data written is just below it.
+      bit_offset: 2
+      bit_size: 30
+
+fieldset/AHBC_POLL_ADDR:
+  description: >
+    Address to watch, word aligned. Write it only while POLL_EN is 0.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:2]: Address bits 31:2.
+      bit_offset: 2
+      bit_size: 30
+
+fieldset/AHBC_FIFO_STATUS:
+  description: >
+    State of the hardware FIFO of the recorder.
+  fields:
+    - name: MERGE_IDX
+      description: >
+        Bits [1:0] (read-only): Number of bytes in the merge register.
+      bit_offset: 0
+      bit_size: 2
+    - name: RPTR
+      description: >
+        Bits [6:4] (read-only): Stage that is read next.
+      bit_offset: 4
+      bit_size: 3
+    - name: WPTR
+      description: >
+        Bits [10:8] (read-only): Stage that is written next.
+      bit_offset: 8
+      bit_size: 3
+    - name: LEN
+      description: >
+        Bits [15:12] (read-only): Number of stages in use.
+      bit_offset: 12
+      bit_size: 4
+
+fieldset/AHBC_PRIORITY:
+  description: >
+    Arbiter level of each bus master. Key protected. Masters at the higher
+    level win over those at the lower level, inside a level they take turns.
+  fields:
+    - name: AHBC
+      description: >
+        Bit [0]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 0
+      bit_size: 1
+    - name: ARM_CPU
+      description: >
+        Bit [1]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 1
+      bit_size: 1
+    - name: PCIE_BRIDGE
+      description: >
+        Bit [2]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 2
+      bit_size: 1
+    - name: LPC_BRIDGE
+      description: >
+        Bit [3]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 3
+      bit_size: 1
+    - name: FLASH_DMA
+      description: >
+        Bit [4]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 4
+      bit_size: 1
+    - name: SPI_SLAVE_BRIDGE
+      description: >
+        Bit [5]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 5
+      bit_size: 1
+    - name: COPROCESSOR
+      description: >
+        Bit [6]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 6
+      bit_size: 1
+    - name: ESPI
+      description: >
+        Bit [7]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 7
+      bit_size: 1
+    - name: UART_DMA
+      description: >
+        Bit [8]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 8
+      bit_size: 1
+
+fieldset/AHBC_INT_CTRL:
+  description: >
+    Bus lock interrupt. Bits 15:0 are key protected.
+  fields:
+    - name: BUS_LOCK_EN
+      description: >
+        Bit [0]: Raise the interrupt when BUS_LOCK_STATUS is set.
+      bit_offset: 0
+      bit_size: 1
+    - name: BUS_LOCK_STATUS
+      description: >
+        Bit [16] (write 1 to clear): A target held the bus until the watchdog
+        gave up. Write 1 to clear.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/AHBC_TARGET_DISABLE:
+  description: >
+    Switches targets of the bus off, so that they cannot hold it. Key
+    protected. The watchdog sets the bit of a target that kept the bus busy
+    for too long. The upper half only reports which APB device was stuck.
+  fields:
+    - name: DIS_LPC_PLUS
+      description: >
+        Bit [0]: Switch off the target: LPC plus.
+      bit_offset: 0
+      bit_size: 1
+    - name: DIS_SRAM
+      description: >
+        Bit [1]: Switch off the target: SRAM.
+      bit_offset: 1
+      bit_size: 1
+    - name: DIS_MIC
+      description: >
+        Bit [2]: Switch off the target: memory integrity check controller.
+      bit_offset: 2
+      bit_size: 1
+    - name: DIS_MAC
+      description: >
+        Bit [3]: Switch off the target: Ethernet MAC.
+      bit_offset: 3
+      bit_size: 1
+    - name: DIS_USB_HOST
+      description: >
+        Bit [4]: Switch off the target: USB 1.1 host.
+      bit_offset: 4
+      bit_size: 1
+    - name: DIS_USB2_PORT1
+      description: >
+        Bit [5]: Switch off the target: USB 2.0 port 1.
+      bit_offset: 5
+      bit_size: 1
+    - name: DIS_VIC
+      description: >
+        Bit [6]: Switch off the target: interrupt controller.
+      bit_offset: 6
+      bit_size: 1
+    - name: DIS_APB_BRIDGE
+      description: >
+        Bit [7]: Switch off the target: APB bridge.
+      bit_offset: 7
+      bit_size: 1
+    - name: DIS_VIDEO
+      description: >
+        Bit [8]: Switch off the target: video engine.
+      bit_offset: 8
+      bit_size: 1
+    - name: DIS_ENGINE_2D
+      description: >
+        Bit [9]: Switch off the target: 2D engine.
+      bit_offset: 9
+      bit_size: 1
+    - name: DIS_SDIO
+      description: >
+        Bit [10]: Switch off the target: SD and SDIO.
+      bit_offset: 10
+      bit_size: 1
+    - name: DIS_FLASH
+      description: >
+        Bit [11]: Switch off the target: firmware flash.
+      bit_offset: 11
+      bit_size: 1
+    - name: DIS_DRAM
+      description: >
+        Bit [12]: Switch off the target: AHB to DRAM.
+      bit_offset: 12
+      bit_size: 1
+    - name: DIS_SPI23
+      description: >
+        Bit [13]: Switch off the target: SPI2 and SPI3.
+      bit_offset: 13
+      bit_size: 1
+    - name: DIS_USB2_PORT2
+      description: >
+        Bit [15]: Switch off the target: USB 2.0 port 2.
+      bit_offset: 15
+      bit_size: 1
+    - name: LOCK_MMC
+      description: >
+        Bit [16] (read-only): The memory controller was stuck.
+      bit_offset: 16
+      bit_size: 1
+    - name: LOCK_XDMA
+      description: >
+        Bit [17] (read-only): The XDMA engine was stuck.
+      bit_offset: 17
+      bit_size: 1
+    - name: LOCK_ESPI
+      description: >
+        Bit [18] (read-only): eSPI was stuck.
+      bit_offset: 18
+      bit_size: 1
+    - name: LOCK_BRAM
+      description: >
+        Bit [19] (read-only): The boot SRAM was stuck.
+      bit_offset: 19
+      bit_size: 1
+    - name: LOCK_P2X
+      description: >
+        Bit [20] (read-only): The P2X block was stuck.
+      bit_offset: 20
+      bit_size: 1
+    - name: LOCK_UART1
+      description: >
+        Bit [21] (read-only): UART1 was stuck.
+      bit_offset: 21
+      bit_size: 1
+    - name: LOCK_UART2
+      description: >
+        Bit [22] (read-only): UART2 was stuck.
+      bit_offset: 22
+      bit_size: 1
+    - name: LOCK_UART3
+      description: >
+        Bit [23] (read-only): UART3 was stuck.
+      bit_offset: 23
+      bit_size: 1
+    - name: LOCK_UART4
+      description: >
+        Bit [24] (read-only): UART4 was stuck.
+      bit_offset: 24
+      bit_size: 1
+    - name: LOCK_LPC
+      description: >
+        Bit [25] (read-only): The LPC block was stuck.
+      bit_offset: 25
+      bit_size: 1
+    - name: LOCK_I2C
+      description: >
+        Bit [26] (read-only): The I2C block was stuck.
+      bit_offset: 26
+      bit_size: 1
+    - name: LOCK_APB_PCI
+      description: >
+        Bit [27] (read-only): The APB bridge to PCI was stuck.
+      bit_offset: 27
+      bit_size: 1
+    - name: LOCK_APB_LPC
+      description: >
+        Bit [28] (read-only): The APB bridge to LPC was stuck.
+      bit_offset: 28
+      bit_size: 1
+    - name: LOCK_APB_PCIE
+      description: >
+        Bit [29] (read-only): The APB bridge to PCIe was stuck.
+      bit_offset: 29
+      bit_size: 1
+
+fieldset/AHBC_REMAP:
+  description: >
+    Address remapping, to speed up code fetches. Key protected.
+  fields:
+    - name: BOOT_REMAP
+      description: >
+        Bit [0]: Remap of the low 256 MiB boot area: 0 = off, 1 = on.
+      bit_offset: 0
+      bit_size: 1
+    - name: LPC_EN
+      description: >
+        Bit [4]: Map 0x70000000 to 0x7FFFFFFF to the LPC plus host controller:
+        0 = off, 1 = on.
+      bit_offset: 4
+      bit_size: 1
+    - name: PCIE_EN
+      description: >
+        Bit [5]: Map 0x70000000 to 0x7FFFFFFF to the PCIe host controller: 0 =
+        off, 1 = on.
+      bit_offset: 5
+      bit_size: 1
+
+enum/AHBC_LOG_SIZE:
+  description: >
+    Size of the log buffer.
+  bit_size: 3
+  variants:
+    - name: SIZE_4K
+      description: >
+        4 KiB.
+      value: 0
+    - name: SIZE_8K
+      description: >
+        8 KiB.
+      value: 1
+    - name: SIZE_16K
+      description: >
+        16 KiB.
+      value: 2
+    - name: SIZE_32K
+      description: >
+        32 KiB.
+      value: 3
+    - name: SIZE_128K
+      description: >
+        128 KiB.
+      value: 4
+    - name: SIZE_256K
+      description: >
+        256 KiB.
+      value: 5
+    - name: SIZE_512K
+      description: >
+        512 KiB.
+      value: 6
+    - name: SIZE_1M
+      description: >
+        1 MiB.
+      value: 7
+
+enum/AHBC_POLL_SIZE:
+  description: >
+    Recorded part of the watched word.
+  bit_size: 3
+  variants:
+    - name: BYTE0
+      description: >
+        Byte, bits 7:0.
+      value: 0
+    - name: BYTE1
+      description: >
+        Byte, bits 15:8.
+      value: 1
+    - name: BYTE2
+      description: >
+        Byte, bits 23:16.
+      value: 2
+    - name: BYTE3
+      description: >
+        Byte, bits 31:24.
+      value: 3
+    - name: HALF_LOW
+      description: >
+        Half word, bits 15:0.
+      value: 4
+    - name: HALF_HIGH
+      description: >
+        Half word, bits 31:16.
+      value: 5
+    - name: WORD
+      description: >
+        Whole word.
+      value: 6
+    - name: WORD_ALT
+      description: >
+        Whole word, same as 6.
+      value: 7

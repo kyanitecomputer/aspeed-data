@@ -101,6 +101,10 @@ pub enum Interrupt {
     ///50 - Pin GPIOM3
     GPIOM3 = 50,
 }
+///AHB bus controller
+pub const AHBC: ahbc_ast2400_v1::AHBC = unsafe {
+    ahbc_ast2400_v1::AHBC::from_ptr(0x1e60_0000usize as _)
+};
 ///Firmware SPI memory controller (FMC)
 pub const FMC: fmc_ast2400_v1::FMC = unsafe {
     fmc_ast2400_v1::FMC::from_ptr(0x1e62_0000usize as _)
@@ -149,6 +153,296 @@ pub const UART3: uart_ast2500_v1::UART = unsafe {
 pub const UART4: uart_ast2500_v1::UART = unsafe {
     uart_ast2500_v1::UART::from_ptr(0x1e78_f000usize as _)
 };
+pub mod ahbc_ast2400_v1 {
+    ///AHB bus controller: arbiter and address remap.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for AHBC {}
+    unsafe impl Sync for AHBC {}
+    impl AHBC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Protection key. Write 0xAEED1A03 to unlock PRIORITY and REMAP, any other value locks them again. Reads 1 while unlocked and 0 while locked. Reset 0.
+        #[inline(always)]
+        pub const fn KEY(self) -> crate::common::Reg<AHBC_VALUE32, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Arbiter level of each bus master. Key protected. Masters at the higher level win over those at the lower level, inside a level they take turns. Reset 0.
+        #[inline(always)]
+        pub const fn PRIORITY(
+            self,
+        ) -> crate::common::Reg<AHBC_PRIORITY, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Address remapping, to speed up code fetches. Key protected. Reset 0.
+        #[inline(always)]
+        pub const fn REMAP(self) -> crate::common::Reg<AHBC_REMAP, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+    }
+    ///Arbiter level of each bus master. Key protected. Masters at the higher level win over those at the lower level, inside a level they take turns.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_PRIORITY(pub u32);
+    impl AHBC_PRIORITY {
+        ///Bit \[0\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CPU_DATA(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_CPU_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CPU_INSTR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_CPU_INSTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCIE_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_PCIE_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_LPC_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLASH_DMA(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_FLASH_DMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SD_DMA(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_SD_DMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB_HOST_DMA(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_USB_HOST_DMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPI_SLAVE_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_SPI_SLAVE_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COPROCESSOR(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_COPROCESSOR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+    }
+    impl Default for AHBC_PRIORITY {
+        #[inline(always)]
+        fn default() -> AHBC_PRIORITY {
+            AHBC_PRIORITY(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_PRIORITY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_PRIORITY")
+                .field("CPU_DATA", &self.CPU_DATA())
+                .field("CPU_INSTR", &self.CPU_INSTR())
+                .field("PCIE_BRIDGE", &self.PCIE_BRIDGE())
+                .field("LPC_BRIDGE", &self.LPC_BRIDGE())
+                .field("FLASH_DMA", &self.FLASH_DMA())
+                .field("SD_DMA", &self.SD_DMA())
+                .field("USB_HOST_DMA", &self.USB_HOST_DMA())
+                .field("SPI_SLAVE_BRIDGE", &self.SPI_SLAVE_BRIDGE())
+                .field("COPROCESSOR", &self.COPROCESSOR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_PRIORITY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_PRIORITY {{ CPU_DATA: {=bool:?}, CPU_INSTR: {=bool:?}, PCIE_BRIDGE: {=bool:?}, LPC_BRIDGE: {=bool:?}, FLASH_DMA: {=bool:?}, SD_DMA: {=bool:?}, USB_HOST_DMA: {=bool:?}, SPI_SLAVE_BRIDGE: {=bool:?}, COPROCESSOR: {=bool:?} }}",
+                self.CPU_DATA(), self.CPU_INSTR(), self.PCIE_BRIDGE(), self.LPC_BRIDGE(),
+                self.FLASH_DMA(), self.SD_DMA(), self.USB_HOST_DMA(), self
+                .SPI_SLAVE_BRIDGE(), self.COPROCESSOR()
+            )
+        }
+    }
+    ///Address remapping, to speed up code fetches. Key protected.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_REMAP(pub u32);
+    impl AHBC_REMAP {
+        ///Bit \[0\]: What the low 256 MiB (0x00000000 to 0x0FFFFFFF) show: 0 = static memory, 1 = DRAM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BOOT_REMAP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: What the low 256 MiB (0x00000000 to 0x0FFFFFFF) show: 0 = static memory, 1 = DRAM.
+        #[inline(always)]
+        pub const fn set_BOOT_REMAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\]: Map 0x70000000 to 0x7FFFFFFF to the PCI host controller: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCI_REMAP0(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Map 0x70000000 to 0x7FFFFFFF to the PCI host controller: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_PCI_REMAP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Map 0x80000000 to 0xFFFFFFFF to the PCI host controller: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCI_REMAP1(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Map 0x80000000 to 0xFFFFFFFF to the PCI host controller: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_PCI_REMAP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for AHBC_REMAP {
+        #[inline(always)]
+        fn default() -> AHBC_REMAP {
+            AHBC_REMAP(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_REMAP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_REMAP")
+                .field("BOOT_REMAP", &self.BOOT_REMAP())
+                .field("PCI_REMAP0", &self.PCI_REMAP0())
+                .field("PCI_REMAP1", &self.PCI_REMAP1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_REMAP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_REMAP {{ BOOT_REMAP: {=bool:?}, PCI_REMAP0: {=bool:?}, PCI_REMAP1: {=bool:?} }}",
+                self.BOOT_REMAP(), self.PCI_REMAP0(), self.PCI_REMAP1()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_VALUE32(pub u32);
+    impl AHBC_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for AHBC_VALUE32 {
+        #[inline(always)]
+        fn default() -> AHBC_VALUE32 {
+            AHBC_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "AHBC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+}
 pub mod common {
     use core::marker::PhantomData;
     #[derive(Copy, Clone, PartialEq, Eq)]
