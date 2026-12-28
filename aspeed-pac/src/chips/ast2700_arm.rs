@@ -439,6 +439,14 @@ pub const ACRY_SM3: acry_ast2700_v1::ACRY_SM3 = unsafe {
 pub const ACRY_SM4: acry_ast2700_v1::ACRY_SM4 = unsafe {
     acry_ast2700_v1::ACRY_SM4::from_ptr(0x1208_0f80usize as _)
 };
+///Bridge to PCIe node 0
+pub const H2X0: h2x_ast2700_v1::H2X = unsafe {
+    h2x_ast2700_v1::H2X::from_ptr(0x120e_0000usize as _)
+};
+///Bridge to PCIe node 1
+pub const H2X1: h2x_ast2700_v1::H2X = unsafe {
+    h2x_ast2700_v1::H2X::from_ptr(0x120f_0000usize as _)
+};
 ///Interrupt controller of the CPU die
 pub const INTC0: intcg_ast2700_v1::INTCG = unsafe {
     intcg_ast2700_v1::INTCG::from_ptr(0x1210_0000usize as _)
@@ -8336,6 +8344,1078 @@ pub mod gfx_ast2700_v1 {
         #[inline(always)]
         fn from(val: GFX_COLOR) -> u8 {
             GFX_COLOR::to_bits(val)
+        }
+    }
+}
+pub mod h2x_ast2700_v1 {
+    ///Bridge from the AHB bus to a PCIe root complex. Sends configuration requests of software, maps AHB windows to PCIe addresses and collects INTx and MSI interrupts.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for H2X {}
+    unsafe impl Sync for H2X {}
+    impl H2X {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Bridge control. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<H2X_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Interrupt enables of the bridge. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_EN(
+            self,
+        ) -> crate::common::Reg<H2X_INTR_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Status flags of the bridge. Reset 0.
+        #[inline(always)]
+        pub const fn STATUS(self) -> crate::common::Reg<H2X_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Internal configuration access: request. Fill CFGI_DATA first for a write, then set the address here and fire with CFGI_FIRE. Reset 0.
+        #[inline(always)]
+        pub const fn CFGI_CTRL(
+            self,
+        ) -> crate::common::Reg<H2X_CFGI_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Internal configuration access: data to write. Reset 0.
+        #[inline(always)]
+        pub const fn CFGI_DATA(
+            self,
+        ) -> crate::common::Reg<H2X_CFGI_DATA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Internal configuration access: start. Reset 0.
+        #[inline(always)]
+        pub const fn CFGI_FIRE(
+            self,
+        ) -> crate::common::Reg<H2X_CFGI_FIRE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Internal configuration access: data returned by a read. Reset 0.
+        #[inline(always)]
+        pub const fn CFGI_RDATA(
+            self,
+        ) -> crate::common::Reg<H2X_CFGI_RDATA, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///External configuration access: first word of the request. Reset 0.
+        #[inline(always)]
+        pub const fn CFGE_FIRST(
+            self,
+        ) -> crate::common::Reg<H2X_CFGE_FIRST, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///External configuration access: following word of the request. Reset 0.
+        #[inline(always)]
+        pub const fn CFGE_NEXT(
+            self,
+        ) -> crate::common::Reg<H2X_CFGE_NEXT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///External configuration access: start and result. Reset 0.
+        #[inline(always)]
+        pub const fn CFGE_CTRL(
+            self,
+        ) -> crate::common::Reg<H2X_CFGE_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///External configuration access: data returned. Reset 0.
+        #[inline(always)]
+        pub const fn CFGE_RDATA(
+            self,
+        ) -> crate::common::Reg<H2X_CFGE_RDATA, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Enables of the four legacy interrupt lines. Reset 0.
+        #[inline(always)]
+        pub const fn INTX_EN(
+            self,
+        ) -> crate::common::Reg<H2X_INTX_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Flags of the four legacy interrupt lines. Reset 0.
+        #[inline(always)]
+        pub const fn INTX_STATUS(
+            self,
+        ) -> crate::common::Reg<H2X_INTX_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///MSI interrupt enables, vectors 31 to 0. Reset 0.
+        #[inline(always)]
+        pub const fn MSI_EN_LO(
+            self,
+        ) -> crate::common::Reg<H2X_MSI_EN_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///MSI interrupt enables, vectors 63 to 32. Reset 0.
+        #[inline(always)]
+        pub const fn MSI_EN_HI(
+            self,
+        ) -> crate::common::Reg<H2X_MSI_EN_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///MSI interrupt flags, vectors 31 to 0. Reset 0.
+        #[inline(always)]
+        pub const fn MSI_STATUS_LO(
+            self,
+        ) -> crate::common::Reg<H2X_MSI_STATUS_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///MSI interrupt flags, vectors 63 to 32. Reset 0.
+        #[inline(always)]
+        pub const fn MSI_STATUS_HI(
+            self,
+        ) -> crate::common::Reg<H2X_MSI_STATUS_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _)
+            }
+        }
+        ///Direct window, prefetchable part: PCIe address bits 63:32 used for the window. Reset 0.
+        #[inline(always)]
+        pub const fn DIRECT_PREF_REMAP_HI(
+            self,
+        ) -> crate::common::Reg<H2X_DIRECT_PREF_REMAP_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///Direct window: PCIe address bits 63:32 used for the window. Reset 0.
+        #[inline(always)]
+        pub const fn DIRECT_REMAP_HI(
+            self,
+        ) -> crate::common::Reg<H2X_DIRECT_REMAP_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///Direct window: PCIe address bits 31:29 used for the window. Reset 0.
+        #[inline(always)]
+        pub const fn DIRECT_REMAP_LO(
+            self,
+        ) -> crate::common::Reg<H2X_DIRECT_REMAP_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
+            }
+        }
+        ///Address that the device writes to raise an MSI. Reset 0.
+        #[inline(always)]
+        pub const fn MSI_BAR(
+            self,
+        ) -> crate::common::Reg<H2X_MSI_BAR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+    }
+    ///External configuration access: start and result.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_CFGE_CTRL(pub u32);
+    impl H2X_CFGE_CTRL {
+        ///Bit \[0\]: Write 1 to send the request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIRE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to send the request.
+        #[inline(always)]
+        pub const fn set_FIRE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Ignore the return of the request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RETURN_IGNORED(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Ignore the return of the request.
+        #[inline(always)]
+        pub const fn set_RETURN_IGNORED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[31\] (read-only): Set when the request returned.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RETURN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): Set when the request returned.
+        #[inline(always)]
+        pub const fn set_RETURN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for H2X_CFGE_CTRL {
+        #[inline(always)]
+        fn default() -> H2X_CFGE_CTRL {
+            H2X_CFGE_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_CFGE_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_CFGE_CTRL")
+                .field("FIRE", &self.FIRE())
+                .field("RETURN_IGNORED", &self.RETURN_IGNORED())
+                .field("RETURN", &self.RETURN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_CFGE_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "H2X_CFGE_CTRL {{ FIRE: {=bool:?}, RETURN_IGNORED: {=bool:?}, RETURN: {=bool:?} }}",
+                self.FIRE(), self.RETURN_IGNORED(), self.RETURN()
+            )
+        }
+    }
+    ///External configuration access: first word of the request.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_CFGE_FIRST(pub u32);
+    impl H2X_CFGE_FIRST {
+        ///Bits \[31:0\]: Request word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Request word.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_CFGE_FIRST {
+        #[inline(always)]
+        fn default() -> H2X_CFGE_FIRST {
+            H2X_CFGE_FIRST(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_CFGE_FIRST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_CFGE_FIRST").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_CFGE_FIRST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_CFGE_FIRST {{ DATA: {=u32:?} }}", self.DATA())
+        }
+    }
+    ///External configuration access: following word of the request.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_CFGE_NEXT(pub u32);
+    impl H2X_CFGE_NEXT {
+        ///Bits \[31:0\]: Request word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Request word.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_CFGE_NEXT {
+        #[inline(always)]
+        fn default() -> H2X_CFGE_NEXT {
+            H2X_CFGE_NEXT(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_CFGE_NEXT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_CFGE_NEXT").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_CFGE_NEXT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_CFGE_NEXT {{ DATA: {=u32:?} }}", self.DATA())
+        }
+    }
+    ///External configuration access: data returned.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_CFGE_RDATA(pub u32);
+    impl H2X_CFGE_RDATA {
+        ///Bits \[31:0\]: Read data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Read data.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_CFGE_RDATA {
+        #[inline(always)]
+        fn default() -> H2X_CFGE_RDATA {
+            H2X_CFGE_RDATA(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_CFGE_RDATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_CFGE_RDATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_CFGE_RDATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_CFGE_RDATA {{ DATA: {=u32:?} }}", self.DATA())
+        }
+    }
+    ///Internal configuration access: request. Fill CFGI_DATA first for a write, then set the address here and fire with CFGI_FIRE.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_CFGI_CTRL(pub u32);
+    impl H2X_CFGI_CTRL {
+        ///Bits \[15:0\]: Configuration register address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Configuration register address.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[19:16\]: Byte enables of the request, one bit per byte.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYTE_EN(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Byte enables of the request, one bit per byte.
+        #[inline(always)]
+        pub const fn set_BYTE_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bit \[20\]: 1 = write request, 0 = read request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRITE(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = write request, 0 = read request.
+        #[inline(always)]
+        pub const fn set_WRITE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+    }
+    impl Default for H2X_CFGI_CTRL {
+        #[inline(always)]
+        fn default() -> H2X_CFGI_CTRL {
+            H2X_CFGI_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_CFGI_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_CFGI_CTRL")
+                .field("ADDR", &self.ADDR())
+                .field("BYTE_EN", &self.BYTE_EN())
+                .field("WRITE", &self.WRITE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_CFGI_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "H2X_CFGI_CTRL {{ ADDR: {=u16:?}, BYTE_EN: {=u8:?}, WRITE: {=bool:?} }}",
+                self.ADDR(), self.BYTE_EN(), self.WRITE()
+            )
+        }
+    }
+    ///Internal configuration access: data to write.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_CFGI_DATA(pub u32);
+    impl H2X_CFGI_DATA {
+        ///Bits \[31:0\]: Write data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Write data.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_CFGI_DATA {
+        #[inline(always)]
+        fn default() -> H2X_CFGI_DATA {
+            H2X_CFGI_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_CFGI_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_CFGI_DATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_CFGI_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_CFGI_DATA {{ DATA: {=u32:?} }}", self.DATA())
+        }
+    }
+    ///Internal configuration access: start.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_CFGI_FIRE(pub u32);
+    impl H2X_CFGI_FIRE {
+        ///Bit \[0\]: Write 1 to send the request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIRE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to send the request.
+        #[inline(always)]
+        pub const fn set_FIRE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for H2X_CFGI_FIRE {
+        #[inline(always)]
+        fn default() -> H2X_CFGI_FIRE {
+            H2X_CFGI_FIRE(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_CFGI_FIRE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_CFGI_FIRE").field("FIRE", &self.FIRE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_CFGI_FIRE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_CFGI_FIRE {{ FIRE: {=bool:?} }}", self.FIRE())
+        }
+    }
+    ///Internal configuration access: data returned by a read.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_CFGI_RDATA(pub u32);
+    impl H2X_CFGI_RDATA {
+        ///Bits \[31:0\]: Read data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Read data.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_CFGI_RDATA {
+        #[inline(always)]
+        fn default() -> H2X_CFGI_RDATA {
+            H2X_CFGI_RDATA(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_CFGI_RDATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_CFGI_RDATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_CFGI_RDATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_CFGI_RDATA {{ DATA: {=u32:?} }}", self.DATA())
+        }
+    }
+    ///Bridge control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_CTRL(pub u32);
+    impl H2X_CTRL {
+        ///Bit \[0\]: Enable the bridge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the bridge.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Enable the direct window that maps AHB accesses to PCIe addresses.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIRECT_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Enable the direct window that maps AHB accesses to PCIe addresses.
+        #[inline(always)]
+        pub const fn set_DIRECT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+    }
+    impl Default for H2X_CTRL {
+        #[inline(always)]
+        fn default() -> H2X_CTRL {
+            H2X_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_CTRL")
+                .field("EN", &self.EN())
+                .field("DIRECT_EN", &self.DIRECT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "H2X_CTRL {{ EN: {=bool:?}, DIRECT_EN: {=bool:?} }}", self.EN(), self
+                .DIRECT_EN()
+            )
+        }
+    }
+    ///Direct window, prefetchable part: PCIe address bits 63:32 used for the window.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_DIRECT_PREF_REMAP_HI(pub u32);
+    impl H2X_DIRECT_PREF_REMAP_HI {
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_DIRECT_PREF_REMAP_HI {
+        #[inline(always)]
+        fn default() -> H2X_DIRECT_PREF_REMAP_HI {
+            H2X_DIRECT_PREF_REMAP_HI(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_DIRECT_PREF_REMAP_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_DIRECT_PREF_REMAP_HI")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_DIRECT_PREF_REMAP_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "H2X_DIRECT_PREF_REMAP_HI {{ ADDR: {=u32:?} }}", self.ADDR()
+            )
+        }
+    }
+    ///Direct window: PCIe address bits 63:32 used for the window.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_DIRECT_REMAP_HI(pub u32);
+    impl H2X_DIRECT_REMAP_HI {
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_DIRECT_REMAP_HI {
+        #[inline(always)]
+        fn default() -> H2X_DIRECT_REMAP_HI {
+            H2X_DIRECT_REMAP_HI(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_DIRECT_REMAP_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_DIRECT_REMAP_HI").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_DIRECT_REMAP_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_DIRECT_REMAP_HI {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Direct window: PCIe address bits 31:29 used for the window.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_DIRECT_REMAP_LO(pub u32);
+    impl H2X_DIRECT_REMAP_LO {
+        ///Bits \[31:29\]: Address bits 31:29.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u8 {
+            let val = (self.0 >> 29usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[31:29\]: Address bits 31:29.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 29usize)) | (((val as u32) & 0x07) << 29usize);
+        }
+    }
+    impl Default for H2X_DIRECT_REMAP_LO {
+        #[inline(always)]
+        fn default() -> H2X_DIRECT_REMAP_LO {
+            H2X_DIRECT_REMAP_LO(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_DIRECT_REMAP_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_DIRECT_REMAP_LO").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_DIRECT_REMAP_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_DIRECT_REMAP_LO {{ ADDR: {=u8:?} }}", self.ADDR())
+        }
+    }
+    ///Interrupt enables of the bridge.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_INTR_EN(pub u32);
+    impl H2X_INTR_EN {
+        ///Bit \[0\]: Enable the interrupt of the transmit side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the interrupt of the transmit side.
+        #[inline(always)]
+        pub const fn set_TX_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Enable the interrupt of the receive side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Enable the interrupt of the receive side.
+        #[inline(always)]
+        pub const fn set_RX_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+    }
+    impl Default for H2X_INTR_EN {
+        #[inline(always)]
+        fn default() -> H2X_INTR_EN {
+            H2X_INTR_EN(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_INTR_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_INTR_EN")
+                .field("TX_EN", &self.TX_EN())
+                .field("RX_EN", &self.RX_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_INTR_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "H2X_INTR_EN {{ TX_EN: {=bool:?}, RX_EN: {=bool:?} }}", self.TX_EN(),
+                self.RX_EN()
+            )
+        }
+    }
+    ///Enables of the four legacy interrupt lines.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_INTX_EN(pub u32);
+    impl H2X_INTX_EN {
+        ///Bits \[3:0\]: One enable per line, bit 0 is INTA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: One enable per line, bit 0 is INTA.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+    }
+    impl Default for H2X_INTX_EN {
+        #[inline(always)]
+        fn default() -> H2X_INTX_EN {
+            H2X_INTX_EN(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_INTX_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_INTX_EN").field("EN", &self.EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_INTX_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_INTX_EN {{ EN: {=u8:?} }}", self.EN())
+        }
+    }
+    ///Flags of the four legacy interrupt lines.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_INTX_STATUS(pub u32);
+    impl H2X_INTX_STATUS {
+        ///Bits \[3:0\] (write 1 to clear): One flag per line, bit 0 is INTA. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATUS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (write 1 to clear): One flag per line, bit 0 is INTA. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_STATUS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+    }
+    impl Default for H2X_INTX_STATUS {
+        #[inline(always)]
+        fn default() -> H2X_INTX_STATUS {
+            H2X_INTX_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_INTX_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_INTX_STATUS").field("STATUS", &self.STATUS()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_INTX_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_INTX_STATUS {{ STATUS: {=u8:?} }}", self.STATUS())
+        }
+    }
+    ///Address that the device writes to raise an MSI.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_MSI_BAR(pub u32);
+    impl H2X_MSI_BAR {
+        ///Bits \[31:8\]: Address bits 31:8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:8\]: Address bits 31:8.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 8usize))
+                | (((val as u32) & 0x00ff_ffff) << 8usize);
+        }
+    }
+    impl Default for H2X_MSI_BAR {
+        #[inline(always)]
+        fn default() -> H2X_MSI_BAR {
+            H2X_MSI_BAR(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_MSI_BAR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_MSI_BAR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_MSI_BAR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_MSI_BAR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///MSI interrupt enables, vectors 63 to 32.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_MSI_EN_HI(pub u32);
+    impl H2X_MSI_EN_HI {
+        ///Bits \[31:0\]: One enable per vector.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: One enable per vector.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_MSI_EN_HI {
+        #[inline(always)]
+        fn default() -> H2X_MSI_EN_HI {
+            H2X_MSI_EN_HI(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_MSI_EN_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_MSI_EN_HI").field("EN", &self.EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_MSI_EN_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_MSI_EN_HI {{ EN: {=u32:?} }}", self.EN())
+        }
+    }
+    ///MSI interrupt enables, vectors 31 to 0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_MSI_EN_LO(pub u32);
+    impl H2X_MSI_EN_LO {
+        ///Bits \[31:0\]: One enable per vector.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: One enable per vector.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_MSI_EN_LO {
+        #[inline(always)]
+        fn default() -> H2X_MSI_EN_LO {
+            H2X_MSI_EN_LO(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_MSI_EN_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_MSI_EN_LO").field("EN", &self.EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_MSI_EN_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_MSI_EN_LO {{ EN: {=u32:?} }}", self.EN())
+        }
+    }
+    ///MSI interrupt flags, vectors 63 to 32.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_MSI_STATUS_HI(pub u32);
+    impl H2X_MSI_STATUS_HI {
+        ///Bits \[31:0\] (write 1 to clear): One flag per vector. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATUS(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (write 1 to clear): One flag per vector. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_STATUS(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_MSI_STATUS_HI {
+        #[inline(always)]
+        fn default() -> H2X_MSI_STATUS_HI {
+            H2X_MSI_STATUS_HI(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_MSI_STATUS_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_MSI_STATUS_HI").field("STATUS", &self.STATUS()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_MSI_STATUS_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_MSI_STATUS_HI {{ STATUS: {=u32:?} }}", self.STATUS())
+        }
+    }
+    ///MSI interrupt flags, vectors 31 to 0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_MSI_STATUS_LO(pub u32);
+    impl H2X_MSI_STATUS_LO {
+        ///Bits \[31:0\] (write 1 to clear): One flag per vector. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATUS(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (write 1 to clear): One flag per vector. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_STATUS(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_MSI_STATUS_LO {
+        #[inline(always)]
+        fn default() -> H2X_MSI_STATUS_LO {
+            H2X_MSI_STATUS_LO(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_MSI_STATUS_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_MSI_STATUS_LO").field("STATUS", &self.STATUS()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_MSI_STATUS_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_MSI_STATUS_LO {{ STATUS: {=u32:?} }}", self.STATUS())
+        }
+    }
+    ///Status flags of the bridge.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_STATUS(pub u32);
+    impl H2X_STATUS {
+        ///Bit \[0\] (write 1 to clear): Transmit side idle flag. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_IDLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Transmit side idle flag. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Receive side busy flag. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_BUSY(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Receive side busy flag. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_RX_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+    }
+    impl Default for H2X_STATUS {
+        #[inline(always)]
+        fn default() -> H2X_STATUS {
+            H2X_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_STATUS")
+                .field("TX_IDLE", &self.TX_IDLE())
+                .field("RX_BUSY", &self.RX_BUSY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "H2X_STATUS {{ TX_IDLE: {=bool:?}, RX_BUSY: {=bool:?} }}", self
+                .TX_IDLE(), self.RX_BUSY()
+            )
         }
     }
 }
