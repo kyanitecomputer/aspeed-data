@@ -58,6 +58,14 @@ pub const SDMC: sdmc_ast2600_v1::SDMC = unsafe {
 pub const SCU: scu_ast2600_v1::SCU = unsafe {
     scu_ast2600_v1::SCU::from_ptr(0x1e6e_2000usize as _)
 };
+///JTAG master 1
+pub const JTAG1: jtag_ast2600_v1::JTAG = unsafe {
+    jtag_ast2600_v1::JTAG::from_ptr(0x1e6e_4000usize as _)
+};
+///JTAG master 2
+pub const JTAG2: jtag_ast2600_v1::JTAG = unsafe {
+    jtag_ast2600_v1::JTAG::from_ptr(0x1e6e_4100usize as _)
+};
 ///ECC and RSA engine
 pub const ACRY: acry_ast2600_v1::ACRY = unsafe {
     acry_ast2600_v1::ACRY::from_ptr(0x1e6f_a000usize as _)
@@ -11103,6 +11111,1153 @@ pub mod hace_ast2600_v1 {
         #[inline(always)]
         fn from(val: HACE_SHA512_SEL) -> u8 {
             HACE_SHA512_SEL::to_bits(val)
+        }
+    }
+}
+pub mod jtag_ast2600_v1 {
+    ///JTAG master.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct JTAG {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for JTAG {}
+    unsafe impl Sync for JTAG {}
+    impl JTAG {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Data port of hardware mode 1. Write: data to send. Read: data received. Reset 0.
+        #[inline(always)]
+        pub const fn DATA(self) -> crate::common::Reg<JTAG_VALUE32, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Instruction port of hardware mode 1. Write: instruction to send. Read: instruction received. Reset 0.
+        #[inline(always)]
+        pub const fn INSTR(self) -> crate::common::Reg<JTAG_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Engine control of hardware mode 1. Reset 0.
+        #[inline(always)]
+        pub const fn ENGINE_CTRL(
+            self,
+        ) -> crate::common::Reg<JTAG_ENGINE_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Interrupt flags and enables of hardware mode 1. Reset 0.
+        #[inline(always)]
+        pub const fn INT_CTRL(
+            self,
+        ) -> crate::common::Reg<JTAG_INT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Software mode and status. Reset 0.
+        #[inline(always)]
+        pub const fn SW_CTRL(
+            self,
+        ) -> crate::common::Reg<JTAG_SW_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Clock of hardware mode 1. Reset 0x00000007.
+        #[inline(always)]
+        pub const fn TCK_CTRL(
+            self,
+        ) -> crate::common::Reg<JTAG_TCK_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Reset pin. Reset 0x80000000.
+        #[inline(always)]
+        pub const fn ENGINE_CTRL1(
+            self,
+        ) -> crate::common::Reg<JTAG_ENGINE_CTRL1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Shift data port 0 of hardware mode 2: sending and receiving words go through it. Reset 0.
+        #[inline(always)]
+        pub const fn SHIFT_DATA0(
+            self,
+        ) -> crate::common::Reg<JTAG_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Shift data port 1 of hardware mode 2: sending and receiving words go through it. Reset 0.
+        #[inline(always)]
+        pub const fn SHIFT_DATA1(
+            self,
+        ) -> crate::common::Reg<JTAG_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Padding bits around the data. Register 0 is chosen with SHIFT_CTRL.PAD_SEL = 0, register 1 with 1. Reset 0.
+        #[inline(always)]
+        pub const fn PAD_CTRL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<JTAG_PAD_CTRL, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x28usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///One shift of hardware mode 2. Reset 0.
+        #[inline(always)]
+        pub const fn SHIFT_CTRL(
+            self,
+        ) -> crate::common::Reg<JTAG_SHIFT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Global control of hardware mode 2. Reset 0x00008007.
+        #[inline(always)]
+        pub const fn GLOBAL_CTRL(
+            self,
+        ) -> crate::common::Reg<JTAG_GLOBAL_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Interrupt of hardware mode 2. Reset 0.
+        #[inline(always)]
+        pub const fn SHIFT_INT(
+            self,
+        ) -> crate::common::Reg<JTAG_SHIFT_INT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///State of hardware mode 2. Reset 0.
+        #[inline(always)]
+        pub const fn STATUS(self) -> crate::common::Reg<JTAG_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+    }
+    ///Engine control of hardware mode 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct JTAG_ENGINE_CTRL(pub u32);
+    impl JTAG_ENGINE_CTRL {
+        ///Bit \[0\]: Send the data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Send the data.
+        #[inline(always)]
+        pub const fn set_DATA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Send the instruction.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INSTR_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Send the instruction.
+        #[inline(always)]
+        pub const fn set_INSTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\]: 1 = last transmission, 0 = more data follows.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LAST(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = last transmission, 0 = more data follows.
+        #[inline(always)]
+        pub const fn set_LAST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = terminate the transmission.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TERMINATE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = terminate the transmission.
+        #[inline(always)]
+        pub const fn set_TERMINATE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = most significant bit first, 0 = least significant bit first.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSB_FIRST(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = most significant bit first, 0 = least significant bit first.
+        #[inline(always)]
+        pub const fn set_MSB_FIRST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bits \[17:8\]: Bits in one transmission, 1 to 512. 0 is not allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u16 {
+            let val = (self.0 >> 8usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[17:8\]: Bits in one transmission, 1 to 512. 0 is not allowed.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 8usize))
+                | (((val as u32) & 0x03ff) << 8usize);
+        }
+        ///Bit \[20\] (read-only): Mode of the FIFO: 0 = CPU, 1 = controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_MODE(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (read-only): Mode of the FIFO: 0 = CPU, 1 = controller.
+        #[inline(always)]
+        pub const fn set_FIFO_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Write 1 to empty the internal FIFO. Clears itself.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_RESET(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Write 1 to empty the internal FIFO. Clears itself.
+        #[inline(always)]
+        pub const fn set_FIFO_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[29\]: Write 1 to force the master and the target into the reset state by TMS. Clears itself when done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TMS_RESET(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Write 1 to force the master and the target into the reset state by TMS. Clears itself when done.
+        #[inline(always)]
+        pub const fn set_TMS_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: 1 = pins are driven, 0 = off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: 1 = pins are driven, 0 = off.
+        #[inline(always)]
+        pub const fn set_OUT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Engine enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Engine enable.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for JTAG_ENGINE_CTRL {
+        #[inline(always)]
+        fn default() -> JTAG_ENGINE_CTRL {
+            JTAG_ENGINE_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for JTAG_ENGINE_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("JTAG_ENGINE_CTRL")
+                .field("DATA_EN", &self.DATA_EN())
+                .field("INSTR_EN", &self.INSTR_EN())
+                .field("LAST", &self.LAST())
+                .field("TERMINATE", &self.TERMINATE())
+                .field("MSB_FIRST", &self.MSB_FIRST())
+                .field("LEN", &self.LEN())
+                .field("FIFO_MODE", &self.FIFO_MODE())
+                .field("FIFO_RESET", &self.FIFO_RESET())
+                .field("TMS_RESET", &self.TMS_RESET())
+                .field("OUT_EN", &self.OUT_EN())
+                .field("EN", &self.EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for JTAG_ENGINE_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "JTAG_ENGINE_CTRL {{ DATA_EN: {=bool:?}, INSTR_EN: {=bool:?}, LAST: {=bool:?}, TERMINATE: {=bool:?}, MSB_FIRST: {=bool:?}, LEN: {=u16:?}, FIFO_MODE: {=bool:?}, FIFO_RESET: {=bool:?}, TMS_RESET: {=bool:?}, OUT_EN: {=bool:?}, EN: {=bool:?} }}",
+                self.DATA_EN(), self.INSTR_EN(), self.LAST(), self.TERMINATE(), self
+                .MSB_FIRST(), self.LEN(), self.FIFO_MODE(), self.FIFO_RESET(), self
+                .TMS_RESET(), self.OUT_EN(), self.EN()
+            )
+        }
+    }
+    ///Reset pin.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct JTAG_ENGINE_CTRL1(pub u32);
+    impl JTAG_ENGINE_CTRL1 {
+        ///Bit \[31\]: Level of TRSTn: 1 = high, 0 = low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRST_N(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Level of TRSTn: 1 = high, 0 = low.
+        #[inline(always)]
+        pub const fn set_TRST_N(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for JTAG_ENGINE_CTRL1 {
+        #[inline(always)]
+        fn default() -> JTAG_ENGINE_CTRL1 {
+            JTAG_ENGINE_CTRL1(0)
+        }
+    }
+    impl core::fmt::Debug for JTAG_ENGINE_CTRL1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("JTAG_ENGINE_CTRL1").field("TRST_N", &self.TRST_N()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for JTAG_ENGINE_CTRL1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "JTAG_ENGINE_CTRL1 {{ TRST_N: {=bool:?} }}", self.TRST_N())
+        }
+    }
+    ///Global control of hardware mode 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct JTAG_GLOBAL_CTRL(pub u32);
+    impl JTAG_GLOBAL_CTRL {
+        ///Bits \[11:0\]: TCK period is the HCLK period times (DIV + 1).
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIV(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: TCK period is the HCLK period times (DIV + 1).
+        #[inline(always)]
+        pub const fn set_DIV(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bit \[15\]: Level of TRST.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRST(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Level of TRST.
+        #[inline(always)]
+        pub const fn set_TRST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Bit that is shifted out when SHIFT_CTRL.STATIC_SHIFT is 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATIC_VALUE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Bit that is shifted out when SHIFT_CTRL.STATIC_SHIFT is 1.
+        #[inline(always)]
+        pub const fn set_STATIC_VALUE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bits \[22:20\]: High part of the number of data bits to shift. The low part is SHIFT_CTRL.SHIFT_LOW.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SHIFT_HIGH(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[22:20\]: High part of the number of data bits to shift. The low part is SHIFT_CTRL.SHIFT_LOW.
+        #[inline(always)]
+        pub const fn set_SHIFT_HIGH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 20usize)) | (((val as u32) & 0x07) << 20usize);
+        }
+        ///Bit \[24\] (read-only): Mode of the FIFO: 0 = CPU, 1 = controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_MODE(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): Mode of the FIFO: 0 = CPU, 1 = controller.
+        #[inline(always)]
+        pub const fn set_FIFO_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Write 1 to empty the internal FIFO. Clears itself.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_RESET(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Write 1 to empty the internal FIFO. Clears itself.
+        #[inline(always)]
+        pub const fn set_FIFO_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[29\]: Write 1 to force the master and the target into the reset state by TMS. Only with EN set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TMS_RESET(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Write 1 to force the master and the target into the reset state by TMS. Only with EN set.
+        #[inline(always)]
+        pub const fn set_TMS_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: 1 = pins are driven. Only with EN set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: 1 = pins are driven. Only with EN set.
+        #[inline(always)]
+        pub const fn set_OUT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Engine and mode enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Engine and mode enable.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for JTAG_GLOBAL_CTRL {
+        #[inline(always)]
+        fn default() -> JTAG_GLOBAL_CTRL {
+            JTAG_GLOBAL_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for JTAG_GLOBAL_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("JTAG_GLOBAL_CTRL")
+                .field("DIV", &self.DIV())
+                .field("TRST", &self.TRST())
+                .field("STATIC_VALUE", &self.STATIC_VALUE())
+                .field("SHIFT_HIGH", &self.SHIFT_HIGH())
+                .field("FIFO_MODE", &self.FIFO_MODE())
+                .field("FIFO_RESET", &self.FIFO_RESET())
+                .field("TMS_RESET", &self.TMS_RESET())
+                .field("OUT_EN", &self.OUT_EN())
+                .field("EN", &self.EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for JTAG_GLOBAL_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "JTAG_GLOBAL_CTRL {{ DIV: {=u16:?}, TRST: {=bool:?}, STATIC_VALUE: {=bool:?}, SHIFT_HIGH: {=u8:?}, FIFO_MODE: {=bool:?}, FIFO_RESET: {=bool:?}, TMS_RESET: {=bool:?}, OUT_EN: {=bool:?}, EN: {=bool:?} }}",
+                self.DIV(), self.TRST(), self.STATIC_VALUE(), self.SHIFT_HIGH(), self
+                .FIFO_MODE(), self.FIFO_RESET(), self.TMS_RESET(), self.OUT_EN(), self
+                .EN()
+            )
+        }
+    }
+    ///Interrupt flags and enables of hardware mode 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct JTAG_INT_CTRL(pub u32);
+    impl JTAG_INT_CTRL {
+        ///Bit \[0\]: Interrupt when DATA_DONE is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_DONE_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Interrupt when DATA_DONE is set.
+        #[inline(always)]
+        pub const fn set_DATA_DONE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Interrupt when DATA_PAUSE is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_PAUSE_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Interrupt when DATA_PAUSE is set.
+        #[inline(always)]
+        pub const fn set_DATA_PAUSE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Interrupt when INSTR_DONE is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INSTR_DONE_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Interrupt when INSTR_DONE is set.
+        #[inline(always)]
+        pub const fn set_INSTR_DONE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Interrupt when INSTR_PAUSE is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INSTR_PAUSE_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Interrupt when INSTR_PAUSE is set.
+        #[inline(always)]
+        pub const fn set_INSTR_PAUSE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[16\] (write 1 to clear): Data transmission finished. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_DONE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): Data transmission finished. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_DATA_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (write 1 to clear): Data transmission paused. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_PAUSE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write 1 to clear): Data transmission paused. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_DATA_PAUSE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (write 1 to clear): Instruction transmission finished. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INSTR_DONE(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (write 1 to clear): Instruction transmission finished. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_INSTR_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (write 1 to clear): Instruction transmission paused. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INSTR_PAUSE(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (write 1 to clear): Instruction transmission paused. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_INSTR_PAUSE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+    }
+    impl Default for JTAG_INT_CTRL {
+        #[inline(always)]
+        fn default() -> JTAG_INT_CTRL {
+            JTAG_INT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for JTAG_INT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("JTAG_INT_CTRL")
+                .field("DATA_DONE_EN", &self.DATA_DONE_EN())
+                .field("DATA_PAUSE_EN", &self.DATA_PAUSE_EN())
+                .field("INSTR_DONE_EN", &self.INSTR_DONE_EN())
+                .field("INSTR_PAUSE_EN", &self.INSTR_PAUSE_EN())
+                .field("DATA_DONE", &self.DATA_DONE())
+                .field("DATA_PAUSE", &self.DATA_PAUSE())
+                .field("INSTR_DONE", &self.INSTR_DONE())
+                .field("INSTR_PAUSE", &self.INSTR_PAUSE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for JTAG_INT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "JTAG_INT_CTRL {{ DATA_DONE_EN: {=bool:?}, DATA_PAUSE_EN: {=bool:?}, INSTR_DONE_EN: {=bool:?}, INSTR_PAUSE_EN: {=bool:?}, DATA_DONE: {=bool:?}, DATA_PAUSE: {=bool:?}, INSTR_DONE: {=bool:?}, INSTR_PAUSE: {=bool:?} }}",
+                self.DATA_DONE_EN(), self.DATA_PAUSE_EN(), self.INSTR_DONE_EN(), self
+                .INSTR_PAUSE_EN(), self.DATA_DONE(), self.DATA_PAUSE(), self
+                .INSTR_DONE(), self.INSTR_PAUSE()
+            )
+        }
+    }
+    ///Padding bits around the data. Register 0 is chosen with SHIFT_CTRL.PAD_SEL = 0, register 1 with 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct JTAG_PAD_CTRL(pub u32);
+    impl JTAG_PAD_CTRL {
+        ///Bits \[8:0\]: Padding bits before the data, 0 to 511.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[8:0\]: Padding bits before the data, 0 to 511.
+        #[inline(always)]
+        pub const fn set_PRE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 0usize))
+                | (((val as u32) & 0x01ff) << 0usize);
+        }
+        ///Bits \[20:12\]: Padding bits after the data, 0 to 511.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POST(&self) -> u16 {
+            let val = (self.0 >> 12usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[20:12\]: Padding bits after the data, 0 to 511.
+        #[inline(always)]
+        pub const fn set_POST(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 12usize))
+                | (((val as u32) & 0x01ff) << 12usize);
+        }
+        ///Bit \[24\]: Value of the padding bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAD_DATA(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Value of the padding bits.
+        #[inline(always)]
+        pub const fn set_PAD_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+    }
+    impl Default for JTAG_PAD_CTRL {
+        #[inline(always)]
+        fn default() -> JTAG_PAD_CTRL {
+            JTAG_PAD_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for JTAG_PAD_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("JTAG_PAD_CTRL")
+                .field("PRE", &self.PRE())
+                .field("POST", &self.POST())
+                .field("PAD_DATA", &self.PAD_DATA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for JTAG_PAD_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "JTAG_PAD_CTRL {{ PRE: {=u16:?}, POST: {=u16:?}, PAD_DATA: {=bool:?} }}",
+                self.PRE(), self.POST(), self.PAD_DATA()
+            )
+        }
+    }
+    ///One shift of hardware mode 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct JTAG_SHIFT_CTRL(pub u32);
+    impl JTAG_SHIFT_CTRL {
+        ///Bits \[6:0\]: Low part of the number of data bits to shift. The high part is GLOBAL_CTRL.SHIFT_HIGH. The number is 1 to 512, 0 means no data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SHIFT_LOW(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[6:0\]: Low part of the number of data bits to shift. The high part is GLOBAL_CTRL.SHIFT_HIGH. The number is 1 to 512, 0 means no data.
+        #[inline(always)]
+        pub const fn set_SHIFT_LOW(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
+        }
+        ///Bit \[7\]: This is the start of the shift.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START_SHIFT(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: This is the start of the shift.
+        #[inline(always)]
+        pub const fn set_START_SHIFT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: This is the end of the shift.
+        #[must_use]
+        #[inline(always)]
+        pub const fn END_SHIFT(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: This is the end of the shift.
+        #[inline(always)]
+        pub const fn set_END_SHIFT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Padding: 0 = PAD_CTRL register 0, 1 = register 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAD_SEL(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Padding: 0 = PAD_CTRL register 0, 1 = register 1.
+        #[inline(always)]
+        pub const fn set_PAD_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bits \[12:10\]: Number of TMS cycles before the shift, 0 to 7. Must be 0 if START_SHIFT is 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRE_TMS(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[12:10\]: Number of TMS cycles before the shift, 0 to 7. Must be 0 if START_SHIFT is 0.
+        #[inline(always)]
+        pub const fn set_PRE_TMS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 10usize)) | (((val as u32) & 0x07) << 10usize);
+        }
+        ///Bits \[15:13\]: Number of TMS cycles after the shift, 0 to 7. Must be 0 if END_SHIFT is 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POST_TMS(&self) -> u8 {
+            let val = (self.0 >> 13usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[15:13\]: Number of TMS cycles after the shift, 0 to 7. Must be 0 if END_SHIFT is 0.
+        #[inline(always)]
+        pub const fn set_POST_TMS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 13usize)) | (((val as u32) & 0x07) << 13usize);
+        }
+        ///Bits \[29:16\]: Values of TMS for the shift.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TMS_VALUE(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[29:16\]: Values of TMS for the shift.
+        #[inline(always)]
+        pub const fn set_TMS_VALUE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 16usize))
+                | (((val as u32) & 0x3fff) << 16usize);
+        }
+        ///Bit \[30\]: 1 = shift out the bit GLOBAL_CTRL.STATIC_VALUE instead of data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATIC_SHIFT(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: 1 = shift out the bit GLOBAL_CTRL.STATIC_VALUE instead of data.
+        #[inline(always)]
+        pub const fn set_STATIC_SHIFT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: 1 = TCK runs all the time, 0 = TCK moves only when needed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FREE_RUN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = TCK runs all the time, 0 = TCK moves only when needed.
+        #[inline(always)]
+        pub const fn set_FREE_RUN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for JTAG_SHIFT_CTRL {
+        #[inline(always)]
+        fn default() -> JTAG_SHIFT_CTRL {
+            JTAG_SHIFT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for JTAG_SHIFT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("JTAG_SHIFT_CTRL")
+                .field("SHIFT_LOW", &self.SHIFT_LOW())
+                .field("START_SHIFT", &self.START_SHIFT())
+                .field("END_SHIFT", &self.END_SHIFT())
+                .field("PAD_SEL", &self.PAD_SEL())
+                .field("PRE_TMS", &self.PRE_TMS())
+                .field("POST_TMS", &self.POST_TMS())
+                .field("TMS_VALUE", &self.TMS_VALUE())
+                .field("STATIC_SHIFT", &self.STATIC_SHIFT())
+                .field("FREE_RUN", &self.FREE_RUN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for JTAG_SHIFT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "JTAG_SHIFT_CTRL {{ SHIFT_LOW: {=u8:?}, START_SHIFT: {=bool:?}, END_SHIFT: {=bool:?}, PAD_SEL: {=bool:?}, PRE_TMS: {=u8:?}, POST_TMS: {=u8:?}, TMS_VALUE: {=u16:?}, STATIC_SHIFT: {=bool:?}, FREE_RUN: {=bool:?} }}",
+                self.SHIFT_LOW(), self.START_SHIFT(), self.END_SHIFT(), self.PAD_SEL(),
+                self.PRE_TMS(), self.POST_TMS(), self.TMS_VALUE(), self.STATIC_SHIFT(),
+                self.FREE_RUN()
+            )
+        }
+    }
+    ///Interrupt of hardware mode 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct JTAG_SHIFT_INT(pub u32);
+    impl JTAG_SHIFT_INT {
+        ///Bit \[0\] (write 1 to clear): A shift is finished. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): A shift is finished. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[16\]: Interrupt when a shift is finished.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONE_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Interrupt when a shift is finished.
+        #[inline(always)]
+        pub const fn set_DONE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for JTAG_SHIFT_INT {
+        #[inline(always)]
+        fn default() -> JTAG_SHIFT_INT {
+            JTAG_SHIFT_INT(0)
+        }
+    }
+    impl core::fmt::Debug for JTAG_SHIFT_INT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("JTAG_SHIFT_INT")
+                .field("DONE", &self.DONE())
+                .field("DONE_EN", &self.DONE_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for JTAG_SHIFT_INT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "JTAG_SHIFT_INT {{ DONE: {=bool:?}, DONE_EN: {=bool:?} }}", self
+                .DONE(), self.DONE_EN()
+            )
+        }
+    }
+    ///State of hardware mode 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct JTAG_STATUS(pub u32);
+    impl JTAG_STATUS {
+        ///Bit \[0\] (read-only): The engine is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IDLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The engine is idle.
+        #[inline(always)]
+        pub const fn set_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for JTAG_STATUS {
+        #[inline(always)]
+        fn default() -> JTAG_STATUS {
+            JTAG_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for JTAG_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("JTAG_STATUS").field("IDLE", &self.IDLE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for JTAG_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "JTAG_STATUS {{ IDLE: {=bool:?} }}", self.IDLE())
+        }
+    }
+    ///Software mode and status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct JTAG_SW_CTRL(pub u32);
+    impl JTAG_SW_CTRL {
+        ///Bit \[0\] (read-only): The engine is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IDLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The engine is idle.
+        #[inline(always)]
+        pub const fn set_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Data transmission is paused.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_PAUSE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Data transmission is paused.
+        #[inline(always)]
+        pub const fn set_DATA_PAUSE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Instruction transmission is paused.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INSTR_PAUSE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Instruction transmission is paused.
+        #[inline(always)]
+        pub const fn set_INSTR_PAUSE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[16\]: Write: level of TDI. Read: level of TDO. In software mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TDI_TDO(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Write: level of TDI. Read: level of TDO. In software mode.
+        #[inline(always)]
+        pub const fn set_TDI_TDO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Level of TMS in software mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TMS(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Level of TMS in software mode.
+        #[inline(always)]
+        pub const fn set_TMS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Level of TCK in software mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TCK(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Level of TCK in software mode.
+        #[inline(always)]
+        pub const fn set_TCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Software mode. TCK, TMS and TDI follow the bits below.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Software mode. TCK, TMS and TDI follow the bits below.
+        #[inline(always)]
+        pub const fn set_SW_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+    }
+    impl Default for JTAG_SW_CTRL {
+        #[inline(always)]
+        fn default() -> JTAG_SW_CTRL {
+            JTAG_SW_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for JTAG_SW_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("JTAG_SW_CTRL")
+                .field("IDLE", &self.IDLE())
+                .field("DATA_PAUSE", &self.DATA_PAUSE())
+                .field("INSTR_PAUSE", &self.INSTR_PAUSE())
+                .field("TDI_TDO", &self.TDI_TDO())
+                .field("TMS", &self.TMS())
+                .field("TCK", &self.TCK())
+                .field("SW_EN", &self.SW_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for JTAG_SW_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "JTAG_SW_CTRL {{ IDLE: {=bool:?}, DATA_PAUSE: {=bool:?}, INSTR_PAUSE: {=bool:?}, TDI_TDO: {=bool:?}, TMS: {=bool:?}, TCK: {=bool:?}, SW_EN: {=bool:?} }}",
+                self.IDLE(), self.DATA_PAUSE(), self.INSTR_PAUSE(), self.TDI_TDO(), self
+                .TMS(), self.TCK(), self.SW_EN()
+            )
+        }
+    }
+    ///Clock of hardware mode 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct JTAG_TCK_CTRL(pub u32);
+    impl JTAG_TCK_CTRL {
+        ///Bits \[10:0\]: TCK period is the HCLK period times (DIV + 1).
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIV(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: TCK period is the HCLK period times (DIV + 1).
+        #[inline(always)]
+        pub const fn set_DIV(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bit \[31\]: 1 = TCK inverted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TCK_INV(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = TCK inverted.
+        #[inline(always)]
+        pub const fn set_TCK_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for JTAG_TCK_CTRL {
+        #[inline(always)]
+        fn default() -> JTAG_TCK_CTRL {
+            JTAG_TCK_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for JTAG_TCK_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("JTAG_TCK_CTRL")
+                .field("DIV", &self.DIV())
+                .field("TCK_INV", &self.TCK_INV())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for JTAG_TCK_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "JTAG_TCK_CTRL {{ DIV: {=u16:?}, TCK_INV: {=bool:?} }}", self.DIV(),
+                self.TCK_INV()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct JTAG_VALUE32(pub u32);
+    impl JTAG_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for JTAG_VALUE32 {
+        #[inline(always)]
+        fn default() -> JTAG_VALUE32 {
+            JTAG_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for JTAG_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("JTAG_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for JTAG_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "JTAG_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
         }
     }
 }
