@@ -65,7 +65,7 @@ func (p SLIChannel) WritePadCtrl(v PadCtrl) { reg.Write32(p.Base+0x1c, uint32(v)
 func (p SLIChannel) ReadRegrData() uint32 { return reg.Read32(p.Base + 0x20) }
 
 // ReadStatus reads STATUS: PHY status and packet-ID tracking register.
-func (p SLIChannel) ReadStatus() SLIStatus { return SLIStatus(reg.Read32(p.Base + 0x30)) }
+func (p SLIChannel) ReadStatus() Status { return Status(reg.Read32(p.Base + 0x30)) }
 
 // ReadStatusI reads STATUS_I: Controller debug status register I.
 func (p SLIChannel) ReadStatusI() uint32 { return reg.Read32(p.Base + 0x34) }
@@ -862,23 +862,23 @@ func (v PadCtrl) Vrefadj() uint8 { return uint8(v >> 24 & 0x7f) }
 // WithVrefadj returns v with another Vrefadj.
 func (v PadCtrl) WithVrefadj(x uint8) PadCtrl { return v&^(0x7f<<24) | PadCtrl(x)&0x7f<<24 }
 
-// SLIStatus: SLI PHY status and packet-ID tracking register.
-type SLIStatus uint32
+// Status: SLI PHY status and packet-ID tracking register.
+type Status uint32
 
 // PHYStatus returns PHY_STATUS.
-func (v SLIStatus) PHYStatus() uint8 { return uint8(v & 0xff) }
+func (v Status) PHYStatus() uint8 { return uint8(v & 0xff) }
 
 // WithPHYStatus returns v with another PHYStatus.
-func (v SLIStatus) WithPHYStatus(x uint8) SLIStatus { return v&^0xff | SLIStatus(x)&0xff }
+func (v Status) WithPHYStatus(x uint8) Status { return v&^0xff | Status(x)&0xff }
 
 // RXErrID returns RX_ERR_ID.
-func (v SLIStatus) RXErrID() uint8 { return uint8(v >> 8 & 0xff) }
+func (v Status) RXErrID() uint8 { return uint8(v >> 8 & 0xff) }
 
 // WithRXErrID returns v with another RXErrID.
-func (v SLIStatus) WithRXErrID(x uint8) SLIStatus { return v&^(0xff<<8) | SLIStatus(x)&0xff<<8 }
+func (v Status) WithRXErrID(x uint8) Status { return v&^(0xff<<8) | Status(x)&0xff<<8 }
 
 // RXCtrlID returns RX_CTRL_ID.
-func (v SLIStatus) RXCtrlID() uint8 { return uint8(v >> 16 & 0xff) }
+func (v Status) RXCtrlID() uint8 { return uint8(v >> 16 & 0xff) }
 
 // WithRXCtrlID returns v with another RXCtrlID.
-func (v SLIStatus) WithRXCtrlID(x uint8) SLIStatus { return v&^(0xff<<16) | SLIStatus(x)&0xff<<16 }
+func (v Status) WithRXCtrlID(x uint8) Status { return v&^(0xff<<16) | Status(x)&0xff<<16 }

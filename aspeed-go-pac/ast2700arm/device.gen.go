@@ -109,6 +109,8 @@ const (
 	JTAG0Base = 0x12c20000
 	// JTAG master of the I/O die
 	JTAG1Base = 0x14c09000
+	// SoC display controller
+	GFXBase = 0x12c09000
 )
 
 // Interrupt numbers.
