@@ -469,4 +469,14 @@ peripherals:
     address: 0x1E788000
     description: "Virtual UART 2, BMC side"
 
+  - name:    XVUART1
+    block:   xvuart_ast2600_v1::XVUART
+    address: 0x1E787800
+    description: "Virtual UART 1 over PCIe, BMC side"
+
+  - name:    XVUART2
+    block:   xvuart_ast2600_v1::XVUART
+    address: 0x1E788800
+    description: "Virtual UART 2 over PCIe, BMC side"
+
 interrupts: []
