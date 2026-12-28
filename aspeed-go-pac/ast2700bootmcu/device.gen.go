@@ -39,18 +39,10 @@ const (
 	CptraIfcBase = 0x14c70000
 	// IO-die interrupt routing controller (INTC1G, BootMCU view)
 	Intc1gBase = 0x14c18000
-	// SLI0 MBUS sub-channel (CPU-die, 4-lane memory bus)
-	SLI0SlimBase = 0x12c17000
-	// SLI0 AHB sub-channel (CPU-die, 2-lane AHB)
-	SLI0SlihBase = 0x12c17200
-	// SLI0 Video sub-channel (CPU-die, 2-lane video)
-	SLI0SlivBase = 0x12c17400
-	// SLI1 MBUS sub-channel (IO-die, 4-lane memory bus)
-	SLI1SlimBase = 0x14c1e000
-	// SLI1 AHB sub-channel (IO-die, 2-lane AHB)
-	SLI1SlihBase = 0x14c1e200
-	// SLI1 Video sub-channel (IO-die, 2-lane video)
-	SLI1SlivBase = 0x14c1e400
+	// CPU die end of the link between the dies
+	SLI0Base = 0x12c17000
+	// I/O die end of the link between the dies
+	SLI1Base = 0x14c1e000
 	// AST2700 CPU-die System Control Unit 0 (SCU0)
 	SCU0Base = 0x12c02000
 	// AST2700 SDRAM Memory Controller (DRAMC)
@@ -119,10 +111,6 @@ const (
 	Vhubb1Base = 0x12021000
 	// IO-die vHub port C (DC-SCM gadget; clk PORTCUSB2CLK, rst PORTC_VHUB_EHCI)
 	VhubcBase = 0x14120000
-	// vHubA0 downstream device 0 registers (stride 0x10, devices 0..6)
-	Vhuba0Dev0Base = 0x12060100
-	// vHubA0 generic endpoint 0 registers (stride 0x10, endpoints 0..20)
-	Vhuba0Ep0Base = 0x12060200
 )
 
 // index returns n and panics unless it is below count.

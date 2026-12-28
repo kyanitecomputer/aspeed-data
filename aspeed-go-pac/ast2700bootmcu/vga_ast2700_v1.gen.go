@@ -4,207 +4,185 @@ package ast2700bootmcu
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// VGALink: AST2700 VGA link packer/retimer block used to connect CPU-die and IO-die display paths.
+// VGALink: VGA link packer or retimer.
 type VGALink struct {
 	Base uintptr
 }
 
-// ReadVersion reads VERSION: VGA link block version register.
-func (p VGALink) ReadVersion() uint32 { return reg.Read32(p.Base) }
+// ReadVersion reads VERSION: Version in binary coded decimal: bits 7:4 minor, bits 3:0 revision, upper bits major. 0x110 is version 1.1, 0x120 is 1.2. Reset 0x00000110.
+func (p VGALink) ReadVersion() VGALinkValue32 { return VGALinkValue32(reg.Read32(p.Base)) }
 
-// WriteVersion writes VERSION.
-func (p VGALink) WriteVersion(v uint32) { reg.Write32(p.Base, v) }
-
-// ReadScratch0 reads SCRATCH0: VGA link scratch register 0.
-func (p VGALink) ReadScratch0() uint32 { return reg.Read32(p.Base + 0x4) }
+// ReadScratch0 reads SCRATCH0: Scratch register for software. Reset 0.
+func (p VGALink) ReadScratch0() VGALinkValue32 { return VGALinkValue32(reg.Read32(p.Base + 0x4)) }
 
 // WriteScratch0 writes SCRATCH0.
-func (p VGALink) WriteScratch0(v uint32) { reg.Write32(p.Base+0x4, v) }
+func (p VGALink) WriteScratch0(v VGALinkValue32) { reg.Write32(p.Base+0x4, uint32(v)) }
 
-// ReadChecksum reads CHECKSUM: VGA link checksum container.
-func (p VGALink) ReadChecksum() uint32 { return reg.Read32(p.Base + 0x8) }
+// ReadChecksum reads CHECKSUM: Checksum of the next frame, valid when CTRL1.CHECKSUM_VALID is 1. Reset 0.
+func (p VGALink) ReadChecksum() VGALinkValue32 { return VGALinkValue32(reg.Read32(p.Base + 0x8)) }
 
-// WriteChecksum writes CHECKSUM.
-func (p VGALink) WriteChecksum(v uint32) { reg.Write32(p.Base+0x8, v) }
-
-// ReadScratch1 reads SCRATCH1: VGA link scratch register 1.
-func (p VGALink) ReadScratch1() uint32 { return reg.Read32(p.Base + 0xc) }
+// ReadScratch1 reads SCRATCH1: Scratch register for software. Reset 0.
+func (p VGALink) ReadScratch1() VGALinkValue32 { return VGALinkValue32(reg.Read32(p.Base + 0xc)) }
 
 // WriteScratch1 writes SCRATCH1.
-func (p VGALink) WriteScratch1(v uint32) { reg.Write32(p.Base+0xc, v) }
+func (p VGALink) WriteScratch1(v VGALinkValue32) { reg.Write32(p.Base+0xc, uint32(v)) }
 
-// ReadCtrl1 reads CTRL1: VGA link control register 1.
+// ReadCtrl1 reads CTRL1: Main control. Reset 0x00030E00.
 func (p VGALink) ReadCtrl1() Ctrl1 { return Ctrl1(reg.Read32(p.Base + 0x10)) }
 
 // WriteCtrl1 writes CTRL1.
 func (p VGALink) WriteCtrl1(v Ctrl1) { reg.Write32(p.Base+0x10, uint32(v)) }
 
-// ReadCtrl2 reads CTRL2: VGA link FIFO threshold control register.
+// ReadCtrl2 reads CTRL2: FIFO thresholds. Reset 0x00001010.
 func (p VGALink) ReadCtrl2() Ctrl2 { return Ctrl2(reg.Read32(p.Base + 0x14)) }
 
 // WriteCtrl2 writes CTRL2.
 func (p VGALink) WriteCtrl2(v Ctrl2) { reg.Write32(p.Base+0x14, uint32(v)) }
 
-// ReadEncStatus reads ENC_STATUS: Encoder-side status register.
-func (p VGALink) ReadEncStatus() uint32 { return reg.Read32(p.Base + 0x18) }
+// ReadEncStatus reads ENC_STATUS: Status of the encoder part of the link. Reset 0.
+func (p VGALink) ReadEncStatus() VGALinkValue32 { return VGALinkValue32(reg.Read32(p.Base + 0x18)) }
 
-// WriteEncStatus writes ENC_STATUS.
-func (p VGALink) WriteEncStatus(v uint32) { reg.Write32(p.Base+0x18, v) }
-
-// ReadEncCfg reads ENC_CFG: Encoder-side configuration register.
-func (p VGALink) ReadEncCfg() uint32 { return reg.Read32(p.Base + 0x1c) }
+// ReadEncCfg reads ENC_CFG: Configuration of the encoder part of the link. Reset 0x0120F001.
+func (p VGALink) ReadEncCfg() VGALinkValue32 { return VGALinkValue32(reg.Read32(p.Base + 0x1c)) }
 
 // WriteEncCfg writes ENC_CFG.
-func (p VGALink) WriteEncCfg(v uint32) { reg.Write32(p.Base+0x1c, v) }
+func (p VGALink) WriteEncCfg(v VGALinkValue32) { reg.Write32(p.Base+0x1c, uint32(v)) }
 
-// ReadIntrStatus reads INTR_STATUS: Interrupt status register.
-func (p VGALink) ReadIntrStatus() VGAIntr { return VGAIntr(reg.Read32(p.Base + 0x20)) }
+// ReadIntrStatus reads INTR_STATUS: Interrupt events. Write 1 to clear. Reset 0.
+func (p VGALink) ReadIntrStatus() IntrStatus { return IntrStatus(reg.Read32(p.Base + 0x20)) }
 
 // WriteIntrStatus writes INTR_STATUS.
-func (p VGALink) WriteIntrStatus(v VGAIntr) { reg.Write32(p.Base+0x20, uint32(v)) }
+func (p VGALink) WriteIntrStatus(v IntrStatus) { reg.Write32(p.Base+0x20, uint32(v)) }
 
-// ReadIntrStatusEn reads INTR_STATUS_EN: Interrupt status-enable register.
-func (p VGALink) ReadIntrStatusEn() VGAIntr { return VGAIntr(reg.Read32(p.Base + 0x24)) }
+// ReadIntrStatusEn reads INTR_STATUS_EN: Enables the events to be recorded in INTR_STATUS. Reset 0.
+func (p VGALink) ReadIntrStatusEn() IntrEn { return IntrEn(reg.Read32(p.Base + 0x24)) }
 
 // WriteIntrStatusEn writes INTR_STATUS_EN.
-func (p VGALink) WriteIntrStatusEn(v VGAIntr) { reg.Write32(p.Base+0x24, uint32(v)) }
+func (p VGALink) WriteIntrStatusEn(v IntrEn) { reg.Write32(p.Base+0x24, uint32(v)) }
 
-// ReadIntrSignalEn reads INTR_SIGNAL_EN: Interrupt signal-enable register.
-func (p VGALink) ReadIntrSignalEn() VGAIntr { return VGAIntr(reg.Read32(p.Base + 0x28)) }
+// ReadIntrSignalEn reads INTR_SIGNAL_EN: Enables the events to raise the interrupt. Reset 0.
+func (p VGALink) ReadIntrSignalEn() IntrEn { return IntrEn(reg.Read32(p.Base + 0x28)) }
 
 // WriteIntrSignalEn writes INTR_SIGNAL_EN.
-func (p VGALink) WriteIntrSignalEn(v VGAIntr) { reg.Write32(p.Base+0x28, uint32(v)) }
+func (p VGALink) WriteIntrSignalEn(v IntrEn) { reg.Write32(p.Base+0x28, uint32(v)) }
 
-// ReadIntrForce reads INTR_FORCE: Interrupt force register.
-func (p VGALink) ReadIntrForce() VGAIntr { return VGAIntr(reg.Read32(p.Base + 0x2c)) }
+// WriteIntrForce writes INTR_FORCE: Write 1 to force an interrupt event, for software tests. Reset 0.
+func (p VGALink) WriteIntrForce(v IntrForce) { reg.Write32(p.Base+0x2c, uint32(v)) }
 
-// WriteIntrForce writes INTR_FORCE.
-func (p VGALink) WriteIntrForce(v VGAIntr) { reg.Write32(p.Base+0x2c, uint32(v)) }
-
-// ReadHTiming0 reads H_TIMING0: Horizontal total and sync-end timing.
-func (p VGALink) ReadHTiming0() TimingPair { return TimingPair(reg.Read32(p.Base + 0x30)) }
+// ReadHTiming0 reads H_TIMING0: Horizontal total and sync end, in pixels. Reset 0x00600320.
+func (p VGALink) ReadHTiming0() HTiming0 { return HTiming0(reg.Read32(p.Base + 0x30)) }
 
 // WriteHTiming0 writes H_TIMING0.
-func (p VGALink) WriteHTiming0(v TimingPair) { reg.Write32(p.Base+0x30, uint32(v)) }
+func (p VGALink) WriteHTiming0(v HTiming0) { reg.Write32(p.Base+0x30, uint32(v)) }
 
-// ReadHTiming1 reads H_TIMING1: Horizontal back-porch end and display-end timing.
-func (p VGALink) ReadHTiming1() TimingPair { return TimingPair(reg.Read32(p.Base + 0x34)) }
+// ReadHTiming1 reads H_TIMING1: Horizontal back porch end and display end, in pixels. Reset 0x03180090.
+func (p VGALink) ReadHTiming1() HTiming1 { return HTiming1(reg.Read32(p.Base + 0x34)) }
 
 // WriteHTiming1 writes H_TIMING1.
-func (p VGALink) WriteHTiming1(v TimingPair) { reg.Write32(p.Base+0x34, uint32(v)) }
+func (p VGALink) WriteHTiming1(v HTiming1) { reg.Write32(p.Base+0x34, uint32(v)) }
 
-// ReadVTiming0 reads V_TIMING0: Vertical total and sync-end timing.
-func (p VGALink) ReadVTiming0() TimingPair { return TimingPair(reg.Read32(p.Base + 0x38)) }
+// ReadVTiming0 reads V_TIMING0: Vertical total and sync end, in lines. Reset 0x0002020D.
+func (p VGALink) ReadVTiming0() VTiming0 { return VTiming0(reg.Read32(p.Base + 0x38)) }
 
 // WriteVTiming0 writes V_TIMING0.
-func (p VGALink) WriteVTiming0(v TimingPair) { reg.Write32(p.Base+0x38, uint32(v)) }
+func (p VGALink) WriteVTiming0(v VTiming0) { reg.Write32(p.Base+0x38, uint32(v)) }
 
-// ReadVTiming1 reads V_TIMING1: Vertical back-porch end and display-end timing.
-func (p VGALink) ReadVTiming1() TimingPair { return TimingPair(reg.Read32(p.Base + 0x3c)) }
+// ReadVTiming1 reads V_TIMING1: Vertical back porch end and display end, in lines. Reset 0x020B0023.
+func (p VGALink) ReadVTiming1() VTiming1 { return VTiming1(reg.Read32(p.Base + 0x3c)) }
 
 // WriteVTiming1 writes V_TIMING1.
-func (p VGALink) WriteVTiming1(v TimingPair) { reg.Write32(p.Base+0x3c, uint32(v)) }
+func (p VGALink) WriteVTiming1(v VTiming1) { reg.Write32(p.Base+0x3c, uint32(v)) }
 
-// ReadPatgen reads PATGEN: Pattern-generator control register.
+// ReadPatgen reads PATGEN: Test pattern generator. Reset 0x00000700.
 func (p VGALink) ReadPatgen() Patgen { return Patgen(reg.Read32(p.Base + 0x40)) }
 
 // WritePatgen writes PATGEN.
 func (p VGALink) WritePatgen(v Patgen) { reg.Write32(p.Base+0x40, uint32(v)) }
 
-// ReadWaitFrame reads WAIT_FRAME: Wait-frame configuration and hold register.
+// ReadWaitFrame reads WAIT_FRAME: Frames to wait when the PLL or the source changes. Reset 0x00030003.
 func (p VGALink) ReadWaitFrame() WaitFrame { return WaitFrame(reg.Read32(p.Base + 0x44)) }
 
 // WriteWaitFrame writes WAIT_FRAME.
 func (p VGALink) WriteWaitFrame(v WaitFrame) { reg.Write32(p.Base+0x44, uint32(v)) }
 
-// ReadColorbarSwitchHpoint reads COLORBAR_SWITCH_HPOINT: Color-bar switch horizontal point.
-func (p VGALink) ReadColorbarSwitchHpoint() uint32 { return reg.Read32(p.Base + 0x48) }
+// ReadColorbarSwitchHpoint reads COLORBAR_SWITCH_HPOINT: Pixel clock count at which the colour bar switches, 0 to 16383. Reset 0x00000FFF.
+func (p VGALink) ReadColorbarSwitchHpoint() VGALinkValue32 {
+	return VGALinkValue32(reg.Read32(p.Base + 0x48))
+}
 
 // WriteColorbarSwitchHpoint writes COLORBAR_SWITCH_HPOINT.
-func (p VGALink) WriteColorbarSwitchHpoint(v uint32) { reg.Write32(p.Base+0x48, v) }
+func (p VGALink) WriteColorbarSwitchHpoint(v VGALinkValue32) { reg.Write32(p.Base+0x48, uint32(v)) }
 
-// ReadFrameStartCfg reads FRAME_START_CFG: Frame-start configuration register.
-func (p VGALink) ReadFrameStartCfg() uint32 { return reg.Read32(p.Base + 0x4c) }
+// ReadFrameStartCfg reads FRAME_START_CFG: Line at which the decoder side starts a frame. Reset 0.
+func (p VGALink) ReadFrameStartCfg() VGALinkValue32 { return VGALinkValue32(reg.Read32(p.Base + 0x4c)) }
 
 // WriteFrameStartCfg writes FRAME_START_CFG.
-func (p VGALink) WriteFrameStartCfg(v uint32) { reg.Write32(p.Base+0x4c, v) }
+func (p VGALink) WriteFrameStartCfg(v VGALinkValue32) { reg.Write32(p.Base+0x4c, uint32(v)) }
 
-// ReadSrcOverwrite reads SRC_OVERWRITE: Source overwrite selection and enable control.
+// ReadSrcOverwrite reads SRC_OVERWRITE: Overrides the source selection of the system control unit. Reset 0.
 func (p VGALink) ReadSrcOverwrite() SrcOverwrite { return SrcOverwrite(reg.Read32(p.Base + 0x50)) }
 
 // WriteSrcOverwrite writes SRC_OVERWRITE.
 func (p VGALink) WriteSrcOverwrite(v SrcOverwrite) { reg.Write32(p.Base+0x50, uint32(v)) }
 
-// ReadScratch2 reads SCRATCH2: VGA link scratch register 2.
-func (p VGALink) ReadScratch2() uint32 { return reg.Read32(p.Base + 0x54) }
+// ReadScratch2 reads SCRATCH2: Scratch register for software. Reset 0.
+func (p VGALink) ReadScratch2() VGALinkValue32 { return VGALinkValue32(reg.Read32(p.Base + 0x54)) }
 
 // WriteScratch2 writes SCRATCH2.
-func (p VGALink) WriteScratch2(v uint32) { reg.Write32(p.Base+0x54, v) }
+func (p VGALink) WriteScratch2(v VGALinkValue32) { reg.Write32(p.Base+0x54, uint32(v)) }
 
-// ReadDecStatus reads DEC_STATUS: Decoder-side status register.
-func (p VGALink) ReadDecStatus() uint32 { return reg.Read32(p.Base + 0x58) }
+// ReadDecStatus reads DEC_STATUS: Status of the decoder part of the link. Reset 0.
+func (p VGALink) ReadDecStatus() VGALinkValue32 { return VGALinkValue32(reg.Read32(p.Base + 0x58)) }
 
-// WriteDecStatus writes DEC_STATUS.
-func (p VGALink) WriteDecStatus(v uint32) { reg.Write32(p.Base+0x58, v) }
-
-// ReadDecCfg reads DEC_CFG: Decoder-side configuration register.
-func (p VGALink) ReadDecCfg() uint32 { return reg.Read32(p.Base + 0x5c) }
+// ReadDecCfg reads DEC_CFG: Configuration of the decoder part of the link. Reset 0.
+func (p VGALink) ReadDecCfg() VGALinkValue32 { return VGALinkValue32(reg.Read32(p.Base + 0x5c)) }
 
 // WriteDecCfg writes DEC_CFG.
-func (p VGALink) WriteDecCfg(v uint32) { reg.Write32(p.Base+0x5c, v) }
+func (p VGALink) WriteDecCfg(v VGALinkValue32) { reg.Write32(p.Base+0x5c, uint32(v)) }
 
-// ReadSyncReset reads SYNC_RESET: Sync reset write-through register.
-func (p VGALink) ReadSyncReset() SyncReset { return SyncReset(reg.Read32(p.Base + 0x60)) }
-
-// WriteSyncReset writes SYNC_RESET.
+// WriteSyncReset writes SYNC_RESET: Sync reset pulse. Reset 0.
 func (p VGALink) WriteSyncReset(v SyncReset) { reg.Write32(p.Base+0x60, uint32(v)) }
 
-// ReadLowPowerCtrl reads LOW_POWER_CTRL: Low-power control register.
+// ReadLowPowerCtrl reads LOW_POWER_CTRL: Clock gating. Reset 1.
 func (p VGALink) ReadLowPowerCtrl() LowPowerCtrl { return LowPowerCtrl(reg.Read32(p.Base + 0x64)) }
 
 // WriteLowPowerCtrl writes LOW_POWER_CTRL.
 func (p VGALink) WriteLowPowerCtrl(v LowPowerCtrl) { reg.Write32(p.Base+0x64, uint32(v)) }
 
-// ReadVpllCfg reads VPLL_CFG: IO-die VPLL configuration register.
+// ReadVpllCfg reads VPLL_CFG: Video PLL settings. Reset 0x00041101.
 func (p VGALink) ReadVpllCfg() VpllCfg { return VpllCfg(reg.Read32(p.Base + 0x68)) }
 
 // WriteVpllCfg writes VPLL_CFG.
 func (p VGALink) WriteVpllCfg(v VpllCfg) { reg.Write32(p.Base+0x68, uint32(v)) }
 
-// ReadVpllBj reads VPLL_BJ: IO-die VPLL BJ configuration register.
-func (p VGALink) ReadVpllBj() uint32 { return reg.Read32(p.Base + 0x6c) }
+// ReadVpllBj reads VPLL_BJ: Video PLL bj setting. Reset 1.
+func (p VGALink) ReadVpllBj() VGALinkVpllBj { return VGALinkVpllBj(reg.Read32(p.Base + 0x6c)) }
 
 // WriteVpllBj writes VPLL_BJ.
-func (p VGALink) WriteVpllBj(v uint32) { reg.Write32(p.Base+0x6c, v) }
+func (p VGALink) WriteVpllBj(v VGALinkVpllBj) { reg.Write32(p.Base+0x6c, uint32(v)) }
 
-// ReadDebug reads DEBUG: Debug register.
-func (p VGALink) ReadDebug() uint32 { return reg.Read32(p.Base + 0x70) }
+// ReadDebug reads DEBUG: Debug value. Reset 0.
+func (p VGALink) ReadDebug() VGALinkValue32 { return VGALinkValue32(reg.Read32(p.Base + 0x70)) }
 
-// WriteDebug writes DEBUG.
-func (p VGALink) WriteDebug(v uint32) { reg.Write32(p.Base+0x70, v) }
-
-// ReadDummy reads DUMMY: Dummy register.
-func (p VGALink) ReadDummy() uint32 { return reg.Read32(p.Base + 0x74) }
+// ReadDummy reads DUMMY: Dummy register without function. Reset 0xBABECAFE.
+func (p VGALink) ReadDummy() VGALinkValue32 { return VGALinkValue32(reg.Read32(p.Base + 0x74)) }
 
 // WriteDummy writes DUMMY.
-func (p VGALink) WriteDummy(v uint32) { reg.Write32(p.Base+0x74, v) }
+func (p VGALink) WriteDummy(v VGALinkValue32) { reg.Write32(p.Base+0x74, uint32(v)) }
 
-// ReadMonitor reads MONITOR: Monitor register.
-func (p VGALink) ReadMonitor() uint32 { return reg.Read32(p.Base + 0x78) }
+// ReadMonitor reads MONITOR: Debug monitor. Reset 0.
+func (p VGALink) ReadMonitor() VGALinkValue32 { return VGALinkValue32(reg.Read32(p.Base + 0x78)) }
 
-// WriteMonitor writes MONITOR.
-func (p VGALink) WriteMonitor(v uint32) { reg.Write32(p.Base+0x78, v) }
-
-// ReadMonitorMux reads MONITOR_MUX: Monitor mux register.
-func (p VGALink) ReadMonitorMux() uint32 { return reg.Read32(p.Base + 0x7c) }
+// ReadMonitorMux reads MONITOR_MUX: Selects what MONITOR shows. Reset 0.
+func (p VGALink) ReadMonitorMux() VGALinkValue32 { return VGALinkValue32(reg.Read32(p.Base + 0x7c)) }
 
 // WriteMonitorMux writes MONITOR_MUX.
-func (p VGALink) WriteMonitorMux(v uint32) { reg.Write32(p.Base+0x7c, v) }
+func (p VGALink) WriteMonitorMux(v VGALinkValue32) { reg.Write32(p.Base+0x7c, uint32(v)) }
 
-// Ctrl1: VGA link control register 1.
+// Ctrl1: Main control.
 type Ctrl1 uint32
 
-// Enable returns ENABLE.
+// Enable returns bit [0]: 0 = disabled, 1 = enabled.
 func (v Ctrl1) Enable() bool { return v&1 != 0 }
 
 // WithEnable returns v with another Enable.
@@ -215,7 +193,7 @@ func (v Ctrl1) WithEnable(on bool) Ctrl1 {
 	return v &^ 1
 }
 
-// ScreenOffEnable returns SCREEN_OFF_ENABLE.
+// ScreenOffEnable returns bit [1]: 1 = switch the screen off.
 func (v Ctrl1) ScreenOffEnable() bool { return v&(1<<1) != 0 }
 
 // WithScreenOffEnable returns v with another ScreenOffEnable.
@@ -226,7 +204,7 @@ func (v Ctrl1) WithScreenOffEnable(on bool) Ctrl1 {
 	return v &^ (1 << 1)
 }
 
-// ColorbarEnable returns COLORBAR_ENABLE.
+// ColorbarEnable returns bit [2]: 1 = show a colour bar.
 func (v Ctrl1) ColorbarEnable() bool { return v&(1<<2) != 0 }
 
 // WithColorbarEnable returns v with another ColorbarEnable.
@@ -237,7 +215,7 @@ func (v Ctrl1) WithColorbarEnable(on bool) Ctrl1 {
 	return v &^ (1 << 2)
 }
 
-// UseOriginalPolarity returns USE_ORIGINAL_POLARITY.
+// UseOriginalPolarity returns bit [3]: 1 = process with the original polarities, without inversion.
 func (v Ctrl1) UseOriginalPolarity() bool { return v&(1<<3) != 0 }
 
 // WithUseOriginalPolarity returns v with another UseOriginalPolarity.
@@ -248,7 +226,7 @@ func (v Ctrl1) WithUseOriginalPolarity(on bool) Ctrl1 {
 	return v &^ (1 << 3)
 }
 
-// ChecksumTrigger returns CHECKSUM_TRIGGER.
+// ChecksumTrigger returns bit [4]: Write 1 to calculate the checksum of the next frame.
 func (v Ctrl1) ChecksumTrigger() bool { return v&(1<<4) != 0 }
 
 // WithChecksumTrigger returns v with another ChecksumTrigger.
@@ -259,7 +237,7 @@ func (v Ctrl1) WithChecksumTrigger(on bool) Ctrl1 {
 	return v &^ (1 << 4)
 }
 
-// ChecksumValid returns CHECKSUM_VALID.
+// ChecksumValid returns bit [5] (write 1 to clear): 1 = CHECKSUM holds the result. Clear it before starting the next checksum.
 func (v Ctrl1) ChecksumValid() bool { return v&(1<<5) != 0 }
 
 // WithChecksumValid returns v with another ChecksumValid.
@@ -270,7 +248,7 @@ func (v Ctrl1) WithChecksumValid(on bool) Ctrl1 {
 	return v &^ (1 << 5)
 }
 
-// UseRegbankPolarity returns USE_REGBANK_POLARITY.
+// UseRegbankPolarity returns bit [6]: 1 = take the polarities from this register.
 func (v Ctrl1) UseRegbankPolarity() bool { return v&(1<<6) != 0 }
 
 // WithUseRegbankPolarity returns v with another UseRegbankPolarity.
@@ -281,7 +259,7 @@ func (v Ctrl1) WithUseRegbankPolarity(on bool) Ctrl1 {
 	return v &^ (1 << 6)
 }
 
-// DualPixelMode returns DUAL_PIXEL_MODE.
+// DualPixelMode returns bit [7]: 1 = two pixels per clock.
 func (v Ctrl1) DualPixelMode() bool { return v&(1<<7) != 0 }
 
 // WithDualPixelMode returns v with another DualPixelMode.
@@ -292,7 +270,7 @@ func (v Ctrl1) WithDualPixelMode(on bool) Ctrl1 {
 	return v &^ (1 << 7)
 }
 
-// InterlaceMode returns INTERLACE_MODE.
+// InterlaceMode returns bit [8]: 1 = interlaced video.
 func (v Ctrl1) InterlaceMode() bool { return v&(1<<8) != 0 }
 
 // WithInterlaceMode returns v with another InterlaceMode.
@@ -303,7 +281,7 @@ func (v Ctrl1) WithInterlaceMode(on bool) Ctrl1 {
 	return v &^ (1 << 8)
 }
 
-// HsyncPolarity returns HSYNC_POLARITY.
+// HsyncPolarity returns bit [9]: H-sync polarity.
 func (v Ctrl1) HsyncPolarity() bool { return v&(1<<9) != 0 }
 
 // WithHsyncPolarity returns v with another HsyncPolarity.
@@ -314,7 +292,7 @@ func (v Ctrl1) WithHsyncPolarity(on bool) Ctrl1 {
 	return v &^ (1 << 9)
 }
 
-// VsyncPolarity returns VSYNC_POLARITY.
+// VsyncPolarity returns bit [10]: V-sync polarity.
 func (v Ctrl1) VsyncPolarity() bool { return v&(1<<10) != 0 }
 
 // WithVsyncPolarity returns v with another VsyncPolarity.
@@ -325,7 +303,7 @@ func (v Ctrl1) WithVsyncPolarity(on bool) Ctrl1 {
 	return v &^ (1 << 10)
 }
 
-// FsyncPolarity returns FSYNC_POLARITY.
+// FsyncPolarity returns bit [11]: F-sync polarity.
 func (v Ctrl1) FsyncPolarity() bool { return v&(1<<11) != 0 }
 
 // WithFsyncPolarity returns v with another FsyncPolarity.
@@ -336,7 +314,7 @@ func (v Ctrl1) WithFsyncPolarity(on bool) Ctrl1 {
 	return v &^ (1 << 11)
 }
 
-// DePolarity returns DE_POLARITY.
+// DePolarity returns bit [12]: Data enable polarity.
 func (v Ctrl1) DePolarity() bool { return v&(1<<12) != 0 }
 
 // WithDePolarity returns v with another DePolarity.
@@ -347,7 +325,7 @@ func (v Ctrl1) WithDePolarity(on bool) Ctrl1 {
 	return v &^ (1 << 12)
 }
 
-// HsyncOff returns HSYNC_OFF.
+// HsyncOff returns bit [13]: 1 = H-sync switched off.
 func (v Ctrl1) HsyncOff() bool { return v&(1<<13) != 0 }
 
 // WithHsyncOff returns v with another HsyncOff.
@@ -358,7 +336,7 @@ func (v Ctrl1) WithHsyncOff(on bool) Ctrl1 {
 	return v &^ (1 << 13)
 }
 
-// VsyncFsyncOff returns VSYNC_FSYNC_OFF.
+// VsyncFsyncOff returns bit [14]: 1 = V-sync and F-sync switched off.
 func (v Ctrl1) VsyncFsyncOff() bool { return v&(1<<14) != 0 }
 
 // WithVsyncFsyncOff returns v with another VsyncFsyncOff.
@@ -369,7 +347,7 @@ func (v Ctrl1) WithVsyncFsyncOff(on bool) Ctrl1 {
 	return v &^ (1 << 14)
 }
 
-// DeOff returns DE_OFF.
+// DeOff returns bit [15]: 1 = data enable switched off.
 func (v Ctrl1) DeOff() bool { return v&(1<<15) != 0 }
 
 // WithDeOff returns v with another DeOff.
@@ -380,7 +358,7 @@ func (v Ctrl1) WithDeOff(on bool) Ctrl1 {
 	return v &^ (1 << 15)
 }
 
-// BypassVGAEnc returns BYPASS_VGA_ENC.
+// BypassVGAEnc returns bit [16]: Bypass of the encoder, for the raw (uncompressed) mode.
 func (v Ctrl1) BypassVGAEnc() bool { return v&(1<<16) != 0 }
 
 // WithBypassVGAEnc returns v with another BypassVGAEnc.
@@ -391,7 +369,7 @@ func (v Ctrl1) WithBypassVGAEnc(on bool) Ctrl1 {
 	return v &^ (1 << 16)
 }
 
-// BypassVGADec returns BYPASS_VGA_DEC.
+// BypassVGADec returns bit [17]: Bypass of the decoder, for the raw (uncompressed) mode.
 func (v Ctrl1) BypassVGADec() bool { return v&(1<<17) != 0 }
 
 // WithBypassVGADec returns v with another BypassVGADec.
@@ -402,7 +380,7 @@ func (v Ctrl1) WithBypassVGADec(on bool) Ctrl1 {
 	return v &^ (1 << 17)
 }
 
-// LoopbackMode returns LOOPBACK_MODE.
+// LoopbackMode returns bit [18]: 1 = loopback mode, for tests.
 func (v Ctrl1) LoopbackMode() bool { return v&(1<<18) != 0 }
 
 // WithLoopbackMode returns v with another LoopbackMode.
@@ -413,7 +391,7 @@ func (v Ctrl1) WithLoopbackMode(on bool) Ctrl1 {
 	return v &^ (1 << 18)
 }
 
-// OverwriteLoopBypass returns OVERWRITE_LOOP_BYPASS.
+// OverwriteLoopBypass returns bit [19]: 1 = take loopback and bypass from this register instead of the top level register.
 func (v Ctrl1) OverwriteLoopBypass() bool { return v&(1<<19) != 0 }
 
 // WithOverwriteLoopBypass returns v with another OverwriteLoopBypass.
@@ -424,7 +402,7 @@ func (v Ctrl1) WithOverwriteLoopBypass(on bool) Ctrl1 {
 	return v &^ (1 << 19)
 }
 
-// RgbOrdering returns RGB_ORDERING.
+// RgbOrdering returns bit [20]: 1 = reverse the order of the R, G and B channels.
 func (v Ctrl1) RgbOrdering() bool { return v&(1<<20) != 0 }
 
 // WithRgbOrdering returns v with another RgbOrdering.
@@ -435,7 +413,7 @@ func (v Ctrl1) WithRgbOrdering(on bool) Ctrl1 {
 	return v &^ (1 << 20)
 }
 
-// OverwriteCPUPLL returns OVERWRITE_CPU_PLL.
+// OverwriteCPUPLL returns bit [21]: 1 = use the PLL settings of this block on the CPU die.
 func (v Ctrl1) OverwriteCPUPLL() bool { return v&(1<<21) != 0 }
 
 // WithOverwriteCPUPLL returns v with another OverwriteCPUPLL.
@@ -446,7 +424,7 @@ func (v Ctrl1) WithOverwriteCPUPLL(on bool) Ctrl1 {
 	return v &^ (1 << 21)
 }
 
-// OverwriteIOPLL returns OVERWRITE_IO_PLL.
+// OverwriteIOPLL returns bit [22]: 1 = use the PLL settings of this block on the I/O die.
 func (v Ctrl1) OverwriteIOPLL() bool { return v&(1<<22) != 0 }
 
 // WithOverwriteIOPLL returns v with another OverwriteIOPLL.
@@ -457,83 +435,229 @@ func (v Ctrl1) WithOverwriteIOPLL(on bool) Ctrl1 {
 	return v &^ (1 << 22)
 }
 
-// Ctrl2: VGA link FIFO threshold control register.
+// Ctrl2: FIFO thresholds.
 type Ctrl2 uint32
 
-// InFIFOThreshold returns IN_FIFO_THRESHOLD.
+// InFIFOThreshold returns bits [7:0]: Threshold of the input FIFO.
 func (v Ctrl2) InFIFOThreshold() uint8 { return uint8(v & 0xff) }
 
 // WithInFIFOThreshold returns v with another InFIFOThreshold.
 func (v Ctrl2) WithInFIFOThreshold(x uint8) Ctrl2 { return v&^0xff | Ctrl2(x)&0xff }
 
-// OutFIFOThreshold returns OUT_FIFO_THRESHOLD.
+// OutFIFOThreshold returns bits [15:8]: Threshold of the output FIFO.
 func (v Ctrl2) OutFIFOThreshold() uint8 { return uint8(v >> 8 & 0xff) }
 
 // WithOutFIFOThreshold returns v with another OutFIFOThreshold.
 func (v Ctrl2) WithOutFIFOThreshold(x uint8) Ctrl2 { return v&^(0xff<<8) | Ctrl2(x)&0xff<<8 }
 
-// VGAIntr: VGA link interrupt bitmask.
-type VGAIntr uint32
+// HTiming0: Horizontal timing, 0 to 16383 pixels.
+type HTiming0 uint32
 
-// VsyncLineCount0 returns VSYNC_LINE_COUNT0.
-func (v VGAIntr) VsyncLineCount0() bool { return v&1 != 0 }
+// Total returns bits [13:0]: Pixels per line.
+func (v HTiming0) Total() uint16 { return uint16(v & 0x3fff) }
+
+// WithTotal returns v with another Total.
+func (v HTiming0) WithTotal(x uint16) HTiming0 { return v&^0x3fff | HTiming0(x)&0x3fff }
+
+// SyncEnd returns bits [29:16]: Pixel at which the sync ends.
+func (v HTiming0) SyncEnd() uint16 { return uint16(v >> 16 & 0x3fff) }
+
+// WithSyncEnd returns v with another SyncEnd.
+func (v HTiming0) WithSyncEnd(x uint16) HTiming0 { return v&^(0x3fff<<16) | HTiming0(x)&0x3fff<<16 }
+
+// HTiming1: Horizontal timing, 0 to 16383 pixels.
+type HTiming1 uint32
+
+// BackporchEnd returns bits [13:0]: Pixel at which the back porch ends.
+func (v HTiming1) BackporchEnd() uint16 { return uint16(v & 0x3fff) }
+
+// WithBackporchEnd returns v with another BackporchEnd.
+func (v HTiming1) WithBackporchEnd(x uint16) HTiming1 { return v&^0x3fff | HTiming1(x)&0x3fff }
+
+// DisplayEnd returns bits [29:16]: Pixel at which the active area ends.
+func (v HTiming1) DisplayEnd() uint16 { return uint16(v >> 16 & 0x3fff) }
+
+// WithDisplayEnd returns v with another DisplayEnd.
+func (v HTiming1) WithDisplayEnd(x uint16) HTiming1 { return v&^(0x3fff<<16) | HTiming1(x)&0x3fff<<16 }
+
+// IntrEn: Interrupt enables, one for each event of INTR_STATUS.
+type IntrEn uint32
+
+// VsyncLineCount0 returns bit [0]: Enable for V-sync line count 0 interrupt.
+func (v IntrEn) VsyncLineCount0() bool { return v&1 != 0 }
 
 // WithVsyncLineCount0 returns v with another VsyncLineCount0.
-func (v VGAIntr) WithVsyncLineCount0(on bool) VGAIntr {
+func (v IntrEn) WithVsyncLineCount0(on bool) IntrEn {
 	if on {
 		return v | 1
 	}
 	return v &^ 1
 }
 
-// VsyncLineCount1 returns VSYNC_LINE_COUNT1.
-func (v VGAIntr) VsyncLineCount1() bool { return v&(1<<1) != 0 }
+// VsyncLineCount1 returns bit [1]: Enable for V-sync line count 1 interrupt.
+func (v IntrEn) VsyncLineCount1() bool { return v&(1<<1) != 0 }
 
 // WithVsyncLineCount1 returns v with another VsyncLineCount1.
-func (v VGAIntr) WithVsyncLineCount1(on bool) VGAIntr {
+func (v IntrEn) WithVsyncLineCount1(on bool) IntrEn {
 	if on {
 		return v | 1<<1
 	}
 	return v &^ (1 << 1)
 }
 
-// DataUnderflow returns DATA_UNDERFLOW.
-func (v VGAIntr) DataUnderflow() bool { return v&(1<<2) != 0 }
+// DataUnderflow returns bit [2]: Enable for VGA data underflow.
+func (v IntrEn) DataUnderflow() bool { return v&(1<<2) != 0 }
 
 // WithDataUnderflow returns v with another DataUnderflow.
-func (v VGAIntr) WithDataUnderflow(on bool) VGAIntr {
+func (v IntrEn) WithDataUnderflow(on bool) IntrEn {
 	if on {
 		return v | 1<<2
 	}
 	return v &^ (1 << 2)
 }
 
-// DataOverflow returns DATA_OVERFLOW.
-func (v VGAIntr) DataOverflow() bool { return v&(1<<3) != 0 }
+// DataOverflow returns bit [3]: Enable for VGA data overflow.
+func (v IntrEn) DataOverflow() bool { return v&(1<<3) != 0 }
 
 // WithDataOverflow returns v with another DataOverflow.
-func (v VGAIntr) WithDataOverflow(on bool) VGAIntr {
+func (v IntrEn) WithDataOverflow(on bool) IntrEn {
 	if on {
 		return v | 1<<3
 	}
 	return v &^ (1 << 3)
 }
 
-// IbiMsgInvalid returns IBI_MSG_INVALID.
-func (v VGAIntr) IbiMsgInvalid() bool { return v&(1<<4) != 0 }
+// IbiMsgInvalid returns bit [4]: Enable for an invalid in-band message.
+func (v IntrEn) IbiMsgInvalid() bool { return v&(1<<4) != 0 }
 
 // WithIbiMsgInvalid returns v with another IbiMsgInvalid.
-func (v VGAIntr) WithIbiMsgInvalid(on bool) VGAIntr {
+func (v IntrEn) WithIbiMsgInvalid(on bool) IntrEn {
 	if on {
 		return v | 1<<4
 	}
 	return v &^ (1 << 4)
 }
 
-// LowPowerCtrl: Low-power control register.
+// IntrForce: Force events, one for each event of INTR_STATUS.
+type IntrForce uint32
+
+// VsyncLineCount0 returns bit [0] (write-only): Force a V-sync line count 0 interrupt.
+func (v IntrForce) VsyncLineCount0() bool { return v&1 != 0 }
+
+// WithVsyncLineCount0 returns v with another VsyncLineCount0.
+func (v IntrForce) WithVsyncLineCount0(on bool) IntrForce {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// VsyncLineCount1 returns bit [1] (write-only): Force a V-sync line count 1 interrupt.
+func (v IntrForce) VsyncLineCount1() bool { return v&(1<<1) != 0 }
+
+// WithVsyncLineCount1 returns v with another VsyncLineCount1.
+func (v IntrForce) WithVsyncLineCount1(on bool) IntrForce {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// DataUnderflow returns bit [2] (write-only): Force a VGA data underflow event.
+func (v IntrForce) DataUnderflow() bool { return v&(1<<2) != 0 }
+
+// WithDataUnderflow returns v with another DataUnderflow.
+func (v IntrForce) WithDataUnderflow(on bool) IntrForce {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// DataOverflow returns bit [3] (write-only): Force a VGA data overflow event.
+func (v IntrForce) DataOverflow() bool { return v&(1<<3) != 0 }
+
+// WithDataOverflow returns v with another DataOverflow.
+func (v IntrForce) WithDataOverflow(on bool) IntrForce {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// IbiMsgInvalid returns bit [4] (write-only): Force an invalid in-band message event.
+func (v IntrForce) IbiMsgInvalid() bool { return v&(1<<4) != 0 }
+
+// WithIbiMsgInvalid returns v with another IbiMsgInvalid.
+func (v IntrForce) WithIbiMsgInvalid(on bool) IntrForce {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// IntrStatus: Interrupt events.
+type IntrStatus uint32
+
+// VsyncLineCount0 returns bit [0] (write 1 to clear): V-sync line count 0 interrupt.
+func (v IntrStatus) VsyncLineCount0() bool { return v&1 != 0 }
+
+// WithVsyncLineCount0 returns v with another VsyncLineCount0.
+func (v IntrStatus) WithVsyncLineCount0(on bool) IntrStatus {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// VsyncLineCount1 returns bit [1] (write 1 to clear): V-sync line count 1 interrupt.
+func (v IntrStatus) VsyncLineCount1() bool { return v&(1<<1) != 0 }
+
+// WithVsyncLineCount1 returns v with another VsyncLineCount1.
+func (v IntrStatus) WithVsyncLineCount1(on bool) IntrStatus {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// DataUnderflow returns bit [2] (write 1 to clear): VGA data underflow.
+func (v IntrStatus) DataUnderflow() bool { return v&(1<<2) != 0 }
+
+// WithDataUnderflow returns v with another DataUnderflow.
+func (v IntrStatus) WithDataUnderflow(on bool) IntrStatus {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// DataOverflow returns bit [3] (write 1 to clear): VGA data overflow.
+func (v IntrStatus) DataOverflow() bool { return v&(1<<3) != 0 }
+
+// WithDataOverflow returns v with another DataOverflow.
+func (v IntrStatus) WithDataOverflow(on bool) IntrStatus {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// IbiMsgInvalid returns bit [4] (write 1 to clear): An in-band message was not valid.
+func (v IntrStatus) IbiMsgInvalid() bool { return v&(1<<4) != 0 }
+
+// WithIbiMsgInvalid returns v with another IbiMsgInvalid.
+func (v IntrStatus) WithIbiMsgInvalid(on bool) IntrStatus {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// LowPowerCtrl: Clock gating.
 type LowPowerCtrl uint32
 
-// ForceClkEnable returns FORCE_CLK_ENABLE.
+// ForceClkEnable returns bit [0]: Clear it to stop the clock.
 func (v LowPowerCtrl) ForceClkEnable() bool { return v&1 != 0 }
 
 // WithForceClkEnable returns v with another ForceClkEnable.
@@ -544,22 +668,22 @@ func (v LowPowerCtrl) WithForceClkEnable(on bool) LowPowerCtrl {
 	return v &^ 1
 }
 
-// Patgen: VGA link pattern generator control.
+// Patgen: Test pattern generator.
 type Patgen uint32
 
-// Select returns SELECT.
-func (v Patgen) Select() uint8 { return uint8(v & 0x3) }
+// Select returns bits [1:0]: Pattern type.
+func (v Patgen) Select() VGAPatgenType { return VGAPatgenType(v & 0x3) }
 
 // WithSelect returns v with another Select.
-func (v Patgen) WithSelect(x uint8) Patgen { return v&^0x3 | Patgen(x)&0x3 }
+func (v Patgen) WithSelect(x VGAPatgenType) Patgen { return v&^0x3 | Patgen(x)&0x3 }
 
-// TestChannel returns TEST_CHANNEL.
+// TestChannel returns bits [10:8]: Which of the R, G and B channels carry the pattern.
 func (v Patgen) TestChannel() uint8 { return uint8(v >> 8 & 0x7) }
 
 // WithTestChannel returns v with another TestChannel.
 func (v Patgen) WithTestChannel(x uint8) Patgen { return v&^(0x7<<8) | Patgen(x)&0x7<<8 }
 
-// Enable returns ENABLE.
+// Enable returns bit [28]: 1 = generate a test pattern.
 func (v Patgen) Enable() bool { return v&(1<<28) != 0 }
 
 // WithEnable returns v with another Enable.
@@ -570,16 +694,16 @@ func (v Patgen) WithEnable(on bool) Patgen {
 	return v &^ (1 << 28)
 }
 
-// SrcOverwrite: VGA link source overwrite control.
+// SrcOverwrite: Override of the source selection.
 type SrcOverwrite uint32
 
-// Select returns SELECT.
-func (v SrcOverwrite) Select() uint8 { return uint8(v & 0x3) }
+// Select returns bits [1:0]: Source to use.
+func (v SrcOverwrite) Select() VGASource { return VGASource(v & 0x3) }
 
 // WithSelect returns v with another Select.
-func (v SrcOverwrite) WithSelect(x uint8) SrcOverwrite { return v&^0x3 | SrcOverwrite(x)&0x3 }
+func (v SrcOverwrite) WithSelect(x VGASource) SrcOverwrite { return v&^0x3 | SrcOverwrite(x)&0x3 }
 
-// Enable returns ENABLE.
+// Enable returns bit [28]: 1 = use SELECT instead of the system control unit setting.
 func (v SrcOverwrite) Enable() bool { return v&(1<<28) != 0 }
 
 // WithEnable returns v with another Enable.
@@ -590,10 +714,10 @@ func (v SrcOverwrite) WithEnable(on bool) SrcOverwrite {
 	return v &^ (1 << 28)
 }
 
-// SyncReset: Sync reset control.
+// SyncReset: Sync reset pulse.
 type SyncReset uint32
 
-// Reset returns RESET.
+// Reset returns bit [0] (write-only): Write 1 to send a sync reset pulse to the engine.
 func (v SyncReset) Reset() bool { return v&1 != 0 }
 
 // WithReset returns v with another Reset.
@@ -604,51 +728,52 @@ func (v SyncReset) WithReset(on bool) SyncReset {
 	return v &^ 1
 }
 
-// TimingPair: Pair of 14-bit timing values packed into one word.
-type TimingPair uint32
+// VGALinkValue32: A plain 32-bit value.
+type VGALinkValue32 uint32
 
-// First returns FIRST.
-func (v TimingPair) First() uint16 { return uint16(v & 0x3fff) }
+// Value returns VALUE: The register value.
+func (v VGALinkValue32) Value() uint32 { return uint32(v) }
 
-// WithFirst returns v with another First.
-func (v TimingPair) WithFirst(x uint16) TimingPair { return v&^0x3fff | TimingPair(x)&0x3fff }
+// WithValue returns v with another Value.
+func (v VGALinkValue32) WithValue(x uint32) VGALinkValue32 { return VGALinkValue32(x) }
 
-// Second returns SECOND.
-func (v TimingPair) Second() uint16 { return uint16(v >> 16 & 0x3fff) }
+// VGALinkVpllBj: Video PLL bj setting.
+type VGALinkVpllBj uint32
 
-// WithSecond returns v with another Second.
-func (v TimingPair) WithSecond(x uint16) TimingPair {
-	return v&^(0x3fff<<16) | TimingPair(x)&0x3fff<<16
-}
+// Bj returns bits [11:0]: Value of the PLL bj input.
+func (v VGALinkVpllBj) Bj() uint16 { return uint16(v & 0xfff) }
 
-// VpllCfg: IO-die VPLL configuration register.
+// WithBj returns v with another Bj.
+func (v VGALinkVpllBj) WithBj(x uint16) VGALinkVpllBj { return v&^0xfff | VGALinkVpllBj(x)&0xfff }
+
+// VpllCfg: Video PLL settings.
 type VpllCfg uint32
 
-// Postdiv returns POSTDIV.
+// Postdiv returns bits [7:0]: PLL post divider.
 func (v VpllCfg) Postdiv() uint8 { return uint8(v & 0xff) }
 
 // WithPostdiv returns v with another Postdiv.
 func (v VpllCfg) WithPostdiv(x uint8) VpllCfg { return v&^0xff | VpllCfg(x)&0xff }
 
-// Od returns OD.
+// Od returns bits [11:8]: PLL output divider.
 func (v VpllCfg) Od() uint8 { return uint8(v >> 8 & 0xf) }
 
 // WithOd returns v with another Od.
 func (v VpllCfg) WithOd(x uint8) VpllCfg { return v&^(0xf<<8) | VpllCfg(x)&0xf<<8 }
 
-// Denum returns DENUM.
+// Denum returns bits [17:12]: PLL denominator.
 func (v VpllCfg) Denum() uint8 { return uint8(v >> 12 & 0x3f) }
 
 // WithDenum returns v with another Denum.
 func (v VpllCfg) WithDenum(x uint8) VpllCfg { return v&^(0x3f<<12) | VpllCfg(x)&0x3f<<12 }
 
-// Num returns NUM.
+// Num returns bits [30:18]: PLL numerator.
 func (v VpllCfg) Num() uint16 { return uint16(v >> 18 & 0x1fff) }
 
 // WithNum returns v with another Num.
 func (v VpllCfg) WithNum(x uint16) VpllCfg { return v&^(0x1fff<<18) | VpllCfg(x)&0x1fff<<18 }
 
-// Toggle returns TOGGLE.
+// Toggle returns bit [31]: Toggle it to apply a change.
 func (v VpllCfg) Toggle() bool { return v&(1<<31) != 0 }
 
 // WithToggle returns v with another Toggle.
@@ -659,17 +784,69 @@ func (v VpllCfg) WithToggle(on bool) VpllCfg {
 	return v &^ (1 << 31)
 }
 
-// WaitFrame: Wait-frame configuration and hold register.
+// VTiming0: Vertical timing, 0 to 16383 lines.
+type VTiming0 uint32
+
+// Total returns bits [13:0]: Lines per frame.
+func (v VTiming0) Total() uint16 { return uint16(v & 0x3fff) }
+
+// WithTotal returns v with another Total.
+func (v VTiming0) WithTotal(x uint16) VTiming0 { return v&^0x3fff | VTiming0(x)&0x3fff }
+
+// SyncEnd returns bits [29:16]: Line at which the sync ends.
+func (v VTiming0) SyncEnd() uint16 { return uint16(v >> 16 & 0x3fff) }
+
+// WithSyncEnd returns v with another SyncEnd.
+func (v VTiming0) WithSyncEnd(x uint16) VTiming0 { return v&^(0x3fff<<16) | VTiming0(x)&0x3fff<<16 }
+
+// VTiming1: Vertical timing, 0 to 16383 lines.
+type VTiming1 uint32
+
+// BackporchEnd returns bits [13:0]: Line at which the back porch ends.
+func (v VTiming1) BackporchEnd() uint16 { return uint16(v & 0x3fff) }
+
+// WithBackporchEnd returns v with another BackporchEnd.
+func (v VTiming1) WithBackporchEnd(x uint16) VTiming1 { return v&^0x3fff | VTiming1(x)&0x3fff }
+
+// DisplayEnd returns bits [29:16]: Line at which the active area ends.
+func (v VTiming1) DisplayEnd() uint16 { return uint16(v >> 16 & 0x3fff) }
+
+// WithDisplayEnd returns v with another DisplayEnd.
+func (v VTiming1) WithDisplayEnd(x uint16) VTiming1 { return v&^(0x3fff<<16) | VTiming1(x)&0x3fff<<16 }
+
+// WaitFrame: Frames to wait.
 type WaitFrame uint32
 
-// Config returns CONFIG.
+// Config returns bits [15:0]: Frames to wait for the configuration when the PLL or the source changes.
 func (v WaitFrame) Config() uint16 { return uint16(v & 0xffff) }
 
 // WithConfig returns v with another Config.
 func (v WaitFrame) WithConfig(x uint16) WaitFrame { return v&^0xffff | WaitFrame(x)&0xffff }
 
-// Hold returns HOLD.
+// Hold returns bits [31:16]: Frames to hold the output when the PLL or the source changes.
 func (v WaitFrame) Hold() uint16 { return uint16(v >> 16 & 0xffff) }
 
 // WithHold returns v with another Hold.
 func (v WaitFrame) WithHold(x uint16) WaitFrame { return v&^(0xffff<<16) | WaitFrame(x)&0xffff<<16 }
+
+// VGAPatgenType: Pattern type.
+type VGAPatgenType uint8
+
+const (
+	// Colour bar.
+	VGAPatgenTypeColorbar VGAPatgenType = 0
+	// Pseudo random bit sequence.
+	VGAPatgenTypePrbs VGAPatgenType = 1
+)
+
+// VGASource: Video source.
+type VGASource uint8
+
+const (
+	// VGA core 0.
+	VGASourceVGA0 VGASource = 0
+	// VGA core 1.
+	VGASourceVGA1 VGASource = 1
+	// SoC display controller (gfxA).
+	VGASourceSOCDisplay VGASource = 2
+)

@@ -130,43 +130,18 @@ peripherals:
     address: 0x14C18000
     description: "IO-die interrupt routing controller (INTC1G, BootMCU view)"
 
-  # ── SLI sub-channels ────────────────────────────────────────────────────
-  #
-  # SLI0 = CPU-die (downstream) at 0x12C17000
-  # SLI1 = IO-die  (upstream)   at 0x14C1E000
-  #
-  # Each instance has 3 sub-channels at strides 0x000 (SLIM), 0x200 (SLIH),
-  # 0x400 (SLIV).  Both SLI0 and SLI1 must be calibrated in init_f/init_r.
+  # ── Link between the dies ───────────────────────────────────────────────
+  # Both ends must be calibrated before the CPU die is used.
 
-  - name:    SLI0_SLIM
-    block:   sli_ast2700_v1::SLI_CHANNEL
+  - name:    SLI0
+    block:   sli_ast2700_v1::SLI_CPU
     address: 0x12C17000
-    description: "SLI0 MBUS sub-channel (CPU-die, 4-lane memory bus)"
+    description: "CPU die end of the link between the dies"
 
-  - name:    SLI0_SLIH
-    block:   sli_ast2700_v1::SLI_CHANNEL
-    address: 0x12C17200
-    description: "SLI0 AHB sub-channel (CPU-die, 2-lane AHB)"
-
-  - name:    SLI0_SLIV
-    block:   sli_ast2700_v1::SLI_CHANNEL
-    address: 0x12C17400
-    description: "SLI0 Video sub-channel (CPU-die, 2-lane video)"
-
-  - name:    SLI1_SLIM
-    block:   sli_ast2700_v1::SLI_CHANNEL
+  - name:    SLI1
+    block:   sli_ast2700_v1::SLI_IO
     address: 0x14C1E000
-    description: "SLI1 MBUS sub-channel (IO-die, 4-lane memory bus)"
-
-  - name:    SLI1_SLIH
-    block:   sli_ast2700_v1::SLI_CHANNEL
-    address: 0x14C1E200
-    description: "SLI1 AHB sub-channel (IO-die, 2-lane AHB)"
-
-  - name:    SLI1_SLIV
-    block:   sli_ast2700_v1::SLI_CHANNEL
-    address: 0x14C1E400
-    description: "SLI1 Video sub-channel (IO-die, 2-lane video)"
+    description: "I/O die end of the link between the dies"
 
   # ── CPU-die peripherals (accessible by BootMCU over SLI) ─────────────────
 
@@ -295,12 +270,12 @@ peripherals:
     description: "AST2700 video capture/compression engine 1"
 
   - name:    DPMCU_DMEM
-    block:   dp_ast2700_v1::DPMCU_DMEM
+    block:   dpmcu_ast2700_v1::DPMCU_DMEM
     address: 0x11000000
     description: "DisplayPort MCU data memory control window"
 
   - name:    DPMCU_REG
-    block:   dp_ast2700_v1::DPMCU_REG
+    block:   dpmcu_ast2700_v1::DPMCU_REG
     address: 0x11010000
     description: "DisplayPort MCU register window"
 
@@ -328,44 +303,31 @@ peripherals:
   # ── USB virtual-hub (vHub) gadget controllers ────────────────────────────────
   # A USB (DFU) recovery boot drives a vHub directly; the DC-SCM
   # board enables vHubA0/vHubB0/vHubC as gadget ports (see
-  # usb_vhub_ast2700_v1.yaml for the register model and per-port clock/reset).
+  # vhub_ast2700_v1.yaml for the register model and per-port clock/reset).
   - name:    VHUBA0
-    block:   usb_vhub_ast2700_v1::VHUB
+    block:   vhub_ast2700_v1::VHUB
     address: 0x12060000
     description: "CPU-die vHub port A0 (DC-SCM gadget; clk PORTAUSB2CLK, rst PORTA_VHUB_EHCI)"
 
   - name:    VHUBA1
-    block:   usb_vhub_ast2700_v1::VHUB
+    block:   vhub_ast2700_v1::VHUB
     address: 0x12011000
     description: "CPU-die vHub port A1 (bootusb recovery; clk PORTAUSB2CLK, rst PORTA_VHUB)"
 
   - name:    VHUBB0
-    block:   usb_vhub_ast2700_v1::VHUB
+    block:   vhub_ast2700_v1::VHUB
     address: 0x12062000
     description: "CPU-die vHub port B0 (DC-SCM gadget; clk PORTBUSB2CLK, rst PORTB_VHUB_EHCI)"
 
   - name:    VHUBB1
-    block:   usb_vhub_ast2700_v1::VHUB
+    block:   vhub_ast2700_v1::VHUB
     address: 0x12021000
     description: "CPU-die vHub port B1 (bootusb recovery; clk PORTBUSB2CLK, rst PORTB_VHUB)"
 
   - name:    VHUBC
-    block:   usb_vhub_ast2700_v1::VHUB
+    block:   vhub_ast2700_v1::VHUB
     address: 0x14120000
     description: "IO-die vHub port C (DC-SCM gadget; clk PORTCUSB2CLK, rst PORTC_VHUB_EHCI)"
-
-  # Representative sub-region instances so the per-device and per-endpoint
-  # register models are generated. Actual instances are computed at
-  # base + 0x100 + 0x10*dev (devices 0..6) and base + 0x200 + 0x10*ep (0..20).
-  - name:    VHUBA0_DEV0
-    block:   usb_vhub_ast2700_v1::VHUB_DEV
-    address: 0x12060100
-    description: "vHubA0 downstream device 0 registers (stride 0x10, devices 0..6)"
-
-  - name:    VHUBA0_EP0
-    block:   usb_vhub_ast2700_v1::VHUB_EP
-    address: 0x12060200
-    description: "vHubA0 generic endpoint 0 registers (stride 0x10, endpoints 0..20)"
 
 # ── Interrupt table ───────────────────────────────────────────────────────────
 # Only external interrupts (routed via MEIP) are listed here.

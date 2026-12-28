@@ -193,6 +193,10 @@ const (
 	Sgpiom0Base = 0x14c0e000
 	// Serial GPIO monitor 1
 	Sgpiom1Base = 0x14c0e800
+	// Data memory of the DisplayPort microcontroller
+	DPMCUDmemBase = 0x11000000
+	// Registers of the DisplayPort microcontroller
+	DPMCURegBase = 0x11010000
 )
 
 // Interrupt numbers.
