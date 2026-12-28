@@ -1,22 +1,22 @@
 # aspeed-data
 
 The registers of ASPEED's management controllers, described once in YAML and turned into
-Rust, C and Go code. [aspeed-rs](https://github.com/kyanitecomputer/aspeed-rs) and [mcu-runtime](https://github.com/kyanitecomputer/mcu-runtime) are
+Rust and Go code. [aspeed-rs](https://github.com/kyanitecomputer/aspeed-rs) and [mcu-runtime](https://github.com/kyanitecomputer/mcu-runtime) are
 built on the result.
 
 > **Experimental.** Expect breaking changes.
 
-| Chip | Core | Rust | C | Go |
-|---|---|:-:|:-:|:-:|
-| AST1030 | Cortex-M4F | yes | | yes |
-| AST1060 | Cortex-M4F | yes | | yes |
-| AST2400 | ColdFire V1 | | yes | |
-| AST2400 | ARM926EJ-S | yes | | yes |
-| AST2500 | ColdFire V1 | | yes | |
-| AST2500 | ARM1176JZF-S | yes | | yes |
-| AST2600 SSP | Cortex-M3 | yes | | yes |
-| AST2700 BootMCU | RISC-V (RV32IMC) | yes | | yes |
-| AST2700 SSP and TSP | Cortex-M4F | yes | | yes |
+| Chip | Core |
+|---|---|
+| AST1030 | Cortex-M4F |
+| AST1060 | Cortex-M4F |
+| AST2400 | ColdFire V1 |
+| AST2400 | ARM926EJ-S |
+| AST2500 | ColdFire V1 |
+| AST2500 | ARM1176JZF-S |
+| AST2600 SSP | Cortex-M3 |
+| AST2700 BootMCU | RISC-V (RV32IMC) |
+| AST2700 SSP and TSP | Cortex-M4F |
 
 ## Layout
 
@@ -24,7 +24,7 @@ built on the result.
 |---|---|
 | `data/registers/` | Register blocks, shared between chips. **Edit these** |
 | `data/chips/` | What each chip has: peripherals, addresses, interrupts. **Edit these** |
-| `aspeed-pac/`, `aspeed-c-pac/`, `aspeed-go-pac/` | Generated Rust, C and Go. Never edit them by hand |
+| `aspeed-pac/`, `aspeed-go-pac/` | Generated Rust and Go. Never edit them by hand |
 | `aspeed-data-gen/` | The generator, on top of [our chiptool fork](https://github.com/kyanitecomputer/chiptool) |
 
 ## Change a register
@@ -37,9 +37,8 @@ You need [Dagger](https://dagger.io), which fetches the rest.
 3. `dagger call ci`
 4. Commit the YAML and the generated code together.
 
-A new chip is a new file in `data/chips/`. Set `arch` to `cortex-m`, `riscv`, `coldfire` or `bare`;
-ColdFire chips get C headers, the others Rust. Rust chips also need a feature in
-`aspeed-pac/Cargo.toml`. [docs/architecture.md](docs/architecture.md) explains the pipeline.
+A new chip is a new file in `data/chips/`. Set `arch` to `cortex-m`, `riscv` or `bare`,
+and add a feature to `aspeed-pac/Cargo.toml`. [docs/architecture.md](docs/architecture.md) explains the pipeline.
 
 ## Contributing
 

@@ -19,7 +19,7 @@ name:    AST2500
 family:  ast25xx
 core:    coldfire-v1
 target:  m68k-none-elf
-arch:    coldfire
+arch:    bare
 num_irqs: 32
 
 # ── Peripheral instances ──────────────────────────────────────────────────────

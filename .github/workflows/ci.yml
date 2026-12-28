@@ -1,6 +1,6 @@
 name: CI
 
-# Compiles the generator and its Rust, C and Go output, and runs the tests of the
+# Compiles the generator and its Rust and Go output, and runs the tests of the
 # generator.
 # The Dagger module fetches the sibling repositories from public GitHub at the
 # commits it pins, so this needs no secrets.

@@ -2,7 +2,7 @@
 
 The goal is one complete and correct register description per chip: every
 register and field of the AST2400, AST2500, AST2600 and AST2700, from which
-the Rust, Go and C access code is generated.
+the Rust and Go access code is generated.
 
 ## Order
 

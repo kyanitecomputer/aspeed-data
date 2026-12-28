@@ -9,7 +9,6 @@ aspeed-data/
 │   └── registers/      register block YAMLs (versioned, shared across chips)
 ├── aspeed-data-gen/    host binary that reads YAML and writes all generated outputs
 ├── aspeed-pac/         GENERATED Rust PAC — do not edit
-├── aspeed-c-pac/       GENERATED C headers — do not edit
 └── aspeed-go-pac/      GENERATED Go register structs — do not edit
 ```
 
@@ -44,8 +43,8 @@ The generator:
 3. Namespaces all IR keys with the file stem (`ssp_v1::SSP`, etc.)
 4. Merges register IRs into a single `Device` (interrupt table + peripherals)
 5. Applies `ExpandExtends` + `Sort` chiptool transforms
-6. Calls `chiptool::generate::rust::render()` / `::c::render()` / `::go::render()`
-7. Writes `aspeed-pac/src/chips/<chip>.rs`, `aspeed-c-pac/include/<chip>.h`,
+6. Calls `chiptool::generate::rust::render()` and the Go generator
+7. Writes `aspeed-pac/src/chips/<chip>.rs`
    and `aspeed-go-pac/<chip>/*.gen.go`
 8. Writes a feature-gated `aspeed-pac/src/lib.rs`
 
@@ -94,8 +93,7 @@ in the generated PAC.
 ## Adding a new SoC
 
 1. Create `data/chips/<chip>.yaml` with `arch`, `peripherals`, and `interrupts`.
-   - ARM/RISC-V: `arch: cortex-m` or `arch: riscv` → Rust PAC output.
-   - ColdFire: `arch: coldfire` → C header output.
+   `arch` is `cortex-m`, `riscv` or `bare` (no interrupt runtime).
 2. Add the new chip feature to `aspeed-pac/Cargo.toml`.
 3. Run the generator and verify.
 

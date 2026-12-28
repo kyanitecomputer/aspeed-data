@@ -9,7 +9,6 @@
 //
 //	dagger call ci
 //	dagger call check
-//	dagger call gcc-check
 //	dagger call go-check
 //	dagger call test
 //	dagger call generate export --path ./
@@ -30,11 +29,10 @@ const (
 	// StageX container images for reproducible builds.
 	stagexRust = "stagex/pallet-rust:sx2026.06.0"
 	stagexGo   = "stagex/pallet-go:sx2026.06.0"
-	stagexGcc  = "stagex/pallet-gcc:sx2026.06.0"
 
 	// What the generator and the Go output are built against unless --chiptool
 	// or --aspeed-go names another one.
-	chiptoolCommit = "d47e84e192952c142948103902d1c0fa17da23cc" // feat/bare-arch
+	chiptoolCommit = "cfc6bb7482e5843a8e94b296e489f77673348768" // chore/drop-c
 	aspeedGoCommit = "4a1e349fad0e480aa19d430b6686981c61837c08" // main
 
 	targetARM   = "thumbv7m-none-eabi"
@@ -50,6 +48,9 @@ var pacTargets = []struct{ feature, target string }{
 	{"ast2700-ssp", targetARMHF},
 	{"ast2700-tsp", targetARMHF},
 	{"ast2700-bootmcu", targetRISCV},
+	// Rust has no ColdFire target. The registers compile for any 32-bit core.
+	{"ast2400", targetARMv5},
+	{"ast2500", targetARMv5},
 	{"ast2400-arm", targetARMv5},
 	{"ast2500-arm", targetARMv5},
 }
@@ -96,17 +97,9 @@ func (m *AspeedData) pacContainer(src *dagger.Directory) *dagger.Container {
 		WithExec([]string{"cargo", "fetch", "--manifest-path", "aspeed-pac/Cargo.toml", "-Z", "build-std=core"})
 }
 
-// gccContainer returns a StageX GCC container for C header syntax checks.
-func (m *AspeedData) gccContainer(src *dagger.Directory) *dagger.Container {
-	return dag.Container().
-		From(stagexGcc).
-		WithDirectory("/src", src).
-		WithWorkdir("/src")
-}
-
 // ── Public functions ──────────────────────────────────────────────────────────
 
-// Generate regenerates the Rust PAC and C headers from YAML data.
+// Generate regenerates the Rust and Go code from YAML data.
 func (m *AspeedData) Generate(
 	ctx context.Context,
 	// +defaultPath="."
@@ -199,28 +192,6 @@ func (m *AspeedData) GoCheck(
 	return err
 }
 
-// GccCheck runs gcc -fsyntax-only on all generated C headers.
-func (m *AspeedData) GccCheck(
-	ctx context.Context,
-	// +defaultPath="."
-	src *dagger.Directory,
-) error {
-	headers := []string{
-		"aspeed-c-pac/include/ast2400.h",
-		"aspeed-c-pac/include/ast2500.h",
-	}
-	ctr := m.gccContainer(src)
-	for _, h := range headers {
-		out, err := ctr.
-			WithExec([]string{"gcc", "-fsyntax-only", "-std=c11", h}).
-			Stderr(ctx)
-		if err != nil {
-			return fmt.Errorf("gcc check %s: %w\n%s", h, err, out)
-		}
-	}
-	return nil
-}
-
 // Test runs host-side unit tests for the generator binary.
 func (m *AspeedData) Test(
 	ctx context.Context,
@@ -235,7 +206,7 @@ func (m *AspeedData) Test(
 	return err
 }
 
-// Ci runs the full pipeline: Check + GccCheck + GoCheck + Test.
+// Ci runs the full pipeline: Check + GoCheck + Test.
 func (m *AspeedData) Ci(
 	ctx context.Context,
 	// +defaultPath="."
@@ -251,11 +222,6 @@ func (m *AspeedData) Ci(
 		return "", fmt.Errorf("check: %w", err)
 	}
 	steps = append(steps, "check: ok")
-
-	if err := m.GccCheck(ctx, src); err != nil {
-		return "", fmt.Errorf("gcc-check: %w", err)
-	}
-	steps = append(steps, "gcc-check: ok")
 
 	if err := m.GoCheck(ctx, src, aspeedGo); err != nil {
 		return "", fmt.Errorf("go-check: %w", err)
