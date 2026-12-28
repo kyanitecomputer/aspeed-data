@@ -723,6 +723,10 @@ pub const TAFS1: tafs_ast2700_v1::TAFS = unsafe {
 pub const IPC1: ipc_ast2700_v1::IPC = unsafe {
     ipc_ast2700_v1::IPC::from_ptr(0x14c3_9000usize as _)
 };
+///CAN FD controller
+pub const CAN: can_ast2700_v1::CAN = unsafe {
+    can_ast2700_v1::CAN::from_ptr(0x14c3_e000usize as _)
+};
 pub mod acry_ast2700_v1 {
     ///Interrupts and general control of the RSA, SHA-3, SM3 and SM4 engines. Registers at 0x12080C00.
     #[derive(Copy, Clone, Eq, PartialEq)]
@@ -3970,6 +3974,1965 @@ pub mod bsram_ast2700_v1 {
     impl defmt::Format for BSRAM_VALUE32 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(f, "BSRAM_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+}
+pub mod can_ast2700_v1 {
+    ///CAN FD controller.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CAN {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for CAN {}
+    unsafe impl Sync for CAN {}
+    impl CAN {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Version and general options. Reset 0x02010000.
+        #[inline(always)]
+        pub const fn VER(self) -> crate::common::Reg<CAN_VER, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Bit timing of the arbitration phase, in time quanta (TQ). Reset 0x05050008.
+        #[inline(always)]
+        pub const fn AC_TIME(
+            self,
+        ) -> crate::common::Reg<CAN_AC_TIME, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Bit timing of the data phase of CAN FD frames, in time quanta (TQ). Reset 0x02020003.
+        #[inline(always)]
+        pub const fn FD_TIME(
+            self,
+        ) -> crate::common::Reg<CAN_FD_TIME, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Clock divider, retry limits and secondary sample point. Reset 0x77000000.
+        #[inline(always)]
+        pub const fn TDC(self) -> crate::common::Reg<CAN_TDC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Interrupt flags and node state. Reset 0.
+        #[inline(always)]
+        pub const fn INTF(self) -> crate::common::Reg<CAN_INTF, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Interrupt enables, one for each flag of INTF. 1 = the event raises an interrupt. Reset 0x000468FE.
+        #[inline(always)]
+        pub const fn INTE(self) -> crate::common::Reg<CAN_INTE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Status of the last transmissions. Set 2 is updated when a frame has reached a final state, set 1 follows the frame in transmission and changes quickly. Reset 0.
+        #[inline(always)]
+        pub const fn TSTAT(self) -> crate::common::Reg<CAN_TSTAT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Time stamp of the last sent frame, bits 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn TTS_LO(self) -> crate::common::Reg<CAN_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Time stamp of the last sent frame, bits 63:32. Reset 0.
+        #[inline(always)]
+        pub const fn TTS_HI(self) -> crate::common::Reg<CAN_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Control and status of the buffers. Reset 0x00800008.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<CAN_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Error counters and limits. Reset 0x0000001B.
+        #[inline(always)]
+        pub const fn CNT(self) -> crate::common::Reg<CAN_CNT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Receive buffer window. Frames are read word by word. Reset 0.
+        #[inline(always)]
+        pub const fn RBUF(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<CAN_VALUE32, crate::common::RW> {
+            assert!(n < 519usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x70usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Transmit buffer window. Frames are written word by word. Reset 0.
+        #[inline(always)]
+        pub const fn TBUF(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<CAN_VALUE32, crate::common::RW> {
+            assert!(n < 515usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0890usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Pulse width settings of the PWM encoding, in units of mtq. Reset 0x00080400.
+        #[inline(always)]
+        pub const fn PWM_CFG(
+            self,
+        ) -> crate::common::Reg<CAN_PWM_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10acusize) as _)
+            }
+        }
+        ///Stream mode configuration. Reset 0x1.
+        #[inline(always)]
+        pub const fn STR_CFG(
+            self,
+        ) -> crate::common::Reg<CAN_STR_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10b0usize) as _)
+            }
+        }
+        ///LLC frame format. Writing it makes the controller work out the frame size and put it into LLCSIZE. Reset 0.
+        #[inline(always)]
+        pub const fn LLCFORMAT(
+            self,
+        ) -> crate::common::Reg<CAN_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10b4usize) as _)
+            }
+        }
+        ///Size information of an LLC frame. Reset 0x00100000.
+        #[inline(always)]
+        pub const fn LLCSIZE(
+            self,
+        ) -> crate::common::Reg<CAN_LLCSIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10b8usize) as _)
+            }
+        }
+        ///Timer and CAN FD enables. Reset 0.
+        #[inline(always)]
+        pub const fn MODE(self) -> crate::common::Reg<CAN_MODE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1100usize) as _)
+            }
+        }
+        ///Timer, bits 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn TIMER_LO(
+            self,
+        ) -> crate::common::Reg<CAN_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1104usize) as _)
+            }
+        }
+        ///Timer, bits 63:32. Reset 0.
+        #[inline(always)]
+        pub const fn TIMER_HI(
+            self,
+        ) -> crate::common::Reg<CAN_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1108usize) as _)
+            }
+        }
+        ///Test status. Reset 0.
+        #[inline(always)]
+        pub const fn TST(self) -> crate::common::Reg<CAN_TST, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x110cusize) as _)
+            }
+        }
+        ///Read-only view of the first eight words of the transmit buffer window (0x890 to 0x8AC). Reset 0.
+        #[inline(always)]
+        pub const fn TBUF_MIRROR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<CAN_VALUE32, crate::common::R> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x1190usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Bit timing of the arbitration phase, in time quanta (TQ).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CAN_AC_TIME(pub u32);
+    impl CAN_AC_TIME {
+        ///Bits \[8:0\]: Segment 1: the sample point is AC_SEG1 + 2 quanta after the start of the bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AC_SEG1(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[8:0\]: Segment 1: the sample point is AC_SEG1 + 2 quanta after the start of the bit.
+        #[inline(always)]
+        pub const fn set_AC_SEG1(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 0usize))
+                | (((val as u32) & 0x01ff) << 0usize);
+        }
+        ///Bits \[22:16\]: Segment 2: lasts AC_SEG2 + 1 quanta after the sample point.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AC_SEG2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[22:16\]: Segment 2: lasts AC_SEG2 + 1 quanta after the sample point.
+        #[inline(always)]
+        pub const fn set_AC_SEG2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 16usize)) | (((val as u32) & 0x7f) << 16usize);
+        }
+        ///Bits \[30:24\]: Synchronization jump width: the bit time is shortened or lengthened by at most AC_SJW + 1 quanta to resynchronize.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AC_SJW(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[30:24\]: Synchronization jump width: the bit time is shortened or lengthened by at most AC_SJW + 1 quanta to resynchronize.
+        #[inline(always)]
+        pub const fn set_AC_SJW(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 24usize)) | (((val as u32) & 0x7f) << 24usize);
+        }
+    }
+    impl Default for CAN_AC_TIME {
+        #[inline(always)]
+        fn default() -> CAN_AC_TIME {
+            CAN_AC_TIME(0)
+        }
+    }
+    impl core::fmt::Debug for CAN_AC_TIME {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CAN_AC_TIME")
+                .field("AC_SEG1", &self.AC_SEG1())
+                .field("AC_SEG2", &self.AC_SEG2())
+                .field("AC_SJW", &self.AC_SJW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CAN_AC_TIME {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "CAN_AC_TIME {{ AC_SEG1: {=u16:?}, AC_SEG2: {=u8:?}, AC_SJW: {=u8:?} }}",
+                self.AC_SEG1(), self.AC_SEG2(), self.AC_SJW()
+            )
+        }
+    }
+    ///Error counters and limits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CAN_CNT(pub u32);
+    impl CAN_CNT {
+        ///Bits \[3:0\]: Error warning limit is (EWL + 1) * 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EWL(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Error warning limit is (EWL + 1) * 8.
+        #[inline(always)]
+        pub const fn set_EWL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: Receive buffer almost full limit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AFWL(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Receive buffer almost full limit.
+        #[inline(always)]
+        pub const fn set_AFWL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[12:8\] (read-only): Bit position in the frame where arbitration was last lost.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ALC(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[12:8\] (read-only): Bit position in the frame where arbitration was last lost.
+        #[inline(always)]
+        pub const fn set_ALC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 8usize)) | (((val as u32) & 0x1f) << 8usize);
+        }
+        ///Bits \[15:13\] (read-only): Kind of the last error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOER(&self) -> CanError {
+            let val = (self.0 >> 13usize) & 0x07;
+            CanError::from_bits(val as u8)
+        }
+        ///Bits \[15:13\] (read-only): Kind of the last error.
+        #[inline(always)]
+        pub const fn set_LOER(&mut self, val: CanError) {
+            self.0 = (self.0 & !(0x07 << 13usize))
+                | (((val.to_bits() as u32) & 0x07) << 13usize);
+        }
+        ///Bits \[23:16\] (read-only): Transmit error count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TECNT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Transmit error count.
+        #[inline(always)]
+        pub const fn set_TECNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Receive error count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RECNT(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Receive error count.
+        #[inline(always)]
+        pub const fn set_RECNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for CAN_CNT {
+        #[inline(always)]
+        fn default() -> CAN_CNT {
+            CAN_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for CAN_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CAN_CNT")
+                .field("EWL", &self.EWL())
+                .field("AFWL", &self.AFWL())
+                .field("ALC", &self.ALC())
+                .field("LOER", &self.LOER())
+                .field("TECNT", &self.TECNT())
+                .field("RECNT", &self.RECNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CAN_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "CAN_CNT {{ EWL: {=u8:?}, AFWL: {=u8:?}, ALC: {=u8:?}, LOER: {:?}, TECNT: {=u8:?}, RECNT: {=u8:?} }}",
+                self.EWL(), self.AFWL(), self.ALC(), self.LOER(), self.TECNT(), self
+                .RECNT()
+            )
+        }
+    }
+    ///Control and status of the buffers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CAN_CTRL(pub u32);
+    impl CAN_CTRL {
+        ///Bit \[0\]: Write 1 to reset the counters TECNT and RECNT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUSOFF(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to reset the counters TECNT and RECNT.
+        #[inline(always)]
+        pub const fn set_BUSOFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[5\]: Internal loopback mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LBMI(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Internal loopback mode.
+        #[inline(always)]
+        pub const fn set_LBMI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: External loopback mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LBME(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: External loopback mode.
+        #[inline(always)]
+        pub const fn set_LBME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Reset the controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Reset the controller.
+        #[inline(always)]
+        pub const fn set_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Abort the secondary buffer transmission.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSA(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Abort the secondary buffer transmission.
+        #[inline(always)]
+        pub const fn set_TSA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Send all frames of the secondary buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSALL(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Send all frames of the secondary buffer.
+        #[inline(always)]
+        pub const fn set_TSALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Send one frame of the secondary buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSONE(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Send one frame of the secondary buffer.
+        #[inline(always)]
+        pub const fn set_TSONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Abort the primary buffer transmission.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TPA(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Abort the primary buffer transmission.
+        #[inline(always)]
+        pub const fn set_TPA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Start sending the primary buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TPE(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Start sending the primary buffer.
+        #[inline(always)]
+        pub const fn set_TPE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Transceiver standby mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STBY(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Transceiver standby mode.
+        #[inline(always)]
+        pub const fn set_STBY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Listen only mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOM(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Listen only mode.
+        #[inline(always)]
+        pub const fn set_LOM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Transmit buffer written by the host: 0 = primary, 1 = secondary.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TBSEL(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Transmit buffer written by the host: 0 = primary, 1 = secondary.
+        #[inline(always)]
+        pub const fn set_TBSEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[17:16\]: Fill level of the secondary buffer: 0 = empty, 1 = at most half full, 2 = more than half full, 3 = full. Reads 0 if the secondary buffer is disabled. In a time-triggered slot mode the values tell about both buffers: 0 = both empty, 1 = neither empty nor full, 3 = both full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSSTAT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[17:16\]: Fill level of the secondary buffer: 0 = empty, 1 = at most half full, 2 = more than half full, 3 = full. Reads 0 if the secondary buffer is disabled. In a time-triggered slot mode the values tell about both buffers: 0 = both empty, 1 = neither empty nor full, 3 = both full.
+        #[inline(always)]
+        pub const fn set_TSSTAT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 16usize)) | (((val as u32) & 0x03) << 16usize);
+        }
+        ///Bit \[18\]: Secondary buffer is full: 0 = no, 1 = yes. In a time-triggered slot mode it tells whether the selected slot is filled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSFF(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Secondary buffer is full: 0 = no, 1 = yes. In a time-triggered slot mode it tells whether the selected slot is filled.
+        #[inline(always)]
+        pub const fn set_TSFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[21\]: Secondary buffer mode: 0 = FIFO, 1 = by priority.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSMODE(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Secondary buffer mode: 0 = FIFO, 1 = by priority.
+        #[inline(always)]
+        pub const fn set_TSMODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Move on to the next slot of the secondary transmit buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSNEXT(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Move on to the next slot of the secondary transmit buffer.
+        #[inline(always)]
+        pub const fn set_TSNEXT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: CAN FD standard: 0 = Bosch CAN FD, 1 = ISO CAN FD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FD_ISO(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: CAN FD standard: 0 = Bosch CAN FD, 1 = ISO CAN FD.
+        #[inline(always)]
+        pub const fn set_FD_ISO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[25:24\]: Fill level of the receive buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSTAT(&self) -> CanRxStatus {
+            let val = (self.0 >> 24usize) & 0x03;
+            CanRxStatus::from_bits(val as u8)
+        }
+        ///Bits \[25:24\]: Fill level of the receive buffer.
+        #[inline(always)]
+        pub const fn set_RSTAT(&mut self, val: CanRxStatus) {
+            self.0 = (self.0 & !(0x03 << 24usize))
+                | (((val.to_bits() as u32) & 0x03) << 24usize);
+        }
+        ///Bit \[27\]: Receive buffer keeps all frames: 0 = only correct ones, 1 = frames with errors too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RBALL(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Receive buffer keeps all frames: 0 = only correct ones, 1 = frames with errors too.
+        #[inline(always)]
+        pub const fn set_RBALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Release the receive buffer slot: write 1 after the host has read it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RREL(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Release the receive buffer slot: write 1 after the host has read it.
+        #[inline(always)]
+        pub const fn set_RREL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Receive buffer overflow.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROV(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Receive buffer overflow.
+        #[inline(always)]
+        pub const fn set_ROV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: What a full receive buffer does with a new frame: 0 = drop the oldest frame, 1 = drop the new frame.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROM(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: What a full receive buffer does with a new frame: 0 = drop the oldest frame, 1 = drop the new frame.
+        #[inline(always)]
+        pub const fn set_ROM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Self-acknowledge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SACK(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Self-acknowledge.
+        #[inline(always)]
+        pub const fn set_SACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for CAN_CTRL {
+        #[inline(always)]
+        fn default() -> CAN_CTRL {
+            CAN_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for CAN_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CAN_CTRL")
+                .field("BUSOFF", &self.BUSOFF())
+                .field("LBMI", &self.LBMI())
+                .field("LBME", &self.LBME())
+                .field("RESET", &self.RESET())
+                .field("TSA", &self.TSA())
+                .field("TSALL", &self.TSALL())
+                .field("TSONE", &self.TSONE())
+                .field("TPA", &self.TPA())
+                .field("TPE", &self.TPE())
+                .field("STBY", &self.STBY())
+                .field("LOM", &self.LOM())
+                .field("TBSEL", &self.TBSEL())
+                .field("TSSTAT", &self.TSSTAT())
+                .field("TSFF", &self.TSFF())
+                .field("TSMODE", &self.TSMODE())
+                .field("TSNEXT", &self.TSNEXT())
+                .field("FD_ISO", &self.FD_ISO())
+                .field("RSTAT", &self.RSTAT())
+                .field("RBALL", &self.RBALL())
+                .field("RREL", &self.RREL())
+                .field("ROV", &self.ROV())
+                .field("ROM", &self.ROM())
+                .field("SACK", &self.SACK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CAN_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "CAN_CTRL {{ BUSOFF: {=bool:?}, LBMI: {=bool:?}, LBME: {=bool:?}, RESET: {=bool:?}, TSA: {=bool:?}, TSALL: {=bool:?}, TSONE: {=bool:?}, TPA: {=bool:?}, TPE: {=bool:?}, STBY: {=bool:?}, LOM: {=bool:?}, TBSEL: {=bool:?}, TSSTAT: {=u8:?}, TSFF: {=bool:?}, TSMODE: {=bool:?}, TSNEXT: {=bool:?}, FD_ISO: {=bool:?}, RSTAT: {:?}, RBALL: {=bool:?}, RREL: {=bool:?}, ROV: {=bool:?}, ROM: {=bool:?}, SACK: {=bool:?} }}",
+                self.BUSOFF(), self.LBMI(), self.LBME(), self.RESET(), self.TSA(), self
+                .TSALL(), self.TSONE(), self.TPA(), self.TPE(), self.STBY(), self.LOM(),
+                self.TBSEL(), self.TSSTAT(), self.TSFF(), self.TSMODE(), self.TSNEXT(),
+                self.FD_ISO(), self.RSTAT(), self.RBALL(), self.RREL(), self.ROV(), self
+                .ROM(), self.SACK()
+            )
+        }
+    }
+    ///Bit timing of the data phase of CAN FD frames, in time quanta (TQ).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CAN_FD_TIME(pub u32);
+    impl CAN_FD_TIME {
+        ///Bits \[8:0\]: Segment 1: the sample point is FD_SEG1 + 2 quanta after the start of the bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FD_SEG1(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[8:0\]: Segment 1: the sample point is FD_SEG1 + 2 quanta after the start of the bit.
+        #[inline(always)]
+        pub const fn set_FD_SEG1(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 0usize))
+                | (((val as u32) & 0x01ff) << 0usize);
+        }
+        ///Bits \[22:16\]: Segment 2: lasts FD_SEG2 + 1 quanta after the sample point.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FD_SEG2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[22:16\]: Segment 2: lasts FD_SEG2 + 1 quanta after the sample point.
+        #[inline(always)]
+        pub const fn set_FD_SEG2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 16usize)) | (((val as u32) & 0x7f) << 16usize);
+        }
+        ///Bits \[30:24\]: Synchronization jump width: the bit time is shortened or lengthened by at most FD_SJW + 1 quanta to resynchronize.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FD_SJW(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[30:24\]: Synchronization jump width: the bit time is shortened or lengthened by at most FD_SJW + 1 quanta to resynchronize.
+        #[inline(always)]
+        pub const fn set_FD_SJW(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 24usize)) | (((val as u32) & 0x7f) << 24usize);
+        }
+    }
+    impl Default for CAN_FD_TIME {
+        #[inline(always)]
+        fn default() -> CAN_FD_TIME {
+            CAN_FD_TIME(0)
+        }
+    }
+    impl core::fmt::Debug for CAN_FD_TIME {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CAN_FD_TIME")
+                .field("FD_SEG1", &self.FD_SEG1())
+                .field("FD_SEG2", &self.FD_SEG2())
+                .field("FD_SJW", &self.FD_SJW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CAN_FD_TIME {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "CAN_FD_TIME {{ FD_SEG1: {=u16:?}, FD_SEG2: {=u8:?}, FD_SJW: {=u8:?} }}",
+                self.FD_SEG1(), self.FD_SEG2(), self.FD_SJW()
+            )
+        }
+    }
+    ///Interrupt enables, one for each flag of INTF. 1 = the event raises an interrupt.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CAN_INTE(pub u32);
+    impl CAN_INTE {
+        ///Bit \[1\]: Error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EIE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Error.
+        #[inline(always)]
+        pub const fn set_EIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Secondary transmission done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSIE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Secondary transmission done.
+        #[inline(always)]
+        pub const fn set_TSIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Primary transmission done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TPIE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Primary transmission done.
+        #[inline(always)]
+        pub const fn set_TPIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Receive buffer almost full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAFIE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Receive buffer almost full.
+        #[inline(always)]
+        pub const fn set_RAFIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Receive buffer full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RFIE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Receive buffer full.
+        #[inline(always)]
+        pub const fn set_RFIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Receive buffer overflow.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROIE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Receive buffer overflow.
+        #[inline(always)]
+        pub const fn set_ROIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Frame received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RIE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Frame received.
+        #[inline(always)]
+        pub const fn set_RIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Bus error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BEIE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Bus error.
+        #[inline(always)]
+        pub const fn set_BEIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Arbitration lost.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ALIE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Arbitration lost.
+        #[inline(always)]
+        pub const fn set_ALIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Error passive change.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EPIE(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Error passive change.
+        #[inline(always)]
+        pub const fn set_EPIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+    }
+    impl Default for CAN_INTE {
+        #[inline(always)]
+        fn default() -> CAN_INTE {
+            CAN_INTE(0)
+        }
+    }
+    impl core::fmt::Debug for CAN_INTE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CAN_INTE")
+                .field("EIE", &self.EIE())
+                .field("TSIE", &self.TSIE())
+                .field("TPIE", &self.TPIE())
+                .field("RAFIE", &self.RAFIE())
+                .field("RFIE", &self.RFIE())
+                .field("ROIE", &self.ROIE())
+                .field("RIE", &self.RIE())
+                .field("BEIE", &self.BEIE())
+                .field("ALIE", &self.ALIE())
+                .field("EPIE", &self.EPIE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CAN_INTE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "CAN_INTE {{ EIE: {=bool:?}, TSIE: {=bool:?}, TPIE: {=bool:?}, RAFIE: {=bool:?}, RFIE: {=bool:?}, ROIE: {=bool:?}, RIE: {=bool:?}, BEIE: {=bool:?}, ALIE: {=bool:?}, EPIE: {=bool:?} }}",
+                self.EIE(), self.TSIE(), self.TPIE(), self.RAFIE(), self.RFIE(), self
+                .ROIE(), self.RIE(), self.BEIE(), self.ALIE(), self.EPIE()
+            )
+        }
+    }
+    ///Interrupt flags and node state.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CAN_INTF(pub u32);
+    impl CAN_INTF {
+        ///Bit \[0\]: A transmission was aborted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AIF(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: A transmission was aborted.
+        #[inline(always)]
+        pub const fn set_AIF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Error interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EIF(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Error interrupt.
+        #[inline(always)]
+        pub const fn set_EIF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Transmission from the secondary buffer finished.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSIF(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Transmission from the secondary buffer finished.
+        #[inline(always)]
+        pub const fn set_TSIF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Transmission from the primary buffer finished.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TPIF(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Transmission from the primary buffer finished.
+        #[inline(always)]
+        pub const fn set_TPIF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Receive buffer is filled up to the almost full limit AFWL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RAFIF(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Receive buffer is filled up to the almost full limit AFWL.
+        #[inline(always)]
+        pub const fn set_RAFIF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Receive buffer full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RFIF(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Receive buffer full.
+        #[inline(always)]
+        pub const fn set_RFIF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Receive buffer overflow: when no slot is released before the next valid frame, the oldest frame is lost.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROIF(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Receive buffer overflow: when no slot is released before the next valid frame, the oldest frame is lost.
+        #[inline(always)]
+        pub const fn set_ROIF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: A frame was received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RIF(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: A frame was received.
+        #[inline(always)]
+        pub const fn set_RIF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Bus error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BEIF(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Bus error.
+        #[inline(always)]
+        pub const fn set_BEIF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Arbitration was lost.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ALIF(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Arbitration was lost.
+        #[inline(always)]
+        pub const fn set_ALIF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Error passive state changed (needs EPIE).
+        #[must_use]
+        #[inline(always)]
+        pub const fn EPIF(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Error passive state changed (needs EPIE).
+        #[inline(always)]
+        pub const fn set_EPIF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[30\] (read-only): Node state: 0 = error active, 1 = error passive.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EPASS(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): Node state: 0 = error active, 1 = error passive.
+        #[inline(always)]
+        pub const fn set_EPASS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (read-only): An error counter RECNT or TECNT has reached the warning limit EWL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EWARN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): An error counter RECNT or TECNT has reached the warning limit EWL.
+        #[inline(always)]
+        pub const fn set_EWARN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for CAN_INTF {
+        #[inline(always)]
+        fn default() -> CAN_INTF {
+            CAN_INTF(0)
+        }
+    }
+    impl core::fmt::Debug for CAN_INTF {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CAN_INTF")
+                .field("AIF", &self.AIF())
+                .field("EIF", &self.EIF())
+                .field("TSIF", &self.TSIF())
+                .field("TPIF", &self.TPIF())
+                .field("RAFIF", &self.RAFIF())
+                .field("RFIF", &self.RFIF())
+                .field("ROIF", &self.ROIF())
+                .field("RIF", &self.RIF())
+                .field("BEIF", &self.BEIF())
+                .field("ALIF", &self.ALIF())
+                .field("EPIF", &self.EPIF())
+                .field("EPASS", &self.EPASS())
+                .field("EWARN", &self.EWARN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CAN_INTF {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "CAN_INTF {{ AIF: {=bool:?}, EIF: {=bool:?}, TSIF: {=bool:?}, TPIF: {=bool:?}, RAFIF: {=bool:?}, RFIF: {=bool:?}, ROIF: {=bool:?}, RIF: {=bool:?}, BEIF: {=bool:?}, ALIF: {=bool:?}, EPIF: {=bool:?}, EPASS: {=bool:?}, EWARN: {=bool:?} }}",
+                self.AIF(), self.EIF(), self.TSIF(), self.TPIF(), self.RAFIF(), self
+                .RFIF(), self.ROIF(), self.RIF(), self.BEIF(), self.ALIF(), self.EPIF(),
+                self.EPASS(), self.EWARN()
+            )
+        }
+    }
+    ///Size information of an LLC frame.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CAN_LLCSIZE(pub u32);
+    impl CAN_LLCSIZE {
+        ///Bits \[15:0\]: Payload bytes of the LLC frame.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LLCPBYTES(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Payload bytes of the LLC frame.
+        #[inline(always)]
+        pub const fn set_LLCPBYTES(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Address offset of time stamps in the LLC frame.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LLCAOT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Address offset of time stamps in the LLC frame.
+        #[inline(always)]
+        pub const fn set_LLCAOT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for CAN_LLCSIZE {
+        #[inline(always)]
+        fn default() -> CAN_LLCSIZE {
+            CAN_LLCSIZE(0)
+        }
+    }
+    impl core::fmt::Debug for CAN_LLCSIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CAN_LLCSIZE")
+                .field("LLCPBYTES", &self.LLCPBYTES())
+                .field("LLCAOT", &self.LLCAOT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CAN_LLCSIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "CAN_LLCSIZE {{ LLCPBYTES: {=u16:?}, LLCAOT: {=u16:?} }}", self
+                .LLCPBYTES(), self.LLCAOT()
+            )
+        }
+    }
+    ///Timer and CAN FD enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CAN_MODE(pub u32);
+    impl CAN_MODE {
+        ///Bit \[0\]: Enable CAN FD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FD_ENABLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable CAN FD.
+        #[inline(always)]
+        pub const fn set_FD_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\]: Run the timer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER_ENABLE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Run the timer.
+        #[inline(always)]
+        pub const fn set_TIMER_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Reset the timer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER_RESET(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Reset the timer.
+        #[inline(always)]
+        pub const fn set_TIMER_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for CAN_MODE {
+        #[inline(always)]
+        fn default() -> CAN_MODE {
+            CAN_MODE(0)
+        }
+    }
+    impl core::fmt::Debug for CAN_MODE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CAN_MODE")
+                .field("FD_ENABLE", &self.FD_ENABLE())
+                .field("TIMER_ENABLE", &self.TIMER_ENABLE())
+                .field("TIMER_RESET", &self.TIMER_RESET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CAN_MODE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "CAN_MODE {{ FD_ENABLE: {=bool:?}, TIMER_ENABLE: {=bool:?}, TIMER_RESET: {=bool:?} }}",
+                self.FD_ENABLE(), self.TIMER_ENABLE(), self.TIMER_RESET()
+            )
+        }
+    }
+    ///Pulse width settings of the PWM encoding, in units of mtq.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CAN_PWM_CFG(pub u32);
+    impl CAN_PWM_CFG {
+        ///Bits \[5:0\]: Offset before the encoding starts, in units.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWMO(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Offset before the encoding starts, in units.
+        #[inline(always)]
+        pub const fn set_PWMO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bits \[13:8\]: Short phase: PWMS + 1 units.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWMS(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[13:8\]: Short phase: PWMS + 1 units.
+        #[inline(always)]
+        pub const fn set_PWMS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
+        }
+        ///Bits \[21:16\]: Long phase: PWML + 1 units.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWML(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\]: Long phase: PWML + 1 units.
+        #[inline(always)]
+        pub const fn set_PWML(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+    }
+    impl Default for CAN_PWM_CFG {
+        #[inline(always)]
+        fn default() -> CAN_PWM_CFG {
+            CAN_PWM_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for CAN_PWM_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CAN_PWM_CFG")
+                .field("PWMO", &self.PWMO())
+                .field("PWMS", &self.PWMS())
+                .field("PWML", &self.PWML())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CAN_PWM_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "CAN_PWM_CFG {{ PWMO: {=u8:?}, PWMS: {=u8:?}, PWML: {=u8:?} }}", self
+                .PWMO(), self.PWMS(), self.PWML()
+            )
+        }
+    }
+    ///Stream mode configuration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CAN_STR_CFG(pub u32);
+    impl CAN_STR_CFG {
+        ///Bit \[0\]: Enable the receive buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RBUFEN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the receive buffer.
+        #[inline(always)]
+        pub const fn set_RBUFEN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Enable reception streams.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSTREN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Enable reception streams.
+        #[inline(always)]
+        pub const fn set_RSTREN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Enable transmission streams.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSTREN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Enable transmission streams.
+        #[inline(always)]
+        pub const fn set_TSTREN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[4:3\]: Transmission stream.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSTRCFG(&self) -> CanStreamCfg {
+            let val = (self.0 >> 3usize) & 0x03;
+            CanStreamCfg::from_bits(val as u8)
+        }
+        ///Bits \[4:3\]: Transmission stream.
+        #[inline(always)]
+        pub const fn set_TSTRCFG(&mut self, val: CanStreamCfg) {
+            self.0 = (self.0 & !(0x03 << 3usize))
+                | (((val.to_bits() as u32) & 0x03) << 3usize);
+        }
+    }
+    impl Default for CAN_STR_CFG {
+        #[inline(always)]
+        fn default() -> CAN_STR_CFG {
+            CAN_STR_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for CAN_STR_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CAN_STR_CFG")
+                .field("RBUFEN", &self.RBUFEN())
+                .field("RSTREN", &self.RSTREN())
+                .field("TSTREN", &self.TSTREN())
+                .field("TSTRCFG", &self.TSTRCFG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CAN_STR_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "CAN_STR_CFG {{ RBUFEN: {=bool:?}, RSTREN: {=bool:?}, TSTREN: {=bool:?}, TSTRCFG: {:?} }}",
+                self.RBUFEN(), self.RSTREN(), self.TSTREN(), self.TSTRCFG()
+            )
+        }
+    }
+    ///Clock divider, retry limits and secondary sample point.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CAN_TDC(pub u32);
+    impl CAN_TDC {
+        ///Bits \[4:0\]: Prescaler: the time quantum is (PRESC + 1) clock periods of the CAN clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESC(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\]: Prescaler: the time quantum is (PRESC + 1) clock periods of the CAN clock.
+        #[inline(always)]
+        pub const fn set_PRESC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+        ///Bits \[15:8\]: Offset of the secondary sample point.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FD_SSPOFF(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Offset of the secondary sample point.
+        #[inline(always)]
+        pub const fn set_FD_SSPOFF(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[26:24\]: Number of arbitration attempts: 0 = one try, 1 to 6 = that many plus one, 7 = unlimited.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REALIM(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[26:24\]: Number of arbitration attempts: 0 = one try, 1 to 6 = that many plus one, 7 = unlimited.
+        #[inline(always)]
+        pub const fn set_REALIM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 24usize)) | (((val as u32) & 0x07) << 24usize);
+        }
+        ///Bits \[30:28\]: Number of transmission attempts: 0 = one try without a retry, 1 to 6 = that many plus one, 7 = unlimited.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RETLIM(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[30:28\]: Number of transmission attempts: 0 = one try without a retry, 1 to 6 = that many plus one, 7 = unlimited.
+        #[inline(always)]
+        pub const fn set_RETLIM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 28usize)) | (((val as u32) & 0x07) << 28usize);
+        }
+    }
+    impl Default for CAN_TDC {
+        #[inline(always)]
+        fn default() -> CAN_TDC {
+            CAN_TDC(0)
+        }
+    }
+    impl core::fmt::Debug for CAN_TDC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CAN_TDC")
+                .field("PRESC", &self.PRESC())
+                .field("FD_SSPOFF", &self.FD_SSPOFF())
+                .field("REALIM", &self.REALIM())
+                .field("RETLIM", &self.RETLIM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CAN_TDC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "CAN_TDC {{ PRESC: {=u8:?}, FD_SSPOFF: {=u8:?}, REALIM: {=u8:?}, RETLIM: {=u8:?} }}",
+                self.PRESC(), self.FD_SSPOFF(), self.REALIM(), self.RETLIM()
+            )
+        }
+    }
+    ///Test status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CAN_TST(pub u32);
+    impl CAN_TST {
+        ///Bits \[1:0\] (read-only): Test view of the output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TST_OUTPUT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\] (read-only): Test view of the output.
+        #[inline(always)]
+        pub const fn set_TST_OUTPUT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[11:4\] (read-only): Test view of the receive error counter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TST_REC(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[11:4\] (read-only): Test view of the receive error counter.
+        #[inline(always)]
+        pub const fn set_TST_REC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 4usize)) | (((val as u32) & 0xff) << 4usize);
+        }
+        ///Bits \[20:12\] (read-only): Test view of the transmit error counter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TST_TEC(&self) -> u16 {
+            let val = (self.0 >> 12usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[20:12\] (read-only): Test view of the transmit error counter.
+        #[inline(always)]
+        pub const fn set_TST_TEC(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 12usize))
+                | (((val as u32) & 0x01ff) << 12usize);
+        }
+    }
+    impl Default for CAN_TST {
+        #[inline(always)]
+        fn default() -> CAN_TST {
+            CAN_TST(0)
+        }
+    }
+    impl core::fmt::Debug for CAN_TST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CAN_TST")
+                .field("TST_OUTPUT", &self.TST_OUTPUT())
+                .field("TST_REC", &self.TST_REC())
+                .field("TST_TEC", &self.TST_TEC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CAN_TST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "CAN_TST {{ TST_OUTPUT: {=u8:?}, TST_REC: {=u8:?}, TST_TEC: {=u16:?} }}",
+                self.TST_OUTPUT(), self.TST_REC(), self.TST_TEC()
+            )
+        }
+    }
+    ///Status of the last transmissions. Set 2 is updated when a frame has reached a final state, set 1 follows the frame in transmission and changes quickly.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CAN_TSTAT(pub u32);
+    impl CAN_TSTAT {
+        ///Bits \[7:0\]: Handle that identifies the frame of TSTAT1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HANDLE1(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Handle that identifies the frame of TSTAT1.
+        #[inline(always)]
+        pub const fn set_HANDLE1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[10:8\]: Status of the frame in transmission.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSTAT1(&self) -> CanTxStatus {
+            let val = (self.0 >> 8usize) & 0x07;
+            CanTxStatus::from_bits(val as u8)
+        }
+        ///Bits \[10:8\]: Status of the frame in transmission.
+        #[inline(always)]
+        pub const fn set_TSTAT1(&mut self, val: CanTxStatus) {
+            self.0 = (self.0 & !(0x07 << 8usize))
+                | (((val.to_bits() as u32) & 0x07) << 8usize);
+        }
+        ///Bits \[23:16\]: Handle that identifies the frame of TSTAT2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HANDLE2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Handle that identifies the frame of TSTAT2.
+        #[inline(always)]
+        pub const fn set_HANDLE2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[26:24\]: Status of the last finished frame.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSTAT2(&self) -> CanTxStatus {
+            let val = (self.0 >> 24usize) & 0x07;
+            CanTxStatus::from_bits(val as u8)
+        }
+        ///Bits \[26:24\]: Status of the last finished frame.
+        #[inline(always)]
+        pub const fn set_TSTAT2(&mut self, val: CanTxStatus) {
+            self.0 = (self.0 & !(0x07 << 24usize))
+                | (((val.to_bits() as u32) & 0x07) << 24usize);
+        }
+    }
+    impl Default for CAN_TSTAT {
+        #[inline(always)]
+        fn default() -> CAN_TSTAT {
+            CAN_TSTAT(0)
+        }
+    }
+    impl core::fmt::Debug for CAN_TSTAT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CAN_TSTAT")
+                .field("HANDLE1", &self.HANDLE1())
+                .field("TSTAT1", &self.TSTAT1())
+                .field("HANDLE2", &self.HANDLE2())
+                .field("TSTAT2", &self.TSTAT2())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CAN_TSTAT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "CAN_TSTAT {{ HANDLE1: {=u8:?}, TSTAT1: {:?}, HANDLE2: {=u8:?}, TSTAT2: {:?} }}",
+                self.HANDLE1(), self.TSTAT1(), self.HANDLE2(), self.TSTAT2()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CAN_VALUE32(pub u32);
+    impl CAN_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for CAN_VALUE32 {
+        #[inline(always)]
+        fn default() -> CAN_VALUE32 {
+            CAN_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for CAN_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CAN_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CAN_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "CAN_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Version and general options.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct CAN_VER(pub u32);
+    impl CAN_VER {
+        ///Bits \[15:0\] (read-only): Version of the controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VER(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Version of the controller.
+        #[inline(always)]
+        pub const fn set_VER(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bit \[16\]: CAN error signalling.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CES(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: CAN error signalling.
+        #[inline(always)]
+        pub const fn set_CES(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Restricted operation: while 1 no transmission can start. Do not change it during a transmission.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROP(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Restricted operation: while 1 no transmission can start. Do not change it during a transmission.
+        #[inline(always)]
+        pub const fn set_ROP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[24\]: Enable time stamping of frames.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSEN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Enable time stamping of frames.
+        #[inline(always)]
+        pub const fn set_TSEN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Where the time stamp is taken. Change only while TSEN is 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TSPOS(&self) -> CanTsPos {
+            let val = (self.0 >> 25usize) & 0x01;
+            CanTsPos::from_bits(val as u8)
+        }
+        ///Bit \[25\]: Where the time stamp is taken. Change only while TSEN is 0.
+        #[inline(always)]
+        pub const fn set_TSPOS(&mut self, val: CanTsPos) {
+            self.0 = (self.0 & !(0x01 << 25usize))
+                | (((val.to_bits() as u32) & 0x01) << 25usize);
+        }
+    }
+    impl Default for CAN_VER {
+        #[inline(always)]
+        fn default() -> CAN_VER {
+            CAN_VER(0)
+        }
+    }
+    impl core::fmt::Debug for CAN_VER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("CAN_VER")
+                .field("VER", &self.VER())
+                .field("CES", &self.CES())
+                .field("ROP", &self.ROP())
+                .field("TSEN", &self.TSEN())
+                .field("TSPOS", &self.TSPOS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for CAN_VER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "CAN_VER {{ VER: {=u16:?}, CES: {=bool:?}, ROP: {=bool:?}, TSEN: {=bool:?}, TSPOS: {:?} }}",
+                self.VER(), self.CES(), self.ROP(), self.TSEN(), self.TSPOS()
+            )
+        }
+    }
+    ///Kind of error.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum CanError {
+        ///No error.
+        NONE = 0x0,
+        ///Bit error.
+        BIT = 0x01,
+        ///Form error.
+        FORM = 0x02,
+        ///Stuff error.
+        STUFF = 0x03,
+        ///Acknowledgement error.
+        ACK = 0x04,
+        ///CRC error.
+        CRC = 0x05,
+        ///Other error.
+        OTHER = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl CanError {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> CanError {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for CanError {
+        #[inline(always)]
+        fn from(val: u8) -> CanError {
+            CanError::from_bits(val)
+        }
+    }
+    impl From<CanError> for u8 {
+        #[inline(always)]
+        fn from(val: CanError) -> u8 {
+            CanError::to_bits(val)
+        }
+    }
+    ///Receive buffer fill level.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum CanRxStatus {
+        ///Empty.
+        EMPTY = 0x0,
+        ///Not empty and below the almost full limit.
+        FILLED = 0x01,
+        ///At or above the almost full limit, but not full and no overflow.
+        ALMOST_FULL = 0x02,
+        ///Full.
+        FULL = 0x03,
+    }
+    impl CanRxStatus {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> CanRxStatus {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for CanRxStatus {
+        #[inline(always)]
+        fn from(val: u8) -> CanRxStatus {
+            CanRxStatus::from_bits(val)
+        }
+    }
+    impl From<CanRxStatus> for u8 {
+        #[inline(always)]
+        fn from(val: CanRxStatus) -> u8 {
+            CanRxStatus::to_bits(val)
+        }
+    }
+    ///Transmission stream.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum CanStreamCfg {
+        ///Primary buffer, started by TPE, store and forward.
+        PTB_STORE_FORWARD = 0x0,
+        ///Primary buffer, started by TPE, cut-through.
+        PTB_CUT_THROUGH = 0x01,
+        ///Secondary buffer, started by TSONE, store and forward.
+        STB_ONE = 0x02,
+        ///Secondary buffer, started by TSALL, store and forward.
+        STB_ALL = 0x03,
+    }
+    impl CanStreamCfg {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> CanStreamCfg {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for CanStreamCfg {
+        #[inline(always)]
+        fn from(val: u8) -> CanStreamCfg {
+            CanStreamCfg::from_bits(val)
+        }
+    }
+    impl From<CanStreamCfg> for u8 {
+        #[inline(always)]
+        fn from(val: CanStreamCfg) -> u8 {
+            CanStreamCfg::to_bits(val)
+        }
+    }
+    ///Time stamp position.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum CanTsPos {
+        ///Start of frame.
+        SOF = 0x0,
+        ///End of frame.
+        EOF = 0x01,
+    }
+    impl CanTsPos {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> CanTsPos {
+            unsafe { core::mem::transmute(val & 0x01) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for CanTsPos {
+        #[inline(always)]
+        fn from(val: u8) -> CanTsPos {
+            CanTsPos::from_bits(val)
+        }
+    }
+    impl From<CanTsPos> for u8 {
+        #[inline(always)]
+        fn from(val: CanTsPos) -> u8 {
+            CanTsPos::to_bits(val)
+        }
+    }
+    ///Status of a transmission.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum CanTxStatus {
+        ///Idle.
+        IDLE = 0x0,
+        ///Transmission is running.
+        ONGOING = 0x01,
+        ///Arbitration was lost.
+        LOST_ARBITRATION = 0x02,
+        ///Transmitted.
+        TRANSMITTED = 0x03,
+        ///Aborted.
+        ABORTED = 0x04,
+        ///Disturbed.
+        DISTURBED = 0x05,
+        ///Rejected.
+        REJECTED = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl CanTxStatus {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> CanTxStatus {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for CanTxStatus {
+        #[inline(always)]
+        fn from(val: u8) -> CanTxStatus {
+            CanTxStatus::from_bits(val)
+        }
+    }
+    impl From<CanTxStatus> for u8 {
+        #[inline(always)]
+        fn from(val: CanTxStatus) -> u8 {
+            CanTxStatus::to_bits(val)
         }
     }
 }

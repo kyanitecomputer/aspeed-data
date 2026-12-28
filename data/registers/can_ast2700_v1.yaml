@@ -1,0 +1,831 @@
+# AST2700 CAN FD controller (I/O die). Classic CAN 2.0B with up to 8 data bytes and CAN FD
+# with up to 64 data bytes. Frames go out through a primary transmit buffer (PTB, one slot,
+# high priority) or a secondary transmit buffer (STB, a queue) and come in through a receive
+# buffer (RB, a queue). The buffers are windows of 32-bit words in the register space.
+# Bit time: one time quantum is (PRESC + 1) / CAN clock, set in TDC. Segment fields of
+# AC_TIME (arbitration phase) and FD_TIME (data phase) count time quanta.
+
+block/CAN:
+  description: >
+    CAN FD controller.
+  items:
+    - name: VER
+      description: >
+        Version and general options. Reset 0x02010000.
+      byte_offset: 0x0
+      fieldset: CAN_VER
+
+    - name: AC_TIME
+      description: >
+        Bit timing of the arbitration phase, in time quanta (TQ). Reset
+        0x05050008.
+      byte_offset: 0x4
+      fieldset: CAN_AC_TIME
+
+    - name: FD_TIME
+      description: >
+        Bit timing of the data phase of CAN FD frames, in time quanta (TQ).
+        Reset 0x02020003.
+      byte_offset: 0x8
+      fieldset: CAN_FD_TIME
+
+    - name: TDC
+      description: >
+        Clock divider, retry limits and secondary sample point. Reset
+        0x77000000.
+      byte_offset: 0x10
+      fieldset: CAN_TDC
+
+    - name: INTF
+      description: >
+        Interrupt flags and node state. Reset 0.
+      byte_offset: 0x14
+      fieldset: CAN_INTF
+
+    - name: INTE
+      description: >
+        Interrupt enables, one for each flag of INTF. 1 = the event raises an
+        interrupt. Reset 0x000468FE.
+      byte_offset: 0x18
+      fieldset: CAN_INTE
+
+    - name: TSTAT
+      description: >
+        Status of the last transmissions. Set 2 is updated when a frame has
+        reached a final state, set 1 follows the frame in transmission and
+        changes quickly. Reset 0.
+      byte_offset: 0x1c
+      fieldset: CAN_TSTAT
+
+    - name: TTS_LO
+      description: >
+        Time stamp of the last sent frame, bits 31:0. Reset 0.
+      byte_offset: 0x20
+      access: Read
+      fieldset: CAN_VALUE32
+
+    - name: TTS_HI
+      description: >
+        Time stamp of the last sent frame, bits 63:32. Reset 0.
+      byte_offset: 0x24
+      access: Read
+      fieldset: CAN_VALUE32
+
+    - name: CTRL
+      description: >
+        Control and status of the buffers. Reset 0x00800008.
+      byte_offset: 0x28
+      fieldset: CAN_CTRL
+
+    - name: CNT
+      description: >
+        Error counters and limits. Reset 0x0000001B.
+      byte_offset: 0x2c
+      fieldset: CAN_CNT
+
+    - name: RBUF
+      description: >
+        Receive buffer window. Frames are read word by word. Reset 0.
+      array:
+        len: 519
+        stride: 0x4
+      byte_offset: 0x70
+      fieldset: CAN_VALUE32
+
+    - name: TBUF
+      description: >
+        Transmit buffer window. Frames are written word by word. Reset 0.
+      array:
+        len: 515
+        stride: 0x4
+      byte_offset: 0x890
+      fieldset: CAN_VALUE32
+
+    - name: PWM_CFG
+      description: >
+        Pulse width settings of the PWM encoding, in units of mtq. Reset
+        0x00080400.
+      byte_offset: 0x10ac
+      fieldset: CAN_PWM_CFG
+
+    - name: STR_CFG
+      description: >
+        Stream mode configuration. Reset 0x1.
+      byte_offset: 0x10b0
+      fieldset: CAN_STR_CFG
+
+    - name: LLCFORMAT
+      description: >
+        LLC frame format. Writing it makes the controller work out the frame
+        size and put it into LLCSIZE. Reset 0.
+      byte_offset: 0x10b4
+      fieldset: CAN_VALUE32
+
+    - name: LLCSIZE
+      description: >
+        Size information of an LLC frame. Reset 0x00100000.
+      byte_offset: 0x10b8
+      fieldset: CAN_LLCSIZE
+
+    - name: MODE
+      description: >
+        Timer and CAN FD enables. Reset 0.
+      byte_offset: 0x1100
+      fieldset: CAN_MODE
+
+    - name: TIMER_LO
+      description: >
+        Timer, bits 31:0. Reset 0.
+      byte_offset: 0x1104
+      access: Read
+      fieldset: CAN_VALUE32
+
+    - name: TIMER_HI
+      description: >
+        Timer, bits 63:32. Reset 0.
+      byte_offset: 0x1108
+      access: Read
+      fieldset: CAN_VALUE32
+
+    - name: TST
+      description: >
+        Test status. Reset 0.
+      byte_offset: 0x110c
+      access: Read
+      fieldset: CAN_TST
+
+    - name: TBUF_MIRROR
+      description: >
+        Read-only view of the first eight words of the transmit buffer window
+        (0x890 to 0x8AC). Reset 0.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x1190
+      access: Read
+      fieldset: CAN_VALUE32
+
+fieldset/CAN_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/CAN_VER:
+  description: >
+    Version and general options.
+  fields:
+    - name: VER
+      description: >
+        Bits [15:0] (read-only): Version of the controller.
+      bit_offset: 0
+      bit_size: 16
+    - name: CES
+      description: >
+        Bit [16]: CAN error signalling.
+      bit_offset: 16
+      bit_size: 1
+    - name: ROP
+      description: >
+        Bit [17]: Restricted operation: while 1 no transmission can start. Do
+        not change it during a transmission.
+      bit_offset: 17
+      bit_size: 1
+    - name: TSEN
+      description: >
+        Bit [24]: Enable time stamping of frames.
+      bit_offset: 24
+      bit_size: 1
+    - name: TSPOS
+      description: >
+        Bit [25]: Where the time stamp is taken. Change only while TSEN is 0.
+      bit_offset: 25
+      bit_size: 1
+      enum: CanTsPos
+
+fieldset/CAN_AC_TIME:
+  description: >
+    Bit timing of the arbitration phase, in time quanta (TQ).
+  fields:
+    - name: AC_SEG1
+      description: >
+        Bits [8:0]: Segment 1: the sample point is AC_SEG1 + 2 quanta after
+        the start of the bit.
+      bit_offset: 0
+      bit_size: 9
+    - name: AC_SEG2
+      description: >
+        Bits [22:16]: Segment 2: lasts AC_SEG2 + 1 quanta after the sample
+        point.
+      bit_offset: 16
+      bit_size: 7
+    - name: AC_SJW
+      description: >
+        Bits [30:24]: Synchronization jump width: the bit time is shortened or
+        lengthened by at most AC_SJW + 1 quanta to resynchronize.
+      bit_offset: 24
+      bit_size: 7
+
+fieldset/CAN_FD_TIME:
+  description: >
+    Bit timing of the data phase of CAN FD frames, in time quanta (TQ).
+  fields:
+    - name: FD_SEG1
+      description: >
+        Bits [8:0]: Segment 1: the sample point is FD_SEG1 + 2 quanta after
+        the start of the bit.
+      bit_offset: 0
+      bit_size: 9
+    - name: FD_SEG2
+      description: >
+        Bits [22:16]: Segment 2: lasts FD_SEG2 + 1 quanta after the sample
+        point.
+      bit_offset: 16
+      bit_size: 7
+    - name: FD_SJW
+      description: >
+        Bits [30:24]: Synchronization jump width: the bit time is shortened or
+        lengthened by at most FD_SJW + 1 quanta to resynchronize.
+      bit_offset: 24
+      bit_size: 7
+
+fieldset/CAN_TDC:
+  description: >
+    Clock divider, retry limits and secondary sample point.
+  fields:
+    - name: PRESC
+      description: >
+        Bits [4:0]: Prescaler: the time quantum is (PRESC + 1) clock periods
+        of the CAN clock.
+      bit_offset: 0
+      bit_size: 5
+    - name: FD_SSPOFF
+      description: >
+        Bits [15:8]: Offset of the secondary sample point.
+      bit_offset: 8
+      bit_size: 8
+    - name: REALIM
+      description: >
+        Bits [26:24]: Number of arbitration attempts: 0 = one try, 1 to 6 =
+        that many plus one, 7 = unlimited.
+      bit_offset: 24
+      bit_size: 3
+    - name: RETLIM
+      description: >
+        Bits [30:28]: Number of transmission attempts: 0 = one try without a
+        retry, 1 to 6 = that many plus one, 7 = unlimited.
+      bit_offset: 28
+      bit_size: 3
+
+fieldset/CAN_INTF:
+  description: >
+    Interrupt flags and node state.
+  fields:
+    - name: AIF
+      description: >
+        Bit [0]: A transmission was aborted.
+      bit_offset: 0
+      bit_size: 1
+    - name: EIF
+      description: >
+        Bit [1]: Error interrupt.
+      bit_offset: 1
+      bit_size: 1
+    - name: TSIF
+      description: >
+        Bit [2]: Transmission from the secondary buffer finished.
+      bit_offset: 2
+      bit_size: 1
+    - name: TPIF
+      description: >
+        Bit [3]: Transmission from the primary buffer finished.
+      bit_offset: 3
+      bit_size: 1
+    - name: RAFIF
+      description: >
+        Bit [4]: Receive buffer is filled up to the almost full limit AFWL.
+      bit_offset: 4
+      bit_size: 1
+    - name: RFIF
+      description: >
+        Bit [5]: Receive buffer full.
+      bit_offset: 5
+      bit_size: 1
+    - name: ROIF
+      description: >
+        Bit [6]: Receive buffer overflow: when no slot is released before the
+        next valid frame, the oldest frame is lost.
+      bit_offset: 6
+      bit_size: 1
+    - name: RIF
+      description: >
+        Bit [7]: A frame was received.
+      bit_offset: 7
+      bit_size: 1
+    - name: BEIF
+      description: >
+        Bit [8]: Bus error.
+      bit_offset: 8
+      bit_size: 1
+    - name: ALIF
+      description: >
+        Bit [9]: Arbitration was lost.
+      bit_offset: 9
+      bit_size: 1
+    - name: EPIF
+      description: >
+        Bit [10]: Error passive state changed (needs EPIE).
+      bit_offset: 10
+      bit_size: 1
+    - name: EPASS
+      description: >
+        Bit [30] (read-only): Node state: 0 = error active, 1 = error passive.
+      bit_offset: 30
+      bit_size: 1
+    - name: EWARN
+      description: >
+        Bit [31] (read-only): An error counter RECNT or TECNT has reached the
+        warning limit EWL.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/CAN_INTE:
+  description: >
+    Interrupt enables, one for each flag of INTF. 1 = the event raises an
+    interrupt.
+  fields:
+    - name: EIE
+      description: >
+        Bit [1]: Error.
+      bit_offset: 1
+      bit_size: 1
+    - name: TSIE
+      description: >
+        Bit [2]: Secondary transmission done.
+      bit_offset: 2
+      bit_size: 1
+    - name: TPIE
+      description: >
+        Bit [3]: Primary transmission done.
+      bit_offset: 3
+      bit_size: 1
+    - name: RAFIE
+      description: >
+        Bit [4]: Receive buffer almost full.
+      bit_offset: 4
+      bit_size: 1
+    - name: RFIE
+      description: >
+        Bit [5]: Receive buffer full.
+      bit_offset: 5
+      bit_size: 1
+    - name: ROIE
+      description: >
+        Bit [6]: Receive buffer overflow.
+      bit_offset: 6
+      bit_size: 1
+    - name: RIE
+      description: >
+        Bit [7]: Frame received.
+      bit_offset: 7
+      bit_size: 1
+    - name: BEIE
+      description: >
+        Bit [8]: Bus error.
+      bit_offset: 8
+      bit_size: 1
+    - name: ALIE
+      description: >
+        Bit [9]: Arbitration lost.
+      bit_offset: 9
+      bit_size: 1
+    - name: EPIE
+      description: >
+        Bit [10]: Error passive change.
+      bit_offset: 10
+      bit_size: 1
+
+fieldset/CAN_TSTAT:
+  description: >
+    Status of the last transmissions. Set 2 is updated when a frame has
+    reached a final state, set 1 follows the frame in transmission and changes
+    quickly.
+  fields:
+    - name: HANDLE1
+      description: >
+        Bits [7:0]: Handle that identifies the frame of TSTAT1.
+      bit_offset: 0
+      bit_size: 8
+    - name: TSTAT1
+      description: >
+        Bits [10:8]: Status of the frame in transmission.
+      bit_offset: 8
+      bit_size: 3
+      enum: CanTxStatus
+    - name: HANDLE2
+      description: >
+        Bits [23:16]: Handle that identifies the frame of TSTAT2.
+      bit_offset: 16
+      bit_size: 8
+    - name: TSTAT2
+      description: >
+        Bits [26:24]: Status of the last finished frame.
+      bit_offset: 24
+      bit_size: 3
+      enum: CanTxStatus
+
+fieldset/CAN_CTRL:
+  description: >
+    Control and status of the buffers.
+  fields:
+    - name: BUSOFF
+      description: >
+        Bit [0]: Write 1 to reset the counters TECNT and RECNT.
+      bit_offset: 0
+      bit_size: 1
+    - name: LBMI
+      description: >
+        Bit [5]: Internal loopback mode.
+      bit_offset: 5
+      bit_size: 1
+    - name: LBME
+      description: >
+        Bit [6]: External loopback mode.
+      bit_offset: 6
+      bit_size: 1
+    - name: RESET
+      description: >
+        Bit [7]: Reset the controller.
+      bit_offset: 7
+      bit_size: 1
+    - name: TSA
+      description: >
+        Bit [8]: Abort the secondary buffer transmission.
+      bit_offset: 8
+      bit_size: 1
+    - name: TSALL
+      description: >
+        Bit [9]: Send all frames of the secondary buffer.
+      bit_offset: 9
+      bit_size: 1
+    - name: TSONE
+      description: >
+        Bit [10]: Send one frame of the secondary buffer.
+      bit_offset: 10
+      bit_size: 1
+    - name: TPA
+      description: >
+        Bit [11]: Abort the primary buffer transmission.
+      bit_offset: 11
+      bit_size: 1
+    - name: TPE
+      description: >
+        Bit [12]: Start sending the primary buffer.
+      bit_offset: 12
+      bit_size: 1
+    - name: STBY
+      description: >
+        Bit [13]: Transceiver standby mode.
+      bit_offset: 13
+      bit_size: 1
+    - name: LOM
+      description: >
+        Bit [14]: Listen only mode.
+      bit_offset: 14
+      bit_size: 1
+    - name: TBSEL
+      description: >
+        Bit [15]: Transmit buffer written by the host: 0 = primary, 1 =
+        secondary.
+      bit_offset: 15
+      bit_size: 1
+    - name: TSSTAT
+      description: >
+        Bits [17:16]: Fill level of the secondary buffer: 0 = empty, 1 = at
+        most half full, 2 = more than half full, 3 = full. Reads 0 if the
+        secondary buffer is disabled. In a time-triggered slot mode the values
+        tell about both buffers: 0 = both empty, 1 = neither empty nor full, 3
+        = both full.
+      bit_offset: 16
+      bit_size: 2
+    - name: TSFF
+      description: >
+        Bit [18]: Secondary buffer is full: 0 = no, 1 = yes. In a
+        time-triggered slot mode it tells whether the selected slot is filled.
+      bit_offset: 18
+      bit_size: 1
+    - name: TSMODE
+      description: >
+        Bit [21]: Secondary buffer mode: 0 = FIFO, 1 = by priority.
+      bit_offset: 21
+      bit_size: 1
+    - name: TSNEXT
+      description: >
+        Bit [22]: Move on to the next slot of the secondary transmit buffer.
+      bit_offset: 22
+      bit_size: 1
+    - name: FD_ISO
+      description: >
+        Bit [23]: CAN FD standard: 0 = Bosch CAN FD, 1 = ISO CAN FD.
+      bit_offset: 23
+      bit_size: 1
+    - name: RSTAT
+      description: >
+        Bits [25:24]: Fill level of the receive buffer.
+      bit_offset: 24
+      bit_size: 2
+      enum: CanRxStatus
+    - name: RBALL
+      description: >
+        Bit [27]: Receive buffer keeps all frames: 0 = only correct ones, 1 =
+        frames with errors too.
+      bit_offset: 27
+      bit_size: 1
+    - name: RREL
+      description: >
+        Bit [28]: Release the receive buffer slot: write 1 after the host has
+        read it.
+      bit_offset: 28
+      bit_size: 1
+    - name: ROV
+      description: >
+        Bit [29]: Receive buffer overflow.
+      bit_offset: 29
+      bit_size: 1
+    - name: ROM
+      description: >
+        Bit [30]: What a full receive buffer does with a new frame: 0 = drop
+        the oldest frame, 1 = drop the new frame.
+      bit_offset: 30
+      bit_size: 1
+    - name: SACK
+      description: >
+        Bit [31]: Self-acknowledge.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/CAN_CNT:
+  description: >
+    Error counters and limits.
+  fields:
+    - name: EWL
+      description: >
+        Bits [3:0]: Error warning limit is (EWL + 1) * 8.
+      bit_offset: 0
+      bit_size: 4
+    - name: AFWL
+      description: >
+        Bits [7:4]: Receive buffer almost full limit.
+      bit_offset: 4
+      bit_size: 4
+    - name: ALC
+      description: >
+        Bits [12:8] (read-only): Bit position in the frame where arbitration
+        was last lost.
+      bit_offset: 8
+      bit_size: 5
+    - name: LOER
+      description: >
+        Bits [15:13] (read-only): Kind of the last error.
+      bit_offset: 13
+      bit_size: 3
+      enum: CanError
+    - name: TECNT
+      description: >
+        Bits [23:16] (read-only): Transmit error count.
+      bit_offset: 16
+      bit_size: 8
+    - name: RECNT
+      description: >
+        Bits [31:24] (read-only): Receive error count.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/CAN_PWM_CFG:
+  description: >
+    Pulse width settings of the PWM encoding, in units of mtq.
+  fields:
+    - name: PWMO
+      description: >
+        Bits [5:0]: Offset before the encoding starts, in units.
+      bit_offset: 0
+      bit_size: 6
+    - name: PWMS
+      description: >
+        Bits [13:8]: Short phase: PWMS + 1 units.
+      bit_offset: 8
+      bit_size: 6
+    - name: PWML
+      description: >
+        Bits [21:16]: Long phase: PWML + 1 units.
+      bit_offset: 16
+      bit_size: 6
+
+fieldset/CAN_STR_CFG:
+  description: >
+    Stream mode configuration.
+  fields:
+    - name: RBUFEN
+      description: >
+        Bit [0]: Enable the receive buffer.
+      bit_offset: 0
+      bit_size: 1
+    - name: RSTREN
+      description: >
+        Bit [1]: Enable reception streams.
+      bit_offset: 1
+      bit_size: 1
+    - name: TSTREN
+      description: >
+        Bit [2]: Enable transmission streams.
+      bit_offset: 2
+      bit_size: 1
+    - name: TSTRCFG
+      description: >
+        Bits [4:3]: Transmission stream.
+      bit_offset: 3
+      bit_size: 2
+      enum: CanStreamCfg
+
+fieldset/CAN_LLCSIZE:
+  description: >
+    Size information of an LLC frame.
+  fields:
+    - name: LLCPBYTES
+      description: >
+        Bits [15:0]: Payload bytes of the LLC frame.
+      bit_offset: 0
+      bit_size: 16
+    - name: LLCAOT
+      description: >
+        Bits [31:16]: Address offset of time stamps in the LLC frame.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/CAN_MODE:
+  description: >
+    Timer and CAN FD enables.
+  fields:
+    - name: FD_ENABLE
+      description: >
+        Bit [0]: Enable CAN FD.
+      bit_offset: 0
+      bit_size: 1
+    - name: TIMER_ENABLE
+      description: >
+        Bit [4]: Run the timer.
+      bit_offset: 4
+      bit_size: 1
+    - name: TIMER_RESET
+      description: >
+        Bit [5]: Reset the timer.
+      bit_offset: 5
+      bit_size: 1
+
+fieldset/CAN_TST:
+  description: >
+    Test status.
+  fields:
+    - name: TST_OUTPUT
+      description: >
+        Bits [1:0] (read-only): Test view of the output.
+      bit_offset: 0
+      bit_size: 2
+    - name: TST_REC
+      description: >
+        Bits [11:4] (read-only): Test view of the receive error counter.
+      bit_offset: 4
+      bit_size: 8
+    - name: TST_TEC
+      description: >
+        Bits [20:12] (read-only): Test view of the transmit error counter.
+      bit_offset: 12
+      bit_size: 9
+
+enum/CanTsPos:
+  description: >
+    Time stamp position.
+  bit_size: 1
+  variants:
+    - name: SOF
+      description: >
+        Start of frame.
+      value: 0
+    - name: EOF
+      description: >
+        End of frame.
+      value: 1
+
+enum/CanTxStatus:
+  description: >
+    Status of a transmission.
+  bit_size: 3
+  variants:
+    - name: IDLE
+      description: >
+        Idle.
+      value: 0
+    - name: ONGOING
+      description: >
+        Transmission is running.
+      value: 1
+    - name: LOST_ARBITRATION
+      description: >
+        Arbitration was lost.
+      value: 2
+    - name: TRANSMITTED
+      description: >
+        Transmitted.
+      value: 3
+    - name: ABORTED
+      description: >
+        Aborted.
+      value: 4
+    - name: DISTURBED
+      description: >
+        Disturbed.
+      value: 5
+    - name: REJECTED
+      description: >
+        Rejected.
+      value: 6
+
+enum/CanRxStatus:
+  description: >
+    Receive buffer fill level.
+  bit_size: 2
+  variants:
+    - name: EMPTY
+      description: >
+        Empty.
+      value: 0
+    - name: FILLED
+      description: >
+        Not empty and below the almost full limit.
+      value: 1
+    - name: ALMOST_FULL
+      description: >
+        At or above the almost full limit, but not full and no overflow.
+      value: 2
+    - name: FULL
+      description: >
+        Full.
+      value: 3
+
+enum/CanError:
+  description: >
+    Kind of error.
+  bit_size: 3
+  variants:
+    - name: NONE
+      description: >
+        No error.
+      value: 0
+    - name: BIT
+      description: >
+        Bit error.
+      value: 1
+    - name: FORM
+      description: >
+        Form error.
+      value: 2
+    - name: STUFF
+      description: >
+        Stuff error.
+      value: 3
+    - name: ACK
+      description: >
+        Acknowledgement error.
+      value: 4
+    - name: CRC
+      description: >
+        CRC error.
+      value: 5
+    - name: OTHER
+      description: >
+        Other error.
+      value: 6
+
+enum/CanStreamCfg:
+  description: >
+    Transmission stream.
+  bit_size: 2
+  variants:
+    - name: PTB_STORE_FORWARD
+      description: >
+        Primary buffer, started by TPE, store and forward.
+      value: 0
+    - name: PTB_CUT_THROUGH
+      description: >
+        Primary buffer, started by TPE, cut-through.
+      value: 1
+    - name: STB_ONE
+      description: >
+        Secondary buffer, started by TSONE, store and forward.
+      value: 2
+    - name: STB_ALL
+      description: >
+        Secondary buffer, started by TSALL, store and forward.
+      value: 3

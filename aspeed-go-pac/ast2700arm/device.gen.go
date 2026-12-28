@@ -177,6 +177,8 @@ const (
 	EMMCBootBase = 0x12c0b000
 	// UFS host controller
 	UFSBase = 0x12c08000
+	// CAN FD controller
+	CanBase = 0x14c3e000
 )
 
 // Interrupt numbers.
