@@ -1,0 +1,1516 @@
+# AST2600 USB 2.0 virtual hub: one upstream port to the host, a hub of its own
+# and 7 downstream device controllers, sharing a pool of 21 programmable
+# endpoints. Four register areas, all relative to the controller base:
+#   USBHUB      0x000 global and root hub registers, 0x080 SETUP buffers
+#   USBHUB_DEV  0x100 + 0x10 * (device - 1), devices 1 to 7
+#   USBHUB_EP   0x200 + 0x10 * endpoint, endpoints 0 to 20
+#   USBHUB_PHY  0x800 PHY control
+# Bring-up: enable the clock, wait 10 ms, release the controller reset, then
+# set up the hub. A device port that is not in use must be held in reset
+# through SW_RESET. Clear the status bits (write 1) before enabling interrupts.
+
+block/USBHUB:
+  description: >
+    USB 2.0 virtual hub: global, interrupt and root hub registers.
+  items:
+    - name: CTRL
+      description: >
+        Root function control: upstream connection, wake-up, PHY and test
+        modes. Reset 0x80000000.
+      byte_offset: 0x0
+      fieldset: USBHUB_CTRL
+
+    - name: CONF
+      description: >
+        Root configuration. Reset 0.
+      byte_offset: 0x4
+      fieldset: USBHUB_CONF
+
+    - name: IER
+      description: >
+        Interrupt enable. Reset 0.
+      byte_offset: 0x8
+      fieldset: USBHUB_IER
+
+    - name: ISR
+      description: >
+        Interrupt status. Set by events whether or not they are enabled. Clear
+        a bit by writing 1. Reset 0.
+      byte_offset: 0xc
+      fieldset: USBHUB_ISR
+
+    - name: EP_ACK_IER
+      description: >
+        Interrupts of pool endpoints on ACK, STALL, short packet or end of
+        descriptor list. Reset 0.
+      byte_offset: 0x10
+      fieldset: UsbhubEpBitsEn
+
+    - name: EP_NAK_IER
+      description: >
+        Interrupts of pool endpoints on NAK. Reset 0.
+      byte_offset: 0x14
+      fieldset: UsbhubEpBitsEn
+
+    - name: EP_ACK_ISR
+      description: >
+        Pool endpoints that sent ACK or STALL, got a short OUT packet, used a
+        descriptor that asks for an interrupt or ran out of descriptors. Set
+        whether or not enabled. Reset 0.
+      byte_offset: 0x18
+      fieldset: UsbhubEpBitsSts
+
+    - name: EP_NAK_ISR
+      description: >
+        Pool endpoints that sent NAK. Set whether or not enabled. Reset 0.
+      byte_offset: 0x1c
+      fieldset: UsbhubEpBitsSts
+
+    - name: SW_RESET
+      description: >
+        Reset of the controllers. Only state is reset, registers keep their
+        values. Set a bit to start the reset and clear it to end it. Reset
+        0x3FF.
+      byte_offset: 0x20
+      fieldset: USBHUB_SW_RESET
+
+    - name: STATUS
+      description: >
+        Debug: state of the bus. Undefined after reset.
+      byte_offset: 0x24
+      access: Read
+      fieldset: USBHUB_STATUS
+
+    - name: EP_TOGGLE
+      description: >
+        Sets the data toggle of one pool endpoint. For control, bulk and
+        interrupt endpoints only. Reads 0. Undefined after reset.
+      byte_offset: 0x28
+      access: Write
+      fieldset: USBHUB_EP_TOGGLE
+
+    - name: ISO_FAIL
+      description: >
+        Debug: counters of failed isochronous transactions, from missing
+        buffer or data. Any write clears both. Reset 0.
+      byte_offset: 0x2c
+      fieldset: USBHUB_ISO_FAIL
+
+    - name: EP0_CTRL
+      description: >
+        Control endpoint 0 of the hub. Reset 0.
+      byte_offset: 0x30
+      fieldset: USBHUB_EP0_CTRL
+
+    - name: EP0_BUF
+      description: >
+        Address of the 64-byte data buffer of hub endpoint 0, aligned to 8
+        bytes. It serves IN and OUT. Undefined after reset.
+      byte_offset: 0x34
+      fieldset: USBHUB_EP0_BUF
+
+    - name: EP1_CTRL
+      description: >
+        Hub endpoint 1, which reports port changes. Reset 0.
+      byte_offset: 0x38
+      fieldset: USBHUB_EP1_CTRL
+
+    - name: EP1_CHANGE
+      description: >
+        Bitmap that hub endpoint 1 returns. While it is nonzero the host gets
+        it, with all bits 0 the endpoint answers NAK. Reset 0.
+      byte_offset: 0x3c
+      fieldset: USBHUB_EP1_CHANGE
+
+    - name: SOF_COUNT
+      description: >
+        SOF counter for keeping the host and device sides in step. Any write
+        clears it. Reset 0.
+      byte_offset: 0x40
+      fieldset: USBHUB_VALUE32
+
+    - name: DMA_SYNC
+      description: >
+        Debug: requests and acknowledges between the DMA and memory. Reset 0.
+      byte_offset: 0x44
+      access: Read
+      fieldset: USBHUB_DMA_SYNC
+
+    - name: SETUP_DATA
+      description: >
+        Eight-byte SETUP packet buffers as two words each. Words 0 and 1 are
+        the hub, then devices 1 to 7 follow.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0x80
+      access: Read
+      fieldset: USBHUB_VALUE32
+
+    - name: DEV
+      description: >
+        Downstream devices 1 to 7.
+      array:
+        len: 7
+        stride: 0x10
+      byte_offset: 0x100
+      block: USBHUB_DEV
+
+    - name: EP
+      description: >
+        Pool of programmable endpoints.
+      array:
+        len: 21
+        stride: 0x10
+      byte_offset: 0x200
+      block: USBHUB_EP
+
+    - name: PHY
+      description: >
+        PHY control.
+      byte_offset: 0x800
+      block: USBHUB_PHY
+
+block/USBHUB_DEV:
+  description: >
+    Downstream device controller. 7 of them from controller base + 0x100, 0x10
+    apart.
+  items:
+    - name: EN_CTRL
+      description: >
+        Device enable and interrupts. Reset 0.
+      byte_offset: 0x0
+      fieldset: USBHUB_DEV_EN_CTRL
+
+    - name: ISR
+      description: >
+        Endpoint 0 events. Set whether or not enabled. Clear a bit by writing
+        1. Reset 0.
+      byte_offset: 0x4
+      fieldset: USBHUB_DEV_ISR
+
+    - name: EP0_CTRL
+      description: >
+        Control endpoint 0 of the device. Reset 0.
+      byte_offset: 0x8
+      fieldset: USBHUB_DEV_EP0_CTRL
+
+    - name: EP0_BUF
+      description: >
+        Address of the 64-byte data buffer of endpoint 0, aligned to 8 bytes.
+        It serves IN and OUT. Undefined after reset.
+      byte_offset: 0xc
+      fieldset: USBHUB_DEV_EP0_BUF
+
+block/USBHUB_EP:
+  description: >
+    Programmable endpoint of the pool. 21 of them from controller base +
+    0x200, 0x10 apart.
+  items:
+    - name: CONFIG
+      description: >
+        Endpoint setup. An endpoint is reset when it is disabled, and by the
+        reset bits of its device or of the pool in SW_RESET (state only).
+        Reset 0.
+      byte_offset: 0x0
+      fieldset: USBHUB_EP_CONFIG
+
+    - name: DMA_CTRL
+      description: >
+        Control of the descriptor list or single buffer. Reset 0.
+      byte_offset: 0x4
+      fieldset: USBHUB_EP_DMA_CTRL
+
+    - name: DMA_ADDR
+      description: >
+        Address of the descriptor list (aligned to 8 bytes) or, without a
+        list, of the data buffer. Undefined after reset.
+      byte_offset: 0x8
+      fieldset: USBHUB_EP_DMA_ADDR
+
+    - name: DMA_PTR
+      description: >
+        Pointers of the descriptor list, and status. Reset 0.
+      byte_offset: 0xc
+      fieldset: USBHUB_EP_DMA_PTR
+
+block/USBHUB_PHY:
+  description: >
+    PHY control, at controller base + 0x800.
+  items:
+    - name: PHY_CTRL1
+      description: >
+        PHY control and status 1. Reset 0x0300.
+      byte_offset: 0x0
+      fieldset: USBHUB_PHY_PHY_CTRL1
+
+    - name: PHY_CTRL2
+      description: >
+        PHY configuration inputs, bits 31 to 0. Reset 0x00C00000.
+      byte_offset: 0x4
+      fieldset: USBHUB_VALUE32
+
+    - name: PHY_CTRL3
+      description: >
+        PHY configuration inputs, bits 63 to 32. Reset 0x00000001.
+      byte_offset: 0x8
+      fieldset: USBHUB_VALUE32
+
+    - name: PHY_CTRL4
+      description: >
+        PHY configuration inputs 69 to 64, tuning and outputs. Reset
+        0x00024903.
+      byte_offset: 0xc
+      fieldset: USBHUB_PHY_PHY_CTRL4
+
+fieldset/USBHUB_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/UsbhubEpBitsEn:
+  description: >
+    One bit for each pool endpoint.
+  fields:
+    - name: EP
+      description: >
+        Bits [20:0]: Bit n is pool endpoint n: 0 = off, 1 = on.
+      bit_offset: 0
+      bit_size: 21
+
+fieldset/UsbhubEpBitsSts:
+  description: >
+    One bit for each pool endpoint.
+  fields:
+    - name: EP
+      description: >
+        Bits [20:0] (write 1 to clear): Bit n is pool endpoint n. Clear it by
+        writing 1.
+      bit_offset: 0
+      bit_size: 21
+
+fieldset/USBHUB_CTRL:
+  description: >
+    Root function control: upstream connection, wake-up, PHY and test modes.
+  fields:
+    - name: UPSTREAM_EN
+      description: >
+        Bit [0]: Connect the upstream port: 0 = disconnected, 1 = connected.
+      bit_offset: 0
+      bit_size: 1
+    - name: FULL_SPEED_ONLY
+      description: >
+        Bit [1]: Speed of the upstream port: 0 = high or full speed, 1 = full
+        speed only.
+      bit_offset: 1
+      bit_size: 1
+    - name: SUSPEND_STOP_CLK
+      description: >
+        Bit [2]: Stop the controller clock in suspend: 0 = no, 1 = yes.
+      bit_offset: 2
+      bit_size: 1
+    - name: AUTO_WAKEUP
+      description: >
+        Bit [3]: Send a remote wake-up by itself when a command from the
+        firmware arrives in suspend.
+      bit_offset: 3
+      bit_size: 1
+    - name: MANUAL_WAKEUP
+      description: >
+        Bit [4]: Send a remote wake-up. Takes effect only in suspend. Cleared
+        by hardware when the wake-up is over.
+      bit_offset: 4
+      bit_size: 1
+    - name: WAKEUP_WIDTH
+      description: >
+        Bit [5]: Width of the remote wake-up pulse: 0 = 8 ms, 1 = 12 ms.
+      bit_offset: 5
+      bit_size: 1
+    - name: FORCE_HS
+      description: >
+        Bit [6]: Debug: force the bus into the high speed state.
+      bit_offset: 6
+      bit_size: 1
+    - name: FORCE_FAST_TIMER
+      description: >
+        Bit [7]: Debug: run the bus state timers 32 times faster.
+      bit_offset: 7
+      bit_size: 1
+    - name: TEST_MODE
+      description: >
+        Bits [10:8]: USB electrical test mode.
+      bit_offset: 8
+      bit_size: 3
+      enum: UsbhubTestMode
+    - name: PHY_RESET_DIS
+      description: >
+        Bit [11]: PHY reset: 0 = held in reset, 1 = released. Set it during
+        bring-up.
+      bit_offset: 11
+      bit_size: 1
+    - name: BIST_EN
+      description: >
+        Bit [12]: PHY self test: 0 = off, 1 = on.
+      bit_offset: 12
+      bit_size: 1
+    - name: BIST_PASS
+      description: >
+        Bit [13] (read-only): Result of the PHY self test: 0 = failed, 1 =
+        passed. Cleared when BIST_EN is cleared.
+      bit_offset: 13
+      bit_size: 1
+    - name: SPLIT_IN_SOF
+      description: >
+        Bit [16]: Include a received SOF in the end check of a complete-split
+        IN transaction: 0 = off, 1 = on. Set it for the Set Address cycle if
+        the old address update method is used.
+      bit_offset: 16
+      bit_size: 1
+    - name: ISO_IN_NULL
+      description: >
+        Bit [17]: When an isochronous IN endpoint has no data: 0 = send no
+        reply, 1 = send an empty DATA0 packet. With no reply a later CSPLIT IN
+        can still retry.
+      bit_offset: 17
+      bit_size: 1
+    - name: LONG_LIST
+      description: >
+        Bit [18]: Descriptor lists of all pool endpoints: 0 = 32 entries, 1 =
+        256 entries.
+      bit_offset: 18
+      bit_size: 1
+    - name: FIFO_PWRDN_EN
+      description: >
+        Bit [19]: Power down the FIFOs when idle: 0 = off, 1 = on.
+      bit_offset: 19
+      bit_size: 1
+
+fieldset/USBHUB_CONF:
+  description: >
+    Root configuration.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [6:0]: USB address of the hub. Change it between the SETUP and
+        the status stage of a Set Address request.
+      bit_offset: 0
+      bit_size: 7
+    - name: PAGE_BUSY
+      description: >
+        Bits [23:16] (read-only): Debug: busy state of the 8 pages of 256
+        bytes that buffer IN data. Bit 16 is page 0. Pages 0 and 1 form a ring
+        for the active endpoint and always read 0.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/USBHUB_IER:
+  description: >
+    Interrupt enable.
+  fields:
+    - name: EP0_SETUP
+      description: >
+        Bit [0]: Hub endpoint 0, SETUP packet received.
+      bit_offset: 0
+      bit_size: 1
+    - name: EP0_OUT_ACK
+      description: >
+        Bit [1]: Hub endpoint 0, OUT packet answered with ACK or STALL.
+      bit_offset: 1
+      bit_size: 1
+    - name: EP0_OUT_NAK
+      description: >
+        Bit [2]: Hub endpoint 0, OUT packet answered with NAK.
+      bit_offset: 2
+      bit_size: 1
+    - name: EP0_IN_ACK
+      description: >
+        Bit [3]: Hub endpoint 0, IN packet sent with ACK or STALL.
+      bit_offset: 3
+      bit_size: 1
+    - name: EP0_IN_NAK
+      description: >
+        Bit [4]: Hub endpoint 0, IN packet answered with NAK.
+      bit_offset: 4
+      bit_size: 1
+    - name: EP1_IN_ACK
+      description: >
+        Bit [5]: Hub endpoint 1, IN packet sent with ACK.
+      bit_offset: 5
+      bit_size: 1
+    - name: BUS_RESET
+      description: >
+        Bit [6]: Bus reset. Hardware drops the connection state, the firmware
+        must do the same.
+      bit_offset: 6
+      bit_size: 1
+    - name: SUSPEND
+      description: >
+        Bit [7]: Entering suspend. Leave it off if the firmware has nothing to
+        do on suspend.
+      bit_offset: 7
+      bit_size: 1
+    - name: RESUME
+      description: >
+        Bit [8]: Resume from suspend. Leave it off if the firmware has nothing
+        to do on resume.
+      bit_offset: 8
+      bit_size: 1
+    - name: DEV1
+      description: >
+        Bit [9]: Interrupt of device 1.
+      bit_offset: 9
+      bit_size: 1
+    - name: DEV2
+      description: >
+        Bit [10]: Interrupt of device 2.
+      bit_offset: 10
+      bit_size: 1
+    - name: DEV3
+      description: >
+        Bit [11]: Interrupt of device 3.
+      bit_offset: 11
+      bit_size: 1
+    - name: DEV4
+      description: >
+        Bit [12]: Interrupt of device 4.
+      bit_offset: 12
+      bit_size: 1
+    - name: DEV5
+      description: >
+        Bit [13]: Interrupt of device 5.
+      bit_offset: 13
+      bit_size: 1
+    - name: DEV6
+      description: >
+        Bit [14]: Interrupt of device 6.
+      bit_offset: 14
+      bit_size: 1
+    - name: DEV7
+      description: >
+        Bit [15]: Interrupt of device 7.
+      bit_offset: 15
+      bit_size: 1
+    - name: EP_ACK
+      description: >
+        Bit [16]: Interrupts of the ACK or STALL status of the endpoint pool.
+      bit_offset: 16
+      bit_size: 1
+    - name: EP_NAK
+      description: >
+        Bit [17]: Interrupts of the NAK status of the endpoint pool.
+      bit_offset: 17
+      bit_size: 1
+
+fieldset/USBHUB_ISR:
+  description: >
+    Interrupt status. Set by events whether or not they are enabled. Clear a
+    bit by writing 1.
+  fields:
+    - name: EP0_SETUP
+      description: >
+        Bit [0] (write 1 to clear): Hub endpoint 0 received a SETUP packet.
+      bit_offset: 0
+      bit_size: 1
+    - name: EP0_OUT_ACK
+      description: >
+        Bit [1] (write 1 to clear): Hub endpoint 0 finished an OUT with ACK or
+        STALL, or answered a PING with STALL.
+      bit_offset: 1
+      bit_size: 1
+    - name: EP0_OUT_NAK
+      description: >
+        Bit [2] (write 1 to clear): Hub endpoint 0 answered an OUT or PING
+        with NAK.
+      bit_offset: 2
+      bit_size: 1
+    - name: EP0_IN_ACK
+      description: >
+        Bit [3] (write 1 to clear): Hub endpoint 0 finished an IN transaction
+        with ACK or STALL.
+      bit_offset: 3
+      bit_size: 1
+    - name: EP0_IN_NAK
+      description: >
+        Bit [4] (write 1 to clear): Hub endpoint 0 answered an IN with NAK.
+        With EP0_OUT_NAK it shows the stage of a control transfer.
+      bit_offset: 4
+      bit_size: 1
+    - name: EP1_IN_ACK
+      description: >
+        Bit [5] (write 1 to clear): Hub endpoint 1 finished an IN transaction
+        with ACK.
+      bit_offset: 5
+      bit_size: 1
+    - name: BUS_RESET
+      description: >
+        Bit [6] (write 1 to clear): A bus reset happened.
+      bit_offset: 6
+      bit_size: 1
+    - name: SUSPEND
+      description: >
+        Bit [7] (write 1 to clear): The upstream port has entered suspend.
+      bit_offset: 7
+      bit_size: 1
+    - name: RESUME
+      description: >
+        Bit [8] (write 1 to clear): The upstream port has left suspend.
+      bit_offset: 8
+      bit_size: 1
+    - name: DEV1
+      description: >
+        Bit [9] (read-only): Device 1 has an interrupt. See its own status.
+      bit_offset: 9
+      bit_size: 1
+    - name: DEV2
+      description: >
+        Bit [10] (read-only): Device 2 has an interrupt. See its own status.
+      bit_offset: 10
+      bit_size: 1
+    - name: DEV3
+      description: >
+        Bit [11] (read-only): Device 3 has an interrupt. See its own status.
+      bit_offset: 11
+      bit_size: 1
+    - name: DEV4
+      description: >
+        Bit [12] (read-only): Device 4 has an interrupt. See its own status.
+      bit_offset: 12
+      bit_size: 1
+    - name: DEV5
+      description: >
+        Bit [13] (read-only): Device 5 has an interrupt. See its own status.
+      bit_offset: 13
+      bit_size: 1
+    - name: DEV6
+      description: >
+        Bit [14] (read-only): Device 6 has an interrupt. See its own status.
+      bit_offset: 14
+      bit_size: 1
+    - name: DEV7
+      description: >
+        Bit [15] (read-only): Device 7 has an interrupt. See its own status.
+      bit_offset: 15
+      bit_size: 1
+    - name: EP_ACK
+      description: >
+        Bit [16] (read-only): An endpoint of the pool sent ACK or STALL. See
+        EP_ACK_ISR.
+      bit_offset: 16
+      bit_size: 1
+    - name: EP_NAK
+      description: >
+        Bit [17] (read-only): An endpoint of the pool sent NAK. See
+        EP_NAK_ISR.
+      bit_offset: 17
+      bit_size: 1
+    - name: CMD_DEADLOCK
+      description: >
+        Bit [18] (read-only): The USB command bus is stuck.
+      bit_offset: 18
+      bit_size: 1
+    - name: DMA_IDLE
+      description: >
+        Bit [31] (read-only): 1 = the DMA has flushed all data to memory.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/USBHUB_SW_RESET:
+  description: >
+    Reset of the controllers. Only state is reset, registers keep their
+    values. Set a bit to start the reset and clear it to end it.
+  fields:
+    - name: ROOT
+      description: >
+        Bit [0]: Root hub.
+      bit_offset: 0
+      bit_size: 1
+    - name: DEV1
+      description: >
+        Bit [1]: Device 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: DEV2
+      description: >
+        Bit [2]: Device 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: DEV3
+      description: >
+        Bit [3]: Device 3.
+      bit_offset: 3
+      bit_size: 1
+    - name: DEV4
+      description: >
+        Bit [4]: Device 4.
+      bit_offset: 4
+      bit_size: 1
+    - name: DEV5
+      description: >
+        Bit [5]: Device 5.
+      bit_offset: 5
+      bit_size: 1
+    - name: DEV6
+      description: >
+        Bit [6]: Device 6.
+      bit_offset: 6
+      bit_size: 1
+    - name: DEV7
+      description: >
+        Bit [7]: Device 7.
+      bit_offset: 7
+      bit_size: 1
+    - name: DMA
+      description: >
+        Bit [8]: DMA controller.
+      bit_offset: 8
+      bit_size: 1
+    - name: EP_POOL
+      description: >
+        Bit [9]: Endpoint pool.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/USBHUB_STATUS:
+  description: >
+    Debug: state of the bus.
+  fields:
+    - name: LAST_ADDR
+      description: >
+        Bits [6:0]: Device address of the last transaction.
+      bit_offset: 0
+      bit_size: 7
+    - name: LAST_EP
+      description: >
+        Bits [11:8]: Endpoint number of the last transaction.
+      bit_offset: 8
+      bit_size: 4
+    - name: OPMODE
+      description: >
+        Bits [13:12]: Transceiver mode: 0 = normal, 1 = not driving, 2 = no
+        bit stuffing and no NRZI, 3 = reserved.
+      bit_offset: 12
+      bit_size: 2
+    - name: TERM_SELECT
+      description: >
+        Bit [14]: Termination: 0 = high speed, 1 = full speed.
+      bit_offset: 14
+      bit_size: 1
+    - name: XCVR_SELECT
+      description: >
+        Bit [15]: Transceiver: 0 = high speed, 1 = full speed.
+      bit_offset: 15
+      bit_size: 1
+    - name: FRAME
+      description: >
+        Bits [26:16]: Last frame number.
+      bit_offset: 16
+      bit_size: 11
+    - name: SPEED
+      description: >
+        Bit [27]: Speed: 0 = full, 1 = high. Read it after the first packet
+        that follows a bus reset.
+      bit_offset: 27
+      bit_size: 1
+    - name: LINE_DP
+      description: >
+        Bit [28]: State of the D+ line.
+      bit_offset: 28
+      bit_size: 1
+    - name: LINE_DN
+      description: >
+        Bit [29]: State of the D- line.
+      bit_offset: 29
+      bit_size: 1
+    - name: BUS_RESET
+      description: >
+        Bit [30]: In bus reset.
+      bit_offset: 30
+      bit_size: 1
+    - name: SUSPEND
+      description: >
+        Bit [31]: In suspend.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/USBHUB_EP_TOGGLE:
+  description: >
+    Sets the data toggle of one pool endpoint. For control, bulk and interrupt
+    endpoints only. Reads 0.
+  fields:
+    - name: INDEX
+      description: >
+        Bits [4:0] (write-only): Pool endpoint, 0 to 20.
+      bit_offset: 0
+      bit_size: 5
+    - name: VALUE
+      description: >
+        Bit [8] (write-only): Value to set: 0 = DATA0, 1 = DATA1.
+      bit_offset: 8
+      bit_size: 1
+
+fieldset/USBHUB_ISO_FAIL:
+  description: >
+    Debug: counters of failed isochronous transactions, from missing buffer or
+    data. Any write clears both.
+  fields:
+    - name: IN_COUNT
+      description: >
+        Bits [9:0]: Failed IN transactions.
+      bit_offset: 0
+      bit_size: 10
+    - name: OUT_COUNT
+      description: >
+        Bits [25:16]: Failed OUT transactions.
+      bit_offset: 16
+      bit_size: 10
+
+fieldset/USBHUB_EP0_CTRL:
+  description: >
+    Control endpoint 0 of the hub.
+  fields:
+    - name: STALL
+      description: >
+        Bit [0]: Answer data and status stages with STALL. Hardware clears it
+        at the next SETUP.
+      bit_offset: 0
+      bit_size: 1
+    - name: IN_READY
+      description: >
+        Bit [1]: Data is ready to send. Set it to answer an IN, hardware
+        clears it after the data went out.
+      bit_offset: 1
+      bit_size: 1
+    - name: OUT_READY
+      description: >
+        Bit [2]: Buffer is ready to receive. Set it to accept an OUT, hardware
+        clears it after the data came in. Do not set it together with
+        IN_READY.
+      bit_offset: 2
+      bit_size: 1
+    - name: IN_COUNT
+      description: >
+        Bits [14:8]: Number of bytes to send by IN.
+      bit_offset: 8
+      bit_size: 7
+    - name: OUT_COUNT
+      description: >
+        Bits [22:16] (read-only): Number of bytes received by OUT.
+      bit_offset: 16
+      bit_size: 7
+
+fieldset/USBHUB_EP0_BUF:
+  description: >
+    Address of the 64-byte data buffer of hub endpoint 0, aligned to 8 bytes.
+    It serves IN and OUT.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [30:0]: Buffer address.
+      bit_offset: 0
+      bit_size: 31
+
+fieldset/USBHUB_EP1_CTRL:
+  description: >
+    Hub endpoint 1, which reports port changes.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: Enable the endpoint.
+      bit_offset: 0
+      bit_size: 1
+    - name: STALL
+      description: >
+        Bit [1]: Answer polls with STALL.
+      bit_offset: 1
+      bit_size: 1
+    - name: TOGGLE_RESET
+      description: >
+        Bit [2] (write-only): Write 1 to set the data toggle back to DATA0.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/USBHUB_EP1_CHANGE:
+  description: >
+    Bitmap that hub endpoint 1 returns. While it is nonzero the host gets it,
+    with all bits 0 the endpoint answers NAK.
+  fields:
+    - name: HUB
+      description: >
+        Bit [0]: Change at the hub itself.
+      bit_offset: 0
+      bit_size: 1
+    - name: PORT1
+      description: >
+        Bit [1]: Change at port 1 (device 1).
+      bit_offset: 1
+      bit_size: 1
+    - name: PORT2
+      description: >
+        Bit [2]: Change at port 2 (device 2).
+      bit_offset: 2
+      bit_size: 1
+    - name: PORT3
+      description: >
+        Bit [3]: Change at port 3 (device 3).
+      bit_offset: 3
+      bit_size: 1
+    - name: PORT4
+      description: >
+        Bit [4]: Change at port 4 (device 4).
+      bit_offset: 4
+      bit_size: 1
+    - name: PORT5
+      description: >
+        Bit [5]: Change at port 5 (device 5).
+      bit_offset: 5
+      bit_size: 1
+    - name: PORT6
+      description: >
+        Bit [6]: Change at port 6 (device 6).
+      bit_offset: 6
+      bit_size: 1
+    - name: PORT7
+      description: >
+        Bit [7]: Change at port 7 (device 7).
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/USBHUB_DMA_SYNC:
+  description: >
+    Debug: requests and acknowledges between the DMA and memory.
+  fields:
+    - name: REQ_COUNT
+      description: >
+        Bits [7:0]: Requests.
+      bit_offset: 0
+      bit_size: 8
+    - name: ACK_COUNT
+      description: >
+        Bits [15:8]: Acknowledges.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/USBHUB_DEV_EN_CTRL:
+  description: >
+    Device enable and interrupts.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: Enable the port. Cleared by a bus reset on the upstream port.
+      bit_offset: 0
+      bit_size: 1
+    - name: HS
+      description: >
+        Bit [1]: Speed of the port: 0 = full or low speed, 1 = high speed.
+      bit_offset: 1
+      bit_size: 1
+    - name: EP0_SETUP_IE
+      description: >
+        Bit [2]: Interrupt when endpoint 0 receives a SETUP.
+      bit_offset: 2
+      bit_size: 1
+    - name: EP0_OUT_ACK_IE
+      description: >
+        Bit [3]: Interrupt when endpoint 0 finishes an OUT with ACK or STALL.
+      bit_offset: 3
+      bit_size: 1
+    - name: EP0_OUT_NAK_IE
+      description: >
+        Bit [4]: Interrupt when endpoint 0 answers an OUT with NAK.
+      bit_offset: 4
+      bit_size: 1
+    - name: EP0_IN_ACK_IE
+      description: >
+        Bit [5]: Interrupt when endpoint 0 finishes an IN with ACK or STALL.
+      bit_offset: 5
+      bit_size: 1
+    - name: EP0_IN_NAK_IE
+      description: >
+        Bit [6]: Interrupt when endpoint 0 answers an IN with NAK.
+      bit_offset: 6
+      bit_size: 1
+    - name: ADDR
+      description: >
+        Bits [14:8]: USB address of the device. Change it between the SETUP
+        and the status stage of a Set Address request.
+      bit_offset: 8
+      bit_size: 7
+
+fieldset/USBHUB_DEV_ISR:
+  description: >
+    Endpoint 0 events. Set whether or not enabled. Clear a bit by writing 1.
+  fields:
+    - name: EP0_SETUP
+      description: >
+        Bit [0] (write 1 to clear): SETUP received.
+      bit_offset: 0
+      bit_size: 1
+    - name: EP0_OUT_ACK
+      description: >
+        Bit [1] (write 1 to clear): OUT finished with ACK or STALL, or a PING
+        answered with STALL.
+      bit_offset: 1
+      bit_size: 1
+    - name: EP0_OUT_NAK
+      description: >
+        Bit [2] (write 1 to clear): OUT answered with NAK.
+      bit_offset: 2
+      bit_size: 1
+    - name: EP0_IN_ACK
+      description: >
+        Bit [3] (write 1 to clear): IN finished with ACK or STALL.
+      bit_offset: 3
+      bit_size: 1
+    - name: EP0_IN_NAK
+      description: >
+        Bit [4] (write 1 to clear): IN answered with NAK. With EP0_OUT_NAK it
+        shows the stage of a control transfer.
+      bit_offset: 4
+      bit_size: 1
+
+fieldset/USBHUB_DEV_EP0_CTRL:
+  description: >
+    Control endpoint 0 of the device.
+  fields:
+    - name: STALL
+      description: >
+        Bit [0]: Answer data and status stages with STALL. Hardware clears it
+        at the next SETUP.
+      bit_offset: 0
+      bit_size: 1
+    - name: IN_READY
+      description: >
+        Bit [1]: Data is ready to send. Set it to answer an IN, hardware
+        clears it after the data went out.
+      bit_offset: 1
+      bit_size: 1
+    - name: OUT_READY
+      description: >
+        Bit [2]: Buffer is ready to receive. Set it to accept an OUT, hardware
+        clears it after the data came in. Do not set it together with
+        IN_READY.
+      bit_offset: 2
+      bit_size: 1
+    - name: IN_COUNT
+      description: >
+        Bits [14:8]: Number of bytes to send by IN.
+      bit_offset: 8
+      bit_size: 7
+    - name: OUT_COUNT
+      description: >
+        Bits [22:16] (read-only): Number of bytes received by OUT.
+      bit_offset: 16
+      bit_size: 7
+    - name: TX_DMA_STATE
+      description: >
+        Bits [25:24] (read-only): Debug: state of the transmit DMA.
+      bit_offset: 24
+      bit_size: 2
+      enum: UsbhubTxDmaState
+    - name: START_SPLIT
+      description: >
+        Bit [26] (read-only): Debug: in a start-split cycle.
+      bit_offset: 26
+      bit_size: 1
+    - name: IN_WAIT
+      description: >
+        Bit [27] (read-only): Debug: waiting for a normal IN.
+      bit_offset: 27
+      bit_size: 1
+    - name: CSPLIT_IN_WAIT
+      description: >
+        Bit [28] (read-only): Debug: waiting for a complete-split IN.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/USBHUB_DEV_EP0_BUF:
+  description: >
+    Address of the 64-byte data buffer of endpoint 0, aligned to 8 bytes. It
+    serves IN and OUT.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [30:0]: Buffer address.
+      bit_offset: 0
+      bit_size: 31
+
+fieldset/USBHUB_EP_CONFIG:
+  description: >
+    Endpoint setup. An endpoint is reset when it is disabled, and by the reset
+    bits of its device or of the pool in SW_RESET (state only).
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: Enable the endpoint. Disabling it resets it.
+      bit_offset: 0
+      bit_size: 1
+    - name: DEVICE
+      description: >
+        Bits [3:1]: Device that owns the endpoint: 0 = root hub, 1 to 7 =
+        downstream device.
+      bit_offset: 1
+      bit_size: 3
+    - name: TYPE
+      description: >
+        Bits [6:4]: Direction and transfer type. 0 and 1 disable the endpoint.
+      bit_offset: 4
+      bit_size: 3
+      enum: UsbhubEpType
+    - name: NUMBER
+      description: >
+        Bits [11:8]: Endpoint number as the host sees it.
+      bit_offset: 8
+      bit_size: 4
+    - name: STALL
+      description: >
+        Bit [12]: Answer with STALL until cleared. Bulk and interrupt
+        endpoints only.
+      bit_offset: 12
+      bit_size: 1
+    - name: TOGGLE_DIS
+      description: >
+        Bit [13]: Automatic data toggle: 0 = on, 1 = off. Off: OUT ignores
+        sequence errors, IN takes the PID from the descriptor.
+      bit_offset: 13
+      bit_size: 1
+    - name: FETCH
+      description: >
+        Bits [15:14]: Isochronous: how many data stages (PIDs) of a high speed
+        microframe there are, 0 = 1, 1 = 2, 2 or 3 = 3. Interrupt IN: 0 =
+        fetch the next data after the transaction succeeded, 1 = fetch the
+        next packet at once after sending one.
+      bit_offset: 14
+      bit_size: 2
+    - name: MAX_PACKET
+      description: >
+        Bits [25:16]: Largest packet in bytes, 0 = 1024. OUT: longer packets
+        are refused with NAK. IN: size of one packet, used with BUF_MODE to
+        pack several packets into one descriptor.
+      bit_offset: 16
+      bit_size: 10
+    - name: LONG_IDLE_IE
+      description: >
+        Bit [27]: Interrupt when a burst of transactions stops for more than
+        one SOF period.
+      bit_offset: 27
+      bit_size: 1
+    - name: PREEMPT_STAGES
+      description: >
+        Bits [31:28]: Interrupt when this many descriptors are left in the
+        list, to give the firmware time to react. 0 = off. 256-entry lists
+        only.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/USBHUB_EP_DMA_CTRL:
+  description: >
+    Control of the descriptor list or single buffer.
+  fields:
+    - name: LIST_EN
+      description: >
+        Bit [0]: Descriptor list mode, as a ring of 32 or 256 entries.
+      bit_offset: 0
+      bit_size: 1
+    - name: SINGLE
+      description: >
+        Bit [1]: Single buffer mode. Writing 1 to WPTR in DMA_PTR starts a
+        transfer, hardware clears it when done. Wins over LIST_EN.
+      bit_offset: 1
+      bit_size: 1
+    - name: LIST_RESET
+      description: >
+        Bit [2]: Reset the descriptor handling and flush buffers while 1.
+      bit_offset: 2
+      bit_size: 1
+    - name: BUF_MODE
+      description: >
+        Bit [3]: OUT: 0 = buffers anywhere, 1 = buffers one after the other,
+        each MAX_PACKET long, for shorter delays. IN: 0 = one packet per
+        descriptor, 1 = up to 8 packets or 4096 bytes in one descriptor. Reset
+        the list after changing it.
+      bit_offset: 3
+      bit_size: 1
+    - name: STATE
+      description: >
+        Bits [7:4] (read-only): Debug: state of the endpoint DMA. 0 and 8 are
+        idle.
+      bit_offset: 4
+      bit_size: 4
+      enum: UsbhubEpState
+    - name: START_SPLIT
+      description: >
+        Bit [8] (read-only): Debug: in a start-split cycle.
+      bit_offset: 8
+      bit_size: 1
+    - name: TOGGLE_COUNT
+      description: >
+        Bits [10:9] (read-only): Debug: automatic toggle count.
+      bit_offset: 9
+      bit_size: 2
+    - name: CSPLIT_IN_WAIT
+      description: >
+        Bit [11] (read-only): Debug: waiting for a complete-split IN.
+      bit_offset: 11
+      bit_size: 1
+    - name: IRQ_FLAG
+      description: >
+        Bit [12] (read-only): Debug: the current descriptor asks for an
+        interrupt.
+      bit_offset: 12
+      bit_size: 1
+    - name: SHORT_IRQ
+      description: >
+        Bit [13] (write 1 to clear): Short packet received by OUT.
+      bit_offset: 13
+      bit_size: 1
+    - name: PREEMPT_IRQ
+      description: >
+        Bit [14] (write 1 to clear): Few descriptors left in the list.
+      bit_offset: 14
+      bit_size: 1
+    - name: LONG_IDLE_IRQ
+      description: >
+        Bit [15] (write 1 to clear): Burst of transactions stopped for more
+        than one SOF period.
+      bit_offset: 15
+      bit_size: 1
+    - name: TX_INDEX
+      description: >
+        Bits [18:16] (read-only): Debug: index of the IN buffer in use.
+      bit_offset: 16
+      bit_size: 3
+    - name: TX_BUSY
+      description: >
+        Bit [19] (read-only): Debug: an IN buffer is in use.
+      bit_offset: 19
+      bit_size: 1
+
+fieldset/USBHUB_EP_DMA_ADDR:
+  description: >
+    Address of the descriptor list (aligned to 8 bytes) or, without a list, of
+    the data buffer.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [30:0]: Address.
+      bit_offset: 0
+      bit_size: 31
+
+fieldset/USBHUB_EP_DMA_PTR:
+  description: >
+    Pointers of the descriptor list, and status.
+  fields:
+    - name: WPTR
+      description: >
+        Bits [7:0]: Next descriptor the firmware writes. Descriptor WPTR is
+        not valid yet. RPTR = WPTR means empty, WPTR = RPTR - 1 means full.
+        Both pointers are cleared by a device or bus reset.
+      bit_offset: 0
+      bit_size: 8
+    - name: RPTR
+      description: >
+        Bits [15:8]: Descriptor the DMA reads next. Writable only with the
+        list disabled and single mode off. Read it until two reads agree. To
+        set it: clear DMA_CTRL, wait for state 0 or 8, write, enable.
+      bit_offset: 8
+      bit_size: 8
+    - name: PACKET_SIZE
+      description: >
+        Bits [26:16]: Size in bytes. IN: of the packet to send. OUT, single
+        mode: of the packet received, set by hardware. OUT, list mode: largest
+        packet, a shorter one raises the ACK interrupt. Write it only while
+        the list is disabled.
+      bit_offset: 16
+      bit_size: 11
+    - name: TOGGLE
+      description: >
+        Bits [29:28]: Data PID for the next transaction. Writable in single
+        mode, IN, with automatic toggle off.
+      bit_offset: 28
+      bit_size: 2
+      enum: UsbhubDataPid
+    - name: LONG_IDLE_IRQ
+      description: >
+        Bit [30] (write 1 to clear): Same flag as DMA_CTRL.LONG_IDLE_IRQ.
+      bit_offset: 30
+      bit_size: 1
+    - name: EMPTY
+      description: >
+        Bit [31] (read-only): The list is empty.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/USBHUB_PHY_PHY_CTRL1:
+  description: >
+    PHY control and status 1.
+  fields:
+    - name: BIST_SEL
+      description: >
+        Bits [3:0]: PHY self test: selection.
+      bit_offset: 0
+      bit_size: 4
+    - name: BIST_LOAD
+      description: >
+        Bit [4]: PHY self test: load control.
+      bit_offset: 4
+      bit_size: 1
+    - name: LOW_SWING
+      description: >
+        Bit [5]: Low swing PHY output.
+      bit_offset: 5
+      bit_size: 1
+    - name: DP_PULLDOWN
+      description: >
+        Bit [6]: Device mode: 15 kOhm pull-down on D+.
+      bit_offset: 6
+      bit_size: 1
+    - name: DN_PULLDOWN
+      description: >
+        Bit [7]: Device mode: 15 kOhm pull-down on D-.
+      bit_offset: 7
+      bit_size: 1
+    - name: UTMI_8BIT
+      description: >
+        Bit [8]: UTMI interface: 0 = 16 bits, 1 = 8 bits. Always 8 bits when a
+        host controller is connected straight to the hub.
+      bit_offset: 8
+      bit_size: 1
+    - name: CLK_OUT_EN
+      description: >
+        Bit [9]: Let the PHY output its 120 MHz and 480 MHz clocks.
+      bit_offset: 9
+      bit_size: 1
+    - name: ASYNC_BOOST
+      description: >
+        Bit [10]: Debug: faster asynchronous list of USB host controller 1: 0
+        = off, 1 = on.
+      bit_offset: 10
+      bit_size: 1
+    - name: TX_FIFO_THR
+      description: >
+        Bit [11]: Debug: 128 or 256 byte transmit FIFO threshold of USB host
+        controller 1: 0 = off, 1 = on.
+      bit_offset: 11
+      bit_size: 1
+    - name: DEBUG_MODE
+      description: >
+        Bits [15:12]: PHY debug mode.
+      bit_offset: 12
+      bit_size: 4
+    - name: DEBUG_OUT
+      description: >
+        Bits [31:16] (read-only): PHY debug output.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/USBHUB_PHY_PHY_CTRL4:
+  description: >
+    PHY configuration inputs 69 to 64, tuning and outputs.
+  fields:
+    - name: XCFGI_HI
+      description: >
+        Bits [5:0]: PHY configuration inputs, bits 69 to 64.
+      bit_offset: 0
+      bit_size: 6
+    - name: COARSE_TUNE
+      description: >
+        Bits [8:6]: PLL coarse tuning.
+      bit_offset: 6
+      bit_size: 3
+    - name: FINE_TUNE
+      description: >
+        Bits [11:9]: PLL fine tuning.
+      bit_offset: 9
+      bit_size: 3
+    - name: LOCK_RANGE_MAX
+      description: >
+        Bits [14:12]: PLL lock range, upper limit.
+      bit_offset: 12
+      bit_size: 3
+    - name: LOCK_RANGE_MIN
+      description: >
+        Bits [17:15]: PLL lock range, lower limit.
+      bit_offset: 15
+      bit_size: 3
+    - name: XCFGO
+      description: >
+        Bits [31:24] (read-only): PHY configuration outputs.
+      bit_offset: 24
+      bit_size: 8
+
+enum/UsbhubTestMode:
+  description: >
+    USB electrical test mode.
+  bit_size: 3
+  variants:
+    - name: OFF
+      description: >
+        Normal operation.
+      value: 0
+    - name: TEST_J
+      description: >
+        Constant J state.
+      value: 1
+    - name: TEST_K
+      description: >
+        Constant K state.
+      value: 2
+    - name: TEST_SE0_NAK
+      description: >
+        Both lines low, answers with NAK.
+      value: 3
+    - name: TEST_PACKET
+      description: >
+        Send the test packet.
+      value: 4
+    - name: LOOPBACK
+      description: >
+        Loop back, for debugging.
+      value: 7
+
+enum/UsbhubTxDmaState:
+  description: >
+    State of the transmit DMA.
+  bit_size: 2
+  variants:
+    - name: IDLE
+      description: >
+        Idle.
+      value: 0
+    - name: REQUEST
+      description: >
+        Waiting for data from memory.
+      value: 1
+    - name: READY
+      description: >
+        Data fetched and ready.
+      value: 2
+
+enum/UsbhubEpType:
+  description: >
+    Direction and transfer type of a pool endpoint.
+  bit_size: 3
+  variants:
+    - name: DISABLED
+      description: >
+        Disabled.
+      value: 0
+    - name: BULK_IN
+      description: >
+        Bulk IN.
+      value: 2
+    - name: BULK_OUT
+      description: >
+        Bulk OUT.
+      value: 3
+    - name: INT_IN
+      description: >
+        Interrupt IN.
+      value: 4
+    - name: INT_OUT
+      description: >
+        Interrupt OUT.
+      value: 5
+    - name: ISO_IN
+      description: >
+        Isochronous IN.
+      value: 6
+    - name: ISO_OUT
+      description: >
+        Isochronous OUT.
+      value: 7
+
+enum/UsbhubDataPid:
+  description: >
+    Data PID.
+  bit_size: 2
+  variants:
+    - name: DATA0
+      description: >
+        DATA0.
+      value: 0
+    - name: DATA2
+      description: >
+        DATA2.
+      value: 1
+    - name: DATA1
+      description: >
+        DATA1.
+      value: 2
+    - name: MDATA
+      description: >
+        MDATA.
+      value: 3
+
+enum/UsbhubEpState:
+  description: >
+    State of the endpoint DMA.
+  bit_size: 4
+  variants:
+    - name: RX_IDLE
+      description: >
+        Receive idle.
+      value: 0
+    - name: RX_DESC_REQ
+      description: >
+        Receive: reading the descriptor is requested.
+      value: 1
+    - name: RX_DESC_GRANT
+      description: >
+        Receive: reading the descriptor is granted.
+      value: 2
+    - name: RX_DESC_READY
+      description: >
+        Receive: descriptor read and buffer ready.
+      value: 3
+    - name: RX_DATA
+      description: >
+        OUT data comes in.
+      value: 4
+    - name: RX_WRITEBACK_REQ
+      description: >
+        Receive: OUT acknowledged, write back of the descriptor requested.
+      value: 5
+    - name: RX_WRITEBACK_GRANT
+      description: >
+        Receive: write back granted.
+      value: 6
+    - name: RX_DONE
+      description: >
+        Receive: DMA done.
+      value: 7
+    - name: TX_IDLE
+      description: >
+        Transmit idle.
+      value: 8
+    - name: TX_DESC_REQ
+      description: >
+        Transmit: reading the descriptor is requested.
+      value: 9
+    - name: TX_DESC_GRANT
+      description: >
+        Transmit: reading the descriptor is granted.
+      value: 10
+    - name: TX_DESC_READY
+      description: >
+        Transmit: descriptor read and buffer ready.
+      value: 11
+    - name: TX_FETCH_REQ
+      description: >
+        Transmit: fetching IN data is requested.
+      value: 12
+    - name: TX_DATA_READY
+      description: >
+        Transmit: IN data ready.
+      value: 13
+    - name: TX_DATA
+      description: >
+        IN data goes out.
+      value: 14
+    - name: TX_DONE
+      description: >
+        Transmit: IN transaction done.
+      value: 15
