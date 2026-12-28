@@ -174,4 +174,9 @@ peripherals:
     address: 0x1E6A2000
     description: "USB 2.0 device controller"
 
+  - name:    USBHID
+    block:   usbhid_ast2600_v1::USBHID
+    address: 0x1E6E1000
+    description: "USB 1.1 HID device controller"
+
 interrupts: []
