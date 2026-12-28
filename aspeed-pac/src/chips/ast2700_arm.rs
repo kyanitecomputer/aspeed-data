@@ -615,9 +615,17 @@ pub const SCU1: scu1_ast2700_v1::SCU1 = unsafe {
 pub const ESPI0: espi_ast2700_v1::ESPI = unsafe {
     espi_ast2700_v1::ESPI::from_ptr(0x14c0_5000usize as _)
 };
+///Memory mapped mailboxes of eSPI 0
+pub const MMBI0: mmbi_ast2700_v1::MMBI = unsafe {
+    mmbi_ast2700_v1::MMBI::from_ptr(0x14c0_5800usize as _)
+};
 ///eSPI controller 1
 pub const ESPI1: espi_ast2700_v1::ESPI = unsafe {
     espi_ast2700_v1::ESPI::from_ptr(0x14c0_6000usize as _)
+};
+///Memory mapped mailboxes of eSPI 1
+pub const MMBI1: mmbi_ast2700_v1::MMBI = unsafe {
+    mmbi_ast2700_v1::MMBI::from_ptr(0x14c0_6800usize as _)
 };
 ///One-time programmable memory
 pub const OTP: otp_ast2700_v1::OTP = unsafe {
@@ -43518,6 +43526,685 @@ pub mod mdio_ast2700_v1 {
                 "MDIO_LINK_LEVEL {{ MAC1LINK: {=bool:?}, MAC2LINK: {=bool:?}, MAC3LINK: {=bool:?} }}",
                 self.MAC1LINK(), self.MAC2LINK(), self.MAC3LINK()
             )
+        }
+    }
+}
+pub mod mmbi_ast2700_v1 {
+    ///Up to eight buffer instances in one 64 MB memory area shared with the host. Each instance has a BMC-to-host half and a host-to-BMC half. The host keeps read/write pointers that the BMC reads here.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MMBI {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for MMBI {}
+    unsafe impl Sync for MMBI {}
+    impl MMBI {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Control. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<MMBI_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Interrupt flags, set when the host updates a pointer. Write 1 to clear. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<MMBI_INTR_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Interrupt enables, same bits as INTR_STATUS. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_EN(
+            self,
+        ) -> crate::common::Reg<MMBI_INTR_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Host pointers. Element 2n is the first and element 2n+1 the second pointer word of instance n. The words of an instance together form a 64-bit value. Reset 0.
+        #[inline(always)]
+        pub const fn HOST_RWP(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MMBI_VALUE32, crate::common::R> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x10usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MMBI_CTRL(pub u32);
+    impl MMBI_CTRL {
+        ///Bit \[0\]: Enable the MMBI function.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENABLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the MMBI function.
+        #[inline(always)]
+        pub const fn set_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to make ENABLE read-only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to make ENABLE read-only.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[6:4\]: Number of instances the area is split into.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST_COUNT(&self) -> MMBI_INST_COUNT {
+            let val = (self.0 >> 4usize) & 0x07;
+            MMBI_INST_COUNT::from_bits(val as u8)
+        }
+        ///Bits \[6:4\]: Number of instances the area is split into.
+        #[inline(always)]
+        pub const fn set_INST_COUNT(&mut self, val: MMBI_INST_COUNT) {
+            self.0 = (self.0 & !(0x07 << 4usize))
+                | (((val.to_bits() as u32) & 0x07) << 4usize);
+        }
+    }
+    impl Default for MMBI_CTRL {
+        #[inline(always)]
+        fn default() -> MMBI_CTRL {
+            MMBI_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for MMBI_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MMBI_CTRL")
+                .field("ENABLE", &self.ENABLE())
+                .field("LOCK", &self.LOCK())
+                .field("INST_COUNT", &self.INST_COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MMBI_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MMBI_CTRL {{ ENABLE: {=bool:?}, LOCK: {=bool:?}, INST_COUNT: {:?} }}",
+                self.ENABLE(), self.LOCK(), self.INST_COUNT()
+            )
+        }
+    }
+    ///Interrupt enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MMBI_INTR_EN(pub u32);
+    impl MMBI_INTR_EN {
+        ///Bit \[0\]: Enable the interrupt when host pointer word 0 of instance 0 is updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST0_RWP0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the interrupt when host pointer word 0 of instance 0 is updated.
+        #[inline(always)]
+        pub const fn set_INST0_RWP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Enable the interrupt when host pointer word 1 of instance 0 is updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST0_RWP1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Enable the interrupt when host pointer word 1 of instance 0 is updated.
+        #[inline(always)]
+        pub const fn set_INST0_RWP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Enable the interrupt when host pointer word 0 of instance 1 is updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST1_RWP0(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Enable the interrupt when host pointer word 0 of instance 1 is updated.
+        #[inline(always)]
+        pub const fn set_INST1_RWP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Enable the interrupt when host pointer word 1 of instance 1 is updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST1_RWP1(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Enable the interrupt when host pointer word 1 of instance 1 is updated.
+        #[inline(always)]
+        pub const fn set_INST1_RWP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Enable the interrupt when host pointer word 0 of instance 2 is updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST2_RWP0(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Enable the interrupt when host pointer word 0 of instance 2 is updated.
+        #[inline(always)]
+        pub const fn set_INST2_RWP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Enable the interrupt when host pointer word 1 of instance 2 is updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST2_RWP1(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Enable the interrupt when host pointer word 1 of instance 2 is updated.
+        #[inline(always)]
+        pub const fn set_INST2_RWP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Enable the interrupt when host pointer word 0 of instance 3 is updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST3_RWP0(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Enable the interrupt when host pointer word 0 of instance 3 is updated.
+        #[inline(always)]
+        pub const fn set_INST3_RWP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Enable the interrupt when host pointer word 1 of instance 3 is updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST3_RWP1(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Enable the interrupt when host pointer word 1 of instance 3 is updated.
+        #[inline(always)]
+        pub const fn set_INST3_RWP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Enable the interrupt when host pointer word 0 of instance 4 is updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST4_RWP0(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Enable the interrupt when host pointer word 0 of instance 4 is updated.
+        #[inline(always)]
+        pub const fn set_INST4_RWP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Enable the interrupt when host pointer word 1 of instance 4 is updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST4_RWP1(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Enable the interrupt when host pointer word 1 of instance 4 is updated.
+        #[inline(always)]
+        pub const fn set_INST4_RWP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Enable the interrupt when host pointer word 0 of instance 5 is updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST5_RWP0(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Enable the interrupt when host pointer word 0 of instance 5 is updated.
+        #[inline(always)]
+        pub const fn set_INST5_RWP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Enable the interrupt when host pointer word 1 of instance 5 is updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST5_RWP1(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Enable the interrupt when host pointer word 1 of instance 5 is updated.
+        #[inline(always)]
+        pub const fn set_INST5_RWP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Enable the interrupt when host pointer word 0 of instance 6 is updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST6_RWP0(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Enable the interrupt when host pointer word 0 of instance 6 is updated.
+        #[inline(always)]
+        pub const fn set_INST6_RWP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Enable the interrupt when host pointer word 1 of instance 6 is updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST6_RWP1(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Enable the interrupt when host pointer word 1 of instance 6 is updated.
+        #[inline(always)]
+        pub const fn set_INST6_RWP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Enable the interrupt when host pointer word 0 of instance 7 is updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST7_RWP0(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Enable the interrupt when host pointer word 0 of instance 7 is updated.
+        #[inline(always)]
+        pub const fn set_INST7_RWP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Enable the interrupt when host pointer word 1 of instance 7 is updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST7_RWP1(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Enable the interrupt when host pointer word 1 of instance 7 is updated.
+        #[inline(always)]
+        pub const fn set_INST7_RWP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for MMBI_INTR_EN {
+        #[inline(always)]
+        fn default() -> MMBI_INTR_EN {
+            MMBI_INTR_EN(0)
+        }
+    }
+    impl core::fmt::Debug for MMBI_INTR_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MMBI_INTR_EN")
+                .field("INST0_RWP0", &self.INST0_RWP0())
+                .field("INST0_RWP1", &self.INST0_RWP1())
+                .field("INST1_RWP0", &self.INST1_RWP0())
+                .field("INST1_RWP1", &self.INST1_RWP1())
+                .field("INST2_RWP0", &self.INST2_RWP0())
+                .field("INST2_RWP1", &self.INST2_RWP1())
+                .field("INST3_RWP0", &self.INST3_RWP0())
+                .field("INST3_RWP1", &self.INST3_RWP1())
+                .field("INST4_RWP0", &self.INST4_RWP0())
+                .field("INST4_RWP1", &self.INST4_RWP1())
+                .field("INST5_RWP0", &self.INST5_RWP0())
+                .field("INST5_RWP1", &self.INST5_RWP1())
+                .field("INST6_RWP0", &self.INST6_RWP0())
+                .field("INST6_RWP1", &self.INST6_RWP1())
+                .field("INST7_RWP0", &self.INST7_RWP0())
+                .field("INST7_RWP1", &self.INST7_RWP1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MMBI_INTR_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MMBI_INTR_EN {{ INST0_RWP0: {=bool:?}, INST0_RWP1: {=bool:?}, INST1_RWP0: {=bool:?}, INST1_RWP1: {=bool:?}, INST2_RWP0: {=bool:?}, INST2_RWP1: {=bool:?}, INST3_RWP0: {=bool:?}, INST3_RWP1: {=bool:?}, INST4_RWP0: {=bool:?}, INST4_RWP1: {=bool:?}, INST5_RWP0: {=bool:?}, INST5_RWP1: {=bool:?}, INST6_RWP0: {=bool:?}, INST6_RWP1: {=bool:?}, INST7_RWP0: {=bool:?}, INST7_RWP1: {=bool:?} }}",
+                self.INST0_RWP0(), self.INST0_RWP1(), self.INST1_RWP0(), self
+                .INST1_RWP1(), self.INST2_RWP0(), self.INST2_RWP1(), self.INST3_RWP0(),
+                self.INST3_RWP1(), self.INST4_RWP0(), self.INST4_RWP1(), self
+                .INST5_RWP0(), self.INST5_RWP1(), self.INST6_RWP0(), self.INST6_RWP1(),
+                self.INST7_RWP0(), self.INST7_RWP1()
+            )
+        }
+    }
+    ///Pointer updated by the host.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MMBI_INTR_STATUS(pub u32);
+    impl MMBI_INTR_STATUS {
+        ///Bit \[0\] (write 1 to clear): Set when host pointer word 0 of instance 0 was updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST0_RWP0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Set when host pointer word 0 of instance 0 was updated.
+        #[inline(always)]
+        pub const fn set_INST0_RWP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Set when host pointer word 1 of instance 0 was updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST0_RWP1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Set when host pointer word 1 of instance 0 was updated.
+        #[inline(always)]
+        pub const fn set_INST0_RWP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Set when host pointer word 0 of instance 1 was updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST1_RWP0(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Set when host pointer word 0 of instance 1 was updated.
+        #[inline(always)]
+        pub const fn set_INST1_RWP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Set when host pointer word 1 of instance 1 was updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST1_RWP1(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Set when host pointer word 1 of instance 1 was updated.
+        #[inline(always)]
+        pub const fn set_INST1_RWP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Set when host pointer word 0 of instance 2 was updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST2_RWP0(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Set when host pointer word 0 of instance 2 was updated.
+        #[inline(always)]
+        pub const fn set_INST2_RWP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Set when host pointer word 1 of instance 2 was updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST2_RWP1(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Set when host pointer word 1 of instance 2 was updated.
+        #[inline(always)]
+        pub const fn set_INST2_RWP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Set when host pointer word 0 of instance 3 was updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST3_RWP0(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Set when host pointer word 0 of instance 3 was updated.
+        #[inline(always)]
+        pub const fn set_INST3_RWP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): Set when host pointer word 1 of instance 3 was updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST3_RWP1(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): Set when host pointer word 1 of instance 3 was updated.
+        #[inline(always)]
+        pub const fn set_INST3_RWP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): Set when host pointer word 0 of instance 4 was updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST4_RWP0(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): Set when host pointer word 0 of instance 4 was updated.
+        #[inline(always)]
+        pub const fn set_INST4_RWP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): Set when host pointer word 1 of instance 4 was updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST4_RWP1(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): Set when host pointer word 1 of instance 4 was updated.
+        #[inline(always)]
+        pub const fn set_INST4_RWP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): Set when host pointer word 0 of instance 5 was updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST5_RWP0(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): Set when host pointer word 0 of instance 5 was updated.
+        #[inline(always)]
+        pub const fn set_INST5_RWP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write 1 to clear): Set when host pointer word 1 of instance 5 was updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST5_RWP1(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): Set when host pointer word 1 of instance 5 was updated.
+        #[inline(always)]
+        pub const fn set_INST5_RWP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (write 1 to clear): Set when host pointer word 0 of instance 6 was updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST6_RWP0(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write 1 to clear): Set when host pointer word 0 of instance 6 was updated.
+        #[inline(always)]
+        pub const fn set_INST6_RWP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (write 1 to clear): Set when host pointer word 1 of instance 6 was updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST6_RWP1(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (write 1 to clear): Set when host pointer word 1 of instance 6 was updated.
+        #[inline(always)]
+        pub const fn set_INST6_RWP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (write 1 to clear): Set when host pointer word 0 of instance 7 was updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST7_RWP0(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (write 1 to clear): Set when host pointer word 0 of instance 7 was updated.
+        #[inline(always)]
+        pub const fn set_INST7_RWP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (write 1 to clear): Set when host pointer word 1 of instance 7 was updated.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INST7_RWP1(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (write 1 to clear): Set when host pointer word 1 of instance 7 was updated.
+        #[inline(always)]
+        pub const fn set_INST7_RWP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for MMBI_INTR_STATUS {
+        #[inline(always)]
+        fn default() -> MMBI_INTR_STATUS {
+            MMBI_INTR_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for MMBI_INTR_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MMBI_INTR_STATUS")
+                .field("INST0_RWP0", &self.INST0_RWP0())
+                .field("INST0_RWP1", &self.INST0_RWP1())
+                .field("INST1_RWP0", &self.INST1_RWP0())
+                .field("INST1_RWP1", &self.INST1_RWP1())
+                .field("INST2_RWP0", &self.INST2_RWP0())
+                .field("INST2_RWP1", &self.INST2_RWP1())
+                .field("INST3_RWP0", &self.INST3_RWP0())
+                .field("INST3_RWP1", &self.INST3_RWP1())
+                .field("INST4_RWP0", &self.INST4_RWP0())
+                .field("INST4_RWP1", &self.INST4_RWP1())
+                .field("INST5_RWP0", &self.INST5_RWP0())
+                .field("INST5_RWP1", &self.INST5_RWP1())
+                .field("INST6_RWP0", &self.INST6_RWP0())
+                .field("INST6_RWP1", &self.INST6_RWP1())
+                .field("INST7_RWP0", &self.INST7_RWP0())
+                .field("INST7_RWP1", &self.INST7_RWP1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MMBI_INTR_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MMBI_INTR_STATUS {{ INST0_RWP0: {=bool:?}, INST0_RWP1: {=bool:?}, INST1_RWP0: {=bool:?}, INST1_RWP1: {=bool:?}, INST2_RWP0: {=bool:?}, INST2_RWP1: {=bool:?}, INST3_RWP0: {=bool:?}, INST3_RWP1: {=bool:?}, INST4_RWP0: {=bool:?}, INST4_RWP1: {=bool:?}, INST5_RWP0: {=bool:?}, INST5_RWP1: {=bool:?}, INST6_RWP0: {=bool:?}, INST6_RWP1: {=bool:?}, INST7_RWP0: {=bool:?}, INST7_RWP1: {=bool:?} }}",
+                self.INST0_RWP0(), self.INST0_RWP1(), self.INST1_RWP0(), self
+                .INST1_RWP1(), self.INST2_RWP0(), self.INST2_RWP1(), self.INST3_RWP0(),
+                self.INST3_RWP1(), self.INST4_RWP0(), self.INST4_RWP1(), self
+                .INST5_RWP0(), self.INST5_RWP1(), self.INST6_RWP0(), self.INST6_RWP1(),
+                self.INST7_RWP0(), self.INST7_RWP1()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MMBI_VALUE32(pub u32);
+    impl MMBI_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for MMBI_VALUE32 {
+        #[inline(always)]
+        fn default() -> MMBI_VALUE32 {
+            MMBI_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for MMBI_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MMBI_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MMBI_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MMBI_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Number of instances. Other values are not allowed.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum MMBI_INST_COUNT {
+        ///1 instance of 64 MB.
+        ONE = 0x0,
+        ///2 instances of 32 MB.
+        TWO = 0x01,
+        _RESERVED_2 = 0x02,
+        ///4 instances of 16 MB.
+        FOUR = 0x03,
+        _RESERVED_4 = 0x04,
+        _RESERVED_5 = 0x05,
+        _RESERVED_6 = 0x06,
+        ///8 instances of 8 MB.
+        EIGHT = 0x07,
+    }
+    impl MMBI_INST_COUNT {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> MMBI_INST_COUNT {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for MMBI_INST_COUNT {
+        #[inline(always)]
+        fn from(val: u8) -> MMBI_INST_COUNT {
+            MMBI_INST_COUNT::from_bits(val)
+        }
+    }
+    impl From<MMBI_INST_COUNT> for u8 {
+        #[inline(always)]
+        fn from(val: MMBI_INST_COUNT) -> u8 {
+            MMBI_INST_COUNT::to_bits(val)
         }
     }
 }

@@ -359,6 +359,16 @@ peripherals:
     address: 0x14C06000
     description: "eSPI controller 1"
 
+  - name:    MMBI0
+    block:   mmbi_ast2700_v1::MMBI
+    address: 0x14C05800
+    description: "Memory mapped mailboxes of eSPI 0"
+
+  - name:    MMBI1
+    block:   mmbi_ast2700_v1::MMBI
+    address: 0x14C06800
+    description: "Memory mapped mailboxes of eSPI 1"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
