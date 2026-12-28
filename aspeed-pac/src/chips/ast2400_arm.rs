@@ -113,6 +113,14 @@ pub const FMC: fmc_ast2400_v1::FMC = unsafe {
 pub const MIC: mic_ast2400_v1::MIC = unsafe {
     mic_ast2400_v1::MIC::from_ptr(0x1e64_0000usize as _)
 };
+///Ethernet MAC 1
+pub const MAC1: mac_ast2400_v1::MAC = unsafe {
+    mac_ast2400_v1::MAC::from_ptr(0x1e66_0000usize as _)
+};
+///Ethernet MAC 2
+pub const MAC2: mac_ast2400_v1::MAC = unsafe {
+    mac_ast2400_v1::MAC::from_ptr(0x1e68_0000usize as _)
+};
 ///SDRAM memory controller (SDMC)
 pub const SDMC: sdmc_ast2400_v1::SDMC = unsafe {
     sdmc_ast2400_v1::SDMC::from_ptr(0x1e6e_0000usize as _)
@@ -2001,6 +2009,4112 @@ pub mod fmc_ast2400_v1 {
     impl defmt::Format for FMC_VALUE32 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(f, "FMC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+}
+pub mod mac_ast2400_v1 {
+    ///Ethernet MAC.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for MAC {}
+    unsafe impl Sync for MAC {}
+    impl MAC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Pending interrupts. Reset 0.
+        #[inline(always)]
+        pub const fn ISR(self) -> crate::common::Reg<MAC_ISR, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Interrupt enable, one bit for each interrupt of ISR. Reset 0.
+        #[inline(always)]
+        pub const fn IER(self) -> crate::common::Reg<MAC_IER, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Own address, bytes 0 and 1. Reset 0.
+        #[inline(always)]
+        pub const fn MAC_MADR(
+            self,
+        ) -> crate::common::Reg<MAC_MAC_MADR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Own address, bytes 2 to 5, byte 2 in bits 31:24. Reset 0.
+        #[inline(always)]
+        pub const fn MAC_LADR(
+            self,
+        ) -> crate::common::Reg<MAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Multicast hash table, entries 31 to 0. Reset 0.
+        #[inline(always)]
+        pub const fn MAHT0(self) -> crate::common::Reg<MAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Multicast hash table, entries 63 to 32. Reset 0.
+        #[inline(always)]
+        pub const fn MAHT1(self) -> crate::common::Reg<MAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Any write starts the normal transmit ring. Reset 0.
+        #[inline(always)]
+        pub const fn NPTXPD(self) -> crate::common::Reg<MAC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Any write makes the MAC look for free receive descriptors. Reset 0.
+        #[inline(always)]
+        pub const fn RXPD(self) -> crate::common::Reg<MAC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Normal transmit ring. Reset 0.
+        #[inline(always)]
+        pub const fn NPTXR_BADR(
+            self,
+        ) -> crate::common::Reg<MAC_RING_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Receive ring. Reset 0.
+        #[inline(always)]
+        pub const fn RXR_BADR(
+            self,
+        ) -> crate::common::Reg<MAC_RING_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Any write starts the high priority transmit ring. Reset 0.
+        #[inline(always)]
+        pub const fn HPTXPD(self) -> crate::common::Reg<MAC_VALUE32, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///High priority transmit ring. Reset 0.
+        #[inline(always)]
+        pub const fn HPTXR_BADR(
+            self,
+        ) -> crate::common::Reg<MAC_RING_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Fewer interrupts: one for several frames. Recommended: 0x1010. An interrupt comes when THR frames are waiting, or CNT time units after the first one. With both 0, each frame raises it, on transmit only if its descriptor asks for it. Reset 0.
+        #[inline(always)]
+        pub const fn ITC(self) -> crate::common::Reg<MAC_ITC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Polling of the descriptors by the MAC. Recommended: 1. Reset 0.
+        #[inline(always)]
+        pub const fn APTC(self) -> crate::common::Reg<MAC_APTC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///DMA bursts, descriptor sizes, gap between frames and arbitration between the DMA channels. Recommended: 0x22F72. Reset 0x00022F00.
+        #[inline(always)]
+        pub const fn DBLAC(self) -> crate::common::Reg<MAC_DBLAC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///For debugging: requests, FIFO state and state machines of the DMA. Reset 0x0C000000.
+        #[inline(always)]
+        pub const fn DMAFIFOS(
+            self,
+        ) -> crate::common::Reg<MAC_DMAFIFOS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Features. Reset 0.
+        #[inline(always)]
+        pub const fn FEAR0(self) -> crate::common::Reg<MAC_FEAR0, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Sizes of the FIFOs of the hardware. Reset 0.
+        #[inline(always)]
+        pub const fn FEAR1(self) -> crate::common::Reg<MAC_FEAR1, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///FIFO sizes, thresholds and transmit arbitration. Reset 0x000000F1.
+        #[inline(always)]
+        pub const fn TPAFCR(self) -> crate::common::Reg<MAC_TPAFCR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Size of the receive buffers, a multiple of 8. Reset 0x00000640.
+        #[inline(always)]
+        pub const fn RBSR(self) -> crate::common::Reg<MAC_RBSR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Control. Reset 0.
+        #[inline(always)]
+        pub const fn MACCR(self) -> crate::common::Reg<MAC_MACCR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Events of the MAC. Reset 0.
+        #[inline(always)]
+        pub const fn MACSR(self) -> crate::common::Reg<MAC_MACSR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///PHY access through MDC/MDIO. Two layouts, see FEAR.NEW_MDIO. New layout: write data in 31:16, FIRE starts an operation and clears when done, ST selects the protocol, OP the operation, PHYAD the PHY or port, REGAD the register or device. Old layout: bit 27 starts a write, bit 26 starts a read (both clear when done), bits 25:21 are the register, bits 20:16 the PHY address and bits 5:0 the clock divider: the period of MDC is the value times the receive clock. Use 0x34 for the first access and after a link change, then 0x33 to 0x3F at 1000 Mbit/s, 0x0B to 0x3F at 100, 0x02 to 0x3F at 10. Reset 0x34.
+        #[inline(always)]
+        pub const fn PHYCR(self) -> crate::common::Reg<MAC_PHYCR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Data of PHY access, two layouts, see FEAR.NEW_MDIO. New layout: bits 31:24 hold the clock divider and 15:0 the data read. Old layout: bits 31:16 hold the data read, bits 15:0 the data to write. Reset 0.
+        #[inline(always)]
+        pub const fn PHYDATA(
+            self,
+        ) -> crate::common::Reg<MAC_PHYDATA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Flow control. Reset 0x00000400.
+        #[inline(always)]
+        pub const fn FCR(self) -> crate::common::Reg<MAC_FCR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
+            }
+        }
+        ///Back pressure for half duplex. Reset 0x00000200.
+        #[inline(always)]
+        pub const fn BPR(self) -> crate::common::Reg<MAC_BPR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x6cusize) as _)
+            }
+        }
+        ///Wake on LAN. Reset 0.
+        #[inline(always)]
+        pub const fn WOL_CTRL(
+            self,
+        ) -> crate::common::Reg<MAC_WOL_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///Wake on LAN events. Undefined after reset.
+        #[inline(always)]
+        pub const fn WOL_STATUS(
+            self,
+        ) -> crate::common::Reg<MAC_WOL_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///Additional address 1, bytes 0 and 1. Reset 0.
+        #[inline(always)]
+        pub const fn MAC_MADR1(
+            self,
+        ) -> crate::common::Reg<MAC_MADR_N, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
+            }
+        }
+        ///Additional address 1, bytes 2 to 5, byte 2 in bits 31:24. Reset 0.
+        #[inline(always)]
+        pub const fn MAC_LADR1(
+            self,
+        ) -> crate::common::Reg<MAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+        ///Additional address 2, bytes 0 and 1. Reset 0.
+        #[inline(always)]
+        pub const fn MAC_MADR2(
+            self,
+        ) -> crate::common::Reg<MAC_MADR_N, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Additional address 2, bytes 2 to 5, byte 2 in bits 31:24. Reset 0.
+        #[inline(always)]
+        pub const fn MAC_LADR2(
+            self,
+        ) -> crate::common::Reg<MAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Additional address 3, bytes 0 and 1. Reset 0.
+        #[inline(always)]
+        pub const fn MAC_MADR3(
+            self,
+        ) -> crate::common::Reg<MAC_MADR_N, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Additional address 3, bytes 2 to 5, byte 2 in bits 31:24. Reset 0.
+        #[inline(always)]
+        pub const fn MAC_LADR3(
+            self,
+        ) -> crate::common::Reg<MAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+        ///For debugging: current descriptor of the normal transmit ring. Undefined after reset.
+        #[inline(always)]
+        pub const fn NPTXR_PTR(
+            self,
+        ) -> crate::common::Reg<MAC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///For debugging: current descriptor of the high priority transmit ring. Undefined after reset.
+        #[inline(always)]
+        pub const fn HPTXR_PTR(
+            self,
+        ) -> crate::common::Reg<MAC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
+            }
+        }
+        ///For debugging: current descriptor of the receive ring. Undefined after reset.
+        #[inline(always)]
+        pub const fn RXR_PTR(self) -> crate::common::Reg<MAC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x98usize) as _)
+            }
+        }
+        ///Frames sent. Reset 0.
+        #[inline(always)]
+        pub const fn TPKT_CNT(
+            self,
+        ) -> crate::common::Reg<MAC_TPKT_CNT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa0usize) as _)
+            }
+        }
+        ///Counters of collisions. Reset 0.
+        #[inline(always)]
+        pub const fn TXCOL_CNT(
+            self,
+        ) -> crate::common::Reg<MAC_TXCOL_CNT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa4usize) as _)
+            }
+        }
+        ///Counters of failed frames. Reset 0.
+        #[inline(always)]
+        pub const fn TXFAIL_CNT(
+            self,
+        ) -> crate::common::Reg<MAC_TXFAIL_CNT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa8usize) as _)
+            }
+        }
+        ///Counters of failed frames. Reset 0.
+        #[inline(always)]
+        pub const fn TXLATE_CNT(
+            self,
+        ) -> crate::common::Reg<MAC_TXLATE_CNT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xacusize) as _)
+            }
+        }
+        ///Frames received. Reset 0.
+        #[inline(always)]
+        pub const fn RPKT_CNT(
+            self,
+        ) -> crate::common::Reg<MAC_RPKT_CNT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb0usize) as _)
+            }
+        }
+        ///Broadcast frames received. Reset 0.
+        #[inline(always)]
+        pub const fn BROPKT_CNT(
+            self,
+        ) -> crate::common::Reg<MAC_BROPKT_CNT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb4usize) as _)
+            }
+        }
+        ///Multicast frames received. Reset 0.
+        #[inline(always)]
+        pub const fn MULPKT_CNT(
+            self,
+        ) -> crate::common::Reg<MAC_MULPKT_CNT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb8usize) as _)
+            }
+        }
+        ///Counters of received pause frames and frames with an alignment error. Reset 0.
+        #[inline(always)]
+        pub const fn RXERR_CNT(
+            self,
+        ) -> crate::common::Reg<MAC_RXERR_CNT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xbcusize) as _)
+            }
+        }
+        ///Frames received that were too short. Reset 0.
+        #[inline(always)]
+        pub const fn RUNT_CNT(
+            self,
+        ) -> crate::common::Reg<MAC_RUNT_CNT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc0usize) as _)
+            }
+        }
+        ///Counters of frames with a wrong checksum and too long frames. Reset 0.
+        #[inline(always)]
+        pub const fn CRCFTL_CNT(
+            self,
+        ) -> crate::common::Reg<MAC_CRCFTL_CNT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc4usize) as _)
+            }
+        }
+        ///Counters of lost frames and collisions. Reset 0.
+        #[inline(always)]
+        pub const fn RXLOST_CNT(
+            self,
+        ) -> crate::common::Reg<MAC_RXLOST_CNT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc8usize) as _)
+            }
+        }
+        ///Additional address 4, bytes 0 and 1. Reset 0.
+        #[inline(always)]
+        pub const fn MAC_MADR4(
+            self,
+        ) -> crate::common::Reg<MAC_MADR_N, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize) as _)
+            }
+        }
+        ///Additional address 4, bytes 2 to 5, byte 2 in bits 31:24. Reset 0.
+        #[inline(always)]
+        pub const fn MAC_LADR4(
+            self,
+        ) -> crate::common::Reg<MAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd4usize) as _)
+            }
+        }
+        ///Additional address 5, bytes 0 and 1. Reset 0.
+        #[inline(always)]
+        pub const fn MAC_MADR5(
+            self,
+        ) -> crate::common::Reg<MAC_MADR_N, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd8usize) as _)
+            }
+        }
+        ///Additional address 5, bytes 2 to 5, byte 2 in bits 31:24. Reset 0.
+        #[inline(always)]
+        pub const fn MAC_LADR5(
+            self,
+        ) -> crate::common::Reg<MAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xdcusize) as _)
+            }
+        }
+        ///Additional address 6, bytes 0 and 1. Reset 0.
+        #[inline(always)]
+        pub const fn MAC_MADR6(
+            self,
+        ) -> crate::common::Reg<MAC_MADR_N, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe0usize) as _)
+            }
+        }
+        ///Additional address 6, bytes 2 to 5, byte 2 in bits 31:24. Reset 0.
+        #[inline(always)]
+        pub const fn MAC_LADR6(
+            self,
+        ) -> crate::common::Reg<MAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe4usize) as _)
+            }
+        }
+        ///Additional address 7, bytes 0 and 1. Reset 0.
+        #[inline(always)]
+        pub const fn MAC_MADR7(
+            self,
+        ) -> crate::common::Reg<MAC_MADR_N, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe8usize) as _)
+            }
+        }
+        ///Additional address 7, bytes 2 to 5, byte 2 in bits 31:24. Reset 0.
+        #[inline(always)]
+        pub const fn MAC_LADR7(
+            self,
+        ) -> crate::common::Reg<MAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xecusize) as _)
+            }
+        }
+        ///Filters for received frames, one bit per filter. Frames that match a protocol, port or type filter are dropped. With a source address filter only frames from those addresses are received. A port filter acts on the source port if its bit in SRC_PORT is set and on the destination port if its bit in DST_PORT is set. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_CTRL0(
+            self,
+        ) -> crate::common::Reg<MAC_FILTER_CTRL0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf0usize) as _)
+            }
+        }
+        ///Type filters for received frames, one bit per filter. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_CTRL1(
+            self,
+        ) -> crate::common::Reg<MAC_FILTER_CTRL1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf4usize) as _)
+            }
+        }
+        ///IP protocols to drop. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_PROTOCOL0(
+            self,
+        ) -> crate::common::Reg<MAC_FILTER_PROTOCOL0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf8usize) as _)
+            }
+        }
+        ///IP protocols to drop. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_PROTOCOL1(
+            self,
+        ) -> crate::common::Reg<MAC_FILTER_PROTOCOL1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xfcusize) as _)
+            }
+        }
+        ///Ports to drop, for filter n. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_PORT(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MAC_FILTER_PORT, crate::common::RW> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0100usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Source address filter 0, bytes 2 to 5. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_SRC_LADR0(
+            self,
+        ) -> crate::common::Reg<MAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0120usize) as _)
+            }
+        }
+        ///Source address filter 0, bytes 0 and 1. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_SRC_MADR0(
+            self,
+        ) -> crate::common::Reg<MAC_FILTER_SRC_MADR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0124usize) as _)
+            }
+        }
+        ///Source address filter 1, bytes 2 to 5. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_SRC_LADR1(
+            self,
+        ) -> crate::common::Reg<MAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0128usize) as _)
+            }
+        }
+        ///Source address filter 1, bytes 0 and 1. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_SRC_MADR1(
+            self,
+        ) -> crate::common::Reg<MAC_FILTER_SRC_MADR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x012cusize) as _)
+            }
+        }
+        ///Source address filter 2, bytes 2 to 5. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_SRC_LADR2(
+            self,
+        ) -> crate::common::Reg<MAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0130usize) as _)
+            }
+        }
+        ///Source address filter 2, bytes 0 and 1. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_SRC_MADR2(
+            self,
+        ) -> crate::common::Reg<MAC_FILTER_SRC_MADR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0134usize) as _)
+            }
+        }
+        ///Source address filter 3, bytes 2 to 5. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_SRC_LADR3(
+            self,
+        ) -> crate::common::Reg<MAC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0138usize) as _)
+            }
+        }
+        ///Source address filter 3, bytes 0 and 1. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_SRC_MADR3(
+            self,
+        ) -> crate::common::Reg<MAC_FILTER_SRC_MADR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x013cusize) as _)
+            }
+        }
+        ///Ethernet types to drop. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_TYPE0(
+            self,
+        ) -> crate::common::Reg<MAC_FILTER_TYPE0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0140usize) as _)
+            }
+        }
+        ///Ethernet types to drop. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_TYPE1(
+            self,
+        ) -> crate::common::Reg<MAC_FILTER_TYPE1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0144usize) as _)
+            }
+        }
+        ///Ethernet types to drop. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_TYPE2(
+            self,
+        ) -> crate::common::Reg<MAC_FILTER_TYPE2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0148usize) as _)
+            }
+        }
+        ///Ethernet types to drop. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_TYPE3(
+            self,
+        ) -> crate::common::Reg<MAC_FILTER_TYPE3, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x014cusize) as _)
+            }
+        }
+    }
+    ///Polling of the descriptors by the MAC. Recommended: 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_APTC(pub u32);
+    impl MAC_APTC {
+        ///Bits \[3:0\]: Receive: time between two looks, 0 = never.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXPOLL_CNT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Receive: time between two looks, 0 = never.
+        #[inline(always)]
+        pub const fn set_RXPOLL_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bit \[4\]: Receive time unit: 0 = 1.024 us at 1000 Mbit/s, 5.12 us at 100, 51.2 us at 10. 1 = 16 times longer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXPOLL_TIME_SEL(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Receive time unit: 0 = 1.024 us at 1000 Mbit/s, 5.12 us at 100, 51.2 us at 10. 1 = 16 times longer.
+        #[inline(always)]
+        pub const fn set_RXPOLL_TIME_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[11:8\]: Transmit: time between two looks, 0 = never.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TXPOLL_CNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Transmit: time between two looks, 0 = never.
+        #[inline(always)]
+        pub const fn set_TXPOLL_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bit \[12\]: Transmit time unit: 0 = 1.024 us at 1000 Mbit/s, 5.12 us at 100, 51.2 us at 10. 1 = 16 times longer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TXPOLL_TIME_SEL(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Transmit time unit: 0 = 1.024 us at 1000 Mbit/s, 5.12 us at 100, 51.2 us at 10. 1 = 16 times longer.
+        #[inline(always)]
+        pub const fn set_TXPOLL_TIME_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+    }
+    impl Default for MAC_APTC {
+        #[inline(always)]
+        fn default() -> MAC_APTC {
+            MAC_APTC(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_APTC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_APTC")
+                .field("RXPOLL_CNT", &self.RXPOLL_CNT())
+                .field("RXPOLL_TIME_SEL", &self.RXPOLL_TIME_SEL())
+                .field("TXPOLL_CNT", &self.TXPOLL_CNT())
+                .field("TXPOLL_TIME_SEL", &self.TXPOLL_TIME_SEL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_APTC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_APTC {{ RXPOLL_CNT: {=u8:?}, RXPOLL_TIME_SEL: {=bool:?}, TXPOLL_CNT: {=u8:?}, TXPOLL_TIME_SEL: {=bool:?} }}",
+                self.RXPOLL_CNT(), self.RXPOLL_TIME_SEL(), self.TXPOLL_CNT(), self
+                .TXPOLL_TIME_SEL()
+            )
+        }
+    }
+    ///Back pressure for half duplex.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_BPR(pub u32);
+    impl MAC_BPR {
+        ///Bit \[0\]: Use back pressure.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BK_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Use back pressure.
+        #[inline(always)]
+        pub const fn set_BK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Jam: 0 = any frame, 1 = only frames for the own address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BKADR_MODE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Jam: 0 = any frame, 1 = only frames for the own address.
+        #[inline(always)]
+        pub const fn set_BKADR_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[7:4\]: Length of the jam: 0 to 8 = 4 << n bytes, 9 = 1518, 10 = 2048 bytes, others = 4 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BKJAM_LEN(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Length of the jam: 0 to 8 = 4 << n bytes, 9 = 1518, 10 = 2048 bytes, others = 4 bytes.
+        #[inline(always)]
+        pub const fn set_BKJAM_LEN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[14:8\]: Free space in the receive FIFO in units of 256 bytes below which frames are jammed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BK_LOW(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[14:8\]: Free space in the receive FIFO in units of 256 bytes below which frames are jammed.
+        #[inline(always)]
+        pub const fn set_BK_LOW(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 8usize)) | (((val as u32) & 0x7f) << 8usize);
+        }
+    }
+    impl Default for MAC_BPR {
+        #[inline(always)]
+        fn default() -> MAC_BPR {
+            MAC_BPR(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_BPR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_BPR")
+                .field("BK_EN", &self.BK_EN())
+                .field("BKADR_MODE", &self.BKADR_MODE())
+                .field("BKJAM_LEN", &self.BKJAM_LEN())
+                .field("BK_LOW", &self.BK_LOW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_BPR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_BPR {{ BK_EN: {=bool:?}, BKADR_MODE: {=bool:?}, BKJAM_LEN: {=u8:?}, BK_LOW: {=u8:?} }}",
+                self.BK_EN(), self.BKADR_MODE(), self.BKJAM_LEN(), self.BK_LOW()
+            )
+        }
+    }
+    ///Broadcast frames received.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_BROPKT_CNT(pub u32);
+    impl MAC_BROPKT_CNT {
+        ///Bits \[9:0\] (read-only): Broadcast frames received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\] (read-only): Broadcast frames received.
+        #[inline(always)]
+        pub const fn set_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+    }
+    impl Default for MAC_BROPKT_CNT {
+        #[inline(always)]
+        fn default() -> MAC_BROPKT_CNT {
+            MAC_BROPKT_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_BROPKT_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_BROPKT_CNT").field("COUNT", &self.COUNT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_BROPKT_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MAC_BROPKT_CNT {{ COUNT: {=u16:?} }}", self.COUNT())
+        }
+    }
+    ///Counters of frames with a wrong checksum and too long frames.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_CRCFTL_CNT(pub u32);
+    impl MAC_CRCFTL_CNT {
+        ///Bits \[9:0\] (read-only): Frames received that were too long.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FTL(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\] (read-only): Frames received that were too long.
+        #[inline(always)]
+        pub const fn set_FTL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\] (read-only): Frames with a wrong checksum that end on a byte boundary, dropped.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRCERR(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\] (read-only): Frames with a wrong checksum that end on a byte boundary, dropped.
+        #[inline(always)]
+        pub const fn set_CRCERR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for MAC_CRCFTL_CNT {
+        #[inline(always)]
+        fn default() -> MAC_CRCFTL_CNT {
+            MAC_CRCFTL_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_CRCFTL_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_CRCFTL_CNT")
+                .field("FTL", &self.FTL())
+                .field("CRCERR", &self.CRCERR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_CRCFTL_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "MAC_CRCFTL_CNT {{ FTL: {=u16:?}, CRCERR: {=u16:?} }}", self.FTL(),
+                self.CRCERR()
+            )
+        }
+    }
+    ///DMA bursts, descriptor sizes, gap between frames and arbitration between the DMA channels. Recommended: 0x22F72.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_DBLAC(pub u32);
+    impl MAC_DBLAC {
+        ///Bits \[2:0\]: Receive FIFO fill level, in eighths of its size, at or below which the transmit DMA goes first again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXFIFO_LTHR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: Receive FIFO fill level, in eighths of its size, at or below which the transmit DMA goes first again.
+        #[inline(always)]
+        pub const fn set_RXFIFO_LTHR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[5:3\]: Receive FIFO fill level, in eighths of its size, from which the receive DMA goes before the transmit DMA. Must be above RXFIFO_LTHR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXFIFO_HTHR(&self) -> u8 {
+            let val = (self.0 >> 3usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[5:3\]: Receive FIFO fill level, in eighths of its size, from which the receive DMA goes before the transmit DMA. Must be above RXFIFO_LTHR.
+        #[inline(always)]
+        pub const fn set_RXFIFO_HTHR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 3usize)) | (((val as u32) & 0x07) << 3usize);
+        }
+        ///Bit \[6\]: Let the fill level of the receive FIFO decide which DMA channel goes first.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_THR_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Let the fill level of the receive FIFO decide which DMA channel goes first.
+        #[inline(always)]
+        pub const fn set_RX_THR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bits \[9:8\]: Longest receive DMA burst: 64 << n bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXBST_SIZE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[9:8\]: Longest receive DMA burst: 64 << n bytes.
+        #[inline(always)]
+        pub const fn set_RXBST_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
+        }
+        ///Bits \[11:10\]: Longest transmit DMA burst: 64 << n bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TXBST_SIZE(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[11:10\]: Longest transmit DMA burst: 64 << n bytes.
+        #[inline(always)]
+        pub const fn set_TXBST_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 10usize)) | (((val as u32) & 0x03) << 10usize);
+        }
+        ///Bits \[15:12\]: Size of a receive descriptor in units of 8 bytes. 0 is not allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXDES_SIZE(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\]: Size of a receive descriptor in units of 8 bytes. 0 is not allowed.
+        #[inline(always)]
+        pub const fn set_RXDES_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[19:16\]: Size of a transmit descriptor in units of 8 bytes. 0 is not allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TXDES_SIZE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Size of a transmit descriptor in units of 8 bytes. 0 is not allowed.
+        #[inline(always)]
+        pub const fn set_TXDES_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[22:20\]: Clocks of the transmit side: 8 ns at 1000 Mbit/s, 40 ns at 100, 400 ns at 10. At gigabit shorten it by 2 at most.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IFG_CNT(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[22:20\]: Clocks of the transmit side: 8 ns at 1000 Mbit/s, 40 ns at 100, 400 ns at 10. At gigabit shorten it by 2 at most.
+        #[inline(always)]
+        pub const fn set_IFG_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 20usize)) | (((val as u32) & 0x07) << 20usize);
+        }
+        ///Bit \[23\]: Gap between frames: 0 = 96 bit times less IFG_CNT clocks, 1 = plus IFG_CNT clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IFG_INC(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Gap between frames: 0 = 96 bit times less IFG_CNT clocks, 1 = plus IFG_CNT clocks.
+        #[inline(always)]
+        pub const fn set_IFG_INC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+    }
+    impl Default for MAC_DBLAC {
+        #[inline(always)]
+        fn default() -> MAC_DBLAC {
+            MAC_DBLAC(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_DBLAC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_DBLAC")
+                .field("RXFIFO_LTHR", &self.RXFIFO_LTHR())
+                .field("RXFIFO_HTHR", &self.RXFIFO_HTHR())
+                .field("RX_THR_EN", &self.RX_THR_EN())
+                .field("RXBST_SIZE", &self.RXBST_SIZE())
+                .field("TXBST_SIZE", &self.TXBST_SIZE())
+                .field("RXDES_SIZE", &self.RXDES_SIZE())
+                .field("TXDES_SIZE", &self.TXDES_SIZE())
+                .field("IFG_CNT", &self.IFG_CNT())
+                .field("IFG_INC", &self.IFG_INC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_DBLAC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_DBLAC {{ RXFIFO_LTHR: {=u8:?}, RXFIFO_HTHR: {=u8:?}, RX_THR_EN: {=bool:?}, RXBST_SIZE: {=u8:?}, TXBST_SIZE: {=u8:?}, RXDES_SIZE: {=u8:?}, TXDES_SIZE: {=u8:?}, IFG_CNT: {=u8:?}, IFG_INC: {=bool:?} }}",
+                self.RXFIFO_LTHR(), self.RXFIFO_HTHR(), self.RX_THR_EN(), self
+                .RXBST_SIZE(), self.TXBST_SIZE(), self.RXDES_SIZE(), self.TXDES_SIZE(),
+                self.IFG_CNT(), self.IFG_INC()
+            )
+        }
+    }
+    ///For debugging: requests, FIFO state and state machines of the DMA.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_DMAFIFOS(pub u32);
+    impl MAC_DMAFIFOS {
+        ///Bits \[3:0\] (read-only): Receive DMA state machine 1, descriptors and data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXDMA1_SM(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\] (read-only): Receive DMA state machine 1, descriptors and data.
+        #[inline(always)]
+        pub const fn set_RXDMA1_SM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\] (read-only): Receive DMA state machine 2, bursts of descriptors and data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXDMA2_SM(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\] (read-only): Receive DMA state machine 2, bursts of descriptors and data.
+        #[inline(always)]
+        pub const fn set_RXDMA2_SM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[10:8\] (read-only): Receive DMA state machine 3, bus access.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXDMA3_SM(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[10:8\] (read-only): Receive DMA state machine 3, bus access.
+        #[inline(always)]
+        pub const fn set_RXDMA3_SM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
+        }
+        ///Bits \[15:12\] (read-only): Transmit DMA state machine 1, descriptors and data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TXDMA1_SM(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\] (read-only): Transmit DMA state machine 1, descriptors and data.
+        #[inline(always)]
+        pub const fn set_TXDMA1_SM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[17:16\] (read-only): Transmit DMA state machine 2, bursts of descriptors and data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TXDMA2_SM(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[17:16\] (read-only): Transmit DMA state machine 2, bursts of descriptors and data.
+        #[inline(always)]
+        pub const fn set_TXDMA2_SM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 16usize)) | (((val as u32) & 0x03) << 16usize);
+        }
+        ///Bits \[21:18\] (read-only): Transmit DMA state machine 3, moves data from the FIFO to the pre-buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TXDMA3_SM(&self) -> u8 {
+            let val = (self.0 >> 18usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[21:18\] (read-only): Transmit DMA state machine 3, moves data from the FIFO to the pre-buffer.
+        #[inline(always)]
+        pub const fn set_TXDMA3_SM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 18usize)) | (((val as u32) & 0x0f) << 18usize);
+        }
+        ///Bit \[26\] (read-only): Receive FIFO empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXFIFO_EMPTY(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (read-only): Receive FIFO empty.
+        #[inline(always)]
+        pub const fn set_RXFIFO_EMPTY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (read-only): Transmit FIFO empty.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TXFIFO_EMPTY(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (read-only): Transmit FIFO empty.
+        #[inline(always)]
+        pub const fn set_TXFIFO_EMPTY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\] (read-only): Receive DMA granted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DARB_RXGNT(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): Receive DMA granted.
+        #[inline(always)]
+        pub const fn set_DARB_RXGNT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (read-only): Transmit DMA granted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DARB_TXGNT(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (read-only): Transmit DMA granted.
+        #[inline(always)]
+        pub const fn set_DARB_TXGNT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\] (read-only): Receive DMA request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXD_REQ(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): Receive DMA request.
+        #[inline(always)]
+        pub const fn set_RXD_REQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (read-only): Transmit DMA request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TXD_REQ(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): Transmit DMA request.
+        #[inline(always)]
+        pub const fn set_TXD_REQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for MAC_DMAFIFOS {
+        #[inline(always)]
+        fn default() -> MAC_DMAFIFOS {
+            MAC_DMAFIFOS(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_DMAFIFOS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_DMAFIFOS")
+                .field("RXDMA1_SM", &self.RXDMA1_SM())
+                .field("RXDMA2_SM", &self.RXDMA2_SM())
+                .field("RXDMA3_SM", &self.RXDMA3_SM())
+                .field("TXDMA1_SM", &self.TXDMA1_SM())
+                .field("TXDMA2_SM", &self.TXDMA2_SM())
+                .field("TXDMA3_SM", &self.TXDMA3_SM())
+                .field("RXFIFO_EMPTY", &self.RXFIFO_EMPTY())
+                .field("TXFIFO_EMPTY", &self.TXFIFO_EMPTY())
+                .field("DARB_RXGNT", &self.DARB_RXGNT())
+                .field("DARB_TXGNT", &self.DARB_TXGNT())
+                .field("RXD_REQ", &self.RXD_REQ())
+                .field("TXD_REQ", &self.TXD_REQ())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_DMAFIFOS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_DMAFIFOS {{ RXDMA1_SM: {=u8:?}, RXDMA2_SM: {=u8:?}, RXDMA3_SM: {=u8:?}, TXDMA1_SM: {=u8:?}, TXDMA2_SM: {=u8:?}, TXDMA3_SM: {=u8:?}, RXFIFO_EMPTY: {=bool:?}, TXFIFO_EMPTY: {=bool:?}, DARB_RXGNT: {=bool:?}, DARB_TXGNT: {=bool:?}, RXD_REQ: {=bool:?}, TXD_REQ: {=bool:?} }}",
+                self.RXDMA1_SM(), self.RXDMA2_SM(), self.RXDMA3_SM(), self.TXDMA1_SM(),
+                self.TXDMA2_SM(), self.TXDMA3_SM(), self.RXFIFO_EMPTY(), self
+                .TXFIFO_EMPTY(), self.DARB_RXGNT(), self.DARB_TXGNT(), self.RXD_REQ(),
+                self.TXD_REQ()
+            )
+        }
+    }
+    ///Flow control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_FCR(pub u32);
+    impl MAC_FCR {
+        ///Bit \[0\]: Use flow control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FC_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Use flow control.
+        #[inline(always)]
+        pub const fn set_FC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Send one pause frame; clears itself.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_PAUSE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Send one pause frame; clears itself.
+        #[inline(always)]
+        pub const fn set_TX_PAUSE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Send pause frames at the thresholds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FCTHR_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Send pause frames at the thresholds.
+        #[inline(always)]
+        pub const fn set_FCTHR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): The other side has paused the transmitter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TXPAUSED(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): The other side has paused the transmitter.
+        #[inline(always)]
+        pub const fn set_TXPAUSED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): A pause frame was received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PAUSE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): A pause frame was received.
+        #[inline(always)]
+        pub const fn set_RX_PAUSE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\]: Threshold in FC_THR: 0 = low, 2 after reset, 1 = high, 5 after reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FC_HTHR_SEL(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Threshold in FC_THR: 0 = low, 2 after reset, 1 = high, 5 after reset.
+        #[inline(always)]
+        pub const fn set_FC_HTHR_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bits \[15:9\]: Free space in the receive FIFO in units of 256 bytes, as FC_HTHR_SEL says. Less than the low threshold starts a pause at the sender, more than the high one ends it with a pause time of 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FC_THR(&self) -> u8 {
+            let val = (self.0 >> 9usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[15:9\]: Free space in the receive FIFO in units of 256 bytes, as FC_HTHR_SEL says. Less than the low threshold starts a pause at the sender, more than the high one ends it with a pause time of 0.
+        #[inline(always)]
+        pub const fn set_FC_THR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 9usize)) | (((val as u32) & 0x7f) << 9usize);
+        }
+        ///Bits \[31:16\]: Time in the pause frames that are sent, in slot times.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAUSE_TIME(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Time in the pause frames that are sent, in slot times.
+        #[inline(always)]
+        pub const fn set_PAUSE_TIME(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for MAC_FCR {
+        #[inline(always)]
+        fn default() -> MAC_FCR {
+            MAC_FCR(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_FCR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_FCR")
+                .field("FC_EN", &self.FC_EN())
+                .field("TX_PAUSE", &self.TX_PAUSE())
+                .field("FCTHR_EN", &self.FCTHR_EN())
+                .field("TXPAUSED", &self.TXPAUSED())
+                .field("RX_PAUSE", &self.RX_PAUSE())
+                .field("FC_HTHR_SEL", &self.FC_HTHR_SEL())
+                .field("FC_THR", &self.FC_THR())
+                .field("PAUSE_TIME", &self.PAUSE_TIME())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_FCR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_FCR {{ FC_EN: {=bool:?}, TX_PAUSE: {=bool:?}, FCTHR_EN: {=bool:?}, TXPAUSED: {=bool:?}, RX_PAUSE: {=bool:?}, FC_HTHR_SEL: {=bool:?}, FC_THR: {=u8:?}, PAUSE_TIME: {=u16:?} }}",
+                self.FC_EN(), self.TX_PAUSE(), self.FCTHR_EN(), self.TXPAUSED(), self
+                .RX_PAUSE(), self.FC_HTHR_SEL(), self.FC_THR(), self.PAUSE_TIME()
+            )
+        }
+    }
+    ///Features.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_FEAR0(pub u32);
+    impl MAC_FEAR0 {
+        ///Bit \[31\] (read-only): 0 = old MDC/MDIO layout in PHYCR and PHYDATA, 1 = new layout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NEW_MDIO(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): 0 = old MDC/MDIO layout in PHYCR and PHYDATA, 1 = new layout.
+        #[inline(always)]
+        pub const fn set_NEW_MDIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for MAC_FEAR0 {
+        #[inline(always)]
+        fn default() -> MAC_FEAR0 {
+            MAC_FEAR0(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_FEAR0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_FEAR0").field("NEW_MDIO", &self.NEW_MDIO()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_FEAR0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MAC_FEAR0 {{ NEW_MDIO: {=bool:?} }}", self.NEW_MDIO())
+        }
+    }
+    ///Sizes of the FIFOs of the hardware.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_FEAR1(pub u32);
+    impl MAC_FEAR1 {
+        ///Bits \[2:0\] (read-only): Size of the receive FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RFIFO_RSIZE(&self) -> MAC_FIFO_SIZE {
+            let val = (self.0 >> 0usize) & 0x07;
+            MAC_FIFO_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[2:0\] (read-only): Size of the receive FIFO.
+        #[inline(always)]
+        pub const fn set_RFIFO_RSIZE(&mut self, val: MAC_FIFO_SIZE) {
+            self.0 = (self.0 & !(0x07 << 0usize))
+                | (((val.to_bits() as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[5:3\] (read-only): Size of the transmit FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TFIFO_RSIZE(&self) -> MAC_FIFO_SIZE {
+            let val = (self.0 >> 3usize) & 0x07;
+            MAC_FIFO_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[5:3\] (read-only): Size of the transmit FIFO.
+        #[inline(always)]
+        pub const fn set_TFIFO_RSIZE(&mut self, val: MAC_FIFO_SIZE) {
+            self.0 = (self.0 & !(0x07 << 3usize))
+                | (((val.to_bits() as u32) & 0x07) << 3usize);
+        }
+    }
+    impl Default for MAC_FEAR1 {
+        #[inline(always)]
+        fn default() -> MAC_FEAR1 {
+            MAC_FEAR1(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_FEAR1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_FEAR1")
+                .field("RFIFO_RSIZE", &self.RFIFO_RSIZE())
+                .field("TFIFO_RSIZE", &self.TFIFO_RSIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_FEAR1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "MAC_FEAR1 {{ RFIFO_RSIZE: {:?}, TFIFO_RSIZE: {:?} }}", self
+                .RFIFO_RSIZE(), self.TFIFO_RSIZE()
+            )
+        }
+    }
+    ///Filters for received frames, one bit per filter. Frames that match a protocol, port or type filter are dropped. With a source address filter only frames from those addresses are received. A port filter acts on the source port if its bit in SRC_PORT is set and on the destination port if its bit in DST_PORT is set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_FILTER_CTRL0(pub u32);
+    impl MAC_FILTER_CTRL0 {
+        ///Bits \[7:0\]: Protocol filters 7 to 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROTOCOL(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Protocol filters 7 to 0.
+        #[inline(always)]
+        pub const fn set_PROTOCOL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Destination port filters 7 to 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DST_PORT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Destination port filters 7 to 0.
+        #[inline(always)]
+        pub const fn set_DST_PORT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Source port filters 7 to 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC_PORT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Source port filters 7 to 0.
+        #[inline(always)]
+        pub const fn set_SRC_PORT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Source address filters 7 to 0. Only filters 0 to 3 have an address register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC_ADDR(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Source address filters 7 to 0. Only filters 0 to 3 have an address register.
+        #[inline(always)]
+        pub const fn set_SRC_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for MAC_FILTER_CTRL0 {
+        #[inline(always)]
+        fn default() -> MAC_FILTER_CTRL0 {
+            MAC_FILTER_CTRL0(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_FILTER_CTRL0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_FILTER_CTRL0")
+                .field("PROTOCOL", &self.PROTOCOL())
+                .field("DST_PORT", &self.DST_PORT())
+                .field("SRC_PORT", &self.SRC_PORT())
+                .field("SRC_ADDR", &self.SRC_ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_FILTER_CTRL0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_FILTER_CTRL0 {{ PROTOCOL: {=u8:?}, DST_PORT: {=u8:?}, SRC_PORT: {=u8:?}, SRC_ADDR: {=u8:?} }}",
+                self.PROTOCOL(), self.DST_PORT(), self.SRC_PORT(), self.SRC_ADDR()
+            )
+        }
+    }
+    ///Type filters for received frames, one bit per filter.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_FILTER_CTRL1(pub u32);
+    impl MAC_FILTER_CTRL1 {
+        ///Bits \[7:0\]: Type filters 7 to 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TYPE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Type filters 7 to 0.
+        #[inline(always)]
+        pub const fn set_TYPE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for MAC_FILTER_CTRL1 {
+        #[inline(always)]
+        fn default() -> MAC_FILTER_CTRL1 {
+            MAC_FILTER_CTRL1(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_FILTER_CTRL1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_FILTER_CTRL1").field("TYPE", &self.TYPE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_FILTER_CTRL1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MAC_FILTER_CTRL1 {{ TYPE: {=u8:?} }}", self.TYPE())
+        }
+    }
+    ///Ports to drop.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_FILTER_PORT(pub u32);
+    impl MAC_FILTER_PORT {
+        ///Bits \[15:0\]: Destination port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DST(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Destination port.
+        #[inline(always)]
+        pub const fn set_DST(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Source port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Source port.
+        #[inline(always)]
+        pub const fn set_SRC(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for MAC_FILTER_PORT {
+        #[inline(always)]
+        fn default() -> MAC_FILTER_PORT {
+            MAC_FILTER_PORT(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_FILTER_PORT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_FILTER_PORT")
+                .field("DST", &self.DST())
+                .field("SRC", &self.SRC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_FILTER_PORT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "MAC_FILTER_PORT {{ DST: {=u16:?}, SRC: {=u16:?} }}", self.DST(), self
+                .SRC()
+            )
+        }
+    }
+    ///IP protocols to drop.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_FILTER_PROTOCOL0(pub u32);
+    impl MAC_FILTER_PROTOCOL0 {
+        ///Bits \[7:0\]: Protocol filter 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Protocol filter 0.
+        #[inline(always)]
+        pub const fn set_P0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Protocol filter 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Protocol filter 1.
+        #[inline(always)]
+        pub const fn set_P1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Protocol filter 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Protocol filter 2.
+        #[inline(always)]
+        pub const fn set_P2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Protocol filter 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Protocol filter 3.
+        #[inline(always)]
+        pub const fn set_P3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for MAC_FILTER_PROTOCOL0 {
+        #[inline(always)]
+        fn default() -> MAC_FILTER_PROTOCOL0 {
+            MAC_FILTER_PROTOCOL0(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_FILTER_PROTOCOL0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_FILTER_PROTOCOL0")
+                .field("P0", &self.P0())
+                .field("P1", &self.P1())
+                .field("P2", &self.P2())
+                .field("P3", &self.P3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_FILTER_PROTOCOL0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_FILTER_PROTOCOL0 {{ P0: {=u8:?}, P1: {=u8:?}, P2: {=u8:?}, P3: {=u8:?} }}",
+                self.P0(), self.P1(), self.P2(), self.P3()
+            )
+        }
+    }
+    ///IP protocols to drop.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_FILTER_PROTOCOL1(pub u32);
+    impl MAC_FILTER_PROTOCOL1 {
+        ///Bits \[7:0\]: Protocol filter 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P4(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Protocol filter 4.
+        #[inline(always)]
+        pub const fn set_P4(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Protocol filter 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P5(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Protocol filter 5.
+        #[inline(always)]
+        pub const fn set_P5(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Protocol filter 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P6(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Protocol filter 6.
+        #[inline(always)]
+        pub const fn set_P6(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Protocol filter 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P7(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Protocol filter 7.
+        #[inline(always)]
+        pub const fn set_P7(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for MAC_FILTER_PROTOCOL1 {
+        #[inline(always)]
+        fn default() -> MAC_FILTER_PROTOCOL1 {
+            MAC_FILTER_PROTOCOL1(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_FILTER_PROTOCOL1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_FILTER_PROTOCOL1")
+                .field("P4", &self.P4())
+                .field("P5", &self.P5())
+                .field("P6", &self.P6())
+                .field("P7", &self.P7())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_FILTER_PROTOCOL1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_FILTER_PROTOCOL1 {{ P4: {=u8:?}, P5: {=u8:?}, P6: {=u8:?}, P7: {=u8:?} }}",
+                self.P4(), self.P5(), self.P6(), self.P7()
+            )
+        }
+    }
+    ///First bytes of a source address.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_FILTER_SRC_MADR(pub u32);
+    impl MAC_FILTER_SRC_MADR {
+        ///Bits \[15:0\]: Bytes 0 and 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bytes 0 and 1.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for MAC_FILTER_SRC_MADR {
+        #[inline(always)]
+        fn default() -> MAC_FILTER_SRC_MADR {
+            MAC_FILTER_SRC_MADR(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_FILTER_SRC_MADR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_FILTER_SRC_MADR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_FILTER_SRC_MADR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MAC_FILTER_SRC_MADR {{ ADDR: {=u16:?} }}", self.ADDR())
+        }
+    }
+    ///Ethernet types to drop.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_FILTER_TYPE0(pub u32);
+    impl MAC_FILTER_TYPE0 {
+        ///Bits \[15:0\]: Type filter 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T0(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Type filter 0.
+        #[inline(always)]
+        pub const fn set_T0(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Type filter 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T1(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Type filter 1.
+        #[inline(always)]
+        pub const fn set_T1(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for MAC_FILTER_TYPE0 {
+        #[inline(always)]
+        fn default() -> MAC_FILTER_TYPE0 {
+            MAC_FILTER_TYPE0(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_FILTER_TYPE0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_FILTER_TYPE0")
+                .field("T0", &self.T0())
+                .field("T1", &self.T1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_FILTER_TYPE0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "MAC_FILTER_TYPE0 {{ T0: {=u16:?}, T1: {=u16:?} }}", self.T0(), self
+                .T1()
+            )
+        }
+    }
+    ///Ethernet types to drop.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_FILTER_TYPE1(pub u32);
+    impl MAC_FILTER_TYPE1 {
+        ///Bits \[15:0\]: Type filter 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T2(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Type filter 2.
+        #[inline(always)]
+        pub const fn set_T2(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Type filter 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T3(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Type filter 3.
+        #[inline(always)]
+        pub const fn set_T3(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for MAC_FILTER_TYPE1 {
+        #[inline(always)]
+        fn default() -> MAC_FILTER_TYPE1 {
+            MAC_FILTER_TYPE1(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_FILTER_TYPE1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_FILTER_TYPE1")
+                .field("T2", &self.T2())
+                .field("T3", &self.T3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_FILTER_TYPE1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "MAC_FILTER_TYPE1 {{ T2: {=u16:?}, T3: {=u16:?} }}", self.T2(), self
+                .T3()
+            )
+        }
+    }
+    ///Ethernet types to drop.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_FILTER_TYPE2(pub u32);
+    impl MAC_FILTER_TYPE2 {
+        ///Bits \[15:0\]: Type filter 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T4(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Type filter 4.
+        #[inline(always)]
+        pub const fn set_T4(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Type filter 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T5(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Type filter 5.
+        #[inline(always)]
+        pub const fn set_T5(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for MAC_FILTER_TYPE2 {
+        #[inline(always)]
+        fn default() -> MAC_FILTER_TYPE2 {
+            MAC_FILTER_TYPE2(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_FILTER_TYPE2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_FILTER_TYPE2")
+                .field("T4", &self.T4())
+                .field("T5", &self.T5())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_FILTER_TYPE2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "MAC_FILTER_TYPE2 {{ T4: {=u16:?}, T5: {=u16:?} }}", self.T4(), self
+                .T5()
+            )
+        }
+    }
+    ///Ethernet types to drop.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_FILTER_TYPE3(pub u32);
+    impl MAC_FILTER_TYPE3 {
+        ///Bits \[15:0\]: Type filter 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T6(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Type filter 6.
+        #[inline(always)]
+        pub const fn set_T6(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Type filter 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T7(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Type filter 7.
+        #[inline(always)]
+        pub const fn set_T7(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for MAC_FILTER_TYPE3 {
+        #[inline(always)]
+        fn default() -> MAC_FILTER_TYPE3 {
+            MAC_FILTER_TYPE3(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_FILTER_TYPE3 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_FILTER_TYPE3")
+                .field("T6", &self.T6())
+                .field("T7", &self.T7())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_FILTER_TYPE3 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "MAC_FILTER_TYPE3 {{ T6: {=u16:?}, T7: {=u16:?} }}", self.T6(), self
+                .T7()
+            )
+        }
+    }
+    ///Interrupt enable, one bit for each interrupt of ISR.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_IER(pub u32);
+    impl MAC_IER {
+        ///Bit \[0\]: A frame has moved into a receive buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RPKT2B(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: A frame has moved into a receive buffer.
+        #[inline(always)]
+        pub const fn set_RPKT2B(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: A frame has moved into the receive FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RPKT2F(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: A frame has moved into the receive FIFO.
+        #[inline(always)]
+        pub const fn set_RPKT2F(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: No receive buffer free.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXBUF_UNAVA(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: No receive buffer free.
+        #[inline(always)]
+        pub const fn set_RXBUF_UNAVA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: A frame was lost because the receive FIFO was full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RPKT_LOST(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: A frame was lost because the receive FIFO was full.
+        #[inline(always)]
+        pub const fn set_RPKT_LOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: A frame was sent.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TPKT2E(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: A frame was sent.
+        #[inline(always)]
+        pub const fn set_TPKT2E(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: A frame has moved into the transmit FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TPKT2F(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: A frame has moved into the transmit FIFO.
+        #[inline(always)]
+        pub const fn set_TPKT2F(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: No descriptor ready in the normal transmit ring.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NPTXBUF_UNAVA(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: No descriptor ready in the normal transmit ring.
+        #[inline(always)]
+        pub const fn set_NPTXBUF_UNAVA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: A frame was lost to late or too many collisions.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TPKT_LOST(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: A frame was lost to late or too many collisions.
+        #[inline(always)]
+        pub const fn set_TPKT_LOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Error on the bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB_ERR(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Error on the bus.
+        #[inline(always)]
+        pub const fn set_AHB_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: The link status of the PHY changed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHYSTS_CHG(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: The link status of the PHY changed.
+        #[inline(always)]
+        pub const fn set_PHYSTS_CHG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: No descriptor ready in the high priority transmit ring.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPTXBUF_UNAVA(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: No descriptor ready in the high priority transmit ring.
+        #[inline(always)]
+        pub const fn set_HPTXBUF_UNAVA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+    }
+    impl Default for MAC_IER {
+        #[inline(always)]
+        fn default() -> MAC_IER {
+            MAC_IER(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_IER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_IER")
+                .field("RPKT2B", &self.RPKT2B())
+                .field("RPKT2F", &self.RPKT2F())
+                .field("RXBUF_UNAVA", &self.RXBUF_UNAVA())
+                .field("RPKT_LOST", &self.RPKT_LOST())
+                .field("TPKT2E", &self.TPKT2E())
+                .field("TPKT2F", &self.TPKT2F())
+                .field("NPTXBUF_UNAVA", &self.NPTXBUF_UNAVA())
+                .field("TPKT_LOST", &self.TPKT_LOST())
+                .field("AHB_ERR", &self.AHB_ERR())
+                .field("PHYSTS_CHG", &self.PHYSTS_CHG())
+                .field("HPTXBUF_UNAVA", &self.HPTXBUF_UNAVA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_IER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_IER {{ RPKT2B: {=bool:?}, RPKT2F: {=bool:?}, RXBUF_UNAVA: {=bool:?}, RPKT_LOST: {=bool:?}, TPKT2E: {=bool:?}, TPKT2F: {=bool:?}, NPTXBUF_UNAVA: {=bool:?}, TPKT_LOST: {=bool:?}, AHB_ERR: {=bool:?}, PHYSTS_CHG: {=bool:?}, HPTXBUF_UNAVA: {=bool:?} }}",
+                self.RPKT2B(), self.RPKT2F(), self.RXBUF_UNAVA(), self.RPKT_LOST(), self
+                .TPKT2E(), self.TPKT2F(), self.NPTXBUF_UNAVA(), self.TPKT_LOST(), self
+                .AHB_ERR(), self.PHYSTS_CHG(), self.HPTXBUF_UNAVA()
+            )
+        }
+    }
+    ///Pending interrupts.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_ISR(pub u32);
+    impl MAC_ISR {
+        ///Bit \[0\] (write 1 to clear): A frame has moved into a receive buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RPKT2B(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): A frame has moved into a receive buffer.
+        #[inline(always)]
+        pub const fn set_RPKT2B(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): A frame has moved into the receive FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RPKT2F(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): A frame has moved into the receive FIFO.
+        #[inline(always)]
+        pub const fn set_RPKT2F(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): No receive buffer free.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXBUF_UNAVA(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): No receive buffer free.
+        #[inline(always)]
+        pub const fn set_RXBUF_UNAVA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): A frame was lost because the receive FIFO was full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RPKT_LOST(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): A frame was lost because the receive FIFO was full.
+        #[inline(always)]
+        pub const fn set_RPKT_LOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): A frame was sent.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TPKT2E(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): A frame was sent.
+        #[inline(always)]
+        pub const fn set_TPKT2E(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): A frame has moved into the transmit FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TPKT2F(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): A frame has moved into the transmit FIFO.
+        #[inline(always)]
+        pub const fn set_TPKT2F(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): No descriptor ready in the normal transmit ring.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NPTXBUF_UNAVA(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): No descriptor ready in the normal transmit ring.
+        #[inline(always)]
+        pub const fn set_NPTXBUF_UNAVA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): A frame was lost to a late collision, too many collisions or underrun.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TPKT_LOST(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): A frame was lost to a late collision, too many collisions or underrun.
+        #[inline(always)]
+        pub const fn set_TPKT_LOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): Error on the bus.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB_ERR(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): Error on the bus.
+        #[inline(always)]
+        pub const fn set_AHB_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): The link status of the PHY changed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHYSTS_CHG(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): The link status of the PHY changed.
+        #[inline(always)]
+        pub const fn set_PHYSTS_CHG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): No descriptor ready in the high priority transmit ring.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPTXBUF_UNAVA(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): No descriptor ready in the high priority transmit ring.
+        #[inline(always)]
+        pub const fn set_HPTXBUF_UNAVA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+    }
+    impl Default for MAC_ISR {
+        #[inline(always)]
+        fn default() -> MAC_ISR {
+            MAC_ISR(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_ISR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_ISR")
+                .field("RPKT2B", &self.RPKT2B())
+                .field("RPKT2F", &self.RPKT2F())
+                .field("RXBUF_UNAVA", &self.RXBUF_UNAVA())
+                .field("RPKT_LOST", &self.RPKT_LOST())
+                .field("TPKT2E", &self.TPKT2E())
+                .field("TPKT2F", &self.TPKT2F())
+                .field("NPTXBUF_UNAVA", &self.NPTXBUF_UNAVA())
+                .field("TPKT_LOST", &self.TPKT_LOST())
+                .field("AHB_ERR", &self.AHB_ERR())
+                .field("PHYSTS_CHG", &self.PHYSTS_CHG())
+                .field("HPTXBUF_UNAVA", &self.HPTXBUF_UNAVA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_ISR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_ISR {{ RPKT2B: {=bool:?}, RPKT2F: {=bool:?}, RXBUF_UNAVA: {=bool:?}, RPKT_LOST: {=bool:?}, TPKT2E: {=bool:?}, TPKT2F: {=bool:?}, NPTXBUF_UNAVA: {=bool:?}, TPKT_LOST: {=bool:?}, AHB_ERR: {=bool:?}, PHYSTS_CHG: {=bool:?}, HPTXBUF_UNAVA: {=bool:?} }}",
+                self.RPKT2B(), self.RPKT2F(), self.RXBUF_UNAVA(), self.RPKT_LOST(), self
+                .TPKT2E(), self.TPKT2F(), self.NPTXBUF_UNAVA(), self.TPKT_LOST(), self
+                .AHB_ERR(), self.PHYSTS_CHG(), self.HPTXBUF_UNAVA()
+            )
+        }
+    }
+    ///Fewer interrupts: one for several frames. Recommended: 0x1010. An interrupt comes when THR frames are waiting, or CNT time units after the first one. With both 0, each frame raises it, on transmit only if its descriptor asks for it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_ITC(pub u32);
+    impl MAC_ITC {
+        ///Bits \[3:0\]: Receive: time, 0 = no limit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXINT_CNT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Receive: time, 0 = no limit.
+        #[inline(always)]
+        pub const fn set_RXINT_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[6:4\]: Receive: number of frames, 0 = no limit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXINT_THR(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[6:4\]: Receive: number of frames, 0 = no limit.
+        #[inline(always)]
+        pub const fn set_RXINT_THR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 4usize)) | (((val as u32) & 0x07) << 4usize);
+        }
+        ///Bit \[7\]: Receive time unit: 0 = 1.024 us at 1000 Mbit/s, 5.12 us at 100, 51.2 us at 10. 1 = 16 times longer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXINT_TIME_SEL(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Receive time unit: 0 = 1.024 us at 1000 Mbit/s, 5.12 us at 100, 51.2 us at 10. 1 = 16 times longer.
+        #[inline(always)]
+        pub const fn set_RXINT_TIME_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[11:8\]: Transmit: time, 0 = no limit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TXINT_CNT(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Transmit: time, 0 = no limit.
+        #[inline(always)]
+        pub const fn set_TXINT_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[14:12\]: Transmit: number of frames, 0 = no limit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TXINT_THR(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[14:12\]: Transmit: number of frames, 0 = no limit.
+        #[inline(always)]
+        pub const fn set_TXINT_THR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 12usize)) | (((val as u32) & 0x07) << 12usize);
+        }
+        ///Bit \[15\]: Transmit time unit: 0 = 1.024 us at 1000 Mbit/s, 5.12 us at 100, 51.2 us at 10. 1 = 16 times longer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TXINT_TIME_SEL(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Transmit time unit: 0 = 1.024 us at 1000 Mbit/s, 5.12 us at 100, 51.2 us at 10. 1 = 16 times longer.
+        #[inline(always)]
+        pub const fn set_TXINT_TIME_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for MAC_ITC {
+        #[inline(always)]
+        fn default() -> MAC_ITC {
+            MAC_ITC(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_ITC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_ITC")
+                .field("RXINT_CNT", &self.RXINT_CNT())
+                .field("RXINT_THR", &self.RXINT_THR())
+                .field("RXINT_TIME_SEL", &self.RXINT_TIME_SEL())
+                .field("TXINT_CNT", &self.TXINT_CNT())
+                .field("TXINT_THR", &self.TXINT_THR())
+                .field("TXINT_TIME_SEL", &self.TXINT_TIME_SEL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_ITC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_ITC {{ RXINT_CNT: {=u8:?}, RXINT_THR: {=u8:?}, RXINT_TIME_SEL: {=bool:?}, TXINT_CNT: {=u8:?}, TXINT_THR: {=u8:?}, TXINT_TIME_SEL: {=bool:?} }}",
+                self.RXINT_CNT(), self.RXINT_THR(), self.RXINT_TIME_SEL(), self
+                .TXINT_CNT(), self.TXINT_THR(), self.TXINT_TIME_SEL()
+            )
+        }
+    }
+    ///Control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_MACCR(pub u32);
+    impl MAC_MACCR {
+        ///Bit \[0\]: Run the transmit DMA; 0 stops the sending at once.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TXDMA_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Run the transmit DMA; 0 stops the sending at once.
+        #[inline(always)]
+        pub const fn set_TXDMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Run the receive DMA; 0 stops the reception at once.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXDMA_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Run the receive DMA; 0 stops the reception at once.
+        #[inline(always)]
+        pub const fn set_RXDMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Run the transmitter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TXMAC_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Run the transmitter.
+        #[inline(always)]
+        pub const fn set_TXMAC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Run the receiver.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXMAC_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Run the receiver.
+        #[inline(always)]
+        pub const fn set_RXMAC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Remove the VLAN tag of received frames.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REMOVE_VLAN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Remove the VLAN tag of received frames.
+        #[inline(always)]
+        pub const fn set_REMOVE_VLAN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Use the high priority transmit ring.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPTXR_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Use the high priority transmit ring.
+        #[inline(always)]
+        pub const fn set_HPTXR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: PHY link detection: 0 = by level, 1 = by rising and falling edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_LINK_EDGE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: PHY link detection: 0 = by level, 1 = by rising and falling edge.
+        #[inline(always)]
+        pub const fn set_PHY_LINK_EDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Half duplex: receive while sending.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENRX_IN_HALFTX(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Half duplex: receive while sending.
+        #[inline(always)]
+        pub const fn set_ENRX_IN_HALFTX(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Full duplex.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FULLDUP(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Full duplex.
+        #[inline(always)]
+        pub const fn set_FULLDUP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Gigabit. SW_RST keeps it; change it only together with SW_RST.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GMAC_MODE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Gigabit. SW_RST keeps it; change it only together with SW_RST.
+        #[inline(always)]
+        pub const fn set_GMAC_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Add the checksum to sent frames.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRC_APD(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Add the checksum to sent frames.
+        #[inline(always)]
+        pub const fn set_CRC_APD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Level of the PHY link signal that counts as an event: 0 = high, 1 = low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_LINK_LEVEL(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Level of the PHY link signal that counts as an event: 0 = high, 1 = low.
+        #[inline(always)]
+        pub const fn set_PHY_LINK_LEVEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Receive frames shorter than 64 bytes, down to 10 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_RUNT(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Receive frames shorter than 64 bytes, down to 10 bytes.
+        #[inline(always)]
+        pub const fn set_RX_RUNT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Longest frame: 0 = 1518 bytes, 1 = 9216 bytes, with VLAN tag 4 bytes more.
+        #[must_use]
+        #[inline(always)]
+        pub const fn JUMBO_LF(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Longest frame: 0 = 1518 bytes, 1 = 9216 bytes, with VLAN tag 4 bytes more.
+        #[inline(always)]
+        pub const fn set_JUMBO_LF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Receive frames for any address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ALLADR(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Receive frames for any address.
+        #[inline(always)]
+        pub const fn set_RX_ALLADR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Receive multicast frames that the hash table allows.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_HT_EN(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Receive multicast frames that the hash table allows.
+        #[inline(always)]
+        pub const fn set_RX_HT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Receive all multicast frames.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_MULTIPKT_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Receive all multicast frames.
+        #[inline(always)]
+        pub const fn set_RX_MULTIPKT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Receive broadcast frames.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_BROADPKT_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Receive broadcast frames.
+        #[inline(always)]
+        pub const fn set_RX_BROADPKT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Do not send frames that are marked with a checksum error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DISCARD_CRCERR(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Do not send frames that are marked with a checksum error.
+        #[inline(always)]
+        pub const fn set_DISCARD_CRCERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: 0 = 10 Mbit/s, 1 = 100 Mbit/s, unless GMAC_MODE is set. SW_RST keeps it; change it only together with SW_RST.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPEED_100(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: 0 = 10 Mbit/s, 1 = 100 Mbit/s, unless GMAC_MODE is set. SW_RST keeps it; change it only together with SW_RST.
+        #[inline(always)]
+        pub const fn set_SPEED_100(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[31\]: Reset the MAC; clears itself after 175 bus clocks. Do it twice, at least 10 us apart.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_RST(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Reset the MAC; clears itself after 175 bus clocks. Do it twice, at least 10 us apart.
+        #[inline(always)]
+        pub const fn set_SW_RST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for MAC_MACCR {
+        #[inline(always)]
+        fn default() -> MAC_MACCR {
+            MAC_MACCR(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_MACCR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_MACCR")
+                .field("TXDMA_EN", &self.TXDMA_EN())
+                .field("RXDMA_EN", &self.RXDMA_EN())
+                .field("TXMAC_EN", &self.TXMAC_EN())
+                .field("RXMAC_EN", &self.RXMAC_EN())
+                .field("REMOVE_VLAN", &self.REMOVE_VLAN())
+                .field("HPTXR_EN", &self.HPTXR_EN())
+                .field("PHY_LINK_EDGE", &self.PHY_LINK_EDGE())
+                .field("ENRX_IN_HALFTX", &self.ENRX_IN_HALFTX())
+                .field("FULLDUP", &self.FULLDUP())
+                .field("GMAC_MODE", &self.GMAC_MODE())
+                .field("CRC_APD", &self.CRC_APD())
+                .field("PHY_LINK_LEVEL", &self.PHY_LINK_LEVEL())
+                .field("RX_RUNT", &self.RX_RUNT())
+                .field("JUMBO_LF", &self.JUMBO_LF())
+                .field("RX_ALLADR", &self.RX_ALLADR())
+                .field("RX_HT_EN", &self.RX_HT_EN())
+                .field("RX_MULTIPKT_EN", &self.RX_MULTIPKT_EN())
+                .field("RX_BROADPKT_EN", &self.RX_BROADPKT_EN())
+                .field("DISCARD_CRCERR", &self.DISCARD_CRCERR())
+                .field("SPEED_100", &self.SPEED_100())
+                .field("SW_RST", &self.SW_RST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_MACCR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_MACCR {{ TXDMA_EN: {=bool:?}, RXDMA_EN: {=bool:?}, TXMAC_EN: {=bool:?}, RXMAC_EN: {=bool:?}, REMOVE_VLAN: {=bool:?}, HPTXR_EN: {=bool:?}, PHY_LINK_EDGE: {=bool:?}, ENRX_IN_HALFTX: {=bool:?}, FULLDUP: {=bool:?}, GMAC_MODE: {=bool:?}, CRC_APD: {=bool:?}, PHY_LINK_LEVEL: {=bool:?}, RX_RUNT: {=bool:?}, JUMBO_LF: {=bool:?}, RX_ALLADR: {=bool:?}, RX_HT_EN: {=bool:?}, RX_MULTIPKT_EN: {=bool:?}, RX_BROADPKT_EN: {=bool:?}, DISCARD_CRCERR: {=bool:?}, SPEED_100: {=bool:?}, SW_RST: {=bool:?} }}",
+                self.TXDMA_EN(), self.RXDMA_EN(), self.TXMAC_EN(), self.RXMAC_EN(), self
+                .REMOVE_VLAN(), self.HPTXR_EN(), self.PHY_LINK_EDGE(), self
+                .ENRX_IN_HALFTX(), self.FULLDUP(), self.GMAC_MODE(), self.CRC_APD(), self
+                .PHY_LINK_LEVEL(), self.RX_RUNT(), self.JUMBO_LF(), self.RX_ALLADR(),
+                self.RX_HT_EN(), self.RX_MULTIPKT_EN(), self.RX_BROADPKT_EN(), self
+                .DISCARD_CRCERR(), self.SPEED_100(), self.SW_RST()
+            )
+        }
+    }
+    ///Events of the MAC.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_MACSR(pub u32);
+    impl MAC_MACSR {
+        ///Bit \[0\] (write 1 to clear): Received a multicast frame.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MULTICAST(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Received a multicast frame.
+        #[inline(always)]
+        pub const fn set_MULTICAST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Received a broadcast frame.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BROADCAST(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Received a broadcast frame.
+        #[inline(always)]
+        pub const fn set_BROADCAST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Received a frame with a collision.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COL(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Received a frame with a collision.
+        #[inline(always)]
+        pub const fn set_COL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Received a frame into the FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RPKT_SAVE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Received a frame into the FIFO.
+        #[inline(always)]
+        pub const fn set_RPKT_SAVE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Lost a frame because the receive FIFO was full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RPKT_LOST(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Lost a frame because the receive FIFO was full.
+        #[inline(always)]
+        pub const fn set_RPKT_LOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Received a frame with a wrong checksum.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRC_ERR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Received a frame with a wrong checksum.
+        #[inline(always)]
+        pub const fn set_CRC_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Received a frame that is too long.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FTL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Received a frame that is too long.
+        #[inline(always)]
+        pub const fn set_FTL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): Received a frame that is too short.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RUNT(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): Received a frame that is too short.
+        #[inline(always)]
+        pub const fn set_RUNT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): A frame was sent.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TPKT_OK(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): A frame was sent.
+        #[inline(always)]
+        pub const fn set_TPKT_OK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): A frame was lost to a collision.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TPKT_LOST(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): A frame was lost to a collision.
+        #[inline(always)]
+        pub const fn set_TPKT_LOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): A frame was lost to a late collision.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LATE_COL(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): A frame was lost to a late collision.
+        #[inline(always)]
+        pub const fn set_LATE_COL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write 1 to clear): A frame was lost to too many collisions.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COL_EXCEED(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): A frame was lost to too many collisions.
+        #[inline(always)]
+        pub const fn set_COL_EXCEED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+    }
+    impl Default for MAC_MACSR {
+        #[inline(always)]
+        fn default() -> MAC_MACSR {
+            MAC_MACSR(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_MACSR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_MACSR")
+                .field("MULTICAST", &self.MULTICAST())
+                .field("BROADCAST", &self.BROADCAST())
+                .field("COL", &self.COL())
+                .field("RPKT_SAVE", &self.RPKT_SAVE())
+                .field("RPKT_LOST", &self.RPKT_LOST())
+                .field("CRC_ERR", &self.CRC_ERR())
+                .field("FTL", &self.FTL())
+                .field("RUNT", &self.RUNT())
+                .field("TPKT_OK", &self.TPKT_OK())
+                .field("TPKT_LOST", &self.TPKT_LOST())
+                .field("LATE_COL", &self.LATE_COL())
+                .field("COL_EXCEED", &self.COL_EXCEED())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_MACSR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_MACSR {{ MULTICAST: {=bool:?}, BROADCAST: {=bool:?}, COL: {=bool:?}, RPKT_SAVE: {=bool:?}, RPKT_LOST: {=bool:?}, CRC_ERR: {=bool:?}, FTL: {=bool:?}, RUNT: {=bool:?}, TPKT_OK: {=bool:?}, TPKT_LOST: {=bool:?}, LATE_COL: {=bool:?}, COL_EXCEED: {=bool:?} }}",
+                self.MULTICAST(), self.BROADCAST(), self.COL(), self.RPKT_SAVE(), self
+                .RPKT_LOST(), self.CRC_ERR(), self.FTL(), self.RUNT(), self.TPKT_OK(),
+                self.TPKT_LOST(), self.LATE_COL(), self.COL_EXCEED()
+            )
+        }
+    }
+    ///Own address, bytes 0 and 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_MAC_MADR(pub u32);
+    impl MAC_MAC_MADR {
+        ///Bits \[15:0\]: Bytes 0 and 1, byte 0 in bits 15:8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bytes 0 and 1, byte 0 in bits 15:8.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for MAC_MAC_MADR {
+        #[inline(always)]
+        fn default() -> MAC_MAC_MADR {
+            MAC_MAC_MADR(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_MAC_MADR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_MAC_MADR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_MAC_MADR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MAC_MAC_MADR {{ ADDR: {=u16:?} }}", self.ADDR())
+        }
+    }
+    ///Additional address.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_MADR_N(pub u32);
+    impl MAC_MADR_N {
+        ///Bits \[15:0\]: Bytes 0 and 1, byte 0 in bits 15:8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bytes 0 and 1, byte 0 in bits 15:8.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bit \[31\]: Use this address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Use this address.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for MAC_MADR_N {
+        #[inline(always)]
+        fn default() -> MAC_MADR_N {
+            MAC_MADR_N(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_MADR_N {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_MADR_N")
+                .field("ADDR", &self.ADDR())
+                .field("EN", &self.EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_MADR_N {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "MAC_MADR_N {{ ADDR: {=u16:?}, EN: {=bool:?} }}", self.ADDR(), self
+                .EN()
+            )
+        }
+    }
+    ///Multicast frames received.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_MULPKT_CNT(pub u32);
+    impl MAC_MULPKT_CNT {
+        ///Bits \[9:0\] (read-only): Multicast frames received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\] (read-only): Multicast frames received.
+        #[inline(always)]
+        pub const fn set_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+    }
+    impl Default for MAC_MULPKT_CNT {
+        #[inline(always)]
+        fn default() -> MAC_MULPKT_CNT {
+            MAC_MULPKT_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_MULPKT_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_MULPKT_CNT").field("COUNT", &self.COUNT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_MULPKT_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MAC_MULPKT_CNT {{ COUNT: {=u16:?} }}", self.COUNT())
+        }
+    }
+    ///PHY access through MDC/MDIO. Two layouts, see FEAR.NEW_MDIO. New layout: write data in 31:16, FIRE starts an operation and clears when done, ST selects the protocol, OP the operation, PHYAD the PHY or port, REGAD the register or device. Old layout: bit 27 starts a write, bit 26 starts a read (both clear when done), bits 25:21 are the register, bits 20:16 the PHY address and bits 5:0 the clock divider: the period of MDC is the value times the receive clock. Use 0x34 for the first access and after a link change, then 0x33 to 0x3F at 1000 Mbit/s, 0x0B to 0x3F at 100, 0x02 to 0x3F at 10.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_PHYCR(pub u32);
+    impl MAC_PHYCR {
+        ///Bits \[4:0\]: New layout: register (clause 22) or device (clause 45) address. In the old layout bits 4:0 are the lower part of the clock divider.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REGAD(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\]: New layout: register (clause 22) or device (clause 45) address. In the old layout bits 4:0 are the lower part of the clock divider.
+        #[inline(always)]
+        pub const fn set_REGAD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+        ///Bits \[9:5\]: New layout: address of the PHY (clause 22) or of the port (clause 45). In the old layout bit 5 is a part of the clock divider.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHYAD(&self) -> u8 {
+            let val = (self.0 >> 5usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[9:5\]: New layout: address of the PHY (clause 22) or of the port (clause 45). In the old layout bit 5 is a part of the clock divider.
+        #[inline(always)]
+        pub const fn set_PHYAD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 5usize)) | (((val as u32) & 0x1f) << 5usize);
+        }
+        ///Bits \[11:10\]: New layout operation, clause 22 and 45 names differ.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OP(&self) -> MAC_MII_OP {
+            let val = (self.0 >> 10usize) & 0x03;
+            MAC_MII_OP::from_bits(val as u8)
+        }
+        ///Bits \[11:10\]: New layout operation, clause 22 and 45 names differ.
+        #[inline(always)]
+        pub const fn set_OP(&mut self, val: MAC_MII_OP) {
+            self.0 = (self.0 & !(0x03 << 10usize))
+                | (((val.to_bits() as u32) & 0x03) << 10usize);
+        }
+        ///Bit \[12\]: New layout protocol: 0 = clause 45, 1 = clause 22.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ST(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: New layout protocol: 0 = clause 45, 1 = clause 22.
+        #[inline(always)]
+        pub const fn set_ST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[15\]: New layout: write 1 to start the operation, reads 1 until it is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIRE(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: New layout: write 1 to start the operation, reads 1 until it is done.
+        #[inline(always)]
+        pub const fn set_FIRE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[31:16\]: New layout: data to write to the PHY. Old layout: bits 27:16 hold the controls and addresses given above.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MIIWDATA(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: New layout: data to write to the PHY. Old layout: bits 27:16 hold the controls and addresses given above.
+        #[inline(always)]
+        pub const fn set_MIIWDATA(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for MAC_PHYCR {
+        #[inline(always)]
+        fn default() -> MAC_PHYCR {
+            MAC_PHYCR(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_PHYCR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_PHYCR")
+                .field("REGAD", &self.REGAD())
+                .field("PHYAD", &self.PHYAD())
+                .field("OP", &self.OP())
+                .field("ST", &self.ST())
+                .field("FIRE", &self.FIRE())
+                .field("MIIWDATA", &self.MIIWDATA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_PHYCR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_PHYCR {{ REGAD: {=u8:?}, PHYAD: {=u8:?}, OP: {:?}, ST: {=bool:?}, FIRE: {=bool:?}, MIIWDATA: {=u16:?} }}",
+                self.REGAD(), self.PHYAD(), self.OP(), self.ST(), self.FIRE(), self
+                .MIIWDATA()
+            )
+        }
+    }
+    ///Data of PHY access, two layouts, see FEAR.NEW_MDIO. New layout: bits 31:24 hold the clock divider and 15:0 the data read. Old layout: bits 31:16 hold the data read, bits 15:0 the data to write.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_PHYDATA(pub u32);
+    impl MAC_PHYDATA {
+        ///Bits \[15:0\]: New layout: data read, read-only. Old layout: data to write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MIIDATA(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: New layout: data read, read-only. Old layout: data to write.
+        #[inline(always)]
+        pub const fn set_MIIDATA(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[23:16\]: Old layout: lower byte of the data read. Not used in the new layout.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RDATA_LOW(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Old layout: lower byte of the data read. Not used in the new layout.
+        #[inline(always)]
+        pub const fn set_RDATA_LOW(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: New layout: clock divider. Old layout: bits 31:24 are the upper byte of the data read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MDC_CYCTHR(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: New layout: clock divider. Old layout: bits 31:24 are the upper byte of the data read.
+        #[inline(always)]
+        pub const fn set_MDC_CYCTHR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for MAC_PHYDATA {
+        #[inline(always)]
+        fn default() -> MAC_PHYDATA {
+            MAC_PHYDATA(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_PHYDATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_PHYDATA")
+                .field("MIIDATA", &self.MIIDATA())
+                .field("RDATA_LOW", &self.RDATA_LOW())
+                .field("MDC_CYCTHR", &self.MDC_CYCTHR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_PHYDATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_PHYDATA {{ MIIDATA: {=u16:?}, RDATA_LOW: {=u8:?}, MDC_CYCTHR: {=u8:?} }}",
+                self.MIIDATA(), self.RDATA_LOW(), self.MDC_CYCTHR()
+            )
+        }
+    }
+    ///Size of the receive buffers, a multiple of 8.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_RBSR(pub u32);
+    impl MAC_RBSR {
+        ///Bits \[13:3\]: Size in units of 8 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RXBUF_SIZE(&self) -> u16 {
+            let val = (self.0 >> 3usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[13:3\]: Size in units of 8 bytes.
+        #[inline(always)]
+        pub const fn set_RXBUF_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 3usize))
+                | (((val as u32) & 0x07ff) << 3usize);
+        }
+    }
+    impl Default for MAC_RBSR {
+        #[inline(always)]
+        fn default() -> MAC_RBSR {
+            MAC_RBSR(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_RBSR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_RBSR").field("RXBUF_SIZE", &self.RXBUF_SIZE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_RBSR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MAC_RBSR {{ RXBUF_SIZE: {=u16:?} }}", self.RXBUF_SIZE())
+        }
+    }
+    ///Address of a ring of descriptors, 16-byte aligned.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_RING_ADDR(pub u32);
+    impl MAC_RING_ADDR {
+        ///Bits \[28:4\]: Address bits 28:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x01ff_ffff;
+            val as u32
+        }
+        ///Bits \[28:4\]: Address bits 28:4.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x01ff_ffff << 4usize))
+                | (((val as u32) & 0x01ff_ffff) << 4usize);
+        }
+    }
+    impl Default for MAC_RING_ADDR {
+        #[inline(always)]
+        fn default() -> MAC_RING_ADDR {
+            MAC_RING_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_RING_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_RING_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_RING_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MAC_RING_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Frames received.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_RPKT_CNT(pub u32);
+    impl MAC_RPKT_CNT {
+        ///Bits \[15:0\] (read-only): Frames received successfully.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Frames received successfully.
+        #[inline(always)]
+        pub const fn set_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for MAC_RPKT_CNT {
+        #[inline(always)]
+        fn default() -> MAC_RPKT_CNT {
+            MAC_RPKT_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_RPKT_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_RPKT_CNT").field("COUNT", &self.COUNT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_RPKT_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MAC_RPKT_CNT {{ COUNT: {=u16:?} }}", self.COUNT())
+        }
+    }
+    ///Frames received that were too short.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_RUNT_CNT(pub u32);
+    impl MAC_RUNT_CNT {
+        ///Bits \[9:0\] (read-only): Frames received that were too short.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\] (read-only): Frames received that were too short.
+        #[inline(always)]
+        pub const fn set_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+    }
+    impl Default for MAC_RUNT_CNT {
+        #[inline(always)]
+        fn default() -> MAC_RUNT_CNT {
+            MAC_RUNT_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_RUNT_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_RUNT_CNT").field("COUNT", &self.COUNT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_RUNT_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MAC_RUNT_CNT {{ COUNT: {=u16:?} }}", self.COUNT())
+        }
+    }
+    ///Counters of received pause frames and frames with an alignment error.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_RXERR_CNT(pub u32);
+    impl MAC_RXERR_CNT {
+        ///Bits \[9:0\] (read-only): Frames with a wrong checksum that do not end on a byte boundary.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ALIGN(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\] (read-only): Frames with a wrong checksum that do not end on a byte boundary.
+        #[inline(always)]
+        pub const fn set_ALIGN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\] (read-only): Pause frames received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAUSE(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\] (read-only): Pause frames received.
+        #[inline(always)]
+        pub const fn set_PAUSE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for MAC_RXERR_CNT {
+        #[inline(always)]
+        fn default() -> MAC_RXERR_CNT {
+            MAC_RXERR_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_RXERR_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_RXERR_CNT")
+                .field("ALIGN", &self.ALIGN())
+                .field("PAUSE", &self.PAUSE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_RXERR_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "MAC_RXERR_CNT {{ ALIGN: {=u16:?}, PAUSE: {=u16:?} }}", self.ALIGN(),
+                self.PAUSE()
+            )
+        }
+    }
+    ///Counters of lost frames and collisions.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_RXLOST_CNT(pub u32);
+    impl MAC_RXLOST_CNT {
+        ///Bits \[9:0\] (read-only): Collisions while receiving.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COL(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\] (read-only): Collisions while receiving.
+        #[inline(always)]
+        pub const fn set_COL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\] (read-only): Frames lost because the receive FIFO was full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOST(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\] (read-only): Frames lost because the receive FIFO was full.
+        #[inline(always)]
+        pub const fn set_LOST(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for MAC_RXLOST_CNT {
+        #[inline(always)]
+        fn default() -> MAC_RXLOST_CNT {
+            MAC_RXLOST_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_RXLOST_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_RXLOST_CNT")
+                .field("COL", &self.COL())
+                .field("LOST", &self.LOST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_RXLOST_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "MAC_RXLOST_CNT {{ COL: {=u16:?}, LOST: {=u16:?} }}", self.COL(), self
+                .LOST()
+            )
+        }
+    }
+    ///FIFO sizes, thresholds and transmit arbitration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_TPAFCR(pub u32);
+    impl MAC_TPAFCR {
+        ///Bits \[3:0\]: Frames the transmit DMA takes from the normal ring before it goes to the high priority ring. 0 and 1 act the same.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NPKT_THR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Frames the transmit DMA takes from the normal ring before it goes to the high priority ring. 0 and 1 act the same.
+        #[inline(always)]
+        pub const fn set_NPKT_THR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: Frames the transmit DMA takes from the high priority ring before it goes back to the normal ring. 0 and 1 act the same.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HPKT_THR(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Frames the transmit DMA takes from the high priority ring before it goes back to the normal ring. 0 and 1 act the same.
+        #[inline(always)]
+        pub const fn set_HPKT_THR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[15:8\]: Move a received frame to memory once this many units of 64 bytes are in, 0 = after a whole frame. Less than the FIFO size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EARLY_RXTHR(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Move a received frame to memory once this many units of 64 bytes are in, 0 = after a whole frame. Less than the FIFO size.
+        #[inline(always)]
+        pub const fn set_EARLY_RXTHR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Start sending once this many units of 64 bytes are in the transmit FIFO, 0 = after a whole frame. Less than the FIFO size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EARLY_TXTHR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Start sending once this many units of 64 bytes are in the transmit FIFO, 0 = after a whole frame. Less than the FIFO size.
+        #[inline(always)]
+        pub const fn set_EARLY_TXTHR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[26:24\]: Size of the receive FIFO in use. Not larger than the size of the hardware.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RFIFO_SIZE(&self) -> MAC_FIFO_SIZE {
+            let val = (self.0 >> 24usize) & 0x07;
+            MAC_FIFO_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[26:24\]: Size of the receive FIFO in use. Not larger than the size of the hardware.
+        #[inline(always)]
+        pub const fn set_RFIFO_SIZE(&mut self, val: MAC_FIFO_SIZE) {
+            self.0 = (self.0 & !(0x07 << 24usize))
+                | (((val.to_bits() as u32) & 0x07) << 24usize);
+        }
+        ///Bits \[29:27\]: Size of the transmit FIFO in use. Not larger than the size of the hardware.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TFIFO_SIZE(&self) -> MAC_FIFO_SIZE {
+            let val = (self.0 >> 27usize) & 0x07;
+            MAC_FIFO_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[29:27\]: Size of the transmit FIFO in use. Not larger than the size of the hardware.
+        #[inline(always)]
+        pub const fn set_TFIFO_SIZE(&mut self, val: MAC_FIFO_SIZE) {
+            self.0 = (self.0 & !(0x07 << 27usize))
+                | (((val.to_bits() as u32) & 0x07) << 27usize);
+        }
+    }
+    impl Default for MAC_TPAFCR {
+        #[inline(always)]
+        fn default() -> MAC_TPAFCR {
+            MAC_TPAFCR(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_TPAFCR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_TPAFCR")
+                .field("NPKT_THR", &self.NPKT_THR())
+                .field("HPKT_THR", &self.HPKT_THR())
+                .field("EARLY_RXTHR", &self.EARLY_RXTHR())
+                .field("EARLY_TXTHR", &self.EARLY_TXTHR())
+                .field("RFIFO_SIZE", &self.RFIFO_SIZE())
+                .field("TFIFO_SIZE", &self.TFIFO_SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_TPAFCR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_TPAFCR {{ NPKT_THR: {=u8:?}, HPKT_THR: {=u8:?}, EARLY_RXTHR: {=u8:?}, EARLY_TXTHR: {=u8:?}, RFIFO_SIZE: {:?}, TFIFO_SIZE: {:?} }}",
+                self.NPKT_THR(), self.HPKT_THR(), self.EARLY_RXTHR(), self.EARLY_TXTHR(),
+                self.RFIFO_SIZE(), self.TFIFO_SIZE()
+            )
+        }
+    }
+    ///Frames sent.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_TPKT_CNT(pub u32);
+    impl MAC_TPKT_CNT {
+        ///Bits \[15:0\] (read-only): Frames sent successfully.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Frames sent successfully.
+        #[inline(always)]
+        pub const fn set_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for MAC_TPKT_CNT {
+        #[inline(always)]
+        fn default() -> MAC_TPKT_CNT {
+            MAC_TPKT_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_TPKT_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_TPKT_CNT").field("COUNT", &self.COUNT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_TPKT_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MAC_TPKT_CNT {{ COUNT: {=u16:?} }}", self.COUNT())
+        }
+    }
+    ///Counters of collisions.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_TXCOL_CNT(pub u32);
+    impl MAC_TXCOL_CNT {
+        ///Bits \[9:0\] (read-only): Frames sent after one collision.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SINGLE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\] (read-only): Frames sent after one collision.
+        #[inline(always)]
+        pub const fn set_SINGLE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\] (read-only): Frames sent after 2 to 15 collisions.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MULTI(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\] (read-only): Frames sent after 2 to 15 collisions.
+        #[inline(always)]
+        pub const fn set_MULTI(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for MAC_TXCOL_CNT {
+        #[inline(always)]
+        fn default() -> MAC_TXCOL_CNT {
+            MAC_TXCOL_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_TXCOL_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_TXCOL_CNT")
+                .field("SINGLE", &self.SINGLE())
+                .field("MULTI", &self.MULTI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_TXCOL_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "MAC_TXCOL_CNT {{ SINGLE: {=u16:?}, MULTI: {=u16:?} }}", self
+                .SINGLE(), self.MULTI()
+            )
+        }
+    }
+    ///Counters of failed frames.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_TXFAIL_CNT(pub u32);
+    impl MAC_TXFAIL_CNT {
+        ///Bits \[9:0\] (read-only): Frames lost to 16 or more collisions.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EXCESS(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\] (read-only): Frames lost to 16 or more collisions.
+        #[inline(always)]
+        pub const fn set_EXCESS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\] (read-only): Frames lost to a late collision, 16 or more collisions or underrun.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FAIL(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\] (read-only): Frames lost to a late collision, 16 or more collisions or underrun.
+        #[inline(always)]
+        pub const fn set_FAIL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for MAC_TXFAIL_CNT {
+        #[inline(always)]
+        fn default() -> MAC_TXFAIL_CNT {
+            MAC_TXFAIL_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_TXFAIL_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_TXFAIL_CNT")
+                .field("EXCESS", &self.EXCESS())
+                .field("FAIL", &self.FAIL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_TXFAIL_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "MAC_TXFAIL_CNT {{ EXCESS: {=u16:?}, FAIL: {=u16:?} }}", self
+                .EXCESS(), self.FAIL()
+            )
+        }
+    }
+    ///Counters of failed frames.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_TXLATE_CNT(pub u32);
+    impl MAC_TXLATE_CNT {
+        ///Bits \[9:0\] (read-only): Frames lost to a late collision.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LATE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\] (read-only): Frames lost to a late collision.
+        #[inline(always)]
+        pub const fn set_LATE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\] (read-only): Frames lost to underrun.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UNDERRUN(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\] (read-only): Frames lost to underrun.
+        #[inline(always)]
+        pub const fn set_UNDERRUN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for MAC_TXLATE_CNT {
+        #[inline(always)]
+        fn default() -> MAC_TXLATE_CNT {
+            MAC_TXLATE_CNT(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_TXLATE_CNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_TXLATE_CNT")
+                .field("LATE", &self.LATE())
+                .field("UNDERRUN", &self.UNDERRUN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_TXLATE_CNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "MAC_TXLATE_CNT {{ LATE: {=u16:?}, UNDERRUN: {=u16:?} }}", self
+                .LATE(), self.UNDERRUN()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_VALUE32(pub u32);
+    impl MAC_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for MAC_VALUE32 {
+        #[inline(always)]
+        fn default() -> MAC_VALUE32 {
+            MAC_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MAC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Wake on LAN.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_WOL_CTRL(pub u32);
+    impl MAC_WOL_CTRL {
+        ///Bit \[0\]: Wake up when the link goes to 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINKCHG0_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Wake up when the link goes to 0.
+        #[inline(always)]
+        pub const fn set_LINKCHG0_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Wake up when the link goes to 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINKCHG1_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Wake up when the link goes to 1.
+        #[inline(always)]
+        pub const fn set_LINKCHG1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Wake up on a magic packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAGICPKT_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Wake up on a magic packet.
+        #[inline(always)]
+        pub const fn set_MAGICPKT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[15\]: Power saving.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWRSAV(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Power saving.
+        #[inline(always)]
+        pub const fn set_PWRSAV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for MAC_WOL_CTRL {
+        #[inline(always)]
+        fn default() -> MAC_WOL_CTRL {
+            MAC_WOL_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_WOL_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_WOL_CTRL")
+                .field("LINKCHG0_EN", &self.LINKCHG0_EN())
+                .field("LINKCHG1_EN", &self.LINKCHG1_EN())
+                .field("MAGICPKT_EN", &self.MAGICPKT_EN())
+                .field("PWRSAV", &self.PWRSAV())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_WOL_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_WOL_CTRL {{ LINKCHG0_EN: {=bool:?}, LINKCHG1_EN: {=bool:?}, MAGICPKT_EN: {=bool:?}, PWRSAV: {=bool:?} }}",
+                self.LINKCHG0_EN(), self.LINKCHG1_EN(), self.MAGICPKT_EN(), self.PWRSAV()
+            )
+        }
+    }
+    ///Wake on LAN events.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MAC_WOL_STATUS(pub u32);
+    impl MAC_WOL_STATUS {
+        ///Bit \[0\] (write 1 to clear): The link went to 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINKCHG0_STS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): The link went to 0.
+        #[inline(always)]
+        pub const fn set_LINKCHG0_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): The link went to 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINKCHG1_STS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): The link went to 1.
+        #[inline(always)]
+        pub const fn set_LINKCHG1_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): A magic packet came.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAGICPKT_STS(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): A magic packet came.
+        #[inline(always)]
+        pub const fn set_MAGICPKT_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for MAC_WOL_STATUS {
+        #[inline(always)]
+        fn default() -> MAC_WOL_STATUS {
+            MAC_WOL_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for MAC_WOL_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MAC_WOL_STATUS")
+                .field("LINKCHG0_STS", &self.LINKCHG0_STS())
+                .field("LINKCHG1_STS", &self.LINKCHG1_STS())
+                .field("MAGICPKT_STS", &self.MAGICPKT_STS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MAC_WOL_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MAC_WOL_STATUS {{ LINKCHG0_STS: {=bool:?}, LINKCHG1_STS: {=bool:?}, MAGICPKT_STS: {=bool:?} }}",
+                self.LINKCHG0_STS(), self.LINKCHG1_STS(), self.MAGICPKT_STS()
+            )
+        }
+    }
+    ///Size of a FIFO.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum MAC_FIFO_SIZE {
+        ///2 KiB.
+        SIZE_2K = 0x0,
+        ///4 KiB, not usable.
+        SIZE_4K = 0x01,
+        ///8 KiB, not usable.
+        SIZE_8K = 0x02,
+        ///16 KiB, not usable.
+        SIZE_16K = 0x03,
+        ///32 KiB, not usable.
+        SIZE_32K = 0x04,
+        _RESERVED_5 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl MAC_FIFO_SIZE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> MAC_FIFO_SIZE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for MAC_FIFO_SIZE {
+        #[inline(always)]
+        fn from(val: u8) -> MAC_FIFO_SIZE {
+            MAC_FIFO_SIZE::from_bits(val)
+        }
+    }
+    impl From<MAC_FIFO_SIZE> for u8 {
+        #[inline(always)]
+        fn from(val: MAC_FIFO_SIZE) -> u8 {
+            MAC_FIFO_SIZE::to_bits(val)
+        }
+    }
+    ///Operation on the PHY in the new layout.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum MAC_MII_OP {
+        ///Clause 45: set the address. Clause 22: not used.
+        ADDRESS = 0x0,
+        ///Write.
+        WRITE = 0x01,
+        ///Clause 22: read. Clause 45: read and then increment the address.
+        READ = 0x02,
+        ///Clause 45: read. Clause 22: not used.
+        READ_CL45 = 0x03,
+    }
+    impl MAC_MII_OP {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> MAC_MII_OP {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for MAC_MII_OP {
+        #[inline(always)]
+        fn from(val: u8) -> MAC_MII_OP {
+            MAC_MII_OP::from_bits(val)
+        }
+    }
+    impl From<MAC_MII_OP> for u8 {
+        #[inline(always)]
+        fn from(val: MAC_MII_OP) -> u8 {
+            MAC_MII_OP::to_bits(val)
         }
     }
 }

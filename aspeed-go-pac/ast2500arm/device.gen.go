@@ -35,6 +35,10 @@ const (
 	AHBCBase = 0x1e600000
 	// Memory integrity check
 	MicBase = 0x1e640000
+	// Ethernet MAC 1
+	MAC1Base = 0x1e660000
+	// Ethernet MAC 2
+	MAC2Base = 0x1e680000
 )
 
 // Interrupt numbers.
