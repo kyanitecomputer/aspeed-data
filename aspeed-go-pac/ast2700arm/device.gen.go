@@ -133,6 +133,10 @@ const (
 	SPI1ProtBase = 0x14020800
 	// Access filter of SPI 2
 	SPI2ProtBase = 0x14030800
+	// Bridge to PCIe node 0
+	H2X0Base = 0x120e0000
+	// Bridge to PCIe node 1
+	H2X1Base = 0x120f0000
 )
 
 // Interrupt numbers.

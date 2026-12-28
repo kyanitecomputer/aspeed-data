@@ -1,0 +1,388 @@
+# AST2700 H2X: bridge between the AHB bus and a PCIe root complex (CPU die, two instances).
+# Software builds configuration requests through two small ports: the internal one (CFGI) and the external one (CFGE).
+# Interrupt flags of legacy INTx lines and of 64 MSI vectors are collected here.
+
+block/H2X:
+  description: >
+    Bridge from the AHB bus to a PCIe root complex. Sends configuration
+    requests of software, maps AHB windows to PCIe addresses and collects INTx
+    and MSI interrupts.
+  items:
+    - name: CTRL
+      description: >
+        Bridge control. Reset 0.
+      byte_offset: 0x0
+      fieldset: H2X_CTRL
+
+    - name: INTR_EN
+      description: >
+        Interrupt enables of the bridge. Reset 0.
+      byte_offset: 0x4
+      fieldset: H2X_INTR_EN
+
+    - name: STATUS
+      description: >
+        Status flags of the bridge. Reset 0.
+      byte_offset: 0x8
+      fieldset: H2X_STATUS
+
+    - name: CFGI_CTRL
+      description: >
+        Internal configuration access: request. Fill CFGI_DATA first for a
+        write, then set the address here and fire with CFGI_FIRE. Reset 0.
+      byte_offset: 0x20
+      fieldset: H2X_CFGI_CTRL
+
+    - name: CFGI_DATA
+      description: >
+        Internal configuration access: data to write. Reset 0.
+      byte_offset: 0x24
+      fieldset: H2X_CFGI_DATA
+
+    - name: CFGI_FIRE
+      description: >
+        Internal configuration access: start. Reset 0.
+      byte_offset: 0x28
+      fieldset: H2X_CFGI_FIRE
+
+    - name: CFGI_RDATA
+      description: >
+        Internal configuration access: data returned by a read. Reset 0.
+      byte_offset: 0x2c
+      access: Read
+      fieldset: H2X_CFGI_RDATA
+
+    - name: CFGE_FIRST
+      description: >
+        External configuration access: first word of the request. Reset 0.
+      byte_offset: 0x30
+      fieldset: H2X_CFGE_FIRST
+
+    - name: CFGE_NEXT
+      description: >
+        External configuration access: following word of the request. Reset 0.
+      byte_offset: 0x34
+      fieldset: H2X_CFGE_NEXT
+
+    - name: CFGE_CTRL
+      description: >
+        External configuration access: start and result. Reset 0.
+      byte_offset: 0x38
+      fieldset: H2X_CFGE_CTRL
+
+    - name: CFGE_RDATA
+      description: >
+        External configuration access: data returned. Reset 0.
+      byte_offset: 0x3c
+      access: Read
+      fieldset: H2X_CFGE_RDATA
+
+    - name: INTX_EN
+      description: >
+        Enables of the four legacy interrupt lines. Reset 0.
+      byte_offset: 0x40
+      fieldset: H2X_INTX_EN
+
+    - name: INTX_STATUS
+      description: >
+        Flags of the four legacy interrupt lines. Reset 0.
+      byte_offset: 0x48
+      fieldset: H2X_INTX_STATUS
+
+    - name: MSI_EN_LO
+      description: >
+        MSI interrupt enables, vectors 31 to 0. Reset 0.
+      byte_offset: 0x50
+      fieldset: H2X_MSI_EN_LO
+
+    - name: MSI_EN_HI
+      description: >
+        MSI interrupt enables, vectors 63 to 32. Reset 0.
+      byte_offset: 0x54
+      fieldset: H2X_MSI_EN_HI
+
+    - name: MSI_STATUS_LO
+      description: >
+        MSI interrupt flags, vectors 31 to 0. Reset 0.
+      byte_offset: 0x58
+      fieldset: H2X_MSI_STATUS_LO
+
+    - name: MSI_STATUS_HI
+      description: >
+        MSI interrupt flags, vectors 63 to 32. Reset 0.
+      byte_offset: 0x5c
+      fieldset: H2X_MSI_STATUS_HI
+
+    - name: DIRECT_PREF_REMAP_HI
+      description: >
+        Direct window, prefetchable part: PCIe address bits 63:32 used for the
+        window. Reset 0.
+      byte_offset: 0x70
+      fieldset: H2X_DIRECT_PREF_REMAP_HI
+
+    - name: DIRECT_REMAP_HI
+      description: >
+        Direct window: PCIe address bits 63:32 used for the window. Reset 0.
+      byte_offset: 0x74
+      fieldset: H2X_DIRECT_REMAP_HI
+
+    - name: DIRECT_REMAP_LO
+      description: >
+        Direct window: PCIe address bits 31:29 used for the window. Reset 0.
+      byte_offset: 0x78
+      fieldset: H2X_DIRECT_REMAP_LO
+
+    - name: MSI_BAR
+      description: >
+        Address that the device writes to raise an MSI. Reset 0.
+      byte_offset: 0x7c
+      fieldset: H2X_MSI_BAR
+
+fieldset/H2X_CTRL:
+  description: >
+    Bridge control.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: Enable the bridge.
+      bit_offset: 0
+      bit_size: 1
+    - name: DIRECT_EN
+      description: >
+        Bit [1]: Enable the direct window that maps AHB accesses to PCIe
+        addresses.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/H2X_INTR_EN:
+  description: >
+    Interrupt enables of the bridge.
+  fields:
+    - name: TX_EN
+      description: >
+        Bit [0]: Enable the interrupt of the transmit side.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_EN
+      description: >
+        Bit [1]: Enable the interrupt of the receive side.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/H2X_STATUS:
+  description: >
+    Status flags of the bridge.
+  fields:
+    - name: TX_IDLE
+      description: >
+        Bit [0] (write 1 to clear): Transmit side idle flag. Write 1 to clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_BUSY
+      description: >
+        Bit [1] (write 1 to clear): Receive side busy flag. Write 1 to clear.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/H2X_CFGI_CTRL:
+  description: >
+    Internal configuration access: request. Fill CFGI_DATA first for a write,
+    then set the address here and fire with CFGI_FIRE.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [15:0]: Configuration register address.
+      bit_offset: 0
+      bit_size: 16
+    - name: BYTE_EN
+      description: >
+        Bits [19:16]: Byte enables of the request, one bit per byte.
+      bit_offset: 16
+      bit_size: 4
+    - name: WRITE
+      description: >
+        Bit [20]: 1 = write request, 0 = read request.
+      bit_offset: 20
+      bit_size: 1
+
+fieldset/H2X_CFGI_DATA:
+  description: >
+    Internal configuration access: data to write.
+  fields:
+    - name: DATA
+      description: >
+        Bits [31:0]: Write data.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_CFGI_FIRE:
+  description: >
+    Internal configuration access: start.
+  fields:
+    - name: FIRE
+      description: >
+        Bit [0]: Write 1 to send the request.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/H2X_CFGI_RDATA:
+  description: >
+    Internal configuration access: data returned by a read.
+  fields:
+    - name: DATA
+      description: >
+        Bits [31:0]: Read data.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_CFGE_FIRST:
+  description: >
+    External configuration access: first word of the request.
+  fields:
+    - name: DATA
+      description: >
+        Bits [31:0]: Request word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_CFGE_NEXT:
+  description: >
+    External configuration access: following word of the request.
+  fields:
+    - name: DATA
+      description: >
+        Bits [31:0]: Request word.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_CFGE_CTRL:
+  description: >
+    External configuration access: start and result.
+  fields:
+    - name: FIRE
+      description: >
+        Bit [0]: Write 1 to send the request.
+      bit_offset: 0
+      bit_size: 1
+    - name: RETURN_IGNORED
+      description: >
+        Bit [1]: Ignore the return of the request.
+      bit_offset: 1
+      bit_size: 1
+    - name: RETURN
+      description: >
+        Bit [31] (read-only): Set when the request returned.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/H2X_CFGE_RDATA:
+  description: >
+    External configuration access: data returned.
+  fields:
+    - name: DATA
+      description: >
+        Bits [31:0]: Read data.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_INTX_EN:
+  description: >
+    Enables of the four legacy interrupt lines.
+  fields:
+    - name: EN
+      description: >
+        Bits [3:0]: One enable per line, bit 0 is INTA.
+      bit_offset: 0
+      bit_size: 4
+
+fieldset/H2X_INTX_STATUS:
+  description: >
+    Flags of the four legacy interrupt lines.
+  fields:
+    - name: STATUS
+      description: >
+        Bits [3:0] (write 1 to clear): One flag per line, bit 0 is INTA. Write
+        1 to clear.
+      bit_offset: 0
+      bit_size: 4
+
+fieldset/H2X_MSI_EN_LO:
+  description: >
+    MSI interrupt enables, vectors 31 to 0.
+  fields:
+    - name: EN
+      description: >
+        Bits [31:0]: One enable per vector.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_MSI_EN_HI:
+  description: >
+    MSI interrupt enables, vectors 63 to 32.
+  fields:
+    - name: EN
+      description: >
+        Bits [31:0]: One enable per vector.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_MSI_STATUS_LO:
+  description: >
+    MSI interrupt flags, vectors 31 to 0.
+  fields:
+    - name: STATUS
+      description: >
+        Bits [31:0] (write 1 to clear): One flag per vector. Write 1 to clear.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_MSI_STATUS_HI:
+  description: >
+    MSI interrupt flags, vectors 63 to 32.
+  fields:
+    - name: STATUS
+      description: >
+        Bits [31:0] (write 1 to clear): One flag per vector. Write 1 to clear.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_DIRECT_PREF_REMAP_HI:
+  description: >
+    Direct window, prefetchable part: PCIe address bits 63:32 used for the
+    window.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:0]: Address bits 63:32.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_DIRECT_REMAP_HI:
+  description: >
+    Direct window: PCIe address bits 63:32 used for the window.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:0]: Address bits 63:32.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/H2X_DIRECT_REMAP_LO:
+  description: >
+    Direct window: PCIe address bits 31:29 used for the window.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:29]: Address bits 31:29.
+      bit_offset: 29
+      bit_size: 3
+
+fieldset/H2X_MSI_BAR:
+  description: >
+    Address that the device writes to raise an MSI.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:8]: Address bits 31:8.
+      bit_offset: 8
+      bit_size: 24
