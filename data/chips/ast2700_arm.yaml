@@ -294,6 +294,16 @@ peripherals:
     address: 0x12C05000
     description: "X-DMA of PCIe node 1"
 
+  - name:    MCTP0
+    block:   mctp_ast2700_v1::MCTP
+    address: 0x12C06000
+    description: "MCTP of PCIe node 0"
+
+  - name:    MCTP1
+    block:   mctp_ast2700_v1::MCTP
+    address: 0x12C07000
+    description: "MCTP of PCIe node 1"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
