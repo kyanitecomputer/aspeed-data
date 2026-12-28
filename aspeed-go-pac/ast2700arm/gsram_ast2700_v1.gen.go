@@ -33,6 +33,12 @@ func (p Gsram) ReadGwlock() GsramGwlock { return GsramGwlock(reg.Read32(p.Base +
 // WriteGwlock writes GWLOCK.
 func (p Gsram) WriteGwlock(v GsramGwlock) { reg.Write32(p.Base+0xc, uint32(v)) }
 
+// ReadOaddrBase reads OADDR_BASE: Reserved. Reset 0.
+func (p Gsram) ReadOaddrBase() uint32 { return reg.Read32(p.Base + 0x10) }
+
+// WriteOaddrBase writes OADDR_BASE.
+func (p Gsram) WriteOaddrBase(v uint32) { reg.Write32(p.Base+0x10, v) }
+
 // ReadMapAddr0 reads MAP_ADDR0: Start of the write-once region. Reset 0x00FF00FE.
 func (p Gsram) ReadMapAddr0() GsramMapAddr0 { return GsramMapAddr0(reg.Read32(p.Base + 0x14)) }
 

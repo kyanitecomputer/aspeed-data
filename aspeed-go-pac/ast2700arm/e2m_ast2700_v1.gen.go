@@ -9,6 +9,12 @@ type E2m struct {
 	Base uintptr
 }
 
+// ReadRst reads RST: Reserved. Reset 0.
+func (p E2m) ReadRst() uint32 { return reg.Read32(p.Base) }
+
+// WriteRst writes RST.
+func (p E2m) WriteRst(v uint32) { reg.Write32(p.Base, v) }
+
 // ReadLock reads LOCK: Write lock. Reset 0.
 func (p E2m) ReadLock() E2mLock { return E2mLock(reg.Read32(p.Base + 0x4)) }
 

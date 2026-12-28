@@ -336,6 +336,32 @@ pub mod ahbc_ast2700_v1 {
                 )
             }
         }
+        ///Per-port reserved debug/status register 6.
+        #[inline(always)]
+        pub const fn PORT_STATUS6(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<u32, crate::common::R> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x18usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Per-port reserved debug/status register 7.
+        #[inline(always)]
+        pub const fn PORT_STATUS7(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<u32, crate::common::R> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x1cusize + n * 64usize) as _,
+                )
+            }
+        }
         ///Per-port timeout clear registers.
         #[inline(always)]
         pub const fn TIMEOUT_CLEAR(

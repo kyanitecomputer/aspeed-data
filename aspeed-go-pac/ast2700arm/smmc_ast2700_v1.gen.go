@@ -9,6 +9,12 @@ type Smmc struct {
 	Base uintptr
 }
 
+// ReadRst reads RST: Reserved. Reset 0.
+func (p Smmc) ReadRst() uint32 { return reg.Read32(p.Base) }
+
+// WriteRst writes RST.
+func (p Smmc) WriteRst(v uint32) { reg.Write32(p.Base, v) }
+
 // ReadIRQEn reads IRQ_EN: Interrupt enables. Reset 0.
 func (p Smmc) ReadIRQEn() SmmcIRQEn { return SmmcIRQEn(reg.Read32(p.Base + 0x8)) }
 
@@ -26,6 +32,12 @@ func (p Smmc) ReadFuncCtl() SmmcFuncCtl { return SmmcFuncCtl(reg.Read32(p.Base +
 
 // WriteFuncCtl writes FUNC_CTL.
 func (p Smmc) WriteFuncCtl(v SmmcFuncCtl) { reg.Write32(p.Base+0x10, uint32(v)) }
+
+// ReadECCRng reads ECC_RNG: Reserved. Reset 0.
+func (p Smmc) ReadECCRng() uint32 { return reg.Read32(p.Base + 0x20) }
+
+// WriteECCRng writes ECC_RNG.
+func (p Smmc) WriteECCRng(v uint32) { reg.Write32(p.Base+0x20, v) }
 
 // ReadECCRpt reads ECC_RPT: Debug information of the ECC logic. Reset 0.
 func (p Smmc) ReadECCRpt() SmmcECCRpt { return SmmcECCRpt(reg.Read32(p.Base + 0xf0)) }

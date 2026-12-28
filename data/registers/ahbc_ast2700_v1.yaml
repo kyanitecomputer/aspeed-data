@@ -42,6 +42,18 @@ block/AHBC:
       access: Read
       array: { len: 8, stride: 0x40 }
 
+    - name: PORT_STATUS6
+      description: Per-port reserved debug/status register 6.
+      byte_offset: 0x18
+      access: Read
+      array: { len: 8, stride: 0x40 }
+
+    - name: PORT_STATUS7
+      description: Per-port reserved debug/status register 7.
+      byte_offset: 0x1c
+      access: Read
+      array: { len: 8, stride: 0x40 }
+
     - name: TIMEOUT_CLEAR
       description: Per-port timeout clear registers.
       byte_offset: 0x030

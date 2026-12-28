@@ -63,6 +63,18 @@ func (p H2X) ReadTXCtrl() H2XTXCtrl { return H2XTXCtrl(reg.Read32(p.Base + 0x24)
 // WriteTXCtrl writes TX_CTRL.
 func (p H2X) WriteTXCtrl(v H2XTXCtrl) { reg.Write32(p.Base+0x24, uint32(v)) }
 
+// ReadReserved28 reads RESERVED_28: Reserved. Reset 0.
+func (p H2X) ReadReserved28() uint32 { return reg.Read32(p.Base + 0x28) }
+
+// WriteReserved28 writes RESERVED_28.
+func (p H2X) WriteReserved28(v uint32) { reg.Write32(p.Base+0x28, v) }
+
+// ReadReserved2c reads RESERVED_2C: Reserved. Reset 0.
+func (p H2X) ReadReserved2c() uint32 { return reg.Read32(p.Base + 0x2c) }
+
+// WriteReserved2c writes RESERVED_2C.
+func (p H2X) WriteReserved2c(v uint32) { reg.Write32(p.Base+0x2c, v) }
+
 // ReadCfgID reads CFG_ID: Device and vendor ID of the bridge. Reset 0x26001A03.
 func (p H2X) ReadCfgID() H2XCfgID { return H2XCfgID(reg.Read32(p.Base + 0x30)) }
 

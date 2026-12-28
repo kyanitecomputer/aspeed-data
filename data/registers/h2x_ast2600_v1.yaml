@@ -69,6 +69,16 @@ block/H2X:
       byte_offset: 0x24
       fieldset: H2X_TX_CTRL
 
+    - name: RESERVED_28
+      description: >
+        Reserved. Reset 0.
+      byte_offset: 0x28
+
+    - name: RESERVED_2C
+      description: >
+        Reserved. Reset 0.
+      byte_offset: 0x2c
+
     - name: CFG_ID
       description: >
         Device and vendor ID of the bridge. Reset 0x26001A03.

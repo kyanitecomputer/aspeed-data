@@ -21,6 +21,9 @@ func (p UDMA) ReadRXEnable() UDMAChannels { return UDMAChannels(reg.Read32(p.Bas
 // WriteRXEnable writes RX_ENABLE.
 func (p UDMA) WriteRXEnable(v UDMAChannels) { reg.Write32(p.Base+0x4, uint32(v)) }
 
+// ReadReserved08 reads RESERVED_08: Reserved. Undefined after reset.
+func (p UDMA) ReadReserved08() uint32 { return reg.Read32(p.Base + 0x8) }
+
 // ReadTimeout reads TIMEOUT: Time-out timer shared by all channels. Undefined after reset.
 func (p UDMA) ReadTimeout() UDMATimeout { return UDMATimeout(reg.Read32(p.Base + 0xc)) }
 

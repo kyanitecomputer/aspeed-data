@@ -27,6 +27,12 @@ func (p H2X) ReadStatus() H2XStatus { return H2XStatus(reg.Read32(p.Base + 0x8))
 // WriteStatus writes STATUS.
 func (p H2X) WriteStatus(v H2XStatus) { reg.Write32(p.Base+0x8, uint32(v)) }
 
+// ReadReserved1c reads RESERVED_1C: Reserved. Reset 0.
+func (p H2X) ReadReserved1c() uint32 { return reg.Read32(p.Base + 0x1c) }
+
+// WriteReserved1c writes RESERVED_1C.
+func (p H2X) WriteReserved1c(v uint32) { reg.Write32(p.Base+0x1c, v) }
+
 // ReadCfgiCtrl reads CFGI_CTRL: Internal configuration access: request. Fill CFGI_DATA first for a write, then set the address here and fire with CFGI_FIRE. Reset 0.
 func (p H2X) ReadCfgiCtrl() H2XCfgiCtrl { return H2XCfgiCtrl(reg.Read32(p.Base + 0x20)) }
 
@@ -130,6 +136,27 @@ func (p H2X) ReadMSIBAR() H2XMSIBAR { return H2XMSIBAR(reg.Read32(p.Base + 0x7c)
 
 // WriteMSIBAR writes MSI_BAR.
 func (p H2X) WriteMSIBAR(v H2XMSIBAR) { reg.Write32(p.Base+0x7c, uint32(v)) }
+
+// ReadReservedE0 reads RESERVED_E0: Reserved. Reset 0.
+func (p H2X) ReadReservedE0() uint32 { return reg.Read32(p.Base + 0xe0) }
+
+// WriteReservedE0 writes RESERVED_E0.
+func (p H2X) WriteReservedE0(v uint32) { reg.Write32(p.Base+0xe0, v) }
+
+// ReadReservedEc reads RESERVED_EC: Reserved. Reset 0.
+func (p H2X) ReadReservedEc() uint32 { return reg.Read32(p.Base + 0xec) }
+
+// ReadReservedF0 reads RESERVED_F0: Reserved. Reset 0.
+func (p H2X) ReadReservedF0() uint32 { return reg.Read32(p.Base + 0xf0) }
+
+// ReadReservedF4 reads RESERVED_F4: Reserved. Reset 0.
+func (p H2X) ReadReservedF4() uint32 { return reg.Read32(p.Base + 0xf4) }
+
+// ReadReservedF8 reads RESERVED_F8: Reserved. Reset 0.
+func (p H2X) ReadReservedF8() uint32 { return reg.Read32(p.Base + 0xf8) }
+
+// ReadReservedFc reads RESERVED_FC: Reserved. Reset 0.
+func (p H2X) ReadReservedFc() uint32 { return reg.Read32(p.Base + 0xfc) }
 
 // H2XCfgeCtrl: External configuration access: start and result.
 type H2XCfgeCtrl uint32

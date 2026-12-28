@@ -13914,6 +13914,11 @@ pub mod e2m_ast2700_v1 {
         pub const fn as_ptr(&self) -> *mut () {
             self.ptr as _
         }
+        ///Reserved. Reset 0.
+        #[inline(always)]
+        pub const fn RST(self) -> crate::common::Reg<u32, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
         ///Write lock. Reset 0.
         #[inline(always)]
         pub const fn LOCK(self) -> crate::common::Reg<E2M_LOCK, crate::common::RW> {
@@ -44871,6 +44876,13 @@ pub mod gsram_ast2700_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
             }
         }
+        ///Reserved. Reset 0.
+        #[inline(always)]
+        pub const fn OADDR_BASE(self) -> crate::common::Reg<u32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
         ///Start of the write-once region. Reset 0x00FF00FE.
         #[inline(always)]
         pub const fn MAP_ADDR0(
@@ -45261,6 +45273,13 @@ pub mod h2x_ast2700_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
             }
         }
+        ///Reserved. Reset 0.
+        #[inline(always)]
+        pub const fn RESERVED_1C(self) -> crate::common::Reg<u32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
         ///Internal configuration access: request. Fill CFGI_DATA first for a write, then set the address here and fire with CFGI_FIRE. Reset 0.
         #[inline(always)]
         pub const fn CFGI_CTRL(
@@ -45421,6 +45440,48 @@ pub mod h2x_ast2700_v1 {
         ) -> crate::common::Reg<H2X_MSI_BAR, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+        ///Reserved. Reset 0.
+        #[inline(always)]
+        pub const fn RESERVED_E0(self) -> crate::common::Reg<u32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe0usize) as _)
+            }
+        }
+        ///Reserved. Reset 0.
+        #[inline(always)]
+        pub const fn RESERVED_EC(self) -> crate::common::Reg<u32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xecusize) as _)
+            }
+        }
+        ///Reserved. Reset 0.
+        #[inline(always)]
+        pub const fn RESERVED_F0(self) -> crate::common::Reg<u32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf0usize) as _)
+            }
+        }
+        ///Reserved. Reset 0.
+        #[inline(always)]
+        pub const fn RESERVED_F4(self) -> crate::common::Reg<u32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf4usize) as _)
+            }
+        }
+        ///Reserved. Reset 0.
+        #[inline(always)]
+        pub const fn RESERVED_F8(self) -> crate::common::Reg<u32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf8usize) as _)
+            }
+        }
+        ///Reserved. Reset 0.
+        #[inline(always)]
+        pub const fn RESERVED_FC(self) -> crate::common::Reg<u32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xfcusize) as _)
             }
         }
     }
@@ -109175,6 +109236,13 @@ pub mod pwm_ast2700_v1 {
         ) -> crate::common::Reg<PWM_DUTY_GATE, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0104usize) as _)
+            }
+        }
+        ///Reserved. Reset 0.
+        #[inline(always)]
+        pub const fn RESERVED_108(self) -> crate::common::Reg<u32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0108usize) as _)
             }
         }
         ///Tachometer interrupt state, bit n for channel n. Clear it in TACH_STATUS of that channel. Reset 0.
@@ -196895,6 +196963,11 @@ pub mod smmc_ast2700_v1 {
         pub const fn as_ptr(&self) -> *mut () {
             self.ptr as _
         }
+        ///Reserved. Reset 0.
+        #[inline(always)]
+        pub const fn RST(self) -> crate::common::Reg<u32, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
         ///Interrupt enables. Reset 0.
         #[inline(always)]
         pub const fn IRQ_EN(self) -> crate::common::Reg<SMMC_IRQ_EN, crate::common::RW> {
@@ -196918,6 +196991,13 @@ pub mod smmc_ast2700_v1 {
         ) -> crate::common::Reg<SMMC_FUNC_CTL, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Reserved. Reset 0.
+        #[inline(always)]
+        pub const fn ECC_RNG(self) -> crate::common::Reg<u32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
             }
         }
         ///Debug information of the ECC logic. Reset 0.
