@@ -611,6 +611,14 @@ pub const SGMII: sgmii_ast2700_v1::SGMII = unsafe {
 pub const SCU1: scu1_ast2700_v1::SCU1 = unsafe {
     scu1_ast2700_v1::SCU1::from_ptr(0x14c0_2000usize as _)
 };
+///eSPI controller 0
+pub const ESPI0: espi_ast2700_v1::ESPI = unsafe {
+    espi_ast2700_v1::ESPI::from_ptr(0x14c0_5000usize as _)
+};
+///eSPI controller 1
+pub const ESPI1: espi_ast2700_v1::ESPI = unsafe {
+    espi_ast2700_v1::ESPI::from_ptr(0x14c0_6000usize as _)
+};
 ///One-time programmable memory
 pub const OTP: otp_ast2700_v1::OTP = unsafe {
     otp_ast2700_v1::OTP::from_ptr(0x14c0_7000usize as _)
@@ -7216,6 +7224,12230 @@ pub mod ehci_ast2700_v1 {
         #[inline(always)]
         fn from(val: EhciTxFifoThr) -> u8 {
             EhciTxFifoThr::to_bits(val)
+        }
+    }
+}
+pub mod espi_ast2700_v1 {
+    ///eSPI slave controller. Moves packets of the peripheral, out-of-band and flash channels by FIFO data port or DMA, and runs the virtual wire channel (system events, GPIOs, interrupts).
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for ESPI {}
+    unsafe impl Sync for ESPI {}
+    impl ESPI {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Global control. Reset 6.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<ESPI_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Global status. Reset 1.
+        #[inline(always)]
+        pub const fn STATUS(self) -> crate::common::Reg<ESPI_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Global interrupt flags. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<ESPI_INTR_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Global interrupt enables. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_EN(
+            self,
+        ) -> crate::common::Reg<ESPI_INTR_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Identification of the controller. Reset 1.
+        #[inline(always)]
+        pub const fn DEV_ID(self) -> crate::common::Reg<ESPI_DEV_ID, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///General capabilities and configuration, as agreed with the master. Reset 0x230C000F.
+        #[inline(always)]
+        pub const fn GENERAL_CAPS(
+            self,
+        ) -> crate::common::Reg<ESPI_GENERAL_CAPS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Capabilities and configuration of the peripheral channel. Reset 0x1110.
+        #[inline(always)]
+        pub const fn P_CAPS(self) -> crate::common::Reg<ESPI_P_CAPS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Capabilities and configuration of the virtual wire channel. Reset 0x700.
+        #[inline(always)]
+        pub const fn VW_CAPS(
+            self,
+        ) -> crate::common::Reg<ESPI_VW_CAPS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Capabilities and configuration of the out-of-band channel. Reset 0x110.
+        #[inline(always)]
+        pub const fn OOB_CAPS(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_CAPS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Capabilities and configuration of the flash channel. Reset 0x31924.
+        #[inline(always)]
+        pub const fn FLASH_CAPS(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_CAPS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///More capabilities of the flash channel. Reset 0x401.
+        #[inline(always)]
+        pub const fn FLASH_CAPS2(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_CAPS2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Status of the eSPI link. Reset 0x1040104.
+        #[inline(always)]
+        pub const fn LINK_STATUS(
+            self,
+        ) -> crate::common::Reg<ESPI_LINK_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Debug logging control. Reset 0.
+        #[inline(always)]
+        pub const fn DEBUG_CTRL(
+            self,
+        ) -> crate::common::Reg<ESPI_DEBUG_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Address bits 31:2 of the debug buffer. Reset 0.
+        #[inline(always)]
+        pub const fn DEBUG_ADDR_LO(
+            self,
+        ) -> crate::common::Reg<ESPI_DEBUG_ADDR_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Address bits 63:32 of the debug buffer. Reset 0.
+        #[inline(always)]
+        pub const fn DEBUG_ADDR_HI(
+            self,
+        ) -> crate::common::Reg<ESPI_DEBUG_ADDR_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Command phase of the last command, for debugging. Reset 0xFF00.
+        #[inline(always)]
+        pub const fn DEBUG_CMD(
+            self,
+        ) -> crate::common::Reg<ESPI_DEBUG_CMD, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Response phase of the last command, for debugging. Reset 0xFF.
+        #[inline(always)]
+        pub const fn DEBUG_RESP(
+            self,
+        ) -> crate::common::Reg<ESPI_DEBUG_RESP, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Forces channel transfers to memory. Reset 7.
+        #[inline(always)]
+        pub const fn ACCESS_CTRL(
+            self,
+        ) -> crate::common::Reg<ESPI_ACCESS_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Access offsets of the peripheral channel transfers. Reset 0.
+        #[inline(always)]
+        pub const fn ACCESS_OFFSET1(
+            self,
+        ) -> crate::common::Reg<ESPI_ACCESS_OFFSET1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Access offsets of the flash and OOB channel transfers. Reset 0.
+        #[inline(always)]
+        pub const fn ACCESS_OFFSET2(
+            self,
+        ) -> crate::common::Reg<ESPI_ACCESS_OFFSET2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Write protection of the global registers, part 0. Locks can not be undone before the next power reset. Reset 0.
+        #[inline(always)]
+        pub const fn WP_GLOBAL0(
+            self,
+        ) -> crate::common::Reg<ESPI_WP_GLOBAL0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf8usize) as _)
+            }
+        }
+        ///Write protection of the global registers, part 1. Reset 0.
+        #[inline(always)]
+        pub const fn WP_GLOBAL1(
+            self,
+        ) -> crate::common::Reg<ESPI_WP_GLOBAL1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xfcusize) as _)
+            }
+        }
+        ///Peripheral channel control. The reset bits are active low: write 0 to flush a queue, then 1. Reset 0xF0000350.
+        #[inline(always)]
+        pub const fn P_CTRL(self) -> crate::common::Reg<ESPI_P_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0100usize) as _)
+            }
+        }
+        ///Peripheral channel status and levels of the eSPI pins. Reset 0xFD000001.
+        #[inline(always)]
+        pub const fn P_STATUS(
+            self,
+        ) -> crate::common::Reg<ESPI_P_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0104usize) as _)
+            }
+        }
+        ///Interrupt flags of the peripheral channel. Reset 0.
+        #[inline(always)]
+        pub const fn P_INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<ESPI_P_INTR_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0108usize) as _)
+            }
+        }
+        ///Interrupt enables of the peripheral channel, same bits as P_INTR_STATUS. Reset 0.
+        #[inline(always)]
+        pub const fn P_INTR_EN(
+            self,
+        ) -> crate::common::Reg<ESPI_P_INTR_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x010cusize) as _)
+            }
+        }
+        ///Memory address bits 31:2 of the posted peripheral receive packet in DMA mode. Reset 0.
+        #[inline(always)]
+        pub const fn P_RX_DMA_ADDR_LO(
+            self,
+        ) -> crate::common::Reg<ESPI_P_RX_DMA_ADDR_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0110usize) as _)
+            }
+        }
+        ///Memory address bits 63:32 of the posted peripheral receive packet in DMA mode. Reset 0.
+        #[inline(always)]
+        pub const fn P_RX_DMA_ADDR_HI(
+            self,
+        ) -> crate::common::Reg<ESPI_P_RX_DMA_ADDR_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0114usize) as _)
+            }
+        }
+        ///Control of the posted peripheral channel receive packet. Reset 0.
+        #[inline(always)]
+        pub const fn P_RX_CTRL(
+            self,
+        ) -> crate::common::Reg<ESPI_P_RX_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0118usize) as _)
+            }
+        }
+        ///Data port of the posted peripheral receive packet in FIFO mode, one byte per access. Reset 0.
+        #[inline(always)]
+        pub const fn P_RX_DATA(
+            self,
+        ) -> crate::common::Reg<ESPI_P_RX_DATA, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x011cusize) as _)
+            }
+        }
+        ///Memory address bits 31:2 of the posted peripheral transmit packet in DMA mode. Reset 0.
+        #[inline(always)]
+        pub const fn P_TX_DMA_ADDR_LO(
+            self,
+        ) -> crate::common::Reg<ESPI_P_TX_DMA_ADDR_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0120usize) as _)
+            }
+        }
+        ///Memory address bits 63:32 of the posted peripheral transmit packet in DMA mode. Reset 0.
+        #[inline(always)]
+        pub const fn P_TX_DMA_ADDR_HI(
+            self,
+        ) -> crate::common::Reg<ESPI_P_TX_DMA_ADDR_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0124usize) as _)
+            }
+        }
+        ///Control of the posted peripheral channel transmit packet. Fill in cycle type, tag and length, then set TRIGGER. Reset 0.
+        #[inline(always)]
+        pub const fn P_TX_CTRL(
+            self,
+        ) -> crate::common::Reg<ESPI_P_TX_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0128usize) as _)
+            }
+        }
+        ///Data port of the posted peripheral transmit packet in FIFO mode, one byte per access. Reset 0.
+        #[inline(always)]
+        pub const fn P_TX_DATA(
+            self,
+        ) -> crate::common::Reg<ESPI_P_TX_DATA, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x012cusize) as _)
+            }
+        }
+        ///Memory address bits 31:2 of the non-posted peripheral transmit packet in DMA mode. Reset 0.
+        #[inline(always)]
+        pub const fn NP_TX_DMA_ADDR_LO(
+            self,
+        ) -> crate::common::Reg<ESPI_NP_TX_DMA_ADDR_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0130usize) as _)
+            }
+        }
+        ///Memory address bits 63:32 of the non-posted peripheral transmit packet in DMA mode. Reset 0.
+        #[inline(always)]
+        pub const fn NP_TX_DMA_ADDR_HI(
+            self,
+        ) -> crate::common::Reg<ESPI_NP_TX_DMA_ADDR_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0134usize) as _)
+            }
+        }
+        ///Control of the non-posted peripheral channel transmit packet. Fill in cycle type, tag and length, then set TRIGGER. Reset 0.
+        #[inline(always)]
+        pub const fn NP_TX_CTRL(
+            self,
+        ) -> crate::common::Reg<ESPI_NP_TX_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0138usize) as _)
+            }
+        }
+        ///Data port of the non-posted peripheral transmit packet in FIFO mode, one byte per access. Reset 0.
+        #[inline(always)]
+        pub const fn NP_TX_DATA(
+            self,
+        ) -> crate::common::Reg<ESPI_NP_TX_DATA, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x013cusize) as _)
+            }
+        }
+        ///Window 1 and 2 of the peripheral receive mapping: source address bits 31:16. A received memory cycle whose address matches the source under the mask goes to the target. Reset 0.
+        #[inline(always)]
+        pub const fn P_RX_MAP_SRC_LO(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ESPI_P_RX_MAP_SRC_LO, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0140usize + n * 24usize) as _,
+                )
+            }
+        }
+        ///Peripheral receive mapping window: source address bits 63:32. Reset 0.
+        #[inline(always)]
+        pub const fn P_RX_MAP_SRC_HI(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ESPI_P_RX_MAP_SRC_HI, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0144usize + n * 24usize) as _,
+                )
+            }
+        }
+        ///Peripheral receive mapping window: target address bits 31:16. Reset 0.
+        #[inline(always)]
+        pub const fn P_RX_MAP_TARGET_LO(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ESPI_P_RX_MAP_TARGET_LO, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0148usize + n * 24usize) as _,
+                )
+            }
+        }
+        ///Peripheral receive mapping window: target address bits 63:32. Reset 0.
+        #[inline(always)]
+        pub const fn P_RX_MAP_TARGET_HI(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ESPI_P_RX_MAP_TARGET_HI, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x014cusize + n * 24usize) as _,
+                )
+            }
+        }
+        ///Peripheral receive mapping window: mask of address bits 31:16 and enable. Reset 0xFFFF0000.
+        #[inline(always)]
+        pub const fn P_RX_MAP_MASK_LO(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ESPI_P_RX_MAP_MASK_LO, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0150usize + n * 24usize) as _,
+                )
+            }
+        }
+        ///Peripheral receive mapping window: mask of address bits 63:32. Reset 0xFFFFFFFF.
+        #[inline(always)]
+        pub const fn P_RX_MAP_MASK_HI(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ESPI_P_RX_MAP_MASK_HI, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0154usize + n * 24usize) as _,
+                )
+            }
+        }
+        ///Pointers of the posted queues of the peripheral channel. Reset 0.
+        #[inline(always)]
+        pub const fn P_DEBUG_POSTED(
+            self,
+        ) -> crate::common::Reg<ESPI_DEBUG_QUEUES, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0170usize) as _)
+            }
+        }
+        ///Pointers of the non-posted queues of the peripheral channel. Reset 0.
+        #[inline(always)]
+        pub const fn P_DEBUG_NONPOSTED(
+            self,
+        ) -> crate::common::Reg<ESPI_DEBUG_QUEUES, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0174usize) as _)
+            }
+        }
+        ///Write protection of the peripheral channel registers. Locks can not be undone before the next power reset. Reset 0.
+        #[inline(always)]
+        pub const fn P_WP0(self) -> crate::common::Reg<ESPI_P_WP0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01f8usize) as _)
+            }
+        }
+        ///Write protection of the peripheral channel registers, part 1. Reset 0.
+        #[inline(always)]
+        pub const fn P_WP1(self) -> crate::common::Reg<ESPI_P_WP1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01fcusize) as _)
+            }
+        }
+        ///Virtual wire channel control. Reset 0x800001F0.
+        #[inline(always)]
+        pub const fn VW_CTRL(
+            self,
+        ) -> crate::common::Reg<ESPI_VW_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0200usize) as _)
+            }
+        }
+        ///Virtual wire channel status. Reset 1.
+        #[inline(always)]
+        pub const fn VW_STATUS(
+            self,
+        ) -> crate::common::Reg<ESPI_VW_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0204usize) as _)
+            }
+        }
+        ///Interrupt flags of the virtual wire channel. Reset 0.
+        #[inline(always)]
+        pub const fn VW_INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<ESPI_VW_INTR_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0208usize) as _)
+            }
+        }
+        ///Interrupt enables of the virtual wire channel, same bits as VW_INTR_STATUS. Reset 0.
+        #[inline(always)]
+        pub const fn VW_INTR_EN(
+            self,
+        ) -> crate::common::Reg<ESPI_VW_INTR_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x020cusize) as _)
+            }
+        }
+        ///System events of group 0, between master and BMC. Fields marked as read-only come from the master. Reset 0x70C0600.
+        #[inline(always)]
+        pub const fn SYSEVT(self) -> crate::common::Reg<ESPI_SYSEVT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0210usize) as _)
+            }
+        }
+        ///Interrupt enables for the system events of group 0 from the master. Reset 0.
+        #[inline(always)]
+        pub const fn SYSEVT_INTR_EN(
+            self,
+        ) -> crate::common::Reg<ESPI_SYSEVT_BITS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0214usize) as _)
+            }
+        }
+        ///Group 0, Interrupt type of the events. The type of an event is a 3 bit code made of bit n of the three registers: a set bit 2 means both edges, otherwise bits 1:0 mean 0 = falling edge, 1 = rising edge, 2 = low level, 3 = high level. Element n holds code bit n. Reset 0.
+        #[inline(always)]
+        pub const fn SYSEVT_INTR_TYPE(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ESPI_SYSEVT_BITS, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0218usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Interrupt flags of the system events of group 0 from the master. Reset 0.
+        #[inline(always)]
+        pub const fn SYSEVT_INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<ESPI_SYSEVT_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0224usize) as _)
+            }
+        }
+        ///System events of group 1, between master and BMC. Fields marked as read-only come from the master. Reset 0.
+        #[inline(always)]
+        pub const fn SYSEVT1(
+            self,
+        ) -> crate::common::Reg<ESPI_SYSEVT1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0230usize) as _)
+            }
+        }
+        ///Interrupt enables for the system events of group 1 from the master. Reset 0.
+        #[inline(always)]
+        pub const fn SYSEVT1_INTR_EN(
+            self,
+        ) -> crate::common::Reg<ESPI_SYSEVT1_BITS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0234usize) as _)
+            }
+        }
+        ///Group 1, Interrupt type of the events. The type of an event is a 3 bit code made of bit n of the three registers: a set bit 2 means both edges, otherwise bits 1:0 mean 0 = falling edge, 1 = rising edge, 2 = low level, 3 = high level. Element n holds code bit n. Reset 0.
+        #[inline(always)]
+        pub const fn SYSEVT1_INTR_TYPE(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ESPI_SYSEVT1_BITS, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0238usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Interrupt flags of the system events of group 1 from the master. Reset 0.
+        #[inline(always)]
+        pub const fn SYSEVT1_INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<ESPI_SYSEVT1_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0244usize) as _)
+            }
+        }
+        ///Values of the virtual wire GPIOs. Element 0 holds GPIO 31 to 0 and element 1 holds 63 to 32. A write sets the value sent to the master. Reset 0.
+        #[inline(always)]
+        pub const fn VW_GPIO_VAL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ESPI_VW_GPIO_VAL, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0250usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Direction of the virtual wire GPIOs, GPIO 31 to 0 in element 0 and 63 to 32 in element 1. Reset 0.
+        #[inline(always)]
+        pub const fn VW_GPIO_DIR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ESPI_VW_GPIO_DIR, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0258usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Reset source of the virtual wire GPIOs, GPIO 31 to 0 in element 0 and 63 to 32 in element 1. Reset 0.
+        #[inline(always)]
+        pub const fn VW_GPIO_RST_SEL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ESPI_VW_GPIO_RST_SEL, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0260usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///GPIO group that the virtual wire GPIOs 0 to 15 are tied to. Reset 0.
+        #[inline(always)]
+        pub const fn VW_GPIO_GROUP(
+            self,
+        ) -> crate::common::Reg<ESPI_VW_GPIO_GROUP, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0268usize) as _)
+            }
+        }
+        ///Direction of the GP50 virtual wires 31 to 0, one bit each: 0 = from the slave to the master, 1 = from the master to the slave. Reset 0.
+        #[inline(always)]
+        pub const fn GP50_DIR_LO(
+            self,
+        ) -> crate::common::Reg<ESPI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0270usize) as _)
+            }
+        }
+        ///Direction of the GP50 virtual wires 63 to 32, one bit each. The coding is the reverse of GP50_DIR_LO: 0 = from the master to the slave, 1 = from the slave to the master. Check it on the wire before relying on it. Reset 0.
+        #[inline(always)]
+        pub const fn GP50_DIR_HI(
+            self,
+        ) -> crate::common::Reg<ESPI_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0274usize) as _)
+            }
+        }
+        ///Values of the GP50 virtual wires. Element 0 holds wires 31 to 0 and element 1 holds 63 to 32. A write sets the value sent to the master. Reset 0.
+        #[inline(always)]
+        pub const fn GP50_VAL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ESPI_GP50_VAL, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0278usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Software control of the interrupt lines IRQ 16 to 31 sent as virtual wires. Reset 0.
+        #[inline(always)]
+        pub const fn VW_IRQ_SW(
+            self,
+        ) -> crate::common::Reg<ESPI_VW_IRQ_SW, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0280usize) as _)
+            }
+        }
+        ///What resets the interrupt lines sent as virtual wires. Element 0 covers interrupts 0 to 15 and element 1 covers 16 to 31. Reset 0.
+        #[inline(always)]
+        pub const fn VW_IRQ_RST_SEL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ESPI_IRQ_RST_SRC, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0284usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Write protection of the virtual wire channel registers, part 0. Locks can not be undone before the next power reset. Reset 0.
+        #[inline(always)]
+        pub const fn VW_WP0(self) -> crate::common::Reg<ESPI_VW_WP0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02f8usize) as _)
+            }
+        }
+        ///Write protection of the virtual wire channel registers, part 1. Reset 0.
+        #[inline(always)]
+        pub const fn VW_WP1(self) -> crate::common::Reg<ESPI_VW_WP1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x02fcusize) as _)
+            }
+        }
+        ///OOB channel control. The reset bits are active low: write 0 to flush a queue, then 1. Reset 0xC0000001.
+        #[inline(always)]
+        pub const fn OOB_CTRL(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0300usize) as _)
+            }
+        }
+        ///OOB channel status. Reset 1.
+        #[inline(always)]
+        pub const fn OOB_STATUS(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0304usize) as _)
+            }
+        }
+        ///Interrupt flags of the OOB channel. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_INTR_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0308usize) as _)
+            }
+        }
+        ///Interrupt enables of the OOB channel, same bits as OOB_INTR_STATUS. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_INTR_EN(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_INTR_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x030cusize) as _)
+            }
+        }
+        ///Memory address bits 31:2 of the OOB receive packet in DMA mode. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_RX_DMA_ADDR_LO(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_RX_DMA_ADDR_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0310usize) as _)
+            }
+        }
+        ///Memory address bits 63:32 of the OOB receive packet in DMA mode. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_RX_DMA_ADDR_HI(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_RX_DMA_ADDR_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0314usize) as _)
+            }
+        }
+        ///Control of the OOB channel receive packet. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_RX_CTRL(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_RX_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0318usize) as _)
+            }
+        }
+        ///Data port of the OOB receive packet in FIFO mode, one byte per access. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_RX_DATA(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_RX_DATA, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x031cusize) as _)
+            }
+        }
+        ///Memory address bits 31:2 of the OOB transmit packet in DMA mode. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_TX_DMA_ADDR_LO(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_TX_DMA_ADDR_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0320usize) as _)
+            }
+        }
+        ///Memory address bits 63:32 of the OOB transmit packet in DMA mode. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_TX_DMA_ADDR_HI(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_TX_DMA_ADDR_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0324usize) as _)
+            }
+        }
+        ///Control of the OOB channel transmit packet. Fill in cycle type, tag and length, then set TRIGGER. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_TX_CTRL(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_TX_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0328usize) as _)
+            }
+        }
+        ///Data port of the OOB transmit packet in FIFO mode, one byte per access. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_TX_DATA(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_TX_DATA, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x032cusize) as _)
+            }
+        }
+        ///End of the receive descriptor list of the OOB channel in DMA descriptor mode. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_RX_DESC_END(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_RX_DESC_END, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0330usize) as _)
+            }
+        }
+        ///Read pointer of the receive descriptor list. To move the read and write pointers by hand, first write 0x4F4F4253 to the read pointer register, then the new value to the write pointer register. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_RX_DESC_RD(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_RX_DESC_RD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0334usize) as _)
+            }
+        }
+        ///Write pointers of the receive descriptor list. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_RX_DESC_WR(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_RX_DESC_WR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0338usize) as _)
+            }
+        }
+        ///Timeout of the receive DMA of the OOB channel. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_RX_DMA_TIMEOUT(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_RX_DMA_TIMEOUT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x033cusize) as _)
+            }
+        }
+        ///End of the transmit descriptor list of the OOB channel in DMA descriptor mode. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_TX_DESC_END(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_TX_DESC_END, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0340usize) as _)
+            }
+        }
+        ///Read pointer of the transmit descriptor list. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_TX_DESC_RD(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_TX_DESC_RD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0344usize) as _)
+            }
+        }
+        ///Write pointer of the transmit descriptor list. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_TX_DESC_WR(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_TX_DESC_WR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0348usize) as _)
+            }
+        }
+        ///Write protection of the OOB channel registers, part 0. Locks can not be undone before the next power reset. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_WP0(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_WP0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03f8usize) as _)
+            }
+        }
+        ///Write protection of the OOB channel registers, part 1. Reset 0.
+        #[inline(always)]
+        pub const fn OOB_WP1(
+            self,
+        ) -> crate::common::Reg<ESPI_OOB_WP1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x03fcusize) as _)
+            }
+        }
+        ///Flash channel control. The reset bits are active low: write 0 to flush a queue, then 1. Reset 0xC0008201.
+        #[inline(always)]
+        pub const fn FLASH_CTRL(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0400usize) as _)
+            }
+        }
+        ///Flash channel status. Reset 0x1001.
+        #[inline(always)]
+        pub const fn FLASH_STATUS(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0404usize) as _)
+            }
+        }
+        ///Interrupt flags of the flash channel. Reset 0.
+        #[inline(always)]
+        pub const fn FLASH_INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_INTR_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0408usize) as _)
+            }
+        }
+        ///Interrupt enables of the flash channel, same bits as FLASH_INTR_STATUS. Reset 0.
+        #[inline(always)]
+        pub const fn FLASH_INTR_EN(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_INTR_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x040cusize) as _)
+            }
+        }
+        ///Memory address bits 31:2 of the flash receive packet in DMA mode. Reset 0.
+        #[inline(always)]
+        pub const fn FLASH_RX_DMA_ADDR_LO(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_RX_DMA_ADDR_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0410usize) as _)
+            }
+        }
+        ///Memory address bits 63:32 of the flash receive packet in DMA mode. Reset 0.
+        #[inline(always)]
+        pub const fn FLASH_RX_DMA_ADDR_HI(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_RX_DMA_ADDR_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0414usize) as _)
+            }
+        }
+        ///Control of the flash channel receive packet. Reset 0.
+        #[inline(always)]
+        pub const fn FLASH_RX_CTRL(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_RX_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0418usize) as _)
+            }
+        }
+        ///Data port of the flash receive packet in FIFO mode, one byte per access. Reset 0.
+        #[inline(always)]
+        pub const fn FLASH_RX_DATA(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_RX_DATA, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x041cusize) as _)
+            }
+        }
+        ///Memory address bits 31:2 of the flash transmit packet in DMA mode. Reset 0.
+        #[inline(always)]
+        pub const fn FLASH_TX_DMA_ADDR_LO(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_TX_DMA_ADDR_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0420usize) as _)
+            }
+        }
+        ///Memory address bits 63:32 of the flash transmit packet in DMA mode. Reset 0.
+        #[inline(always)]
+        pub const fn FLASH_TX_DMA_ADDR_HI(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_TX_DMA_ADDR_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0424usize) as _)
+            }
+        }
+        ///Control of the flash channel transmit packet. Fill in cycle type, tag and length, then set TRIGGER. Reset 0.
+        #[inline(always)]
+        pub const fn FLASH_TX_CTRL(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_TX_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0428usize) as _)
+            }
+        }
+        ///Data port of the flash transmit packet in FIFO mode, one byte per access. Reset 0.
+        #[inline(always)]
+        pub const fn FLASH_TX_DATA(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_TX_DATA, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x042cusize) as _)
+            }
+        }
+        ///Flash channel mapping: target address bits 31:24. Reset 0.
+        #[inline(always)]
+        pub const fn FLASH_MAP_TARGET_LO(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_MAP_TARGET_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0430usize) as _)
+            }
+        }
+        ///Flash channel mapping: target address bits 63:32. Reset 0x20.
+        #[inline(always)]
+        pub const fn FLASH_MAP_TARGET_HI(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_MAP_TARGET_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0434usize) as _)
+            }
+        }
+        ///Flash channel mapping: mask of address bits 31:24. Reset 0xFF000000.
+        #[inline(always)]
+        pub const fn FLASH_MAP_MASK_LO(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_MAP_MASK_LO, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0438usize) as _)
+            }
+        }
+        ///Flash channel mapping: mask of address bits 63:32. Reset 0xFFFFFFFF.
+        #[inline(always)]
+        pub const fn FLASH_MAP_MASK_HI(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_MAP_MASK_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x043cusize) as _)
+            }
+        }
+        ///Write protection of the flash channel registers, part 0. Locks can not be undone before the next power reset. Reset 0.
+        #[inline(always)]
+        pub const fn FLASH_WP0(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_WP0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04f8usize) as _)
+            }
+        }
+        ///Write protection of the flash channel registers, part 1. Reset 0.
+        #[inline(always)]
+        pub const fn FLASH_WP1(
+            self,
+        ) -> crate::common::Reg<ESPI_FLASH_WP1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04fcusize) as _)
+            }
+        }
+        ///Filter control of slave attached flash sharing. Reset 0.
+        #[inline(always)]
+        pub const fn SAFS_CTRL(
+            self,
+        ) -> crate::common::Reg<ESPI_SAFS_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0500usize) as _)
+            }
+        }
+        ///Interrupt of the slave attached flash sharing filter. Reset 0.
+        #[inline(always)]
+        pub const fn SAFS_INTR(
+            self,
+        ) -> crate::common::Reg<ESPI_SAFS_INTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0504usize) as _)
+            }
+        }
+        ///Start address of filter region 0. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_START_0(
+            self,
+        ) -> crate::common::Reg<ESPI_FILTER_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0510usize) as _)
+            }
+        }
+        ///End address of filter region 0 to 15, one element each. Reset 0.
+        #[inline(always)]
+        pub const fn FILTER_END(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ESPI_FILTER_END, crate::common::RW> {
+            assert!(n < 16usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0514usize + n * 8usize) as _,
+                )
+            }
+        }
+        ///Start address of filter region 1. Reset 6.
+        #[inline(always)]
+        pub const fn FILTER_START_1(
+            self,
+        ) -> crate::common::Reg<ESPI_FILTER_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0518usize) as _)
+            }
+        }
+        ///Start address of filter region 2. Reset 6.
+        #[inline(always)]
+        pub const fn FILTER_START_2(
+            self,
+        ) -> crate::common::Reg<ESPI_FILTER_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0520usize) as _)
+            }
+        }
+        ///Start address of filter region 3. Reset 6.
+        #[inline(always)]
+        pub const fn FILTER_START_3(
+            self,
+        ) -> crate::common::Reg<ESPI_FILTER_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0528usize) as _)
+            }
+        }
+        ///Start address of filter region 4. Reset 6.
+        #[inline(always)]
+        pub const fn FILTER_START_4(
+            self,
+        ) -> crate::common::Reg<ESPI_FILTER_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0530usize) as _)
+            }
+        }
+        ///Start address of filter region 5. Reset 6.
+        #[inline(always)]
+        pub const fn FILTER_START_5(
+            self,
+        ) -> crate::common::Reg<ESPI_FILTER_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0538usize) as _)
+            }
+        }
+        ///Start address of filter region 6. Reset 6.
+        #[inline(always)]
+        pub const fn FILTER_START_6(
+            self,
+        ) -> crate::common::Reg<ESPI_FILTER_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0540usize) as _)
+            }
+        }
+        ///Start address of filter region 7. Reset 6.
+        #[inline(always)]
+        pub const fn FILTER_START_7(
+            self,
+        ) -> crate::common::Reg<ESPI_FILTER_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0548usize) as _)
+            }
+        }
+        ///Start address of filter region 8. Reset 6.
+        #[inline(always)]
+        pub const fn FILTER_START_8(
+            self,
+        ) -> crate::common::Reg<ESPI_FILTER_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0550usize) as _)
+            }
+        }
+        ///Start address of filter region 9. Reset 6.
+        #[inline(always)]
+        pub const fn FILTER_START_9(
+            self,
+        ) -> crate::common::Reg<ESPI_FILTER_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0558usize) as _)
+            }
+        }
+        ///Start address of filter region 10. Reset 6.
+        #[inline(always)]
+        pub const fn FILTER_START_10(
+            self,
+        ) -> crate::common::Reg<ESPI_FILTER_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0560usize) as _)
+            }
+        }
+        ///Start address of filter region 11. Reset 6.
+        #[inline(always)]
+        pub const fn FILTER_START_11(
+            self,
+        ) -> crate::common::Reg<ESPI_FILTER_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0568usize) as _)
+            }
+        }
+        ///Start address of filter region 12. Reset 6.
+        #[inline(always)]
+        pub const fn FILTER_START_12(
+            self,
+        ) -> crate::common::Reg<ESPI_FILTER_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0570usize) as _)
+            }
+        }
+        ///Start address of filter region 13. Reset 6.
+        #[inline(always)]
+        pub const fn FILTER_START_13(
+            self,
+        ) -> crate::common::Reg<ESPI_FILTER_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0578usize) as _)
+            }
+        }
+        ///Start address of filter region 14. Reset 6.
+        #[inline(always)]
+        pub const fn FILTER_START_14(
+            self,
+        ) -> crate::common::Reg<ESPI_FILTER_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0580usize) as _)
+            }
+        }
+        ///Start address of filter region 15. Reset 6.
+        #[inline(always)]
+        pub const fn FILTER_START_15(
+            self,
+        ) -> crate::common::Reg<ESPI_FILTER_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0588usize) as _)
+            }
+        }
+        ///Write protection of the SAFS filter registers, part 0. Locks can not be undone before the next power reset. Reset 0.
+        #[inline(always)]
+        pub const fn SAFS_WP0(
+            self,
+        ) -> crate::common::Reg<ESPI_SAFS_WP0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x05f8usize) as _)
+            }
+        }
+        ///Write protection of the SAFS filter registers, part 1. Reset 0.
+        #[inline(always)]
+        pub const fn SAFS_WP1(
+            self,
+        ) -> crate::common::Reg<ESPI_SAFS_WP1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x05fcusize) as _)
+            }
+        }
+    }
+    ///Forces channel transfers to memory.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_ACCESS_CTRL(pub u32);
+    impl ESPI_ACCESS_CTRL {
+        ///Bits \[7:0\]: Mask for the DRAM size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DRAM_SIZE_MASK(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Mask for the DRAM size.
+        #[inline(always)]
+        pub const fn set_DRAM_SIZE_MASK(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bit \[16\]: Posted peripheral receive transfers only access DRAM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_RX_DRAM(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Posted peripheral receive transfers only access DRAM.
+        #[inline(always)]
+        pub const fn set_P_RX_DRAM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Posted peripheral transmit transfers only access DRAM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_TX_DRAM(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Posted peripheral transmit transfers only access DRAM.
+        #[inline(always)]
+        pub const fn set_P_TX_DRAM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[19\]: Non-posted peripheral receive transfers only access DRAM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NP_RX_DRAM(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Non-posted peripheral receive transfers only access DRAM.
+        #[inline(always)]
+        pub const fn set_NP_RX_DRAM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: OOB receive transfers only access DRAM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OOB_RX_DRAM(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: OOB receive transfers only access DRAM.
+        #[inline(always)]
+        pub const fn set_OOB_RX_DRAM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: OOB transmit transfers only access DRAM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OOB_TX_DRAM(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: OOB transmit transfers only access DRAM.
+        #[inline(always)]
+        pub const fn set_OOB_TX_DRAM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Flash receive transfers only access DRAM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLASH_RX_DRAM(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Flash receive transfers only access DRAM.
+        #[inline(always)]
+        pub const fn set_FLASH_RX_DRAM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Flash transmit transfers only access DRAM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLASH_TX_DRAM(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Flash transmit transfers only access DRAM.
+        #[inline(always)]
+        pub const fn set_FLASH_TX_DRAM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+    }
+    impl Default for ESPI_ACCESS_CTRL {
+        #[inline(always)]
+        fn default() -> ESPI_ACCESS_CTRL {
+            ESPI_ACCESS_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_ACCESS_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_ACCESS_CTRL")
+                .field("DRAM_SIZE_MASK", &self.DRAM_SIZE_MASK())
+                .field("P_RX_DRAM", &self.P_RX_DRAM())
+                .field("P_TX_DRAM", &self.P_TX_DRAM())
+                .field("NP_RX_DRAM", &self.NP_RX_DRAM())
+                .field("OOB_RX_DRAM", &self.OOB_RX_DRAM())
+                .field("OOB_TX_DRAM", &self.OOB_TX_DRAM())
+                .field("FLASH_RX_DRAM", &self.FLASH_RX_DRAM())
+                .field("FLASH_TX_DRAM", &self.FLASH_TX_DRAM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_ACCESS_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_ACCESS_CTRL {{ DRAM_SIZE_MASK: {=u8:?}, P_RX_DRAM: {=bool:?}, P_TX_DRAM: {=bool:?}, NP_RX_DRAM: {=bool:?}, OOB_RX_DRAM: {=bool:?}, OOB_TX_DRAM: {=bool:?}, FLASH_RX_DRAM: {=bool:?}, FLASH_TX_DRAM: {=bool:?} }}",
+                self.DRAM_SIZE_MASK(), self.P_RX_DRAM(), self.P_TX_DRAM(), self
+                .NP_RX_DRAM(), self.OOB_RX_DRAM(), self.OOB_TX_DRAM(), self
+                .FLASH_RX_DRAM(), self.FLASH_TX_DRAM()
+            )
+        }
+    }
+    ///Access offsets of the peripheral channel transfers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_ACCESS_OFFSET1(pub u32);
+    impl ESPI_ACCESS_OFFSET1 {
+        ///Bits \[7:0\]: Offset of posted receive transfers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_RX(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Offset of posted receive transfers.
+        #[inline(always)]
+        pub const fn set_P_RX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Offset of posted transmit transfers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_TX(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Offset of posted transmit transfers.
+        #[inline(always)]
+        pub const fn set_P_TX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[31:24\]: Offset of non-posted transmit transfers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NP_TX(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Offset of non-posted transmit transfers.
+        #[inline(always)]
+        pub const fn set_NP_TX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for ESPI_ACCESS_OFFSET1 {
+        #[inline(always)]
+        fn default() -> ESPI_ACCESS_OFFSET1 {
+            ESPI_ACCESS_OFFSET1(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_ACCESS_OFFSET1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_ACCESS_OFFSET1")
+                .field("P_RX", &self.P_RX())
+                .field("P_TX", &self.P_TX())
+                .field("NP_TX", &self.NP_TX())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_ACCESS_OFFSET1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_ACCESS_OFFSET1 {{ P_RX: {=u8:?}, P_TX: {=u8:?}, NP_TX: {=u8:?} }}",
+                self.P_RX(), self.P_TX(), self.NP_TX()
+            )
+        }
+    }
+    ///Access offsets of the flash and OOB channel transfers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_ACCESS_OFFSET2(pub u32);
+    impl ESPI_ACCESS_OFFSET2 {
+        ///Bits \[7:0\]: Offset of OOB receive transfers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OOB_RX(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Offset of OOB receive transfers.
+        #[inline(always)]
+        pub const fn set_OOB_RX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Offset of OOB transmit transfers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OOB_TX(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Offset of OOB transmit transfers.
+        #[inline(always)]
+        pub const fn set_OOB_TX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Offset of flash receive transfers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLASH_RX(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Offset of flash receive transfers.
+        #[inline(always)]
+        pub const fn set_FLASH_RX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Offset of flash transmit transfers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLASH_TX(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Offset of flash transmit transfers.
+        #[inline(always)]
+        pub const fn set_FLASH_TX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for ESPI_ACCESS_OFFSET2 {
+        #[inline(always)]
+        fn default() -> ESPI_ACCESS_OFFSET2 {
+            ESPI_ACCESS_OFFSET2(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_ACCESS_OFFSET2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_ACCESS_OFFSET2")
+                .field("OOB_RX", &self.OOB_RX())
+                .field("OOB_TX", &self.OOB_TX())
+                .field("FLASH_RX", &self.FLASH_RX())
+                .field("FLASH_TX", &self.FLASH_TX())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_ACCESS_OFFSET2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_ACCESS_OFFSET2 {{ OOB_RX: {=u8:?}, OOB_TX: {=u8:?}, FLASH_RX: {=u8:?}, FLASH_TX: {=u8:?} }}",
+                self.OOB_RX(), self.OOB_TX(), self.FLASH_RX(), self.FLASH_TX()
+            )
+        }
+    }
+    ///Global control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_CTRL(pub u32);
+    impl ESPI_CTRL {
+        ///Bit \[0\]: Interrupt layout: 1 = one interrupt for each channel and one global, 0 = all merged into one.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_MODE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Interrupt layout: 1 = one interrupt for each channel and one global, 0 = all merged into one.
+        #[inline(always)]
+        pub const fn set_INTR_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Direction of the eSPI reset pin: 1 = input, 0 = output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_DIR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Direction of the eSPI reset pin: 1 = input, 0 = output.
+        #[inline(always)]
+        pub const fn set_RESET_DIR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Level driven on the eSPI reset pin when it is an output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_VAL(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Level driven on the eSPI reset pin when it is an output.
+        #[inline(always)]
+        pub const fn set_RESET_VAL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Disable AHB burst accesses of the controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_AHB_BURST(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Disable AHB burst accesses of the controller.
+        #[inline(always)]
+        pub const fn set_DIS_AHB_BURST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for ESPI_CTRL {
+        #[inline(always)]
+        fn default() -> ESPI_CTRL {
+            ESPI_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_CTRL")
+                .field("INTR_MODE", &self.INTR_MODE())
+                .field("RESET_DIR", &self.RESET_DIR())
+                .field("RESET_VAL", &self.RESET_VAL())
+                .field("DIS_AHB_BURST", &self.DIS_AHB_BURST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_CTRL {{ INTR_MODE: {=bool:?}, RESET_DIR: {=bool:?}, RESET_VAL: {=bool:?}, DIS_AHB_BURST: {=bool:?} }}",
+                self.INTR_MODE(), self.RESET_DIR(), self.RESET_VAL(), self
+                .DIS_AHB_BURST()
+            )
+        }
+    }
+    ///Address bits 63:32 of the debug buffer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_DEBUG_ADDR_HI(pub u32);
+    impl ESPI_DEBUG_ADDR_HI {
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_DEBUG_ADDR_HI {
+        #[inline(always)]
+        fn default() -> ESPI_DEBUG_ADDR_HI {
+            ESPI_DEBUG_ADDR_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_DEBUG_ADDR_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_DEBUG_ADDR_HI").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_DEBUG_ADDR_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_DEBUG_ADDR_HI {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Address bits 31:2 of the debug buffer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_DEBUG_ADDR_LO(pub u32);
+    impl ESPI_DEBUG_ADDR_LO {
+        ///Bits \[31:2\]: Word-aligned address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Word-aligned address.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for ESPI_DEBUG_ADDR_LO {
+        #[inline(always)]
+        fn default() -> ESPI_DEBUG_ADDR_LO {
+            ESPI_DEBUG_ADDR_LO(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_DEBUG_ADDR_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_DEBUG_ADDR_LO").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_DEBUG_ADDR_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_DEBUG_ADDR_LO {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Command phase of the last command, for debugging.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_DEBUG_CMD(pub u32);
+    impl ESPI_DEBUG_CMD {
+        ///Bits \[7:0\] (read-only): Opcode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OPCODE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Opcode.
+        #[inline(always)]
+        pub const fn set_OPCODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Cycle type.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CYCLE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Cycle type.
+        #[inline(always)]
+        pub const fn set_CYCLE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[19:16\] (read-only): Tag.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAG(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\] (read-only): Tag.
+        #[inline(always)]
+        pub const fn set_TAG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[31:20\] (read-only): Length.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u16 {
+            let val = (self.0 >> 20usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[31:20\] (read-only): Length.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 20usize))
+                | (((val as u32) & 0x0fff) << 20usize);
+        }
+    }
+    impl Default for ESPI_DEBUG_CMD {
+        #[inline(always)]
+        fn default() -> ESPI_DEBUG_CMD {
+            ESPI_DEBUG_CMD(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_DEBUG_CMD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_DEBUG_CMD")
+                .field("OPCODE", &self.OPCODE())
+                .field("CYCLE", &self.CYCLE())
+                .field("TAG", &self.TAG())
+                .field("LEN", &self.LEN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_DEBUG_CMD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_DEBUG_CMD {{ OPCODE: {=u8:?}, CYCLE: {=u8:?}, TAG: {=u8:?}, LEN: {=u16:?} }}",
+                self.OPCODE(), self.CYCLE(), self.TAG(), self.LEN()
+            )
+        }
+    }
+    ///Debug logging control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_DEBUG_CTRL(pub u32);
+    impl ESPI_DEBUG_CTRL {
+        ///Bits \[23:2\]: Size of the debug buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUF_SIZE(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x003f_ffff;
+            val as u32
+        }
+        ///Bits \[23:2\]: Size of the debug buffer.
+        #[inline(always)]
+        pub const fn set_BUF_SIZE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x003f_ffff << 2usize))
+                | (((val as u32) & 0x003f_ffff) << 2usize);
+        }
+        ///Bit \[31\]: Enable the debug buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Enable the debug buffer.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_DEBUG_CTRL {
+        #[inline(always)]
+        fn default() -> ESPI_DEBUG_CTRL {
+            ESPI_DEBUG_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_DEBUG_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_DEBUG_CTRL")
+                .field("BUF_SIZE", &self.BUF_SIZE())
+                .field("EN", &self.EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_DEBUG_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_DEBUG_CTRL {{ BUF_SIZE: {=u32:?}, EN: {=bool:?} }}", self
+                .BUF_SIZE(), self.EN()
+            )
+        }
+    }
+    ///Queue pointers, for debugging.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_DEBUG_QUEUES(pub u32);
+    impl ESPI_DEBUG_QUEUES {
+        ///Bits \[4:0\] (read-only): Receive queue write pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_WR_PTR(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\] (read-only): Receive queue write pointer.
+        #[inline(always)]
+        pub const fn set_RX_WR_PTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+        ///Bits \[12:8\] (read-only): Receive queue read pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_RD_PTR(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[12:8\] (read-only): Receive queue read pointer.
+        #[inline(always)]
+        pub const fn set_RX_RD_PTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 8usize)) | (((val as u32) & 0x1f) << 8usize);
+        }
+        ///Bits \[20:16\] (read-only): Transmit queue write pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_WR_PTR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[20:16\] (read-only): Transmit queue write pointer.
+        #[inline(always)]
+        pub const fn set_TX_WR_PTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 16usize)) | (((val as u32) & 0x1f) << 16usize);
+        }
+        ///Bits \[28:24\] (read-only): Transmit queue read pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_RD_PTR(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[28:24\] (read-only): Transmit queue read pointer.
+        #[inline(always)]
+        pub const fn set_TX_RD_PTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 24usize)) | (((val as u32) & 0x1f) << 24usize);
+        }
+    }
+    impl Default for ESPI_DEBUG_QUEUES {
+        #[inline(always)]
+        fn default() -> ESPI_DEBUG_QUEUES {
+            ESPI_DEBUG_QUEUES(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_DEBUG_QUEUES {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_DEBUG_QUEUES")
+                .field("RX_WR_PTR", &self.RX_WR_PTR())
+                .field("RX_RD_PTR", &self.RX_RD_PTR())
+                .field("TX_WR_PTR", &self.TX_WR_PTR())
+                .field("TX_RD_PTR", &self.TX_RD_PTR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_DEBUG_QUEUES {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_DEBUG_QUEUES {{ RX_WR_PTR: {=u8:?}, RX_RD_PTR: {=u8:?}, TX_WR_PTR: {=u8:?}, TX_RD_PTR: {=u8:?} }}",
+                self.RX_WR_PTR(), self.RX_RD_PTR(), self.TX_WR_PTR(), self.TX_RD_PTR()
+            )
+        }
+    }
+    ///Response phase of the last command, for debugging.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_DEBUG_RESP(pub u32);
+    impl ESPI_DEBUG_RESP {
+        ///Bits \[7:0\] (read-only): Opcode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OPCODE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Opcode.
+        #[inline(always)]
+        pub const fn set_OPCODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Cycle type.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CYCLE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Cycle type.
+        #[inline(always)]
+        pub const fn set_CYCLE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[19:16\] (read-only): Tag.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAG(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\] (read-only): Tag.
+        #[inline(always)]
+        pub const fn set_TAG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[31:20\] (read-only): Length.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u16 {
+            let val = (self.0 >> 20usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[31:20\] (read-only): Length.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 20usize))
+                | (((val as u32) & 0x0fff) << 20usize);
+        }
+    }
+    impl Default for ESPI_DEBUG_RESP {
+        #[inline(always)]
+        fn default() -> ESPI_DEBUG_RESP {
+            ESPI_DEBUG_RESP(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_DEBUG_RESP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_DEBUG_RESP")
+                .field("OPCODE", &self.OPCODE())
+                .field("CYCLE", &self.CYCLE())
+                .field("TAG", &self.TAG())
+                .field("LEN", &self.LEN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_DEBUG_RESP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_DEBUG_RESP {{ OPCODE: {=u8:?}, CYCLE: {=u8:?}, TAG: {=u8:?}, LEN: {=u16:?} }}",
+                self.OPCODE(), self.CYCLE(), self.TAG(), self.LEN()
+            )
+        }
+    }
+    ///Identification of the controller.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_DEV_ID(pub u32);
+    impl ESPI_DEV_ID {
+        ///Bits \[7:0\] (read-only): Version number.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VERSION(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Version number.
+        #[inline(always)]
+        pub const fn set_VERSION(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for ESPI_DEV_ID {
+        #[inline(always)]
+        fn default() -> ESPI_DEV_ID {
+            ESPI_DEV_ID(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_DEV_ID {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_DEV_ID").field("VERSION", &self.VERSION()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_DEV_ID {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_DEV_ID {{ VERSION: {=u8:?} }}", self.VERSION())
+        }
+    }
+    ///End address of filter region 0 to 15, one element each.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FILTER_END(pub u32);
+    impl ESPI_FILTER_END {
+        ///Bits \[31:14\]: Region end address bits 31:14, in steps of 16 KB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 14usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[31:14\]: Region end address bits 31:14, in steps of 16 KB.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 14usize))
+                | (((val as u32) & 0x0003_ffff) << 14usize);
+        }
+    }
+    impl Default for ESPI_FILTER_END {
+        #[inline(always)]
+        fn default() -> ESPI_FILTER_END {
+            ESPI_FILTER_END(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FILTER_END {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FILTER_END").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FILTER_END {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_FILTER_END {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Start of a filter region and what it applies to.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FILTER_START(pub u32);
+    impl ESPI_FILTER_START {
+        ///Bit \[0\]: The region is in use.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALID(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: The region is in use.
+        #[inline(always)]
+        pub const fn set_VALID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: The region applies to read requests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READ(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: The region applies to read requests.
+        #[inline(always)]
+        pub const fn set_READ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: The region applies to write requests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRITE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: The region applies to write requests.
+        #[inline(always)]
+        pub const fn set_WRITE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[31:14\]: Region start address bits 31:14, in steps of 16 KB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 14usize) & 0x0003_ffff;
+            val as u32
+        }
+        ///Bits \[31:14\]: Region start address bits 31:14, in steps of 16 KB.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0003_ffff << 14usize))
+                | (((val as u32) & 0x0003_ffff) << 14usize);
+        }
+    }
+    impl Default for ESPI_FILTER_START {
+        #[inline(always)]
+        fn default() -> ESPI_FILTER_START {
+            ESPI_FILTER_START(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FILTER_START {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FILTER_START")
+                .field("VALID", &self.VALID())
+                .field("READ", &self.READ())
+                .field("WRITE", &self.WRITE())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FILTER_START {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_FILTER_START {{ VALID: {=bool:?}, READ: {=bool:?}, WRITE: {=bool:?}, ADDR: {=u32:?} }}",
+                self.VALID(), self.READ(), self.WRITE(), self.ADDR()
+            )
+        }
+    }
+    ///Capabilities and configuration of the flash channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_CAPS(pub u32);
+    impl ESPI_FLASH_CAPS {
+        ///Bit \[0\] (read-only): The channel is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The channel is enabled.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): The channel is ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READY(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): The channel is ready.
+        #[inline(always)]
+        pub const fn set_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[4:2\] (read-only): Block erase size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERASE_SIZE(&self) -> ESPI_ERASE_SIZE {
+            let val = (self.0 >> 2usize) & 0x07;
+            ESPI_ERASE_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[4:2\] (read-only): Block erase size.
+        #[inline(always)]
+        pub const fn set_ERASE_SIZE(&mut self, val: ESPI_ERASE_SIZE) {
+            self.0 = (self.0 & !(0x07 << 2usize))
+                | (((val.to_bits() as u32) & 0x07) << 2usize);
+        }
+        ///Bits \[7:5\] (read-only): Maximum payload size supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_PAYLOAD(&self) -> ESPI_PAYLOAD_SIZE {
+            let val = (self.0 >> 5usize) & 0x07;
+            ESPI_PAYLOAD_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[7:5\] (read-only): Maximum payload size supported.
+        #[inline(always)]
+        pub const fn set_MAX_PAYLOAD(&mut self, val: ESPI_PAYLOAD_SIZE) {
+            self.0 = (self.0 & !(0x07 << 5usize))
+                | (((val.to_bits() as u32) & 0x07) << 5usize);
+        }
+        ///Bits \[10:8\] (read-only): Maximum payload size selected.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_PAYLOAD_SEL(&self) -> ESPI_PAYLOAD_SIZE {
+            let val = (self.0 >> 8usize) & 0x07;
+            ESPI_PAYLOAD_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[10:8\] (read-only): Maximum payload size selected.
+        #[inline(always)]
+        pub const fn set_MAX_PAYLOAD_SEL(&mut self, val: ESPI_PAYLOAD_SIZE) {
+            self.0 = (self.0 & !(0x07 << 8usize))
+                | (((val.to_bits() as u32) & 0x07) << 8usize);
+        }
+        ///Bit \[11\] (read-only): Flash sharing: 0 = master attached, 1 = slave attached.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SHARING_MODE(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Flash sharing: 0 = master attached, 1 = slave attached.
+        #[inline(always)]
+        pub const fn set_SHARING_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bits \[14:12\] (read-only): Largest read request size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_READ_REQ(&self) -> ESPI_READ_REQ_SIZE {
+            let val = (self.0 >> 12usize) & 0x07;
+            ESPI_READ_REQ_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[14:12\] (read-only): Largest read request size.
+        #[inline(always)]
+        pub const fn set_MAX_READ_REQ(&mut self, val: ESPI_READ_REQ_SIZE) {
+            self.0 = (self.0 & !(0x07 << 12usize))
+                | (((val.to_bits() as u32) & 0x07) << 12usize);
+        }
+    }
+    impl Default for ESPI_FLASH_CAPS {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_CAPS {
+            ESPI_FLASH_CAPS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_CAPS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_CAPS")
+                .field("EN", &self.EN())
+                .field("READY", &self.READY())
+                .field("ERASE_SIZE", &self.ERASE_SIZE())
+                .field("MAX_PAYLOAD", &self.MAX_PAYLOAD())
+                .field("MAX_PAYLOAD_SEL", &self.MAX_PAYLOAD_SEL())
+                .field("SHARING_MODE", &self.SHARING_MODE())
+                .field("MAX_READ_REQ", &self.MAX_READ_REQ())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_CAPS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_FLASH_CAPS {{ EN: {=bool:?}, READY: {=bool:?}, ERASE_SIZE: {:?}, MAX_PAYLOAD: {:?}, MAX_PAYLOAD_SEL: {:?}, SHARING_MODE: {=bool:?}, MAX_READ_REQ: {:?} }}",
+                self.EN(), self.READY(), self.ERASE_SIZE(), self.MAX_PAYLOAD(), self
+                .MAX_PAYLOAD_SEL(), self.SHARING_MODE(), self.MAX_READ_REQ()
+            )
+        }
+    }
+    ///More capabilities of the flash channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_CAPS2(pub u32);
+    impl ESPI_FLASH_CAPS2 {
+        ///Bits \[2:0\] (read-only): Largest read request size supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_READ_REQ(&self) -> ESPI_TGT_READ_REQ_SIZE {
+            let val = (self.0 >> 0usize) & 0x07;
+            ESPI_TGT_READ_REQ_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[2:0\] (read-only): Largest read request size supported.
+        #[inline(always)]
+        pub const fn set_MAX_READ_REQ(&mut self, val: ESPI_TGT_READ_REQ_SIZE) {
+            self.0 = (self.0 & !(0x07 << 0usize))
+                | (((val.to_bits() as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Erase block sizes supported for the regions of the master, one bit each: bit 0 = 1 KB, bit 1 = 2 KB and so on up to bit 7 = 128 KB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERASE_BLOCK_SIZES(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Erase block sizes supported for the regions of the master, one bit each: bit 0 = 1 KB, bit 1 = 2 KB and so on up to bit 7 = 128 KB.
+        #[inline(always)]
+        pub const fn set_ERASE_BLOCK_SIZES(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[21:16\] (read-only): Number of replay protected monotonic counters supported, 0 = none.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RPMC_COUNT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\] (read-only): Number of replay protected monotonic counters supported, 0 = none.
+        #[inline(always)]
+        pub const fn set_RPMC_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+    }
+    impl Default for ESPI_FLASH_CAPS2 {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_CAPS2 {
+            ESPI_FLASH_CAPS2(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_CAPS2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_CAPS2")
+                .field("MAX_READ_REQ", &self.MAX_READ_REQ())
+                .field("ERASE_BLOCK_SIZES", &self.ERASE_BLOCK_SIZES())
+                .field("RPMC_COUNT", &self.RPMC_COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_CAPS2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_FLASH_CAPS2 {{ MAX_READ_REQ: {:?}, ERASE_BLOCK_SIZES: {=u8:?}, RPMC_COUNT: {=u8:?} }}",
+                self.MAX_READ_REQ(), self.ERASE_BLOCK_SIZES(), self.RPMC_COUNT()
+            )
+        }
+    }
+    ///Flash channel control. The reset bits are active low: write 0 to flush a queue, then 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_CTRL(pub u32);
+    impl ESPI_FLASH_CTRL {
+        ///Bit \[0\]: Interrupt control of the channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_CTRL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Interrupt control of the channel.
+        #[inline(always)]
+        pub const fn set_INTR_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\] (read-only): The channel is ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READY(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): The channel is ready.
+        #[inline(always)]
+        pub const fn set_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Software says the channel may carry write and erase cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_READY(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Software says the channel may carry write and erase cycles.
+        #[inline(always)]
+        pub const fn set_SW_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[9:8\]: Who processes flash read, write and erase commands.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE(&self) -> ESPI_FLASH_MODE {
+            let val = (self.0 >> 8usize) & 0x03;
+            ESPI_FLASH_MODE::from_bits(val as u8)
+        }
+        ///Bits \[9:8\]: Who processes flash read, write and erase commands.
+        #[inline(always)]
+        pub const fn set_MODE(&mut self, val: ESPI_FLASH_MODE) {
+            self.0 = (self.0 & !(0x03 << 8usize))
+                | (((val.to_bits() as u32) & 0x03) << 8usize);
+        }
+        ///Bit \[15\]: Reset of the hardware mode of slave attached flash sharing. Active low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SAFS_HW_RST_N(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Reset of the hardware mode of slave attached flash sharing. Active low.
+        #[inline(always)]
+        pub const fn set_SAFS_HW_RST_N(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Use DMA for receive, otherwise the data port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DMA_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Use DMA for receive, otherwise the data port.
+        #[inline(always)]
+        pub const fn set_RX_DMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Use DMA for transmit, otherwise the data port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DMA_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Use DMA for transmit, otherwise the data port.
+        #[inline(always)]
+        pub const fn set_TX_DMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[30\]: Receive queue reset, write 0 to reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_RST_N(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Receive queue reset, write 0 to reset.
+        #[inline(always)]
+        pub const fn set_RX_RST_N(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Transmit queue reset, write 0 to reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_RST_N(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Transmit queue reset, write 0 to reset.
+        #[inline(always)]
+        pub const fn set_TX_RST_N(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_FLASH_CTRL {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_CTRL {
+            ESPI_FLASH_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_CTRL")
+                .field("INTR_CTRL", &self.INTR_CTRL())
+                .field("READY", &self.READY())
+                .field("SW_READY", &self.SW_READY())
+                .field("MODE", &self.MODE())
+                .field("SAFS_HW_RST_N", &self.SAFS_HW_RST_N())
+                .field("RX_DMA_EN", &self.RX_DMA_EN())
+                .field("TX_DMA_EN", &self.TX_DMA_EN())
+                .field("RX_RST_N", &self.RX_RST_N())
+                .field("TX_RST_N", &self.TX_RST_N())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_FLASH_CTRL {{ INTR_CTRL: {=bool:?}, READY: {=bool:?}, SW_READY: {=bool:?}, MODE: {:?}, SAFS_HW_RST_N: {=bool:?}, RX_DMA_EN: {=bool:?}, TX_DMA_EN: {=bool:?}, RX_RST_N: {=bool:?}, TX_RST_N: {=bool:?} }}",
+                self.INTR_CTRL(), self.READY(), self.SW_READY(), self.MODE(), self
+                .SAFS_HW_RST_N(), self.RX_DMA_EN(), self.TX_DMA_EN(), self.RX_RST_N(),
+                self.TX_RST_N()
+            )
+        }
+    }
+    ///Interrupt enables of the flash channel, same bits as FLASH_INTR_STATUS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_INTR_EN(pub u32);
+    impl ESPI_FLASH_INTR_EN {
+        ///Bit \[0\]: Enable the interrupt for the event: a packet was received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DONE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the interrupt for the event: a packet was received.
+        #[inline(always)]
+        pub const fn set_RX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Enable the interrupt for the event: a packet was transmitted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DONE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Enable the interrupt for the event: a packet was transmitted.
+        #[inline(always)]
+        pub const fn set_TX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Enable the interrupt for the event: a receive was aborted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ABORT(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Enable the interrupt for the event: a receive was aborted.
+        #[inline(always)]
+        pub const fn set_RX_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Enable the interrupt for the event: a transmit was aborted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_ABORT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Enable the interrupt for the event: a transmit was aborted.
+        #[inline(always)]
+        pub const fn set_TX_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Enable the interrupt for the event: transmit was tried while the channel is disabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_ERR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Enable the interrupt for the event: transmit was tried while the channel is disabled.
+        #[inline(always)]
+        pub const fn set_TX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[30\]: Enable the interrupt for the event: the eSPI reset signal was asserted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_FALL(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Enable the interrupt for the event: the eSPI reset signal was asserted.
+        #[inline(always)]
+        pub const fn set_HW_RESET_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Enable the interrupt for the event: the eSPI reset signal was released.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_RISE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Enable the interrupt for the event: the eSPI reset signal was released.
+        #[inline(always)]
+        pub const fn set_HW_RESET_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_FLASH_INTR_EN {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_INTR_EN {
+            ESPI_FLASH_INTR_EN(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_INTR_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_INTR_EN")
+                .field("RX_DONE", &self.RX_DONE())
+                .field("TX_DONE", &self.TX_DONE())
+                .field("RX_ABORT", &self.RX_ABORT())
+                .field("TX_ABORT", &self.TX_ABORT())
+                .field("TX_ERR", &self.TX_ERR())
+                .field("HW_RESET_FALL", &self.HW_RESET_FALL())
+                .field("HW_RESET_RISE", &self.HW_RESET_RISE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_INTR_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_FLASH_INTR_EN {{ RX_DONE: {=bool:?}, TX_DONE: {=bool:?}, RX_ABORT: {=bool:?}, TX_ABORT: {=bool:?}, TX_ERR: {=bool:?}, HW_RESET_FALL: {=bool:?}, HW_RESET_RISE: {=bool:?} }}",
+                self.RX_DONE(), self.TX_DONE(), self.RX_ABORT(), self.TX_ABORT(), self
+                .TX_ERR(), self.HW_RESET_FALL(), self.HW_RESET_RISE()
+            )
+        }
+    }
+    ///Interrupt flags of the flash channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_INTR_STATUS(pub u32);
+    impl ESPI_FLASH_INTR_STATUS {
+        ///Bit \[0\] (write 1 to clear): Set when a packet was received. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DONE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Set when a packet was received. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_RX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Set when a packet was transmitted. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DONE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Set when a packet was transmitted. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Set when a receive was aborted. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ABORT(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Set when a receive was aborted. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_RX_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Set when a transmit was aborted. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_ABORT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Set when a transmit was aborted. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TX_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Set when transmit was tried while the channel is disabled. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_ERR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Set when transmit was tried while the channel is disabled. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[30\] (write 1 to clear): Set when the eSPI reset signal was asserted. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_FALL(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (write 1 to clear): Set when the eSPI reset signal was asserted. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_HW_RESET_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (write 1 to clear): Set when the eSPI reset signal was released. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_RISE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write 1 to clear): Set when the eSPI reset signal was released. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_HW_RESET_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_FLASH_INTR_STATUS {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_INTR_STATUS {
+            ESPI_FLASH_INTR_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_INTR_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_INTR_STATUS")
+                .field("RX_DONE", &self.RX_DONE())
+                .field("TX_DONE", &self.TX_DONE())
+                .field("RX_ABORT", &self.RX_ABORT())
+                .field("TX_ABORT", &self.TX_ABORT())
+                .field("TX_ERR", &self.TX_ERR())
+                .field("HW_RESET_FALL", &self.HW_RESET_FALL())
+                .field("HW_RESET_RISE", &self.HW_RESET_RISE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_INTR_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_FLASH_INTR_STATUS {{ RX_DONE: {=bool:?}, TX_DONE: {=bool:?}, RX_ABORT: {=bool:?}, TX_ABORT: {=bool:?}, TX_ERR: {=bool:?}, HW_RESET_FALL: {=bool:?}, HW_RESET_RISE: {=bool:?} }}",
+                self.RX_DONE(), self.TX_DONE(), self.RX_ABORT(), self.TX_ABORT(), self
+                .TX_ERR(), self.HW_RESET_FALL(), self.HW_RESET_RISE()
+            )
+        }
+    }
+    ///Flash channel mapping: mask of address bits 63:32.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_MAP_MASK_HI(pub u32);
+    impl ESPI_FLASH_MAP_MASK_HI {
+        ///Bits \[31:0\]: Mask of address bits 63:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASK(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Mask of address bits 63:32.
+        #[inline(always)]
+        pub const fn set_MASK(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_FLASH_MAP_MASK_HI {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_MAP_MASK_HI {
+            ESPI_FLASH_MAP_MASK_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_MAP_MASK_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_MAP_MASK_HI").field("MASK", &self.MASK()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_MAP_MASK_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_FLASH_MAP_MASK_HI {{ MASK: {=u32:?} }}", self.MASK())
+        }
+    }
+    ///Flash channel mapping: mask of address bits 31:24.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_MAP_MASK_LO(pub u32);
+    impl ESPI_FLASH_MAP_MASK_LO {
+        ///Bits \[31:24\]: Mask of address bits 31:24.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASK(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Mask of address bits 31:24.
+        #[inline(always)]
+        pub const fn set_MASK(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for ESPI_FLASH_MAP_MASK_LO {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_MAP_MASK_LO {
+            ESPI_FLASH_MAP_MASK_LO(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_MAP_MASK_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_MAP_MASK_LO").field("MASK", &self.MASK()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_MAP_MASK_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_FLASH_MAP_MASK_LO {{ MASK: {=u8:?} }}", self.MASK())
+        }
+    }
+    ///Flash channel mapping: target address bits 63:32.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_MAP_TARGET_HI(pub u32);
+    impl ESPI_FLASH_MAP_TARGET_HI {
+        ///Bits \[31:0\]: Target address bits 63:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Target address bits 63:32.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_FLASH_MAP_TARGET_HI {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_MAP_TARGET_HI {
+            ESPI_FLASH_MAP_TARGET_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_MAP_TARGET_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_MAP_TARGET_HI")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_MAP_TARGET_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_FLASH_MAP_TARGET_HI {{ ADDR: {=u32:?} }}", self.ADDR()
+            )
+        }
+    }
+    ///Flash channel mapping: target address bits 31:24.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_MAP_TARGET_LO(pub u32);
+    impl ESPI_FLASH_MAP_TARGET_LO {
+        ///Bits \[31:24\]: Target address bits 31:24.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Target address bits 31:24.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for ESPI_FLASH_MAP_TARGET_LO {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_MAP_TARGET_LO {
+            ESPI_FLASH_MAP_TARGET_LO(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_MAP_TARGET_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_MAP_TARGET_LO")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_MAP_TARGET_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_FLASH_MAP_TARGET_LO {{ ADDR: {=u8:?} }}", self.ADDR())
+        }
+    }
+    ///Control of the flash channel receive packet.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_RX_CTRL(pub u32);
+    impl ESPI_FLASH_RX_CTRL {
+        ///Bits \[7:0\] (read-only): Cycle type of the received packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CYCLE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Cycle type of the received packet.
+        #[inline(always)]
+        pub const fn set_CYCLE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[11:8\] (read-only): Tag of the received packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAG(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\] (read-only): Tag of the received packet.
+        #[inline(always)]
+        pub const fn set_TAG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[23:12\] (read-only): Length of the received packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u16 {
+            let val = (self.0 >> 12usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[23:12\] (read-only): Length of the received packet.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 12usize))
+                | (((val as u32) & 0x0fff) << 12usize);
+        }
+        ///Bit \[31\] (write 1 to clear): Reads 1 while a packet waits to be handled. Write 1 when the packet is handled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PENDING(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write 1 to clear): Reads 1 while a packet waits to be handled. Write 1 when the packet is handled.
+        #[inline(always)]
+        pub const fn set_PENDING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_FLASH_RX_CTRL {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_RX_CTRL {
+            ESPI_FLASH_RX_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_RX_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_RX_CTRL")
+                .field("CYCLE", &self.CYCLE())
+                .field("TAG", &self.TAG())
+                .field("LEN", &self.LEN())
+                .field("PENDING", &self.PENDING())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_RX_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_FLASH_RX_CTRL {{ CYCLE: {=u8:?}, TAG: {=u8:?}, LEN: {=u16:?}, PENDING: {=bool:?} }}",
+                self.CYCLE(), self.TAG(), self.LEN(), self.PENDING()
+            )
+        }
+    }
+    ///Data port of the flash receive packet in FIFO mode, one byte per access.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_RX_DATA(pub u32);
+    impl ESPI_FLASH_RX_DATA {
+        ///Bits \[7:0\] (read-only): Data byte.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Data byte.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for ESPI_FLASH_RX_DATA {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_RX_DATA {
+            ESPI_FLASH_RX_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_RX_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_RX_DATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_RX_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_FLASH_RX_DATA {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///Memory address bits 63:32 of the flash receive packet in DMA mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_RX_DMA_ADDR_HI(pub u32);
+    impl ESPI_FLASH_RX_DMA_ADDR_HI {
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_FLASH_RX_DMA_ADDR_HI {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_RX_DMA_ADDR_HI {
+            ESPI_FLASH_RX_DMA_ADDR_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_RX_DMA_ADDR_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_RX_DMA_ADDR_HI")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_RX_DMA_ADDR_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_FLASH_RX_DMA_ADDR_HI {{ ADDR: {=u32:?} }}", self.ADDR()
+            )
+        }
+    }
+    ///Memory address bits 31:2 of the flash receive packet in DMA mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_RX_DMA_ADDR_LO(pub u32);
+    impl ESPI_FLASH_RX_DMA_ADDR_LO {
+        ///Bits \[31:2\]: Word-aligned address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Word-aligned address.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for ESPI_FLASH_RX_DMA_ADDR_LO {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_RX_DMA_ADDR_LO {
+            ESPI_FLASH_RX_DMA_ADDR_LO(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_RX_DMA_ADDR_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_RX_DMA_ADDR_LO")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_RX_DMA_ADDR_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_FLASH_RX_DMA_ADDR_LO {{ ADDR: {=u32:?} }}", self.ADDR()
+            )
+        }
+    }
+    ///Flash channel status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_STATUS(pub u32);
+    impl ESPI_FLASH_STATUS {
+        ///Bit \[0\] (read-only): The eSPI controller is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ESPI_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The eSPI controller is enabled.
+        #[inline(always)]
+        pub const fn set_ESPI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\] (read-only): The master enabled the channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): The master enabled the channel.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[14:12\] (read-only): Erase size of the channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERASE_SIZE(&self) -> ESPI_ERASE_SIZE {
+            let val = (self.0 >> 12usize) & 0x07;
+            ESPI_ERASE_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[14:12\] (read-only): Erase size of the channel.
+        #[inline(always)]
+        pub const fn set_ERASE_SIZE(&mut self, val: ESPI_ERASE_SIZE) {
+            self.0 = (self.0 & !(0x07 << 12usize))
+                | (((val.to_bits() as u32) & 0x07) << 12usize);
+        }
+        ///Bit \[16\] (read-only): Receive is busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_BUSY(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): Receive is busy.
+        #[inline(always)]
+        pub const fn set_RX_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (read-only): Transmit is busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_BUSY(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (read-only): Transmit is busy.
+        #[inline(always)]
+        pub const fn set_TX_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+    }
+    impl Default for ESPI_FLASH_STATUS {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_STATUS {
+            ESPI_FLASH_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_STATUS")
+                .field("ESPI_EN", &self.ESPI_EN())
+                .field("EN", &self.EN())
+                .field("ERASE_SIZE", &self.ERASE_SIZE())
+                .field("RX_BUSY", &self.RX_BUSY())
+                .field("TX_BUSY", &self.TX_BUSY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_FLASH_STATUS {{ ESPI_EN: {=bool:?}, EN: {=bool:?}, ERASE_SIZE: {:?}, RX_BUSY: {=bool:?}, TX_BUSY: {=bool:?} }}",
+                self.ESPI_EN(), self.EN(), self.ERASE_SIZE(), self.RX_BUSY(), self
+                .TX_BUSY()
+            )
+        }
+    }
+    ///Control of the flash channel transmit packet. Fill in cycle type, tag and length, then set TRIGGER.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_TX_CTRL(pub u32);
+    impl ESPI_FLASH_TX_CTRL {
+        ///Bits \[7:0\]: Cycle type. Other values are not allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CYCLE(&self) -> ESPI_FLASH_TX_CYCLE {
+            let val = (self.0 >> 0usize) & 0xff;
+            ESPI_FLASH_TX_CYCLE::from_bits(val as u8)
+        }
+        ///Bits \[7:0\]: Cycle type. Other values are not allowed.
+        #[inline(always)]
+        pub const fn set_CYCLE(&mut self, val: ESPI_FLASH_TX_CYCLE) {
+            self.0 = (self.0 & !(0xff << 0usize))
+                | (((val.to_bits() as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[11:8\]: Tag of the packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAG(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Tag of the packet.
+        #[inline(always)]
+        pub const fn set_TAG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[23:12\]: Length of the packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u16 {
+            let val = (self.0 >> 12usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[23:12\]: Length of the packet.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 12usize))
+                | (((val as u32) & 0x0fff) << 12usize);
+        }
+        ///Bit \[31\]: Write 1 to send the packet. Reads 1 while the master has not yet fetched it. Clears itself when it has.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIGGER(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to send the packet. Reads 1 while the master has not yet fetched it. Clears itself when it has.
+        #[inline(always)]
+        pub const fn set_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_FLASH_TX_CTRL {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_TX_CTRL {
+            ESPI_FLASH_TX_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_TX_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_TX_CTRL")
+                .field("CYCLE", &self.CYCLE())
+                .field("TAG", &self.TAG())
+                .field("LEN", &self.LEN())
+                .field("TRIGGER", &self.TRIGGER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_TX_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_FLASH_TX_CTRL {{ CYCLE: {:?}, TAG: {=u8:?}, LEN: {=u16:?}, TRIGGER: {=bool:?} }}",
+                self.CYCLE(), self.TAG(), self.LEN(), self.TRIGGER()
+            )
+        }
+    }
+    ///Data port of the flash transmit packet in FIFO mode, one byte per access.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_TX_DATA(pub u32);
+    impl ESPI_FLASH_TX_DATA {
+        ///Bits \[7:0\]: Data byte.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Data byte.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for ESPI_FLASH_TX_DATA {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_TX_DATA {
+            ESPI_FLASH_TX_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_TX_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_TX_DATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_TX_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_FLASH_TX_DATA {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///Memory address bits 63:32 of the flash transmit packet in DMA mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_TX_DMA_ADDR_HI(pub u32);
+    impl ESPI_FLASH_TX_DMA_ADDR_HI {
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_FLASH_TX_DMA_ADDR_HI {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_TX_DMA_ADDR_HI {
+            ESPI_FLASH_TX_DMA_ADDR_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_TX_DMA_ADDR_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_TX_DMA_ADDR_HI")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_TX_DMA_ADDR_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_FLASH_TX_DMA_ADDR_HI {{ ADDR: {=u32:?} }}", self.ADDR()
+            )
+        }
+    }
+    ///Memory address bits 31:2 of the flash transmit packet in DMA mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_TX_DMA_ADDR_LO(pub u32);
+    impl ESPI_FLASH_TX_DMA_ADDR_LO {
+        ///Bits \[31:2\]: Word-aligned address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Word-aligned address.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for ESPI_FLASH_TX_DMA_ADDR_LO {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_TX_DMA_ADDR_LO {
+            ESPI_FLASH_TX_DMA_ADDR_LO(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_TX_DMA_ADDR_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_TX_DMA_ADDR_LO")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_TX_DMA_ADDR_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_FLASH_TX_DMA_ADDR_LO {{ ADDR: {=u32:?} }}", self.ADDR()
+            )
+        }
+    }
+    ///Write protection of the flash channel registers, part 0. Locks can not be undone before the next power reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_WP0(pub u32);
+    impl ESPI_FLASH_WP0 {
+        ///Bit \[0\]: Write 1 to make FLASH_CTRL read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_CTRL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to make FLASH_CTRL read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to make FLASH_STATUS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_STATUS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to make FLASH_STATUS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to make FLASH_INTR_STATUS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_INTR_STATUS(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to make FLASH_INTR_STATUS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_INTR_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Write 1 to make FLASH_INTR_EN read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_INTR_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Write 1 to make FLASH_INTR_EN read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_INTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Write 1 to make FLASH_RX_DMA_ADDR_LO read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_RX_DMA_ADDR_LO(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Write 1 to make FLASH_RX_DMA_ADDR_LO read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_RX_DMA_ADDR_LO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Write 1 to make FLASH_RX_DMA_ADDR_HI read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_RX_DMA_ADDR_HI(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Write 1 to make FLASH_RX_DMA_ADDR_HI read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_RX_DMA_ADDR_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Write 1 to make FLASH_RX_CTRL read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_RX_CTRL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Write 1 to make FLASH_RX_CTRL read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_RX_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Write 1 to make FLASH_RX_DATA read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_RX_DATA(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Write 1 to make FLASH_RX_DATA read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_RX_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Write 1 to make FLASH_TX_DMA_ADDR_LO read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_TX_DMA_ADDR_LO(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Write 1 to make FLASH_TX_DMA_ADDR_LO read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_TX_DMA_ADDR_LO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Write 1 to make FLASH_TX_DMA_ADDR_HI read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_TX_DMA_ADDR_HI(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Write 1 to make FLASH_TX_DMA_ADDR_HI read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_TX_DMA_ADDR_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Write 1 to make FLASH_TX_CTRL read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_TX_CTRL(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Write 1 to make FLASH_TX_CTRL read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_TX_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Write 1 to make FLASH_TX_DATA read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_TX_DATA(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Write 1 to make FLASH_TX_DATA read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_TX_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Write 1 to make FLASH_MAP_TARGET_LO read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_MAP_TARGET_LO(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Write 1 to make FLASH_MAP_TARGET_LO read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_MAP_TARGET_LO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Write 1 to make FLASH_MAP_TARGET_HI read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_MAP_TARGET_HI(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Write 1 to make FLASH_MAP_TARGET_HI read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_MAP_TARGET_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Write 1 to make FLASH_MAP_MASK_LO read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_MAP_MASK_LO(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Write 1 to make FLASH_MAP_MASK_LO read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_MAP_MASK_LO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Write 1 to make FLASH_MAP_MASK_HI read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_MAP_MASK_HI(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Write 1 to make FLASH_MAP_MASK_HI read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_MAP_MASK_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for ESPI_FLASH_WP0 {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_WP0 {
+            ESPI_FLASH_WP0(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_WP0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_WP0")
+                .field("LOCK_FLASH_CTRL", &self.LOCK_FLASH_CTRL())
+                .field("LOCK_FLASH_STATUS", &self.LOCK_FLASH_STATUS())
+                .field("LOCK_FLASH_INTR_STATUS", &self.LOCK_FLASH_INTR_STATUS())
+                .field("LOCK_FLASH_INTR_EN", &self.LOCK_FLASH_INTR_EN())
+                .field("LOCK_FLASH_RX_DMA_ADDR_LO", &self.LOCK_FLASH_RX_DMA_ADDR_LO())
+                .field("LOCK_FLASH_RX_DMA_ADDR_HI", &self.LOCK_FLASH_RX_DMA_ADDR_HI())
+                .field("LOCK_FLASH_RX_CTRL", &self.LOCK_FLASH_RX_CTRL())
+                .field("LOCK_FLASH_RX_DATA", &self.LOCK_FLASH_RX_DATA())
+                .field("LOCK_FLASH_TX_DMA_ADDR_LO", &self.LOCK_FLASH_TX_DMA_ADDR_LO())
+                .field("LOCK_FLASH_TX_DMA_ADDR_HI", &self.LOCK_FLASH_TX_DMA_ADDR_HI())
+                .field("LOCK_FLASH_TX_CTRL", &self.LOCK_FLASH_TX_CTRL())
+                .field("LOCK_FLASH_TX_DATA", &self.LOCK_FLASH_TX_DATA())
+                .field("LOCK_FLASH_MAP_TARGET_LO", &self.LOCK_FLASH_MAP_TARGET_LO())
+                .field("LOCK_FLASH_MAP_TARGET_HI", &self.LOCK_FLASH_MAP_TARGET_HI())
+                .field("LOCK_FLASH_MAP_MASK_LO", &self.LOCK_FLASH_MAP_MASK_LO())
+                .field("LOCK_FLASH_MAP_MASK_HI", &self.LOCK_FLASH_MAP_MASK_HI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_WP0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_FLASH_WP0 {{ LOCK_FLASH_CTRL: {=bool:?}, LOCK_FLASH_STATUS: {=bool:?}, LOCK_FLASH_INTR_STATUS: {=bool:?}, LOCK_FLASH_INTR_EN: {=bool:?}, LOCK_FLASH_RX_DMA_ADDR_LO: {=bool:?}, LOCK_FLASH_RX_DMA_ADDR_HI: {=bool:?}, LOCK_FLASH_RX_CTRL: {=bool:?}, LOCK_FLASH_RX_DATA: {=bool:?}, LOCK_FLASH_TX_DMA_ADDR_LO: {=bool:?}, LOCK_FLASH_TX_DMA_ADDR_HI: {=bool:?}, LOCK_FLASH_TX_CTRL: {=bool:?}, LOCK_FLASH_TX_DATA: {=bool:?}, LOCK_FLASH_MAP_TARGET_LO: {=bool:?}, LOCK_FLASH_MAP_TARGET_HI: {=bool:?}, LOCK_FLASH_MAP_MASK_LO: {=bool:?}, LOCK_FLASH_MAP_MASK_HI: {=bool:?} }}",
+                self.LOCK_FLASH_CTRL(), self.LOCK_FLASH_STATUS(), self
+                .LOCK_FLASH_INTR_STATUS(), self.LOCK_FLASH_INTR_EN(), self
+                .LOCK_FLASH_RX_DMA_ADDR_LO(), self.LOCK_FLASH_RX_DMA_ADDR_HI(), self
+                .LOCK_FLASH_RX_CTRL(), self.LOCK_FLASH_RX_DATA(), self
+                .LOCK_FLASH_TX_DMA_ADDR_LO(), self.LOCK_FLASH_TX_DMA_ADDR_HI(), self
+                .LOCK_FLASH_TX_CTRL(), self.LOCK_FLASH_TX_DATA(), self
+                .LOCK_FLASH_MAP_TARGET_LO(), self.LOCK_FLASH_MAP_TARGET_HI(), self
+                .LOCK_FLASH_MAP_MASK_LO(), self.LOCK_FLASH_MAP_MASK_HI()
+            )
+        }
+    }
+    ///Write protection of the flash channel registers, part 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_FLASH_WP1(pub u32);
+    impl ESPI_FLASH_WP1 {
+        ///Bit \[30\]: Write 1 to make FLASH_WP0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_WP0(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Write 1 to make FLASH_WP0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_WP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Write 1 to make FLASH_WP1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_WP1(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to make FLASH_WP1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_WP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_FLASH_WP1 {
+        #[inline(always)]
+        fn default() -> ESPI_FLASH_WP1 {
+            ESPI_FLASH_WP1(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_WP1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_FLASH_WP1")
+                .field("LOCK_FLASH_WP0", &self.LOCK_FLASH_WP0())
+                .field("LOCK_FLASH_WP1", &self.LOCK_FLASH_WP1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_WP1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_FLASH_WP1 {{ LOCK_FLASH_WP0: {=bool:?}, LOCK_FLASH_WP1: {=bool:?} }}",
+                self.LOCK_FLASH_WP0(), self.LOCK_FLASH_WP1()
+            )
+        }
+    }
+    ///General capabilities and configuration, as agreed with the master.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_GENERAL_CAPS(pub u32);
+    impl ESPI_GENERAL_CAPS {
+        ///Bits \[7:0\] (read-only): Channels supported, one bit each: bit 0 peripheral, 1 virtual wire, 2 OOB, 3 flash.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CHANNELS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Channels supported, one bit each: bit 0 peripheral, 1 virtual wire, 2 OOB, 3 flash.
+        #[inline(always)]
+        pub const fn set_CHANNELS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:12\] (read-only): Largest number of wait states allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_WAIT(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\] (read-only): Largest number of wait states allowed.
+        #[inline(always)]
+        pub const fn set_MAX_WAIT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[18:16\] (read-only): Highest clock frequency supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_FREQ(&self) -> ESPI_FREQ {
+            let val = (self.0 >> 16usize) & 0x07;
+            ESPI_FREQ::from_bits(val as u8)
+        }
+        ///Bits \[18:16\] (read-only): Highest clock frequency supported.
+        #[inline(always)]
+        pub const fn set_MAX_FREQ(&mut self, val: ESPI_FREQ) {
+            self.0 = (self.0 & !(0x07 << 16usize))
+                | (((val.to_bits() as u32) & 0x07) << 16usize);
+        }
+        ///Bit \[19\] (read-only): The open drain Alert# pin is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ALERT_OD_SUPPORT(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (read-only): The open drain Alert# pin is supported.
+        #[inline(always)]
+        pub const fn set_ALERT_OD_SUPPORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bits \[22:20\] (read-only): Operating clock frequency.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FREQ(&self) -> ESPI_FREQ {
+            let val = (self.0 >> 20usize) & 0x07;
+            ESPI_FREQ::from_bits(val as u8)
+        }
+        ///Bits \[22:20\] (read-only): Operating clock frequency.
+        #[inline(always)]
+        pub const fn set_FREQ(&mut self, val: ESPI_FREQ) {
+            self.0 = (self.0 & !(0x07 << 20usize))
+                | (((val.to_bits() as u32) & 0x07) << 20usize);
+        }
+        ///Bit \[23\] (read-only): Alert# pin type: 0 = driven output, 1 = open drain.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ALERT_OD(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (read-only): Alert# pin type: 0 = driven output, 1 = open drain.
+        #[inline(always)]
+        pub const fn set_ALERT_OD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[25:24\] (read-only): I/O modes the controller supports.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IO_MODE_SUPPORT(&self) -> ESPI_IO_MODE_SUPPORT {
+            let val = (self.0 >> 24usize) & 0x03;
+            ESPI_IO_MODE_SUPPORT::from_bits(val as u8)
+        }
+        ///Bits \[25:24\] (read-only): I/O modes the controller supports.
+        #[inline(always)]
+        pub const fn set_IO_MODE_SUPPORT(&mut self, val: ESPI_IO_MODE_SUPPORT) {
+            self.0 = (self.0 & !(0x03 << 24usize))
+                | (((val.to_bits() as u32) & 0x03) << 24usize);
+        }
+        ///Bits \[27:26\] (read-only): I/O mode in use.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IO_MODE(&self) -> ESPI_IO_MODE {
+            let val = (self.0 >> 26usize) & 0x03;
+            ESPI_IO_MODE::from_bits(val as u8)
+        }
+        ///Bits \[27:26\] (read-only): I/O mode in use.
+        #[inline(always)]
+        pub const fn set_IO_MODE(&mut self, val: ESPI_IO_MODE) {
+            self.0 = (self.0 & !(0x03 << 26usize))
+                | (((val.to_bits() as u32) & 0x03) << 26usize);
+        }
+        ///Bit \[28\] (read-only): Alert signalling: 1 = dedicated Alert# pin, 0 = on the I/O 1 line.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ALERT_MODE(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): Alert signalling: 1 = dedicated Alert# pin, 0 = on the I/O 1 line.
+        #[inline(always)]
+        pub const fn set_ALERT_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Real time clock support.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RTC_SUPPORT(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Real time clock support.
+        #[inline(always)]
+        pub const fn set_RTC_SUPPORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\] (read-only): Response modifier is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESP_MOD_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): Response modifier is on.
+        #[inline(always)]
+        pub const fn set_RESP_MOD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (read-only): CRC checking is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRC_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): CRC checking is on.
+        #[inline(always)]
+        pub const fn set_CRC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_GENERAL_CAPS {
+        #[inline(always)]
+        fn default() -> ESPI_GENERAL_CAPS {
+            ESPI_GENERAL_CAPS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_GENERAL_CAPS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_GENERAL_CAPS")
+                .field("CHANNELS", &self.CHANNELS())
+                .field("MAX_WAIT", &self.MAX_WAIT())
+                .field("MAX_FREQ", &self.MAX_FREQ())
+                .field("ALERT_OD_SUPPORT", &self.ALERT_OD_SUPPORT())
+                .field("FREQ", &self.FREQ())
+                .field("ALERT_OD", &self.ALERT_OD())
+                .field("IO_MODE_SUPPORT", &self.IO_MODE_SUPPORT())
+                .field("IO_MODE", &self.IO_MODE())
+                .field("ALERT_MODE", &self.ALERT_MODE())
+                .field("RTC_SUPPORT", &self.RTC_SUPPORT())
+                .field("RESP_MOD_EN", &self.RESP_MOD_EN())
+                .field("CRC_EN", &self.CRC_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_GENERAL_CAPS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_GENERAL_CAPS {{ CHANNELS: {=u8:?}, MAX_WAIT: {=u8:?}, MAX_FREQ: {:?}, ALERT_OD_SUPPORT: {=bool:?}, FREQ: {:?}, ALERT_OD: {=bool:?}, IO_MODE_SUPPORT: {:?}, IO_MODE: {:?}, ALERT_MODE: {=bool:?}, RTC_SUPPORT: {=bool:?}, RESP_MOD_EN: {=bool:?}, CRC_EN: {=bool:?} }}",
+                self.CHANNELS(), self.MAX_WAIT(), self.MAX_FREQ(), self
+                .ALERT_OD_SUPPORT(), self.FREQ(), self.ALERT_OD(), self
+                .IO_MODE_SUPPORT(), self.IO_MODE(), self.ALERT_MODE(), self
+                .RTC_SUPPORT(), self.RESP_MOD_EN(), self.CRC_EN()
+            )
+        }
+    }
+    ///Values of the GP50 virtual wires. Element 0 holds wires 31 to 0 and element 1 holds 63 to 32. A write sets the value sent to the master.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_GP50_VAL(pub u32);
+    impl ESPI_GP50_VAL {
+        ///Bits \[31:0\]: One bit per wire. A read gives the last written value or the value from the master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: One bit per wire. A read gives the last written value or the value from the master.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_GP50_VAL {
+        #[inline(always)]
+        fn default() -> ESPI_GP50_VAL {
+            ESPI_GP50_VAL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_GP50_VAL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_GP50_VAL").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_GP50_VAL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_GP50_VAL {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Global interrupt enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_INTR_EN(pub u32);
+    impl ESPI_INTR_EN {
+        ///Bit \[30\]: Enable the interrupt when the eSPI reset signal is asserted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_FALL(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Enable the interrupt when the eSPI reset signal is asserted.
+        #[inline(always)]
+        pub const fn set_HW_RESET_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Enable the interrupt when the eSPI reset signal is released.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_RISE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Enable the interrupt when the eSPI reset signal is released.
+        #[inline(always)]
+        pub const fn set_HW_RESET_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_INTR_EN {
+        #[inline(always)]
+        fn default() -> ESPI_INTR_EN {
+            ESPI_INTR_EN(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_INTR_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_INTR_EN")
+                .field("HW_RESET_FALL", &self.HW_RESET_FALL())
+                .field("HW_RESET_RISE", &self.HW_RESET_RISE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_INTR_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_INTR_EN {{ HW_RESET_FALL: {=bool:?}, HW_RESET_RISE: {=bool:?} }}",
+                self.HW_RESET_FALL(), self.HW_RESET_RISE()
+            )
+        }
+    }
+    ///Global interrupt flags.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_INTR_STATUS(pub u32);
+    impl ESPI_INTR_STATUS {
+        ///Bit \[0\] (read-only): The peripheral channel has an interrupt pending.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_INTR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The peripheral channel has an interrupt pending.
+        #[inline(always)]
+        pub const fn set_P_INTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): The virtual wire channel has an interrupt pending.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VW_INTR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): The virtual wire channel has an interrupt pending.
+        #[inline(always)]
+        pub const fn set_VW_INTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): The OOB channel has an interrupt pending.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OOB_INTR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): The OOB channel has an interrupt pending.
+        #[inline(always)]
+        pub const fn set_OOB_INTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): The flash channel has an interrupt pending.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLASH_INTR(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): The flash channel has an interrupt pending.
+        #[inline(always)]
+        pub const fn set_FLASH_INTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[30\] (write 1 to clear): Set when the eSPI reset signal was asserted. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_FALL(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (write 1 to clear): Set when the eSPI reset signal was asserted. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_HW_RESET_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (write 1 to clear): Set when the eSPI reset signal was released. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_RISE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write 1 to clear): Set when the eSPI reset signal was released. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_HW_RESET_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_INTR_STATUS {
+        #[inline(always)]
+        fn default() -> ESPI_INTR_STATUS {
+            ESPI_INTR_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_INTR_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_INTR_STATUS")
+                .field("P_INTR", &self.P_INTR())
+                .field("VW_INTR", &self.VW_INTR())
+                .field("OOB_INTR", &self.OOB_INTR())
+                .field("FLASH_INTR", &self.FLASH_INTR())
+                .field("HW_RESET_FALL", &self.HW_RESET_FALL())
+                .field("HW_RESET_RISE", &self.HW_RESET_RISE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_INTR_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_INTR_STATUS {{ P_INTR: {=bool:?}, VW_INTR: {=bool:?}, OOB_INTR: {=bool:?}, FLASH_INTR: {=bool:?}, HW_RESET_FALL: {=bool:?}, HW_RESET_RISE: {=bool:?} }}",
+                self.P_INTR(), self.VW_INTR(), self.OOB_INTR(), self.FLASH_INTR(), self
+                .HW_RESET_FALL(), self.HW_RESET_RISE()
+            )
+        }
+    }
+    ///Reset source of 16 interrupt lines, two bits each.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_IRQ_RST_SRC(pub u32);
+    impl ESPI_IRQ_RST_SRC {
+        ///Bits \[1:0\]: Reset source of line 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_RST_SRC0(&self) -> ESPI_IRQ_RST {
+            let val = (self.0 >> 0usize) & 0x03;
+            ESPI_IRQ_RST::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Reset source of line 0.
+        #[inline(always)]
+        pub const fn set_IRQ_RST_SRC0(&mut self, val: ESPI_IRQ_RST) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[3:2\]: Reset source of line 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_RST_SRC1(&self) -> ESPI_IRQ_RST {
+            let val = (self.0 >> 2usize) & 0x03;
+            ESPI_IRQ_RST::from_bits(val as u8)
+        }
+        ///Bits \[3:2\]: Reset source of line 1.
+        #[inline(always)]
+        pub const fn set_IRQ_RST_SRC1(&mut self, val: ESPI_IRQ_RST) {
+            self.0 = (self.0 & !(0x03 << 2usize))
+                | (((val.to_bits() as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[5:4\]: Reset source of line 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_RST_SRC2(&self) -> ESPI_IRQ_RST {
+            let val = (self.0 >> 4usize) & 0x03;
+            ESPI_IRQ_RST::from_bits(val as u8)
+        }
+        ///Bits \[5:4\]: Reset source of line 2.
+        #[inline(always)]
+        pub const fn set_IRQ_RST_SRC2(&mut self, val: ESPI_IRQ_RST) {
+            self.0 = (self.0 & !(0x03 << 4usize))
+                | (((val.to_bits() as u32) & 0x03) << 4usize);
+        }
+        ///Bits \[7:6\]: Reset source of line 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_RST_SRC3(&self) -> ESPI_IRQ_RST {
+            let val = (self.0 >> 6usize) & 0x03;
+            ESPI_IRQ_RST::from_bits(val as u8)
+        }
+        ///Bits \[7:6\]: Reset source of line 3.
+        #[inline(always)]
+        pub const fn set_IRQ_RST_SRC3(&mut self, val: ESPI_IRQ_RST) {
+            self.0 = (self.0 & !(0x03 << 6usize))
+                | (((val.to_bits() as u32) & 0x03) << 6usize);
+        }
+        ///Bits \[9:8\]: Reset source of line 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_RST_SRC4(&self) -> ESPI_IRQ_RST {
+            let val = (self.0 >> 8usize) & 0x03;
+            ESPI_IRQ_RST::from_bits(val as u8)
+        }
+        ///Bits \[9:8\]: Reset source of line 4.
+        #[inline(always)]
+        pub const fn set_IRQ_RST_SRC4(&mut self, val: ESPI_IRQ_RST) {
+            self.0 = (self.0 & !(0x03 << 8usize))
+                | (((val.to_bits() as u32) & 0x03) << 8usize);
+        }
+        ///Bits \[11:10\]: Reset source of line 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_RST_SRC5(&self) -> ESPI_IRQ_RST {
+            let val = (self.0 >> 10usize) & 0x03;
+            ESPI_IRQ_RST::from_bits(val as u8)
+        }
+        ///Bits \[11:10\]: Reset source of line 5.
+        #[inline(always)]
+        pub const fn set_IRQ_RST_SRC5(&mut self, val: ESPI_IRQ_RST) {
+            self.0 = (self.0 & !(0x03 << 10usize))
+                | (((val.to_bits() as u32) & 0x03) << 10usize);
+        }
+        ///Bits \[13:12\]: Reset source of line 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_RST_SRC6(&self) -> ESPI_IRQ_RST {
+            let val = (self.0 >> 12usize) & 0x03;
+            ESPI_IRQ_RST::from_bits(val as u8)
+        }
+        ///Bits \[13:12\]: Reset source of line 6.
+        #[inline(always)]
+        pub const fn set_IRQ_RST_SRC6(&mut self, val: ESPI_IRQ_RST) {
+            self.0 = (self.0 & !(0x03 << 12usize))
+                | (((val.to_bits() as u32) & 0x03) << 12usize);
+        }
+        ///Bits \[15:14\]: Reset source of line 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_RST_SRC7(&self) -> ESPI_IRQ_RST {
+            let val = (self.0 >> 14usize) & 0x03;
+            ESPI_IRQ_RST::from_bits(val as u8)
+        }
+        ///Bits \[15:14\]: Reset source of line 7.
+        #[inline(always)]
+        pub const fn set_IRQ_RST_SRC7(&mut self, val: ESPI_IRQ_RST) {
+            self.0 = (self.0 & !(0x03 << 14usize))
+                | (((val.to_bits() as u32) & 0x03) << 14usize);
+        }
+        ///Bits \[17:16\]: Reset source of line 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_RST_SRC8(&self) -> ESPI_IRQ_RST {
+            let val = (self.0 >> 16usize) & 0x03;
+            ESPI_IRQ_RST::from_bits(val as u8)
+        }
+        ///Bits \[17:16\]: Reset source of line 8.
+        #[inline(always)]
+        pub const fn set_IRQ_RST_SRC8(&mut self, val: ESPI_IRQ_RST) {
+            self.0 = (self.0 & !(0x03 << 16usize))
+                | (((val.to_bits() as u32) & 0x03) << 16usize);
+        }
+        ///Bits \[19:18\]: Reset source of line 9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_RST_SRC9(&self) -> ESPI_IRQ_RST {
+            let val = (self.0 >> 18usize) & 0x03;
+            ESPI_IRQ_RST::from_bits(val as u8)
+        }
+        ///Bits \[19:18\]: Reset source of line 9.
+        #[inline(always)]
+        pub const fn set_IRQ_RST_SRC9(&mut self, val: ESPI_IRQ_RST) {
+            self.0 = (self.0 & !(0x03 << 18usize))
+                | (((val.to_bits() as u32) & 0x03) << 18usize);
+        }
+        ///Bits \[21:20\]: Reset source of line 10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_RST_SRC10(&self) -> ESPI_IRQ_RST {
+            let val = (self.0 >> 20usize) & 0x03;
+            ESPI_IRQ_RST::from_bits(val as u8)
+        }
+        ///Bits \[21:20\]: Reset source of line 10.
+        #[inline(always)]
+        pub const fn set_IRQ_RST_SRC10(&mut self, val: ESPI_IRQ_RST) {
+            self.0 = (self.0 & !(0x03 << 20usize))
+                | (((val.to_bits() as u32) & 0x03) << 20usize);
+        }
+        ///Bits \[23:22\]: Reset source of line 11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_RST_SRC11(&self) -> ESPI_IRQ_RST {
+            let val = (self.0 >> 22usize) & 0x03;
+            ESPI_IRQ_RST::from_bits(val as u8)
+        }
+        ///Bits \[23:22\]: Reset source of line 11.
+        #[inline(always)]
+        pub const fn set_IRQ_RST_SRC11(&mut self, val: ESPI_IRQ_RST) {
+            self.0 = (self.0 & !(0x03 << 22usize))
+                | (((val.to_bits() as u32) & 0x03) << 22usize);
+        }
+        ///Bits \[25:24\]: Reset source of line 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_RST_SRC12(&self) -> ESPI_IRQ_RST {
+            let val = (self.0 >> 24usize) & 0x03;
+            ESPI_IRQ_RST::from_bits(val as u8)
+        }
+        ///Bits \[25:24\]: Reset source of line 12.
+        #[inline(always)]
+        pub const fn set_IRQ_RST_SRC12(&mut self, val: ESPI_IRQ_RST) {
+            self.0 = (self.0 & !(0x03 << 24usize))
+                | (((val.to_bits() as u32) & 0x03) << 24usize);
+        }
+        ///Bits \[27:26\]: Reset source of line 13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_RST_SRC13(&self) -> ESPI_IRQ_RST {
+            let val = (self.0 >> 26usize) & 0x03;
+            ESPI_IRQ_RST::from_bits(val as u8)
+        }
+        ///Bits \[27:26\]: Reset source of line 13.
+        #[inline(always)]
+        pub const fn set_IRQ_RST_SRC13(&mut self, val: ESPI_IRQ_RST) {
+            self.0 = (self.0 & !(0x03 << 26usize))
+                | (((val.to_bits() as u32) & 0x03) << 26usize);
+        }
+        ///Bits \[29:28\]: Reset source of line 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_RST_SRC14(&self) -> ESPI_IRQ_RST {
+            let val = (self.0 >> 28usize) & 0x03;
+            ESPI_IRQ_RST::from_bits(val as u8)
+        }
+        ///Bits \[29:28\]: Reset source of line 14.
+        #[inline(always)]
+        pub const fn set_IRQ_RST_SRC14(&mut self, val: ESPI_IRQ_RST) {
+            self.0 = (self.0 & !(0x03 << 28usize))
+                | (((val.to_bits() as u32) & 0x03) << 28usize);
+        }
+        ///Bits \[31:30\]: Reset source of line 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IRQ_RST_SRC15(&self) -> ESPI_IRQ_RST {
+            let val = (self.0 >> 30usize) & 0x03;
+            ESPI_IRQ_RST::from_bits(val as u8)
+        }
+        ///Bits \[31:30\]: Reset source of line 15.
+        #[inline(always)]
+        pub const fn set_IRQ_RST_SRC15(&mut self, val: ESPI_IRQ_RST) {
+            self.0 = (self.0 & !(0x03 << 30usize))
+                | (((val.to_bits() as u32) & 0x03) << 30usize);
+        }
+    }
+    impl Default for ESPI_IRQ_RST_SRC {
+        #[inline(always)]
+        fn default() -> ESPI_IRQ_RST_SRC {
+            ESPI_IRQ_RST_SRC(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_IRQ_RST_SRC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_IRQ_RST_SRC")
+                .field("IRQ_RST_SRC0", &self.IRQ_RST_SRC0())
+                .field("IRQ_RST_SRC1", &self.IRQ_RST_SRC1())
+                .field("IRQ_RST_SRC2", &self.IRQ_RST_SRC2())
+                .field("IRQ_RST_SRC3", &self.IRQ_RST_SRC3())
+                .field("IRQ_RST_SRC4", &self.IRQ_RST_SRC4())
+                .field("IRQ_RST_SRC5", &self.IRQ_RST_SRC5())
+                .field("IRQ_RST_SRC6", &self.IRQ_RST_SRC6())
+                .field("IRQ_RST_SRC7", &self.IRQ_RST_SRC7())
+                .field("IRQ_RST_SRC8", &self.IRQ_RST_SRC8())
+                .field("IRQ_RST_SRC9", &self.IRQ_RST_SRC9())
+                .field("IRQ_RST_SRC10", &self.IRQ_RST_SRC10())
+                .field("IRQ_RST_SRC11", &self.IRQ_RST_SRC11())
+                .field("IRQ_RST_SRC12", &self.IRQ_RST_SRC12())
+                .field("IRQ_RST_SRC13", &self.IRQ_RST_SRC13())
+                .field("IRQ_RST_SRC14", &self.IRQ_RST_SRC14())
+                .field("IRQ_RST_SRC15", &self.IRQ_RST_SRC15())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_IRQ_RST_SRC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_IRQ_RST_SRC {{ IRQ_RST_SRC0: {:?}, IRQ_RST_SRC1: {:?}, IRQ_RST_SRC2: {:?}, IRQ_RST_SRC3: {:?}, IRQ_RST_SRC4: {:?}, IRQ_RST_SRC5: {:?}, IRQ_RST_SRC6: {:?}, IRQ_RST_SRC7: {:?}, IRQ_RST_SRC8: {:?}, IRQ_RST_SRC9: {:?}, IRQ_RST_SRC10: {:?}, IRQ_RST_SRC11: {:?}, IRQ_RST_SRC12: {:?}, IRQ_RST_SRC13: {:?}, IRQ_RST_SRC14: {:?}, IRQ_RST_SRC15: {:?} }}",
+                self.IRQ_RST_SRC0(), self.IRQ_RST_SRC1(), self.IRQ_RST_SRC2(), self
+                .IRQ_RST_SRC3(), self.IRQ_RST_SRC4(), self.IRQ_RST_SRC5(), self
+                .IRQ_RST_SRC6(), self.IRQ_RST_SRC7(), self.IRQ_RST_SRC8(), self
+                .IRQ_RST_SRC9(), self.IRQ_RST_SRC10(), self.IRQ_RST_SRC11(), self
+                .IRQ_RST_SRC12(), self.IRQ_RST_SRC13(), self.IRQ_RST_SRC14(), self
+                .IRQ_RST_SRC15()
+            )
+        }
+    }
+    ///Status of the eSPI link.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_LINK_STATUS(pub u32);
+    impl ESPI_LINK_STATUS {
+        ///Bits \[15:0\] (read-only): Status that was last sent to the master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SENT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Status that was last sent to the master.
+        #[inline(always)]
+        pub const fn set_SENT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\] (read-only): Status the controller has now.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CURRENT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\] (read-only): Status the controller has now.
+        #[inline(always)]
+        pub const fn set_CURRENT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for ESPI_LINK_STATUS {
+        #[inline(always)]
+        fn default() -> ESPI_LINK_STATUS {
+            ESPI_LINK_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_LINK_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_LINK_STATUS")
+                .field("SENT", &self.SENT())
+                .field("CURRENT", &self.CURRENT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_LINK_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_LINK_STATUS {{ SENT: {=u16:?}, CURRENT: {=u16:?} }}", self
+                .SENT(), self.CURRENT()
+            )
+        }
+    }
+    ///Control of the non-posted peripheral channel transmit packet. Fill in cycle type, tag and length, then set TRIGGER.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_NP_TX_CTRL(pub u32);
+    impl ESPI_NP_TX_CTRL {
+        ///Bits \[7:0\]: Cycle type. Other values are not allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CYCLE(&self) -> ESPI_NP_TX_CYCLE {
+            let val = (self.0 >> 0usize) & 0xff;
+            ESPI_NP_TX_CYCLE::from_bits(val as u8)
+        }
+        ///Bits \[7:0\]: Cycle type. Other values are not allowed.
+        #[inline(always)]
+        pub const fn set_CYCLE(&mut self, val: ESPI_NP_TX_CYCLE) {
+            self.0 = (self.0 & !(0xff << 0usize))
+                | (((val.to_bits() as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[11:8\]: Tag of the packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAG(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Tag of the packet.
+        #[inline(always)]
+        pub const fn set_TAG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[23:12\]: Length of the packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u16 {
+            let val = (self.0 >> 12usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[23:12\]: Length of the packet.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 12usize))
+                | (((val as u32) & 0x0fff) << 12usize);
+        }
+        ///Bit \[31\]: Write 1 to send the packet. Reads 1 while the master has not yet fetched it. Clears itself when it has.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIGGER(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to send the packet. Reads 1 while the master has not yet fetched it. Clears itself when it has.
+        #[inline(always)]
+        pub const fn set_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_NP_TX_CTRL {
+        #[inline(always)]
+        fn default() -> ESPI_NP_TX_CTRL {
+            ESPI_NP_TX_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_NP_TX_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_NP_TX_CTRL")
+                .field("CYCLE", &self.CYCLE())
+                .field("TAG", &self.TAG())
+                .field("LEN", &self.LEN())
+                .field("TRIGGER", &self.TRIGGER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_NP_TX_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_NP_TX_CTRL {{ CYCLE: {:?}, TAG: {=u8:?}, LEN: {=u16:?}, TRIGGER: {=bool:?} }}",
+                self.CYCLE(), self.TAG(), self.LEN(), self.TRIGGER()
+            )
+        }
+    }
+    ///Data port of the non-posted peripheral transmit packet in FIFO mode, one byte per access.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_NP_TX_DATA(pub u32);
+    impl ESPI_NP_TX_DATA {
+        ///Bits \[7:0\]: Data byte.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Data byte.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for ESPI_NP_TX_DATA {
+        #[inline(always)]
+        fn default() -> ESPI_NP_TX_DATA {
+            ESPI_NP_TX_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_NP_TX_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_NP_TX_DATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_NP_TX_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_NP_TX_DATA {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///Memory address bits 63:32 of the non-posted peripheral transmit packet in DMA mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_NP_TX_DMA_ADDR_HI(pub u32);
+    impl ESPI_NP_TX_DMA_ADDR_HI {
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_NP_TX_DMA_ADDR_HI {
+        #[inline(always)]
+        fn default() -> ESPI_NP_TX_DMA_ADDR_HI {
+            ESPI_NP_TX_DMA_ADDR_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_NP_TX_DMA_ADDR_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_NP_TX_DMA_ADDR_HI").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_NP_TX_DMA_ADDR_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_NP_TX_DMA_ADDR_HI {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Memory address bits 31:2 of the non-posted peripheral transmit packet in DMA mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_NP_TX_DMA_ADDR_LO(pub u32);
+    impl ESPI_NP_TX_DMA_ADDR_LO {
+        ///Bits \[31:2\]: Word-aligned address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Word-aligned address.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for ESPI_NP_TX_DMA_ADDR_LO {
+        #[inline(always)]
+        fn default() -> ESPI_NP_TX_DMA_ADDR_LO {
+            ESPI_NP_TX_DMA_ADDR_LO(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_NP_TX_DMA_ADDR_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_NP_TX_DMA_ADDR_LO").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_NP_TX_DMA_ADDR_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_NP_TX_DMA_ADDR_LO {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Capabilities and configuration of the out-of-band channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_CAPS(pub u32);
+    impl ESPI_OOB_CAPS {
+        ///Bit \[0\] (read-only): The channel is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The channel is enabled.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): The channel is ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READY(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): The channel is ready.
+        #[inline(always)]
+        pub const fn set_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[6:4\] (read-only): Maximum payload size supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_PAYLOAD(&self) -> ESPI_PAYLOAD_SIZE {
+            let val = (self.0 >> 4usize) & 0x07;
+            ESPI_PAYLOAD_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[6:4\] (read-only): Maximum payload size supported.
+        #[inline(always)]
+        pub const fn set_MAX_PAYLOAD(&mut self, val: ESPI_PAYLOAD_SIZE) {
+            self.0 = (self.0 & !(0x07 << 4usize))
+                | (((val.to_bits() as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[10:8\] (read-only): Maximum payload size selected.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_PAYLOAD_SEL(&self) -> ESPI_PAYLOAD_SIZE {
+            let val = (self.0 >> 8usize) & 0x07;
+            ESPI_PAYLOAD_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[10:8\] (read-only): Maximum payload size selected.
+        #[inline(always)]
+        pub const fn set_MAX_PAYLOAD_SEL(&mut self, val: ESPI_PAYLOAD_SIZE) {
+            self.0 = (self.0 & !(0x07 << 8usize))
+                | (((val.to_bits() as u32) & 0x07) << 8usize);
+        }
+    }
+    impl Default for ESPI_OOB_CAPS {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_CAPS {
+            ESPI_OOB_CAPS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_CAPS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_CAPS")
+                .field("EN", &self.EN())
+                .field("READY", &self.READY())
+                .field("MAX_PAYLOAD", &self.MAX_PAYLOAD())
+                .field("MAX_PAYLOAD_SEL", &self.MAX_PAYLOAD_SEL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_CAPS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_OOB_CAPS {{ EN: {=bool:?}, READY: {=bool:?}, MAX_PAYLOAD: {:?}, MAX_PAYLOAD_SEL: {:?} }}",
+                self.EN(), self.READY(), self.MAX_PAYLOAD(), self.MAX_PAYLOAD_SEL()
+            )
+        }
+    }
+    ///OOB channel control. The reset bits are active low: write 0 to flush a queue, then 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_CTRL(pub u32);
+    impl ESPI_OOB_CTRL {
+        ///Bit \[0\]: Interrupt control of the channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_CTRL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Interrupt control of the channel.
+        #[inline(always)]
+        pub const fn set_INTR_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\]: Software says the channel may be used. Set it early: the master expects the free status right after enabling the channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_READY(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Software says the channel may be used. Set it early: the master expects the free status right after enabling the channel.
+        #[inline(always)]
+        pub const fn set_SW_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[16\]: Use DMA for receive, otherwise the data port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DMA_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Use DMA for receive, otherwise the data port.
+        #[inline(always)]
+        pub const fn set_RX_DMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Use DMA for transmit, otherwise the data port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DMA_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Use DMA for transmit, otherwise the data port.
+        #[inline(always)]
+        pub const fn set_TX_DMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[30\]: Receive queue reset, write 0 to reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_RST_N(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Receive queue reset, write 0 to reset.
+        #[inline(always)]
+        pub const fn set_RX_RST_N(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Transmit queue reset, write 0 to reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_RST_N(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Transmit queue reset, write 0 to reset.
+        #[inline(always)]
+        pub const fn set_TX_RST_N(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_OOB_CTRL {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_CTRL {
+            ESPI_OOB_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_CTRL")
+                .field("INTR_CTRL", &self.INTR_CTRL())
+                .field("SW_READY", &self.SW_READY())
+                .field("RX_DMA_EN", &self.RX_DMA_EN())
+                .field("TX_DMA_EN", &self.TX_DMA_EN())
+                .field("RX_RST_N", &self.RX_RST_N())
+                .field("TX_RST_N", &self.TX_RST_N())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_OOB_CTRL {{ INTR_CTRL: {=bool:?}, SW_READY: {=bool:?}, RX_DMA_EN: {=bool:?}, TX_DMA_EN: {=bool:?}, RX_RST_N: {=bool:?}, TX_RST_N: {=bool:?} }}",
+                self.INTR_CTRL(), self.SW_READY(), self.RX_DMA_EN(), self.TX_DMA_EN(),
+                self.RX_RST_N(), self.TX_RST_N()
+            )
+        }
+    }
+    ///Interrupt enables of the OOB channel, same bits as OOB_INTR_STATUS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_INTR_EN(pub u32);
+    impl ESPI_OOB_INTR_EN {
+        ///Bit \[0\]: Enable the interrupt for the event: a packet was received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DONE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the interrupt for the event: a packet was received.
+        #[inline(always)]
+        pub const fn set_RX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Enable the interrupt for the event: a packet was transmitted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DONE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Enable the interrupt for the event: a packet was transmitted.
+        #[inline(always)]
+        pub const fn set_TX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Enable the interrupt for the event: a receive was aborted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ABORT(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Enable the interrupt for the event: a receive was aborted.
+        #[inline(always)]
+        pub const fn set_RX_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Enable the interrupt for the event: a transmit was aborted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_ABORT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Enable the interrupt for the event: a transmit was aborted.
+        #[inline(always)]
+        pub const fn set_TX_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Enable the interrupt for the event: transmit was tried while the channel is disabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_ERR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Enable the interrupt for the event: transmit was tried while the channel is disabled.
+        #[inline(always)]
+        pub const fn set_TX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Enable the interrupt for the event: the receive DMA timed out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DMA_TIMEOUT(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Enable the interrupt for the event: the receive DMA timed out.
+        #[inline(always)]
+        pub const fn set_RX_DMA_TIMEOUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[30\]: Enable the interrupt for the event: the eSPI reset signal was asserted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_FALL(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Enable the interrupt for the event: the eSPI reset signal was asserted.
+        #[inline(always)]
+        pub const fn set_HW_RESET_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Enable the interrupt for the event: the eSPI reset signal was released.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_RISE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Enable the interrupt for the event: the eSPI reset signal was released.
+        #[inline(always)]
+        pub const fn set_HW_RESET_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_OOB_INTR_EN {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_INTR_EN {
+            ESPI_OOB_INTR_EN(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_INTR_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_INTR_EN")
+                .field("RX_DONE", &self.RX_DONE())
+                .field("TX_DONE", &self.TX_DONE())
+                .field("RX_ABORT", &self.RX_ABORT())
+                .field("TX_ABORT", &self.TX_ABORT())
+                .field("TX_ERR", &self.TX_ERR())
+                .field("RX_DMA_TIMEOUT", &self.RX_DMA_TIMEOUT())
+                .field("HW_RESET_FALL", &self.HW_RESET_FALL())
+                .field("HW_RESET_RISE", &self.HW_RESET_RISE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_INTR_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_OOB_INTR_EN {{ RX_DONE: {=bool:?}, TX_DONE: {=bool:?}, RX_ABORT: {=bool:?}, TX_ABORT: {=bool:?}, TX_ERR: {=bool:?}, RX_DMA_TIMEOUT: {=bool:?}, HW_RESET_FALL: {=bool:?}, HW_RESET_RISE: {=bool:?} }}",
+                self.RX_DONE(), self.TX_DONE(), self.RX_ABORT(), self.TX_ABORT(), self
+                .TX_ERR(), self.RX_DMA_TIMEOUT(), self.HW_RESET_FALL(), self
+                .HW_RESET_RISE()
+            )
+        }
+    }
+    ///Interrupt flags of the OOB channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_INTR_STATUS(pub u32);
+    impl ESPI_OOB_INTR_STATUS {
+        ///Bit \[0\] (write 1 to clear): Set when a packet was received. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DONE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Set when a packet was received. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_RX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Set when a packet was transmitted. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DONE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Set when a packet was transmitted. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Set when a receive was aborted. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ABORT(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Set when a receive was aborted. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_RX_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Set when a transmit was aborted. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_ABORT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Set when a transmit was aborted. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TX_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Set when transmit was tried while the channel is disabled. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_ERR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Set when transmit was tried while the channel is disabled. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Set when the receive DMA timed out. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DMA_TIMEOUT(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Set when the receive DMA timed out. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_RX_DMA_TIMEOUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[30\] (write 1 to clear): Set when the eSPI reset signal was asserted. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_FALL(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (write 1 to clear): Set when the eSPI reset signal was asserted. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_HW_RESET_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (write 1 to clear): Set when the eSPI reset signal was released. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_RISE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write 1 to clear): Set when the eSPI reset signal was released. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_HW_RESET_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_OOB_INTR_STATUS {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_INTR_STATUS {
+            ESPI_OOB_INTR_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_INTR_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_INTR_STATUS")
+                .field("RX_DONE", &self.RX_DONE())
+                .field("TX_DONE", &self.TX_DONE())
+                .field("RX_ABORT", &self.RX_ABORT())
+                .field("TX_ABORT", &self.TX_ABORT())
+                .field("TX_ERR", &self.TX_ERR())
+                .field("RX_DMA_TIMEOUT", &self.RX_DMA_TIMEOUT())
+                .field("HW_RESET_FALL", &self.HW_RESET_FALL())
+                .field("HW_RESET_RISE", &self.HW_RESET_RISE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_INTR_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_OOB_INTR_STATUS {{ RX_DONE: {=bool:?}, TX_DONE: {=bool:?}, RX_ABORT: {=bool:?}, TX_ABORT: {=bool:?}, TX_ERR: {=bool:?}, RX_DMA_TIMEOUT: {=bool:?}, HW_RESET_FALL: {=bool:?}, HW_RESET_RISE: {=bool:?} }}",
+                self.RX_DONE(), self.TX_DONE(), self.RX_ABORT(), self.TX_ABORT(), self
+                .TX_ERR(), self.RX_DMA_TIMEOUT(), self.HW_RESET_FALL(), self
+                .HW_RESET_RISE()
+            )
+        }
+    }
+    ///Control of the OOB channel receive packet.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_RX_CTRL(pub u32);
+    impl ESPI_OOB_RX_CTRL {
+        ///Bits \[7:0\] (read-only): Cycle type of the received packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CYCLE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Cycle type of the received packet.
+        #[inline(always)]
+        pub const fn set_CYCLE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[11:8\] (read-only): Tag of the received packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAG(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\] (read-only): Tag of the received packet.
+        #[inline(always)]
+        pub const fn set_TAG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[23:12\] (read-only): Length of the received packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u16 {
+            let val = (self.0 >> 12usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[23:12\] (read-only): Length of the received packet.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 12usize))
+                | (((val as u32) & 0x0fff) << 12usize);
+        }
+        ///Bit \[24\] (read-only): Packet error code flag of the received packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PEC(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): Packet error code flag of the received packet.
+        #[inline(always)]
+        pub const fn set_PEC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[31\] (write 1 to clear): Reads 1 while a packet waits to be handled. Write 1 when the packet is handled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PENDING(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write 1 to clear): Reads 1 while a packet waits to be handled. Write 1 when the packet is handled.
+        #[inline(always)]
+        pub const fn set_PENDING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_OOB_RX_CTRL {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_RX_CTRL {
+            ESPI_OOB_RX_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_RX_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_RX_CTRL")
+                .field("CYCLE", &self.CYCLE())
+                .field("TAG", &self.TAG())
+                .field("LEN", &self.LEN())
+                .field("PEC", &self.PEC())
+                .field("PENDING", &self.PENDING())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_RX_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_OOB_RX_CTRL {{ CYCLE: {=u8:?}, TAG: {=u8:?}, LEN: {=u16:?}, PEC: {=bool:?}, PENDING: {=bool:?} }}",
+                self.CYCLE(), self.TAG(), self.LEN(), self.PEC(), self.PENDING()
+            )
+        }
+    }
+    ///Data port of the OOB receive packet in FIFO mode, one byte per access.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_RX_DATA(pub u32);
+    impl ESPI_OOB_RX_DATA {
+        ///Bits \[7:0\] (read-only): Data byte.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Data byte.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for ESPI_OOB_RX_DATA {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_RX_DATA {
+            ESPI_OOB_RX_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_RX_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_RX_DATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_RX_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_OOB_RX_DATA {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///End of the receive descriptor list of the OOB channel in DMA descriptor mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_RX_DESC_END(pub u32);
+    impl ESPI_OOB_RX_DESC_END {
+        ///Bits \[12:0\]: Descriptor end pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn END_PTR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\]: Descriptor end pointer.
+        #[inline(always)]
+        pub const fn set_END_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+    }
+    impl Default for ESPI_OOB_RX_DESC_END {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_RX_DESC_END {
+            ESPI_OOB_RX_DESC_END(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_RX_DESC_END {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_RX_DESC_END")
+                .field("END_PTR", &self.END_PTR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_RX_DESC_END {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_OOB_RX_DESC_END {{ END_PTR: {=u16:?} }}", self.END_PTR()
+            )
+        }
+    }
+    ///Read pointer of the receive descriptor list. To move the read and write pointers by hand, first write 0x4F4F4253 to the read pointer register, then the new value to the write pointer register.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_RX_DESC_RD(pub u32);
+    impl ESPI_OOB_RX_DESC_RD {
+        ///Bits \[11:0\]: Descriptor read pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Descriptor read pointer.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bit \[31\]: Write 1 to load the pointer with the written value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UPDATE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to load the pointer with the written value.
+        #[inline(always)]
+        pub const fn set_UPDATE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_OOB_RX_DESC_RD {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_RX_DESC_RD {
+            ESPI_OOB_RX_DESC_RD(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_RX_DESC_RD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_RX_DESC_RD")
+                .field("PTR", &self.PTR())
+                .field("UPDATE", &self.UPDATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_RX_DESC_RD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_OOB_RX_DESC_RD {{ PTR: {=u16:?}, UPDATE: {=bool:?} }}", self
+                .PTR(), self.UPDATE()
+            )
+        }
+    }
+    ///Write pointers of the receive descriptor list.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_RX_DESC_WR(pub u32);
+    impl ESPI_OOB_RX_DESC_WR {
+        ///Bits \[11:0\]: Points to the end of the descriptors that are prepared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_PTR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Points to the end of the descriptors that are prepared.
+        #[inline(always)]
+        pub const fn set_WR_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[27:16\]: Points to the end of the descriptors that were serviced.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SERVICE_PTR(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Points to the end of the descriptors that were serviced.
+        #[inline(always)]
+        pub const fn set_SERVICE_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+        ///Bit \[31\] (write-only): Write 1 to mark the descriptor valid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALID(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write-only): Write 1 to mark the descriptor valid.
+        #[inline(always)]
+        pub const fn set_VALID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_OOB_RX_DESC_WR {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_RX_DESC_WR {
+            ESPI_OOB_RX_DESC_WR(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_RX_DESC_WR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_RX_DESC_WR")
+                .field("WR_PTR", &self.WR_PTR())
+                .field("SERVICE_PTR", &self.SERVICE_PTR())
+                .field("VALID", &self.VALID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_RX_DESC_WR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_OOB_RX_DESC_WR {{ WR_PTR: {=u16:?}, SERVICE_PTR: {=u16:?}, VALID: {=bool:?} }}",
+                self.WR_PTR(), self.SERVICE_PTR(), self.VALID()
+            )
+        }
+    }
+    ///Memory address bits 63:32 of the OOB receive packet in DMA mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_RX_DMA_ADDR_HI(pub u32);
+    impl ESPI_OOB_RX_DMA_ADDR_HI {
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_OOB_RX_DMA_ADDR_HI {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_RX_DMA_ADDR_HI {
+            ESPI_OOB_RX_DMA_ADDR_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_RX_DMA_ADDR_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_RX_DMA_ADDR_HI")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_RX_DMA_ADDR_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_OOB_RX_DMA_ADDR_HI {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Memory address bits 31:2 of the OOB receive packet in DMA mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_RX_DMA_ADDR_LO(pub u32);
+    impl ESPI_OOB_RX_DMA_ADDR_LO {
+        ///Bits \[31:2\]: Word-aligned address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Word-aligned address.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for ESPI_OOB_RX_DMA_ADDR_LO {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_RX_DMA_ADDR_LO {
+            ESPI_OOB_RX_DMA_ADDR_LO(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_RX_DMA_ADDR_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_RX_DMA_ADDR_LO")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_RX_DMA_ADDR_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_OOB_RX_DMA_ADDR_LO {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Timeout of the receive DMA of the OOB channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_RX_DMA_TIMEOUT(pub u32);
+    impl ESPI_OOB_RX_DMA_TIMEOUT {
+        ///Bits \[30:0\]: Timeout value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x7fff_ffff;
+            val as u32
+        }
+        ///Bits \[30:0\]: Timeout value.
+        #[inline(always)]
+        pub const fn set_TIMEOUT(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x7fff_ffff << 0usize))
+                | (((val as u32) & 0x7fff_ffff) << 0usize);
+        }
+        ///Bit \[31\]: Enable the timeout timer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Enable the timeout timer.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_OOB_RX_DMA_TIMEOUT {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_RX_DMA_TIMEOUT {
+            ESPI_OOB_RX_DMA_TIMEOUT(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_RX_DMA_TIMEOUT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_RX_DMA_TIMEOUT")
+                .field("TIMEOUT", &self.TIMEOUT())
+                .field("EN", &self.EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_RX_DMA_TIMEOUT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_OOB_RX_DMA_TIMEOUT {{ TIMEOUT: {=u32:?}, EN: {=bool:?} }}", self
+                .TIMEOUT(), self.EN()
+            )
+        }
+    }
+    ///OOB channel status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_STATUS(pub u32);
+    impl ESPI_OOB_STATUS {
+        ///Bit \[0\] (read-only): The eSPI controller is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ESPI_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The eSPI controller is enabled.
+        #[inline(always)]
+        pub const fn set_ESPI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\] (read-only): The master enabled the channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): The master enabled the channel.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[16\] (read-only): Receive is busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_BUSY(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): Receive is busy.
+        #[inline(always)]
+        pub const fn set_RX_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (read-only): Transmit is busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_BUSY(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (read-only): Transmit is busy.
+        #[inline(always)]
+        pub const fn set_TX_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+    }
+    impl Default for ESPI_OOB_STATUS {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_STATUS {
+            ESPI_OOB_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_STATUS")
+                .field("ESPI_EN", &self.ESPI_EN())
+                .field("EN", &self.EN())
+                .field("RX_BUSY", &self.RX_BUSY())
+                .field("TX_BUSY", &self.TX_BUSY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_OOB_STATUS {{ ESPI_EN: {=bool:?}, EN: {=bool:?}, RX_BUSY: {=bool:?}, TX_BUSY: {=bool:?} }}",
+                self.ESPI_EN(), self.EN(), self.RX_BUSY(), self.TX_BUSY()
+            )
+        }
+    }
+    ///Control of the OOB channel transmit packet. Fill in cycle type, tag and length, then set TRIGGER.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_TX_CTRL(pub u32);
+    impl ESPI_OOB_TX_CTRL {
+        ///Bits \[7:0\]: Cycle type. Other values are not allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CYCLE(&self) -> ESPI_OOB_TX_CYCLE {
+            let val = (self.0 >> 0usize) & 0xff;
+            ESPI_OOB_TX_CYCLE::from_bits(val as u8)
+        }
+        ///Bits \[7:0\]: Cycle type. Other values are not allowed.
+        #[inline(always)]
+        pub const fn set_CYCLE(&mut self, val: ESPI_OOB_TX_CYCLE) {
+            self.0 = (self.0 & !(0xff << 0usize))
+                | (((val.to_bits() as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[11:8\]: Tag of the packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAG(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Tag of the packet.
+        #[inline(always)]
+        pub const fn set_TAG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[23:12\]: Length of the packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u16 {
+            let val = (self.0 >> 12usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[23:12\]: Length of the packet.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 12usize))
+                | (((val as u32) & 0x0fff) << 12usize);
+        }
+        ///Bit \[24\]: Packet error code flag of the transmitted packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PEC(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Packet error code flag of the transmitted packet.
+        #[inline(always)]
+        pub const fn set_PEC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[31\]: Write 1 to send the packet. Reads 1 while the master has not yet fetched it. Clears itself when it has.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIGGER(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to send the packet. Reads 1 while the master has not yet fetched it. Clears itself when it has.
+        #[inline(always)]
+        pub const fn set_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_OOB_TX_CTRL {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_TX_CTRL {
+            ESPI_OOB_TX_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_TX_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_TX_CTRL")
+                .field("CYCLE", &self.CYCLE())
+                .field("TAG", &self.TAG())
+                .field("LEN", &self.LEN())
+                .field("PEC", &self.PEC())
+                .field("TRIGGER", &self.TRIGGER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_TX_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_OOB_TX_CTRL {{ CYCLE: {:?}, TAG: {=u8:?}, LEN: {=u16:?}, PEC: {=bool:?}, TRIGGER: {=bool:?} }}",
+                self.CYCLE(), self.TAG(), self.LEN(), self.PEC(), self.TRIGGER()
+            )
+        }
+    }
+    ///Data port of the OOB transmit packet in FIFO mode, one byte per access.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_TX_DATA(pub u32);
+    impl ESPI_OOB_TX_DATA {
+        ///Bits \[7:0\]: Data byte.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Data byte.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for ESPI_OOB_TX_DATA {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_TX_DATA {
+            ESPI_OOB_TX_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_TX_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_TX_DATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_TX_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_OOB_TX_DATA {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///End of the transmit descriptor list of the OOB channel in DMA descriptor mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_TX_DESC_END(pub u32);
+    impl ESPI_OOB_TX_DESC_END {
+        ///Bits \[12:0\]: Descriptor end pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn END_PTR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\]: Descriptor end pointer.
+        #[inline(always)]
+        pub const fn set_END_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+    }
+    impl Default for ESPI_OOB_TX_DESC_END {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_TX_DESC_END {
+            ESPI_OOB_TX_DESC_END(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_TX_DESC_END {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_TX_DESC_END")
+                .field("END_PTR", &self.END_PTR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_TX_DESC_END {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_OOB_TX_DESC_END {{ END_PTR: {=u16:?} }}", self.END_PTR()
+            )
+        }
+    }
+    ///Read pointer of the transmit descriptor list.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_TX_DESC_RD(pub u32);
+    impl ESPI_OOB_TX_DESC_RD {
+        ///Bits \[11:0\]: Descriptor read pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Descriptor read pointer.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bit \[31\]: Write 1 to load the pointer with the written value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UPDATE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to load the pointer with the written value.
+        #[inline(always)]
+        pub const fn set_UPDATE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_OOB_TX_DESC_RD {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_TX_DESC_RD {
+            ESPI_OOB_TX_DESC_RD(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_TX_DESC_RD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_TX_DESC_RD")
+                .field("PTR", &self.PTR())
+                .field("UPDATE", &self.UPDATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_TX_DESC_RD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_OOB_TX_DESC_RD {{ PTR: {=u16:?}, UPDATE: {=bool:?} }}", self
+                .PTR(), self.UPDATE()
+            )
+        }
+    }
+    ///Write pointer of the transmit descriptor list.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_TX_DESC_WR(pub u32);
+    impl ESPI_OOB_TX_DESC_WR {
+        ///Bits \[11:0\]: Descriptor write pointer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WR_PTR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Descriptor write pointer.
+        #[inline(always)]
+        pub const fn set_WR_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bit \[31\] (write-only): Write 1 to mark the descriptor valid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALID(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write-only): Write 1 to mark the descriptor valid.
+        #[inline(always)]
+        pub const fn set_VALID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_OOB_TX_DESC_WR {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_TX_DESC_WR {
+            ESPI_OOB_TX_DESC_WR(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_TX_DESC_WR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_TX_DESC_WR")
+                .field("WR_PTR", &self.WR_PTR())
+                .field("VALID", &self.VALID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_TX_DESC_WR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_OOB_TX_DESC_WR {{ WR_PTR: {=u16:?}, VALID: {=bool:?} }}", self
+                .WR_PTR(), self.VALID()
+            )
+        }
+    }
+    ///Memory address bits 63:32 of the OOB transmit packet in DMA mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_TX_DMA_ADDR_HI(pub u32);
+    impl ESPI_OOB_TX_DMA_ADDR_HI {
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_OOB_TX_DMA_ADDR_HI {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_TX_DMA_ADDR_HI {
+            ESPI_OOB_TX_DMA_ADDR_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_TX_DMA_ADDR_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_TX_DMA_ADDR_HI")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_TX_DMA_ADDR_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_OOB_TX_DMA_ADDR_HI {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Memory address bits 31:2 of the OOB transmit packet in DMA mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_TX_DMA_ADDR_LO(pub u32);
+    impl ESPI_OOB_TX_DMA_ADDR_LO {
+        ///Bits \[31:2\]: Word-aligned address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Word-aligned address.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for ESPI_OOB_TX_DMA_ADDR_LO {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_TX_DMA_ADDR_LO {
+            ESPI_OOB_TX_DMA_ADDR_LO(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_TX_DMA_ADDR_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_TX_DMA_ADDR_LO")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_TX_DMA_ADDR_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_OOB_TX_DMA_ADDR_LO {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Write protection of the OOB channel registers, part 0. Locks can not be undone before the next power reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_WP0(pub u32);
+    impl ESPI_OOB_WP0 {
+        ///Bit \[0\]: Write 1 to make OOB_CTRL read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_CTRL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to make OOB_CTRL read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to make OOB_STATUS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_STATUS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to make OOB_STATUS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to make OOB_INTR_STATUS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_INTR_STATUS(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to make OOB_INTR_STATUS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_INTR_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Write 1 to make OOB_INTR_EN read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_INTR_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Write 1 to make OOB_INTR_EN read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_INTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Write 1 to make OOB_RX_DMA_ADDR_LO read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_RX_DMA_ADDR_LO(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Write 1 to make OOB_RX_DMA_ADDR_LO read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_RX_DMA_ADDR_LO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Write 1 to make OOB_RX_DMA_ADDR_HI read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_RX_DMA_ADDR_HI(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Write 1 to make OOB_RX_DMA_ADDR_HI read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_RX_DMA_ADDR_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Write 1 to make OOB_RX_CTRL read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_RX_CTRL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Write 1 to make OOB_RX_CTRL read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_RX_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Write 1 to make OOB_RX_DATA read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_RX_DATA(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Write 1 to make OOB_RX_DATA read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_RX_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Write 1 to make OOB_TX_DMA_ADDR_LO read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_TX_DMA_ADDR_LO(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Write 1 to make OOB_TX_DMA_ADDR_LO read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_TX_DMA_ADDR_LO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Write 1 to make OOB_TX_DMA_ADDR_HI read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_TX_DMA_ADDR_HI(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Write 1 to make OOB_TX_DMA_ADDR_HI read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_TX_DMA_ADDR_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Write 1 to make OOB_TX_CTRL read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_TX_CTRL(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Write 1 to make OOB_TX_CTRL read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_TX_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Write 1 to make OOB_TX_DATA read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_TX_DATA(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Write 1 to make OOB_TX_DATA read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_TX_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Write 1 to make OOB_RX_DESC_END read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_RX_DESC_END(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Write 1 to make OOB_RX_DESC_END read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_RX_DESC_END(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Write 1 to make OOB_RX_DESC_RD read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_RX_DESC_RD(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Write 1 to make OOB_RX_DESC_RD read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_RX_DESC_RD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Write 1 to make OOB_RX_DESC_WR read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_RX_DESC_WR(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Write 1 to make OOB_RX_DESC_WR read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_RX_DESC_WR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Write 1 to make OOB_RX_DMA_TIMEOUT read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_RX_DMA_TIMEOUT(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Write 1 to make OOB_RX_DMA_TIMEOUT read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_RX_DMA_TIMEOUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Write 1 to make OOB_TX_DESC_END read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_TX_DESC_END(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Write 1 to make OOB_TX_DESC_END read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_TX_DESC_END(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Write 1 to make OOB_TX_DESC_RD read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_TX_DESC_RD(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Write 1 to make OOB_TX_DESC_RD read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_TX_DESC_RD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Write 1 to make OOB_TX_DESC_WR read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_TX_DESC_WR(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Write 1 to make OOB_TX_DESC_WR read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_TX_DESC_WR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+    }
+    impl Default for ESPI_OOB_WP0 {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_WP0 {
+            ESPI_OOB_WP0(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_WP0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_WP0")
+                .field("LOCK_OOB_CTRL", &self.LOCK_OOB_CTRL())
+                .field("LOCK_OOB_STATUS", &self.LOCK_OOB_STATUS())
+                .field("LOCK_OOB_INTR_STATUS", &self.LOCK_OOB_INTR_STATUS())
+                .field("LOCK_OOB_INTR_EN", &self.LOCK_OOB_INTR_EN())
+                .field("LOCK_OOB_RX_DMA_ADDR_LO", &self.LOCK_OOB_RX_DMA_ADDR_LO())
+                .field("LOCK_OOB_RX_DMA_ADDR_HI", &self.LOCK_OOB_RX_DMA_ADDR_HI())
+                .field("LOCK_OOB_RX_CTRL", &self.LOCK_OOB_RX_CTRL())
+                .field("LOCK_OOB_RX_DATA", &self.LOCK_OOB_RX_DATA())
+                .field("LOCK_OOB_TX_DMA_ADDR_LO", &self.LOCK_OOB_TX_DMA_ADDR_LO())
+                .field("LOCK_OOB_TX_DMA_ADDR_HI", &self.LOCK_OOB_TX_DMA_ADDR_HI())
+                .field("LOCK_OOB_TX_CTRL", &self.LOCK_OOB_TX_CTRL())
+                .field("LOCK_OOB_TX_DATA", &self.LOCK_OOB_TX_DATA())
+                .field("LOCK_OOB_RX_DESC_END", &self.LOCK_OOB_RX_DESC_END())
+                .field("LOCK_OOB_RX_DESC_RD", &self.LOCK_OOB_RX_DESC_RD())
+                .field("LOCK_OOB_RX_DESC_WR", &self.LOCK_OOB_RX_DESC_WR())
+                .field("LOCK_OOB_RX_DMA_TIMEOUT", &self.LOCK_OOB_RX_DMA_TIMEOUT())
+                .field("LOCK_OOB_TX_DESC_END", &self.LOCK_OOB_TX_DESC_END())
+                .field("LOCK_OOB_TX_DESC_RD", &self.LOCK_OOB_TX_DESC_RD())
+                .field("LOCK_OOB_TX_DESC_WR", &self.LOCK_OOB_TX_DESC_WR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_WP0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_OOB_WP0 {{ LOCK_OOB_CTRL: {=bool:?}, LOCK_OOB_STATUS: {=bool:?}, LOCK_OOB_INTR_STATUS: {=bool:?}, LOCK_OOB_INTR_EN: {=bool:?}, LOCK_OOB_RX_DMA_ADDR_LO: {=bool:?}, LOCK_OOB_RX_DMA_ADDR_HI: {=bool:?}, LOCK_OOB_RX_CTRL: {=bool:?}, LOCK_OOB_RX_DATA: {=bool:?}, LOCK_OOB_TX_DMA_ADDR_LO: {=bool:?}, LOCK_OOB_TX_DMA_ADDR_HI: {=bool:?}, LOCK_OOB_TX_CTRL: {=bool:?}, LOCK_OOB_TX_DATA: {=bool:?}, LOCK_OOB_RX_DESC_END: {=bool:?}, LOCK_OOB_RX_DESC_RD: {=bool:?}, LOCK_OOB_RX_DESC_WR: {=bool:?}, LOCK_OOB_RX_DMA_TIMEOUT: {=bool:?}, LOCK_OOB_TX_DESC_END: {=bool:?}, LOCK_OOB_TX_DESC_RD: {=bool:?}, LOCK_OOB_TX_DESC_WR: {=bool:?} }}",
+                self.LOCK_OOB_CTRL(), self.LOCK_OOB_STATUS(), self
+                .LOCK_OOB_INTR_STATUS(), self.LOCK_OOB_INTR_EN(), self
+                .LOCK_OOB_RX_DMA_ADDR_LO(), self.LOCK_OOB_RX_DMA_ADDR_HI(), self
+                .LOCK_OOB_RX_CTRL(), self.LOCK_OOB_RX_DATA(), self
+                .LOCK_OOB_TX_DMA_ADDR_LO(), self.LOCK_OOB_TX_DMA_ADDR_HI(), self
+                .LOCK_OOB_TX_CTRL(), self.LOCK_OOB_TX_DATA(), self
+                .LOCK_OOB_RX_DESC_END(), self.LOCK_OOB_RX_DESC_RD(), self
+                .LOCK_OOB_RX_DESC_WR(), self.LOCK_OOB_RX_DMA_TIMEOUT(), self
+                .LOCK_OOB_TX_DESC_END(), self.LOCK_OOB_TX_DESC_RD(), self
+                .LOCK_OOB_TX_DESC_WR()
+            )
+        }
+    }
+    ///Write protection of the OOB channel registers, part 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_OOB_WP1(pub u32);
+    impl ESPI_OOB_WP1 {
+        ///Bit \[30\]: Write 1 to make OOB_WP0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_WP0(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Write 1 to make OOB_WP0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_WP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Write 1 to make OOB_WP1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_WP1(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to make OOB_WP1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_WP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_OOB_WP1 {
+        #[inline(always)]
+        fn default() -> ESPI_OOB_WP1 {
+            ESPI_OOB_WP1(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_WP1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_OOB_WP1")
+                .field("LOCK_OOB_WP0", &self.LOCK_OOB_WP0())
+                .field("LOCK_OOB_WP1", &self.LOCK_OOB_WP1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_WP1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_OOB_WP1 {{ LOCK_OOB_WP0: {=bool:?}, LOCK_OOB_WP1: {=bool:?} }}",
+                self.LOCK_OOB_WP0(), self.LOCK_OOB_WP1()
+            )
+        }
+    }
+    ///Capabilities and configuration of the peripheral channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_CAPS(pub u32);
+    impl ESPI_P_CAPS {
+        ///Bit \[0\] (read-only): The channel is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The channel is enabled.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): The channel is ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READY(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): The channel is ready.
+        #[inline(always)]
+        pub const fn set_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Bus mastering is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_MASTER_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Bus mastering is enabled.
+        #[inline(always)]
+        pub const fn set_BUS_MASTER_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[6:4\] (read-only): Maximum payload size supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_PAYLOAD(&self) -> ESPI_PAYLOAD_SIZE {
+            let val = (self.0 >> 4usize) & 0x07;
+            ESPI_PAYLOAD_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[6:4\] (read-only): Maximum payload size supported.
+        #[inline(always)]
+        pub const fn set_MAX_PAYLOAD(&mut self, val: ESPI_PAYLOAD_SIZE) {
+            self.0 = (self.0 & !(0x07 << 4usize))
+                | (((val.to_bits() as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[10:8\] (read-only): Maximum payload size selected.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_PAYLOAD_SEL(&self) -> ESPI_PAYLOAD_SIZE {
+            let val = (self.0 >> 8usize) & 0x07;
+            ESPI_PAYLOAD_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[10:8\] (read-only): Maximum payload size selected.
+        #[inline(always)]
+        pub const fn set_MAX_PAYLOAD_SEL(&mut self, val: ESPI_PAYLOAD_SIZE) {
+            self.0 = (self.0 & !(0x07 << 8usize))
+                | (((val.to_bits() as u32) & 0x07) << 8usize);
+        }
+        ///Bits \[14:12\] (read-only): Largest read request size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_READ_REQ(&self) -> ESPI_READ_REQ_SIZE {
+            let val = (self.0 >> 12usize) & 0x07;
+            ESPI_READ_REQ_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[14:12\] (read-only): Largest read request size.
+        #[inline(always)]
+        pub const fn set_MAX_READ_REQ(&mut self, val: ESPI_READ_REQ_SIZE) {
+            self.0 = (self.0 & !(0x07 << 12usize))
+                | (((val.to_bits() as u32) & 0x07) << 12usize);
+        }
+    }
+    impl Default for ESPI_P_CAPS {
+        #[inline(always)]
+        fn default() -> ESPI_P_CAPS {
+            ESPI_P_CAPS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_CAPS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_CAPS")
+                .field("EN", &self.EN())
+                .field("READY", &self.READY())
+                .field("BUS_MASTER_EN", &self.BUS_MASTER_EN())
+                .field("MAX_PAYLOAD", &self.MAX_PAYLOAD())
+                .field("MAX_PAYLOAD_SEL", &self.MAX_PAYLOAD_SEL())
+                .field("MAX_READ_REQ", &self.MAX_READ_REQ())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_CAPS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_P_CAPS {{ EN: {=bool:?}, READY: {=bool:?}, BUS_MASTER_EN: {=bool:?}, MAX_PAYLOAD: {:?}, MAX_PAYLOAD_SEL: {:?}, MAX_READ_REQ: {:?} }}",
+                self.EN(), self.READY(), self.BUS_MASTER_EN(), self.MAX_PAYLOAD(), self
+                .MAX_PAYLOAD_SEL(), self.MAX_READ_REQ()
+            )
+        }
+    }
+    ///Peripheral channel control. The reset bits are active low: write 0 to flush a queue, then 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_CTRL(pub u32);
+    impl ESPI_P_CTRL {
+        ///Bit \[0\] (read-only): The channel is ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READY(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The channel is ready.
+        #[inline(always)]
+        pub const fn set_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Software says the channel may carry message cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_READY(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Software says the channel may carry message cycles.
+        #[inline(always)]
+        pub const fn set_SW_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\]: Refuse peripheral channel memory write cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_MEM_WR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Refuse peripheral channel memory write cycles.
+        #[inline(always)]
+        pub const fn set_DIS_MEM_WR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Write 1 to make DIS_MEM_WR read-only until a full reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_DIS_MEM_WR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Write 1 to make DIS_MEM_WR read-only until a full reset.
+        #[inline(always)]
+        pub const fn set_LOCK_DIS_MEM_WR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Refuse peripheral channel memory read cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_MEM_RD(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Refuse peripheral channel memory read cycles.
+        #[inline(always)]
+        pub const fn set_DIS_MEM_RD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Write 1 to make DIS_MEM_RD read-only until a full reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_DIS_MEM_RD(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Write 1 to make DIS_MEM_RD read-only until a full reset.
+        #[inline(always)]
+        pub const fn set_LOCK_DIS_MEM_RD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Refuse memory write cycles after a watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_MEM_WR_WDT(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Refuse memory write cycles after a watchdog reset.
+        #[inline(always)]
+        pub const fn set_DIS_MEM_WR_WDT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Refuse memory read cycles after a watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_MEM_RD_WDT(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Refuse memory read cycles after a watchdog reset.
+        #[inline(always)]
+        pub const fn set_DIS_MEM_RD_WDT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[15\]: LPC reset comes from: 1 = the eSPI reset pin, 0 = a virtual wire (platform reset).
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC_RST_SRC(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: LPC reset comes from: 1 = the eSPI reset pin, 0 = a virtual wire (platform reset).
+        #[inline(always)]
+        pub const fn set_LPC_RST_SRC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Use DMA for posted receive, otherwise the data port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_RX_DMA_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Use DMA for posted receive, otherwise the data port.
+        #[inline(always)]
+        pub const fn set_P_RX_DMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Use DMA for posted transmit, otherwise the data port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_TX_DMA_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Use DMA for posted transmit, otherwise the data port.
+        #[inline(always)]
+        pub const fn set_P_TX_DMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[19\]: Use DMA for non-posted transmit, otherwise the data port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NP_TX_DMA_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Use DMA for non-posted transmit, otherwise the data port.
+        #[inline(always)]
+        pub const fn set_NP_TX_DMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[28\]: Posted receive queue reset, write 0 to reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_RX_RST_N(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Posted receive queue reset, write 0 to reset.
+        #[inline(always)]
+        pub const fn set_P_RX_RST_N(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Posted transmit queue reset, write 0 to reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_TX_RST_N(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Posted transmit queue reset, write 0 to reset.
+        #[inline(always)]
+        pub const fn set_P_TX_RST_N(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: Non-posted receive queue reset, write 0 to reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NP_RX_RST_N(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Non-posted receive queue reset, write 0 to reset.
+        #[inline(always)]
+        pub const fn set_NP_RX_RST_N(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Non-posted transmit queue reset, write 0 to reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NP_TX_RST_N(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Non-posted transmit queue reset, write 0 to reset.
+        #[inline(always)]
+        pub const fn set_NP_TX_RST_N(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_P_CTRL {
+        #[inline(always)]
+        fn default() -> ESPI_P_CTRL {
+            ESPI_P_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_CTRL")
+                .field("READY", &self.READY())
+                .field("SW_READY", &self.SW_READY())
+                .field("DIS_MEM_WR", &self.DIS_MEM_WR())
+                .field("LOCK_DIS_MEM_WR", &self.LOCK_DIS_MEM_WR())
+                .field("DIS_MEM_RD", &self.DIS_MEM_RD())
+                .field("LOCK_DIS_MEM_RD", &self.LOCK_DIS_MEM_RD())
+                .field("DIS_MEM_WR_WDT", &self.DIS_MEM_WR_WDT())
+                .field("DIS_MEM_RD_WDT", &self.DIS_MEM_RD_WDT())
+                .field("LPC_RST_SRC", &self.LPC_RST_SRC())
+                .field("P_RX_DMA_EN", &self.P_RX_DMA_EN())
+                .field("P_TX_DMA_EN", &self.P_TX_DMA_EN())
+                .field("NP_TX_DMA_EN", &self.NP_TX_DMA_EN())
+                .field("P_RX_RST_N", &self.P_RX_RST_N())
+                .field("P_TX_RST_N", &self.P_TX_RST_N())
+                .field("NP_RX_RST_N", &self.NP_RX_RST_N())
+                .field("NP_TX_RST_N", &self.NP_TX_RST_N())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_P_CTRL {{ READY: {=bool:?}, SW_READY: {=bool:?}, DIS_MEM_WR: {=bool:?}, LOCK_DIS_MEM_WR: {=bool:?}, DIS_MEM_RD: {=bool:?}, LOCK_DIS_MEM_RD: {=bool:?}, DIS_MEM_WR_WDT: {=bool:?}, DIS_MEM_RD_WDT: {=bool:?}, LPC_RST_SRC: {=bool:?}, P_RX_DMA_EN: {=bool:?}, P_TX_DMA_EN: {=bool:?}, NP_TX_DMA_EN: {=bool:?}, P_RX_RST_N: {=bool:?}, P_TX_RST_N: {=bool:?}, NP_RX_RST_N: {=bool:?}, NP_TX_RST_N: {=bool:?} }}",
+                self.READY(), self.SW_READY(), self.DIS_MEM_WR(), self.LOCK_DIS_MEM_WR(),
+                self.DIS_MEM_RD(), self.LOCK_DIS_MEM_RD(), self.DIS_MEM_WR_WDT(), self
+                .DIS_MEM_RD_WDT(), self.LPC_RST_SRC(), self.P_RX_DMA_EN(), self
+                .P_TX_DMA_EN(), self.NP_TX_DMA_EN(), self.P_RX_RST_N(), self
+                .P_TX_RST_N(), self.NP_RX_RST_N(), self.NP_TX_RST_N()
+            )
+        }
+    }
+    ///Interrupt enables of the peripheral channel, same bits as P_INTR_STATUS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_INTR_EN(pub u32);
+    impl ESPI_P_INTR_EN {
+        ///Bit \[0\]: Enable the interrupt for the event: a posted packet was received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_RX_DONE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the interrupt for the event: a posted packet was received.
+        #[inline(always)]
+        pub const fn set_P_RX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Enable the interrupt for the event: a posted packet was transmitted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_TX_DONE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Enable the interrupt for the event: a posted packet was transmitted.
+        #[inline(always)]
+        pub const fn set_P_TX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[3\]: Enable the interrupt for the event: a non-posted packet was transmitted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NP_TX_DONE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Enable the interrupt for the event: a non-posted packet was transmitted.
+        #[inline(always)]
+        pub const fn set_NP_TX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Enable the interrupt for the event: posted transmit was tried while bus mastering is off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_TX_ERR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Enable the interrupt for the event: posted transmit was tried while bus mastering is off.
+        #[inline(always)]
+        pub const fn set_P_TX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Enable the interrupt for the event: non-posted transmit was tried while bus mastering is off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NP_TX_ERR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Enable the interrupt for the event: non-posted transmit was tried while bus mastering is off.
+        #[inline(always)]
+        pub const fn set_NP_TX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Enable the interrupt for the event: a posted receive was aborted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_RX_ABORT(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Enable the interrupt for the event: a posted receive was aborted.
+        #[inline(always)]
+        pub const fn set_P_RX_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Enable the interrupt for the event: a non-posted receive was aborted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NP_RX_ABORT(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Enable the interrupt for the event: a non-posted receive was aborted.
+        #[inline(always)]
+        pub const fn set_NP_RX_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Enable the interrupt for the event: a posted transmit was aborted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_TX_ABORT(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Enable the interrupt for the event: a posted transmit was aborted.
+        #[inline(always)]
+        pub const fn set_P_TX_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Enable the interrupt for the event: a non-posted transmit was aborted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NP_TX_ABORT(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Enable the interrupt for the event: a non-posted transmit was aborted.
+        #[inline(always)]
+        pub const fn set_NP_TX_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[30\]: Enable the interrupt for the event: the eSPI reset signal was asserted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_FALL(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Enable the interrupt for the event: the eSPI reset signal was asserted.
+        #[inline(always)]
+        pub const fn set_HW_RESET_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Enable the interrupt for the event: the eSPI reset signal was released.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_RISE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Enable the interrupt for the event: the eSPI reset signal was released.
+        #[inline(always)]
+        pub const fn set_HW_RESET_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_P_INTR_EN {
+        #[inline(always)]
+        fn default() -> ESPI_P_INTR_EN {
+            ESPI_P_INTR_EN(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_INTR_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_INTR_EN")
+                .field("P_RX_DONE", &self.P_RX_DONE())
+                .field("P_TX_DONE", &self.P_TX_DONE())
+                .field("NP_TX_DONE", &self.NP_TX_DONE())
+                .field("P_TX_ERR", &self.P_TX_ERR())
+                .field("NP_TX_ERR", &self.NP_TX_ERR())
+                .field("P_RX_ABORT", &self.P_RX_ABORT())
+                .field("NP_RX_ABORT", &self.NP_RX_ABORT())
+                .field("P_TX_ABORT", &self.P_TX_ABORT())
+                .field("NP_TX_ABORT", &self.NP_TX_ABORT())
+                .field("HW_RESET_FALL", &self.HW_RESET_FALL())
+                .field("HW_RESET_RISE", &self.HW_RESET_RISE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_INTR_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_P_INTR_EN {{ P_RX_DONE: {=bool:?}, P_TX_DONE: {=bool:?}, NP_TX_DONE: {=bool:?}, P_TX_ERR: {=bool:?}, NP_TX_ERR: {=bool:?}, P_RX_ABORT: {=bool:?}, NP_RX_ABORT: {=bool:?}, P_TX_ABORT: {=bool:?}, NP_TX_ABORT: {=bool:?}, HW_RESET_FALL: {=bool:?}, HW_RESET_RISE: {=bool:?} }}",
+                self.P_RX_DONE(), self.P_TX_DONE(), self.NP_TX_DONE(), self.P_TX_ERR(),
+                self.NP_TX_ERR(), self.P_RX_ABORT(), self.NP_RX_ABORT(), self
+                .P_TX_ABORT(), self.NP_TX_ABORT(), self.HW_RESET_FALL(), self
+                .HW_RESET_RISE()
+            )
+        }
+    }
+    ///Interrupt flags of the peripheral channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_INTR_STATUS(pub u32);
+    impl ESPI_P_INTR_STATUS {
+        ///Bit \[0\] (write 1 to clear): Set when a posted packet was received. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_RX_DONE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Set when a posted packet was received. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_P_RX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Set when a posted packet was transmitted. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_TX_DONE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Set when a posted packet was transmitted. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_P_TX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Set when a non-posted packet was transmitted. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NP_TX_DONE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Set when a non-posted packet was transmitted. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_NP_TX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Set when posted transmit was tried while bus mastering is off. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_TX_ERR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Set when posted transmit was tried while bus mastering is off. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_P_TX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Set when non-posted transmit was tried while bus mastering is off. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NP_TX_ERR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Set when non-posted transmit was tried while bus mastering is off. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_NP_TX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Set when a posted receive was aborted. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_RX_ABORT(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Set when a posted receive was aborted. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_P_RX_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): Set when a non-posted receive was aborted. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NP_RX_ABORT(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): Set when a non-posted receive was aborted. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_NP_RX_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): Set when a posted transmit was aborted. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_TX_ABORT(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): Set when a posted transmit was aborted. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_P_TX_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): Set when a non-posted transmit was aborted. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NP_TX_ABORT(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): Set when a non-posted transmit was aborted. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_NP_TX_ABORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[30\] (write 1 to clear): Set when the eSPI reset signal was asserted. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_FALL(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (write 1 to clear): Set when the eSPI reset signal was asserted. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_HW_RESET_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (write 1 to clear): Set when the eSPI reset signal was released. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_RISE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write 1 to clear): Set when the eSPI reset signal was released. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_HW_RESET_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_P_INTR_STATUS {
+        #[inline(always)]
+        fn default() -> ESPI_P_INTR_STATUS {
+            ESPI_P_INTR_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_INTR_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_INTR_STATUS")
+                .field("P_RX_DONE", &self.P_RX_DONE())
+                .field("P_TX_DONE", &self.P_TX_DONE())
+                .field("NP_TX_DONE", &self.NP_TX_DONE())
+                .field("P_TX_ERR", &self.P_TX_ERR())
+                .field("NP_TX_ERR", &self.NP_TX_ERR())
+                .field("P_RX_ABORT", &self.P_RX_ABORT())
+                .field("NP_RX_ABORT", &self.NP_RX_ABORT())
+                .field("P_TX_ABORT", &self.P_TX_ABORT())
+                .field("NP_TX_ABORT", &self.NP_TX_ABORT())
+                .field("HW_RESET_FALL", &self.HW_RESET_FALL())
+                .field("HW_RESET_RISE", &self.HW_RESET_RISE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_INTR_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_P_INTR_STATUS {{ P_RX_DONE: {=bool:?}, P_TX_DONE: {=bool:?}, NP_TX_DONE: {=bool:?}, P_TX_ERR: {=bool:?}, NP_TX_ERR: {=bool:?}, P_RX_ABORT: {=bool:?}, NP_RX_ABORT: {=bool:?}, P_TX_ABORT: {=bool:?}, NP_TX_ABORT: {=bool:?}, HW_RESET_FALL: {=bool:?}, HW_RESET_RISE: {=bool:?} }}",
+                self.P_RX_DONE(), self.P_TX_DONE(), self.NP_TX_DONE(), self.P_TX_ERR(),
+                self.NP_TX_ERR(), self.P_RX_ABORT(), self.NP_RX_ABORT(), self
+                .P_TX_ABORT(), self.NP_TX_ABORT(), self.HW_RESET_FALL(), self
+                .HW_RESET_RISE()
+            )
+        }
+    }
+    ///Control of the posted peripheral channel receive packet.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_RX_CTRL(pub u32);
+    impl ESPI_P_RX_CTRL {
+        ///Bits \[7:0\] (read-only): Cycle type of the received packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CYCLE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Cycle type of the received packet.
+        #[inline(always)]
+        pub const fn set_CYCLE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[11:8\] (read-only): Tag of the received packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAG(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\] (read-only): Tag of the received packet.
+        #[inline(always)]
+        pub const fn set_TAG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[23:12\] (read-only): Length of the received packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u16 {
+            let val = (self.0 >> 12usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[23:12\] (read-only): Length of the received packet.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 12usize))
+                | (((val as u32) & 0x0fff) << 12usize);
+        }
+        ///Bit \[31\] (write 1 to clear): Reads 1 while a packet waits to be handled. Write 1 when the packet is handled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PENDING(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write 1 to clear): Reads 1 while a packet waits to be handled. Write 1 when the packet is handled.
+        #[inline(always)]
+        pub const fn set_PENDING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_P_RX_CTRL {
+        #[inline(always)]
+        fn default() -> ESPI_P_RX_CTRL {
+            ESPI_P_RX_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_RX_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_RX_CTRL")
+                .field("CYCLE", &self.CYCLE())
+                .field("TAG", &self.TAG())
+                .field("LEN", &self.LEN())
+                .field("PENDING", &self.PENDING())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_RX_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_P_RX_CTRL {{ CYCLE: {=u8:?}, TAG: {=u8:?}, LEN: {=u16:?}, PENDING: {=bool:?} }}",
+                self.CYCLE(), self.TAG(), self.LEN(), self.PENDING()
+            )
+        }
+    }
+    ///Data port of the posted peripheral receive packet in FIFO mode, one byte per access.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_RX_DATA(pub u32);
+    impl ESPI_P_RX_DATA {
+        ///Bits \[7:0\] (read-only): Data byte.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Data byte.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for ESPI_P_RX_DATA {
+        #[inline(always)]
+        fn default() -> ESPI_P_RX_DATA {
+            ESPI_P_RX_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_RX_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_RX_DATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_RX_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_P_RX_DATA {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///Memory address bits 63:32 of the posted peripheral receive packet in DMA mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_RX_DMA_ADDR_HI(pub u32);
+    impl ESPI_P_RX_DMA_ADDR_HI {
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_P_RX_DMA_ADDR_HI {
+        #[inline(always)]
+        fn default() -> ESPI_P_RX_DMA_ADDR_HI {
+            ESPI_P_RX_DMA_ADDR_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_RX_DMA_ADDR_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_RX_DMA_ADDR_HI").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_RX_DMA_ADDR_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_P_RX_DMA_ADDR_HI {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Memory address bits 31:2 of the posted peripheral receive packet in DMA mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_RX_DMA_ADDR_LO(pub u32);
+    impl ESPI_P_RX_DMA_ADDR_LO {
+        ///Bits \[31:2\]: Word-aligned address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Word-aligned address.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for ESPI_P_RX_DMA_ADDR_LO {
+        #[inline(always)]
+        fn default() -> ESPI_P_RX_DMA_ADDR_LO {
+            ESPI_P_RX_DMA_ADDR_LO(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_RX_DMA_ADDR_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_RX_DMA_ADDR_LO").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_RX_DMA_ADDR_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_P_RX_DMA_ADDR_LO {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Peripheral receive mapping window: mask of address bits 63:32.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_RX_MAP_MASK_HI(pub u32);
+    impl ESPI_P_RX_MAP_MASK_HI {
+        ///Bits \[31:0\]: Mask of address bits 63:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASK(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Mask of address bits 63:32.
+        #[inline(always)]
+        pub const fn set_MASK(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_P_RX_MAP_MASK_HI {
+        #[inline(always)]
+        fn default() -> ESPI_P_RX_MAP_MASK_HI {
+            ESPI_P_RX_MAP_MASK_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_RX_MAP_MASK_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_RX_MAP_MASK_HI").field("MASK", &self.MASK()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_RX_MAP_MASK_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_P_RX_MAP_MASK_HI {{ MASK: {=u32:?} }}", self.MASK())
+        }
+    }
+    ///Peripheral receive mapping window: mask of address bits 31:16 and enable.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_RX_MAP_MASK_LO(pub u32);
+    impl ESPI_P_RX_MAP_MASK_LO {
+        ///Bit \[0\]: Enable the mapping window.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the mapping window.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[31:16\]: Mask of address bits 31:16.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASK(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Mask of address bits 31:16.
+        #[inline(always)]
+        pub const fn set_MASK(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for ESPI_P_RX_MAP_MASK_LO {
+        #[inline(always)]
+        fn default() -> ESPI_P_RX_MAP_MASK_LO {
+            ESPI_P_RX_MAP_MASK_LO(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_RX_MAP_MASK_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_RX_MAP_MASK_LO")
+                .field("EN", &self.EN())
+                .field("MASK", &self.MASK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_RX_MAP_MASK_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_P_RX_MAP_MASK_LO {{ EN: {=bool:?}, MASK: {=u16:?} }}", self
+                .EN(), self.MASK()
+            )
+        }
+    }
+    ///Peripheral receive mapping window: source address bits 63:32.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_RX_MAP_SRC_HI(pub u32);
+    impl ESPI_P_RX_MAP_SRC_HI {
+        ///Bits \[31:0\]: Source address bits 63:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Source address bits 63:32.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_P_RX_MAP_SRC_HI {
+        #[inline(always)]
+        fn default() -> ESPI_P_RX_MAP_SRC_HI {
+            ESPI_P_RX_MAP_SRC_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_RX_MAP_SRC_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_RX_MAP_SRC_HI").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_RX_MAP_SRC_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_P_RX_MAP_SRC_HI {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Window 1 and 2 of the peripheral receive mapping: source address bits 31:16. A received memory cycle whose address matches the source under the mask goes to the target.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_RX_MAP_SRC_LO(pub u32);
+    impl ESPI_P_RX_MAP_SRC_LO {
+        ///Bits \[31:16\]: Source address bits 31:16.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Source address bits 31:16.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for ESPI_P_RX_MAP_SRC_LO {
+        #[inline(always)]
+        fn default() -> ESPI_P_RX_MAP_SRC_LO {
+            ESPI_P_RX_MAP_SRC_LO(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_RX_MAP_SRC_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_RX_MAP_SRC_LO").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_RX_MAP_SRC_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_P_RX_MAP_SRC_LO {{ ADDR: {=u16:?} }}", self.ADDR())
+        }
+    }
+    ///Peripheral receive mapping window: target address bits 63:32.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_RX_MAP_TARGET_HI(pub u32);
+    impl ESPI_P_RX_MAP_TARGET_HI {
+        ///Bits \[31:0\]: Target address bits 63:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Target address bits 63:32.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_P_RX_MAP_TARGET_HI {
+        #[inline(always)]
+        fn default() -> ESPI_P_RX_MAP_TARGET_HI {
+            ESPI_P_RX_MAP_TARGET_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_RX_MAP_TARGET_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_RX_MAP_TARGET_HI")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_RX_MAP_TARGET_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_P_RX_MAP_TARGET_HI {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Peripheral receive mapping window: target address bits 31:16.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_RX_MAP_TARGET_LO(pub u32);
+    impl ESPI_P_RX_MAP_TARGET_LO {
+        ///Bits \[31:16\]: Target address bits 31:16.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Target address bits 31:16.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for ESPI_P_RX_MAP_TARGET_LO {
+        #[inline(always)]
+        fn default() -> ESPI_P_RX_MAP_TARGET_LO {
+            ESPI_P_RX_MAP_TARGET_LO(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_RX_MAP_TARGET_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_RX_MAP_TARGET_LO")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_RX_MAP_TARGET_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_P_RX_MAP_TARGET_LO {{ ADDR: {=u16:?} }}", self.ADDR())
+        }
+    }
+    ///Peripheral channel status and levels of the eSPI pins.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_STATUS(pub u32);
+    impl ESPI_P_STATUS {
+        ///Bit \[0\] (read-only): The eSPI controller is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ESPI_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The eSPI controller is enabled.
+        #[inline(always)]
+        pub const fn set_ESPI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\] (read-only): The master enabled the channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): The master enabled the channel.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): The master enabled bus mastering of the channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_MASTER_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): The master enabled bus mastering of the channel.
+        #[inline(always)]
+        pub const fn set_BUS_MASTER_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[16\] (read-only): Posted receive is busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_RX_BUSY(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): Posted receive is busy.
+        #[inline(always)]
+        pub const fn set_P_RX_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (read-only): Posted transmit is busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P_TX_BUSY(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (read-only): Posted transmit is busy.
+        #[inline(always)]
+        pub const fn set_P_TX_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (read-only): Non-posted receive is busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NP_RX_BUSY(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): Non-posted receive is busy.
+        #[inline(always)]
+        pub const fn set_NP_RX_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (read-only): Non-posted transmit is busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NP_TX_BUSY(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (read-only): Non-posted transmit is busy.
+        #[inline(always)]
+        pub const fn set_NP_TX_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[24\] (read-only): Level of the chip select pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CS_PIN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): Level of the chip select pin.
+        #[inline(always)]
+        pub const fn set_CS_PIN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (read-only): Level of the clock pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_PIN(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (read-only): Level of the clock pin.
+        #[inline(always)]
+        pub const fn set_CLK_PIN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bits \[29:26\] (read-only): Levels of the four data pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_PINS(&self) -> u8 {
+            let val = (self.0 >> 26usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[29:26\] (read-only): Levels of the four data pins.
+        #[inline(always)]
+        pub const fn set_DATA_PINS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 26usize)) | (((val as u32) & 0x0f) << 26usize);
+        }
+        ///Bit \[30\] (read-only): Level of the reset pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_PIN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): Level of the reset pin.
+        #[inline(always)]
+        pub const fn set_RESET_PIN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (read-only): Level of the Alert pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ALERT_PIN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): Level of the Alert pin.
+        #[inline(always)]
+        pub const fn set_ALERT_PIN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_P_STATUS {
+        #[inline(always)]
+        fn default() -> ESPI_P_STATUS {
+            ESPI_P_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_STATUS")
+                .field("ESPI_EN", &self.ESPI_EN())
+                .field("EN", &self.EN())
+                .field("BUS_MASTER_EN", &self.BUS_MASTER_EN())
+                .field("P_RX_BUSY", &self.P_RX_BUSY())
+                .field("P_TX_BUSY", &self.P_TX_BUSY())
+                .field("NP_RX_BUSY", &self.NP_RX_BUSY())
+                .field("NP_TX_BUSY", &self.NP_TX_BUSY())
+                .field("CS_PIN", &self.CS_PIN())
+                .field("CLK_PIN", &self.CLK_PIN())
+                .field("DATA_PINS", &self.DATA_PINS())
+                .field("RESET_PIN", &self.RESET_PIN())
+                .field("ALERT_PIN", &self.ALERT_PIN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_P_STATUS {{ ESPI_EN: {=bool:?}, EN: {=bool:?}, BUS_MASTER_EN: {=bool:?}, P_RX_BUSY: {=bool:?}, P_TX_BUSY: {=bool:?}, NP_RX_BUSY: {=bool:?}, NP_TX_BUSY: {=bool:?}, CS_PIN: {=bool:?}, CLK_PIN: {=bool:?}, DATA_PINS: {=u8:?}, RESET_PIN: {=bool:?}, ALERT_PIN: {=bool:?} }}",
+                self.ESPI_EN(), self.EN(), self.BUS_MASTER_EN(), self.P_RX_BUSY(), self
+                .P_TX_BUSY(), self.NP_RX_BUSY(), self.NP_TX_BUSY(), self.CS_PIN(), self
+                .CLK_PIN(), self.DATA_PINS(), self.RESET_PIN(), self.ALERT_PIN()
+            )
+        }
+    }
+    ///Control of the posted peripheral channel transmit packet. Fill in cycle type, tag and length, then set TRIGGER.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_TX_CTRL(pub u32);
+    impl ESPI_P_TX_CTRL {
+        ///Bits \[7:0\]: Cycle type. Other values are not allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CYCLE(&self) -> ESPI_P_TX_CYCLE {
+            let val = (self.0 >> 0usize) & 0xff;
+            ESPI_P_TX_CYCLE::from_bits(val as u8)
+        }
+        ///Bits \[7:0\]: Cycle type. Other values are not allowed.
+        #[inline(always)]
+        pub const fn set_CYCLE(&mut self, val: ESPI_P_TX_CYCLE) {
+            self.0 = (self.0 & !(0xff << 0usize))
+                | (((val.to_bits() as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[11:8\]: Tag of the packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAG(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Tag of the packet.
+        #[inline(always)]
+        pub const fn set_TAG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[23:12\]: Length of the packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u16 {
+            let val = (self.0 >> 12usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[23:12\]: Length of the packet.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 12usize))
+                | (((val as u32) & 0x0fff) << 12usize);
+        }
+        ///Bit \[31\]: Write 1 to send the packet. Reads 1 while the master has not yet fetched it. Clears itself when it has.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIGGER(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to send the packet. Reads 1 while the master has not yet fetched it. Clears itself when it has.
+        #[inline(always)]
+        pub const fn set_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_P_TX_CTRL {
+        #[inline(always)]
+        fn default() -> ESPI_P_TX_CTRL {
+            ESPI_P_TX_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_TX_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_TX_CTRL")
+                .field("CYCLE", &self.CYCLE())
+                .field("TAG", &self.TAG())
+                .field("LEN", &self.LEN())
+                .field("TRIGGER", &self.TRIGGER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_TX_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_P_TX_CTRL {{ CYCLE: {:?}, TAG: {=u8:?}, LEN: {=u16:?}, TRIGGER: {=bool:?} }}",
+                self.CYCLE(), self.TAG(), self.LEN(), self.TRIGGER()
+            )
+        }
+    }
+    ///Data port of the posted peripheral transmit packet in FIFO mode, one byte per access.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_TX_DATA(pub u32);
+    impl ESPI_P_TX_DATA {
+        ///Bits \[7:0\]: Data byte.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Data byte.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for ESPI_P_TX_DATA {
+        #[inline(always)]
+        fn default() -> ESPI_P_TX_DATA {
+            ESPI_P_TX_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_TX_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_TX_DATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_TX_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_P_TX_DATA {{ DATA: {=u8:?} }}", self.DATA())
+        }
+    }
+    ///Memory address bits 63:32 of the posted peripheral transmit packet in DMA mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_TX_DMA_ADDR_HI(pub u32);
+    impl ESPI_P_TX_DMA_ADDR_HI {
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address bits 63:32.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_P_TX_DMA_ADDR_HI {
+        #[inline(always)]
+        fn default() -> ESPI_P_TX_DMA_ADDR_HI {
+            ESPI_P_TX_DMA_ADDR_HI(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_TX_DMA_ADDR_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_TX_DMA_ADDR_HI").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_TX_DMA_ADDR_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_P_TX_DMA_ADDR_HI {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Memory address bits 31:2 of the posted peripheral transmit packet in DMA mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_TX_DMA_ADDR_LO(pub u32);
+    impl ESPI_P_TX_DMA_ADDR_LO {
+        ///Bits \[31:2\]: Word-aligned address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Word-aligned address.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for ESPI_P_TX_DMA_ADDR_LO {
+        #[inline(always)]
+        fn default() -> ESPI_P_TX_DMA_ADDR_LO {
+            ESPI_P_TX_DMA_ADDR_LO(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_TX_DMA_ADDR_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_TX_DMA_ADDR_LO").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_TX_DMA_ADDR_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_P_TX_DMA_ADDR_LO {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Write protection of the peripheral channel registers. Locks can not be undone before the next power reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_WP0(pub u32);
+    impl ESPI_P_WP0 {
+        ///Bit \[0\]: Write 1 to make P_CTRL read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_CTRL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to make P_CTRL read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to make P_STATUS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_STATUS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to make P_STATUS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to make P_INTR_STATUS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_INTR_STATUS(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to make P_INTR_STATUS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_INTR_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Write 1 to make P_INTR_EN read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_INTR_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Write 1 to make P_INTR_EN read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_INTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Write 1 to make P_RX_DMA_ADDR_LO read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_RX_DMA_ADDR_LO(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Write 1 to make P_RX_DMA_ADDR_LO read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_RX_DMA_ADDR_LO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Write 1 to make P_RX_DMA_ADDR_HI read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_RX_DMA_ADDR_HI(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Write 1 to make P_RX_DMA_ADDR_HI read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_RX_DMA_ADDR_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Write 1 to make P_RX_CTRL read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_RX_CTRL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Write 1 to make P_RX_CTRL read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_RX_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Write 1 to make P_RX_DATA read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_RX_DATA(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Write 1 to make P_RX_DATA read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_RX_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Write 1 to make P_TX_DMA_ADDR_LO read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_TX_DMA_ADDR_LO(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Write 1 to make P_TX_DMA_ADDR_LO read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_TX_DMA_ADDR_LO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Write 1 to make P_TX_DMA_ADDR_HI read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_TX_DMA_ADDR_HI(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Write 1 to make P_TX_DMA_ADDR_HI read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_TX_DMA_ADDR_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Write 1 to make P_TX_CTRL read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_TX_CTRL(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Write 1 to make P_TX_CTRL read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_TX_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Write 1 to make P_TX_DATA read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_TX_DATA(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Write 1 to make P_TX_DATA read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_TX_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Write 1 to make NP_TX_DMA_ADDR_LO read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_NP_TX_DMA_ADDR_LO(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Write 1 to make NP_TX_DMA_ADDR_LO read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_NP_TX_DMA_ADDR_LO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Write 1 to make NP_TX_DMA_ADDR_HI read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_NP_TX_DMA_ADDR_HI(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Write 1 to make NP_TX_DMA_ADDR_HI read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_NP_TX_DMA_ADDR_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Write 1 to make NP_TX_CTRL read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_NP_TX_CTRL(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Write 1 to make NP_TX_CTRL read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_NP_TX_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Write 1 to make NP_TX_DATA read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_NP_TX_DATA(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Write 1 to make NP_TX_DATA read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_NP_TX_DATA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Write 1 to make P_RX_MAP_SRC_LO_0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_RX_MAP_SRC_LO_0(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Write 1 to make P_RX_MAP_SRC_LO_0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_RX_MAP_SRC_LO_0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Write 1 to make P_RX_MAP_SRC_HI_0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_RX_MAP_SRC_HI_0(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Write 1 to make P_RX_MAP_SRC_HI_0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_RX_MAP_SRC_HI_0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Write 1 to make P_RX_MAP_TARGET_LO_0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_RX_MAP_TARGET_LO_0(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Write 1 to make P_RX_MAP_TARGET_LO_0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_RX_MAP_TARGET_LO_0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Write 1 to make P_RX_MAP_TARGET_HI_0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_RX_MAP_TARGET_HI_0(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Write 1 to make P_RX_MAP_TARGET_HI_0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_RX_MAP_TARGET_HI_0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Write 1 to make P_RX_MAP_MASK_LO_0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_RX_MAP_MASK_LO_0(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Write 1 to make P_RX_MAP_MASK_LO_0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_RX_MAP_MASK_LO_0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Write 1 to make P_RX_MAP_MASK_HI_0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_RX_MAP_MASK_HI_0(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Write 1 to make P_RX_MAP_MASK_HI_0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_RX_MAP_MASK_HI_0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Write 1 to make P_RX_MAP_SRC_LO_1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_RX_MAP_SRC_LO_1(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Write 1 to make P_RX_MAP_SRC_LO_1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_RX_MAP_SRC_LO_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Write 1 to make P_RX_MAP_SRC_HI_1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_RX_MAP_SRC_HI_1(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Write 1 to make P_RX_MAP_SRC_HI_1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_RX_MAP_SRC_HI_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Write 1 to make P_RX_MAP_TARGET_LO_1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_RX_MAP_TARGET_LO_1(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Write 1 to make P_RX_MAP_TARGET_LO_1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_RX_MAP_TARGET_LO_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Write 1 to make P_RX_MAP_TARGET_HI_1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_RX_MAP_TARGET_HI_1(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Write 1 to make P_RX_MAP_TARGET_HI_1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_RX_MAP_TARGET_HI_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Write 1 to make P_RX_MAP_MASK_LO_1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_RX_MAP_MASK_LO_1(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Write 1 to make P_RX_MAP_MASK_LO_1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_RX_MAP_MASK_LO_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Write 1 to make P_RX_MAP_MASK_HI_1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_RX_MAP_MASK_HI_1(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Write 1 to make P_RX_MAP_MASK_HI_1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_RX_MAP_MASK_HI_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Write 1 to make P_DEBUG_POSTED read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_DEBUG_POSTED(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Write 1 to make P_DEBUG_POSTED read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_DEBUG_POSTED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Write 1 to make P_DEBUG_NONPOSTED read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_DEBUG_NONPOSTED(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Write 1 to make P_DEBUG_NONPOSTED read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_DEBUG_NONPOSTED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+    }
+    impl Default for ESPI_P_WP0 {
+        #[inline(always)]
+        fn default() -> ESPI_P_WP0 {
+            ESPI_P_WP0(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_WP0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_WP0")
+                .field("LOCK_P_CTRL", &self.LOCK_P_CTRL())
+                .field("LOCK_P_STATUS", &self.LOCK_P_STATUS())
+                .field("LOCK_P_INTR_STATUS", &self.LOCK_P_INTR_STATUS())
+                .field("LOCK_P_INTR_EN", &self.LOCK_P_INTR_EN())
+                .field("LOCK_P_RX_DMA_ADDR_LO", &self.LOCK_P_RX_DMA_ADDR_LO())
+                .field("LOCK_P_RX_DMA_ADDR_HI", &self.LOCK_P_RX_DMA_ADDR_HI())
+                .field("LOCK_P_RX_CTRL", &self.LOCK_P_RX_CTRL())
+                .field("LOCK_P_RX_DATA", &self.LOCK_P_RX_DATA())
+                .field("LOCK_P_TX_DMA_ADDR_LO", &self.LOCK_P_TX_DMA_ADDR_LO())
+                .field("LOCK_P_TX_DMA_ADDR_HI", &self.LOCK_P_TX_DMA_ADDR_HI())
+                .field("LOCK_P_TX_CTRL", &self.LOCK_P_TX_CTRL())
+                .field("LOCK_P_TX_DATA", &self.LOCK_P_TX_DATA())
+                .field("LOCK_NP_TX_DMA_ADDR_LO", &self.LOCK_NP_TX_DMA_ADDR_LO())
+                .field("LOCK_NP_TX_DMA_ADDR_HI", &self.LOCK_NP_TX_DMA_ADDR_HI())
+                .field("LOCK_NP_TX_CTRL", &self.LOCK_NP_TX_CTRL())
+                .field("LOCK_NP_TX_DATA", &self.LOCK_NP_TX_DATA())
+                .field("LOCK_P_RX_MAP_SRC_LO_0", &self.LOCK_P_RX_MAP_SRC_LO_0())
+                .field("LOCK_P_RX_MAP_SRC_HI_0", &self.LOCK_P_RX_MAP_SRC_HI_0())
+                .field("LOCK_P_RX_MAP_TARGET_LO_0", &self.LOCK_P_RX_MAP_TARGET_LO_0())
+                .field("LOCK_P_RX_MAP_TARGET_HI_0", &self.LOCK_P_RX_MAP_TARGET_HI_0())
+                .field("LOCK_P_RX_MAP_MASK_LO_0", &self.LOCK_P_RX_MAP_MASK_LO_0())
+                .field("LOCK_P_RX_MAP_MASK_HI_0", &self.LOCK_P_RX_MAP_MASK_HI_0())
+                .field("LOCK_P_RX_MAP_SRC_LO_1", &self.LOCK_P_RX_MAP_SRC_LO_1())
+                .field("LOCK_P_RX_MAP_SRC_HI_1", &self.LOCK_P_RX_MAP_SRC_HI_1())
+                .field("LOCK_P_RX_MAP_TARGET_LO_1", &self.LOCK_P_RX_MAP_TARGET_LO_1())
+                .field("LOCK_P_RX_MAP_TARGET_HI_1", &self.LOCK_P_RX_MAP_TARGET_HI_1())
+                .field("LOCK_P_RX_MAP_MASK_LO_1", &self.LOCK_P_RX_MAP_MASK_LO_1())
+                .field("LOCK_P_RX_MAP_MASK_HI_1", &self.LOCK_P_RX_MAP_MASK_HI_1())
+                .field("LOCK_P_DEBUG_POSTED", &self.LOCK_P_DEBUG_POSTED())
+                .field("LOCK_P_DEBUG_NONPOSTED", &self.LOCK_P_DEBUG_NONPOSTED())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_WP0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_P_WP0 {{ LOCK_P_CTRL: {=bool:?}, LOCK_P_STATUS: {=bool:?}, LOCK_P_INTR_STATUS: {=bool:?}, LOCK_P_INTR_EN: {=bool:?}, LOCK_P_RX_DMA_ADDR_LO: {=bool:?}, LOCK_P_RX_DMA_ADDR_HI: {=bool:?}, LOCK_P_RX_CTRL: {=bool:?}, LOCK_P_RX_DATA: {=bool:?}, LOCK_P_TX_DMA_ADDR_LO: {=bool:?}, LOCK_P_TX_DMA_ADDR_HI: {=bool:?}, LOCK_P_TX_CTRL: {=bool:?}, LOCK_P_TX_DATA: {=bool:?}, LOCK_NP_TX_DMA_ADDR_LO: {=bool:?}, LOCK_NP_TX_DMA_ADDR_HI: {=bool:?}, LOCK_NP_TX_CTRL: {=bool:?}, LOCK_NP_TX_DATA: {=bool:?}, LOCK_P_RX_MAP_SRC_LO_0: {=bool:?}, LOCK_P_RX_MAP_SRC_HI_0: {=bool:?}, LOCK_P_RX_MAP_TARGET_LO_0: {=bool:?}, LOCK_P_RX_MAP_TARGET_HI_0: {=bool:?}, LOCK_P_RX_MAP_MASK_LO_0: {=bool:?}, LOCK_P_RX_MAP_MASK_HI_0: {=bool:?}, LOCK_P_RX_MAP_SRC_LO_1: {=bool:?}, LOCK_P_RX_MAP_SRC_HI_1: {=bool:?}, LOCK_P_RX_MAP_TARGET_LO_1: {=bool:?}, LOCK_P_RX_MAP_TARGET_HI_1: {=bool:?}, LOCK_P_RX_MAP_MASK_LO_1: {=bool:?}, LOCK_P_RX_MAP_MASK_HI_1: {=bool:?}, LOCK_P_DEBUG_POSTED: {=bool:?}, LOCK_P_DEBUG_NONPOSTED: {=bool:?} }}",
+                self.LOCK_P_CTRL(), self.LOCK_P_STATUS(), self.LOCK_P_INTR_STATUS(), self
+                .LOCK_P_INTR_EN(), self.LOCK_P_RX_DMA_ADDR_LO(), self
+                .LOCK_P_RX_DMA_ADDR_HI(), self.LOCK_P_RX_CTRL(), self.LOCK_P_RX_DATA(),
+                self.LOCK_P_TX_DMA_ADDR_LO(), self.LOCK_P_TX_DMA_ADDR_HI(), self
+                .LOCK_P_TX_CTRL(), self.LOCK_P_TX_DATA(), self.LOCK_NP_TX_DMA_ADDR_LO(),
+                self.LOCK_NP_TX_DMA_ADDR_HI(), self.LOCK_NP_TX_CTRL(), self
+                .LOCK_NP_TX_DATA(), self.LOCK_P_RX_MAP_SRC_LO_0(), self
+                .LOCK_P_RX_MAP_SRC_HI_0(), self.LOCK_P_RX_MAP_TARGET_LO_0(), self
+                .LOCK_P_RX_MAP_TARGET_HI_0(), self.LOCK_P_RX_MAP_MASK_LO_0(), self
+                .LOCK_P_RX_MAP_MASK_HI_0(), self.LOCK_P_RX_MAP_SRC_LO_1(), self
+                .LOCK_P_RX_MAP_SRC_HI_1(), self.LOCK_P_RX_MAP_TARGET_LO_1(), self
+                .LOCK_P_RX_MAP_TARGET_HI_1(), self.LOCK_P_RX_MAP_MASK_LO_1(), self
+                .LOCK_P_RX_MAP_MASK_HI_1(), self.LOCK_P_DEBUG_POSTED(), self
+                .LOCK_P_DEBUG_NONPOSTED()
+            )
+        }
+    }
+    ///Write protection of the peripheral channel registers, part 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_P_WP1(pub u32);
+    impl ESPI_P_WP1 {
+        ///Bit \[30\]: Write 1 to make P_DEBUG_POSTED read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_DEBUG_POSTED(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Write 1 to make P_DEBUG_POSTED read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_DEBUG_POSTED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Write 1 to make P_DEBUG_NONPOSTED read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_DEBUG_NONPOSTED(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to make P_DEBUG_NONPOSTED read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_DEBUG_NONPOSTED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_P_WP1 {
+        #[inline(always)]
+        fn default() -> ESPI_P_WP1 {
+            ESPI_P_WP1(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_WP1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_P_WP1")
+                .field("LOCK_P_DEBUG_POSTED", &self.LOCK_P_DEBUG_POSTED())
+                .field("LOCK_P_DEBUG_NONPOSTED", &self.LOCK_P_DEBUG_NONPOSTED())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_WP1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_P_WP1 {{ LOCK_P_DEBUG_POSTED: {=bool:?}, LOCK_P_DEBUG_NONPOSTED: {=bool:?} }}",
+                self.LOCK_P_DEBUG_POSTED(), self.LOCK_P_DEBUG_NONPOSTED()
+            )
+        }
+    }
+    ///Filter control of slave attached flash sharing.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_SAFS_CTRL(pub u32);
+    impl ESPI_SAFS_CTRL {
+        ///Bit \[0\]: What the filter regions are: 0 = regions to block, 1 = regions to allow.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FILTER_TYPE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: What the filter regions are: 0 = regions to block, 1 = regions to allow.
+        #[inline(always)]
+        pub const fn set_FILTER_TYPE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[24:16\]: Size of the flash, address bits 28:20.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[24:16\]: Size of the flash, address bits 28:20.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 16usize))
+                | (((val as u32) & 0x01ff) << 16usize);
+        }
+    }
+    impl Default for ESPI_SAFS_CTRL {
+        #[inline(always)]
+        fn default() -> ESPI_SAFS_CTRL {
+            ESPI_SAFS_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_SAFS_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_SAFS_CTRL")
+                .field("FILTER_TYPE", &self.FILTER_TYPE())
+                .field("SIZE", &self.SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_SAFS_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_SAFS_CTRL {{ FILTER_TYPE: {=bool:?}, SIZE: {=u16:?} }}", self
+                .FILTER_TYPE(), self.SIZE()
+            )
+        }
+    }
+    ///Interrupt of the slave attached flash sharing filter.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_SAFS_INTR(pub u32);
+    impl ESPI_SAFS_INTR {
+        ///Bit \[0\]: Set when a request was blocked by the filter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_STATUS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Set when a request was blocked by the filter.
+        #[inline(always)]
+        pub const fn set_INTR_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[16\]: Enable the interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Enable the interrupt.
+        #[inline(always)]
+        pub const fn set_INTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for ESPI_SAFS_INTR {
+        #[inline(always)]
+        fn default() -> ESPI_SAFS_INTR {
+            ESPI_SAFS_INTR(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_SAFS_INTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_SAFS_INTR")
+                .field("INTR_STATUS", &self.INTR_STATUS())
+                .field("INTR_EN", &self.INTR_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_SAFS_INTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_SAFS_INTR {{ INTR_STATUS: {=bool:?}, INTR_EN: {=bool:?} }}",
+                self.INTR_STATUS(), self.INTR_EN()
+            )
+        }
+    }
+    ///Write protection of the SAFS filter registers, part 0. Locks can not be undone before the next power reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_SAFS_WP0(pub u32);
+    impl ESPI_SAFS_WP0 {
+        ///Bit \[0\]: Write 1 to make SAFS_CTRL read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SAFS_CTRL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to make SAFS_CTRL read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_SAFS_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to make SAFS_INTR read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SAFS_INTR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to make SAFS_INTR read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_SAFS_INTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\]: Write 1 to make FILTER_START_0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_START_0(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Write 1 to make FILTER_START_0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_START_0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Write 1 to make FILTER_END_0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_END_0(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Write 1 to make FILTER_END_0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_END_0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Write 1 to make FILTER_START_1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_START_1(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Write 1 to make FILTER_START_1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_START_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Write 1 to make FILTER_END_1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_END_1(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Write 1 to make FILTER_END_1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_END_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Write 1 to make FILTER_START_2 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_START_2(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Write 1 to make FILTER_START_2 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_START_2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Write 1 to make FILTER_END_2 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_END_2(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Write 1 to make FILTER_END_2 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_END_2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Write 1 to make FILTER_START_3 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_START_3(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Write 1 to make FILTER_START_3 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_START_3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Write 1 to make FILTER_END_3 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_END_3(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Write 1 to make FILTER_END_3 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_END_3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Write 1 to make FILTER_START_4 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_START_4(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Write 1 to make FILTER_START_4 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_START_4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Write 1 to make FILTER_END_4 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_END_4(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Write 1 to make FILTER_END_4 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_END_4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Write 1 to make FILTER_START_5 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_START_5(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Write 1 to make FILTER_START_5 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_START_5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Write 1 to make FILTER_END_5 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_END_5(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Write 1 to make FILTER_END_5 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_END_5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Write 1 to make FILTER_START_6 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_START_6(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Write 1 to make FILTER_START_6 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_START_6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Write 1 to make FILTER_END_6 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_END_6(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Write 1 to make FILTER_END_6 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_END_6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Write 1 to make FILTER_START_7 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_START_7(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Write 1 to make FILTER_START_7 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_START_7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Write 1 to make FILTER_END_7 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_END_7(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Write 1 to make FILTER_END_7 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_END_7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Write 1 to make FILTER_START_8 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_START_8(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Write 1 to make FILTER_START_8 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_START_8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Write 1 to make FILTER_END_8 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_END_8(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Write 1 to make FILTER_END_8 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_END_8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Write 1 to make FILTER_START_9 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_START_9(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Write 1 to make FILTER_START_9 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_START_9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Write 1 to make FILTER_END_9 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_END_9(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Write 1 to make FILTER_END_9 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_END_9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Write 1 to make FILTER_START_10 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_START_10(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Write 1 to make FILTER_START_10 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_START_10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Write 1 to make FILTER_END_10 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_END_10(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Write 1 to make FILTER_END_10 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_END_10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Write 1 to make FILTER_START_11 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_START_11(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Write 1 to make FILTER_START_11 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_START_11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Write 1 to make FILTER_END_11 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_END_11(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Write 1 to make FILTER_END_11 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_END_11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Write 1 to make FILTER_START_12 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_START_12(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Write 1 to make FILTER_START_12 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_START_12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Write 1 to make FILTER_END_12 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_END_12(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Write 1 to make FILTER_END_12 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_END_12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: Write 1 to make FILTER_START_13 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_START_13(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Write 1 to make FILTER_START_13 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_START_13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Write 1 to make FILTER_END_13 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_END_13(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to make FILTER_END_13 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_END_13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_SAFS_WP0 {
+        #[inline(always)]
+        fn default() -> ESPI_SAFS_WP0 {
+            ESPI_SAFS_WP0(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_SAFS_WP0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_SAFS_WP0")
+                .field("LOCK_SAFS_CTRL", &self.LOCK_SAFS_CTRL())
+                .field("LOCK_SAFS_INTR", &self.LOCK_SAFS_INTR())
+                .field("LOCK_FILTER_START_0", &self.LOCK_FILTER_START_0())
+                .field("LOCK_FILTER_END_0", &self.LOCK_FILTER_END_0())
+                .field("LOCK_FILTER_START_1", &self.LOCK_FILTER_START_1())
+                .field("LOCK_FILTER_END_1", &self.LOCK_FILTER_END_1())
+                .field("LOCK_FILTER_START_2", &self.LOCK_FILTER_START_2())
+                .field("LOCK_FILTER_END_2", &self.LOCK_FILTER_END_2())
+                .field("LOCK_FILTER_START_3", &self.LOCK_FILTER_START_3())
+                .field("LOCK_FILTER_END_3", &self.LOCK_FILTER_END_3())
+                .field("LOCK_FILTER_START_4", &self.LOCK_FILTER_START_4())
+                .field("LOCK_FILTER_END_4", &self.LOCK_FILTER_END_4())
+                .field("LOCK_FILTER_START_5", &self.LOCK_FILTER_START_5())
+                .field("LOCK_FILTER_END_5", &self.LOCK_FILTER_END_5())
+                .field("LOCK_FILTER_START_6", &self.LOCK_FILTER_START_6())
+                .field("LOCK_FILTER_END_6", &self.LOCK_FILTER_END_6())
+                .field("LOCK_FILTER_START_7", &self.LOCK_FILTER_START_7())
+                .field("LOCK_FILTER_END_7", &self.LOCK_FILTER_END_7())
+                .field("LOCK_FILTER_START_8", &self.LOCK_FILTER_START_8())
+                .field("LOCK_FILTER_END_8", &self.LOCK_FILTER_END_8())
+                .field("LOCK_FILTER_START_9", &self.LOCK_FILTER_START_9())
+                .field("LOCK_FILTER_END_9", &self.LOCK_FILTER_END_9())
+                .field("LOCK_FILTER_START_10", &self.LOCK_FILTER_START_10())
+                .field("LOCK_FILTER_END_10", &self.LOCK_FILTER_END_10())
+                .field("LOCK_FILTER_START_11", &self.LOCK_FILTER_START_11())
+                .field("LOCK_FILTER_END_11", &self.LOCK_FILTER_END_11())
+                .field("LOCK_FILTER_START_12", &self.LOCK_FILTER_START_12())
+                .field("LOCK_FILTER_END_12", &self.LOCK_FILTER_END_12())
+                .field("LOCK_FILTER_START_13", &self.LOCK_FILTER_START_13())
+                .field("LOCK_FILTER_END_13", &self.LOCK_FILTER_END_13())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_SAFS_WP0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_SAFS_WP0 {{ LOCK_SAFS_CTRL: {=bool:?}, LOCK_SAFS_INTR: {=bool:?}, LOCK_FILTER_START_0: {=bool:?}, LOCK_FILTER_END_0: {=bool:?}, LOCK_FILTER_START_1: {=bool:?}, LOCK_FILTER_END_1: {=bool:?}, LOCK_FILTER_START_2: {=bool:?}, LOCK_FILTER_END_2: {=bool:?}, LOCK_FILTER_START_3: {=bool:?}, LOCK_FILTER_END_3: {=bool:?}, LOCK_FILTER_START_4: {=bool:?}, LOCK_FILTER_END_4: {=bool:?}, LOCK_FILTER_START_5: {=bool:?}, LOCK_FILTER_END_5: {=bool:?}, LOCK_FILTER_START_6: {=bool:?}, LOCK_FILTER_END_6: {=bool:?}, LOCK_FILTER_START_7: {=bool:?}, LOCK_FILTER_END_7: {=bool:?}, LOCK_FILTER_START_8: {=bool:?}, LOCK_FILTER_END_8: {=bool:?}, LOCK_FILTER_START_9: {=bool:?}, LOCK_FILTER_END_9: {=bool:?}, LOCK_FILTER_START_10: {=bool:?}, LOCK_FILTER_END_10: {=bool:?}, LOCK_FILTER_START_11: {=bool:?}, LOCK_FILTER_END_11: {=bool:?}, LOCK_FILTER_START_12: {=bool:?}, LOCK_FILTER_END_12: {=bool:?}, LOCK_FILTER_START_13: {=bool:?}, LOCK_FILTER_END_13: {=bool:?} }}",
+                self.LOCK_SAFS_CTRL(), self.LOCK_SAFS_INTR(), self.LOCK_FILTER_START_0(),
+                self.LOCK_FILTER_END_0(), self.LOCK_FILTER_START_1(), self
+                .LOCK_FILTER_END_1(), self.LOCK_FILTER_START_2(), self
+                .LOCK_FILTER_END_2(), self.LOCK_FILTER_START_3(), self
+                .LOCK_FILTER_END_3(), self.LOCK_FILTER_START_4(), self
+                .LOCK_FILTER_END_4(), self.LOCK_FILTER_START_5(), self
+                .LOCK_FILTER_END_5(), self.LOCK_FILTER_START_6(), self
+                .LOCK_FILTER_END_6(), self.LOCK_FILTER_START_7(), self
+                .LOCK_FILTER_END_7(), self.LOCK_FILTER_START_8(), self
+                .LOCK_FILTER_END_8(), self.LOCK_FILTER_START_9(), self
+                .LOCK_FILTER_END_9(), self.LOCK_FILTER_START_10(), self
+                .LOCK_FILTER_END_10(), self.LOCK_FILTER_START_11(), self
+                .LOCK_FILTER_END_11(), self.LOCK_FILTER_START_12(), self
+                .LOCK_FILTER_END_12(), self.LOCK_FILTER_START_13(), self
+                .LOCK_FILTER_END_13()
+            )
+        }
+    }
+    ///Write protection of the SAFS filter registers, part 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_SAFS_WP1(pub u32);
+    impl ESPI_SAFS_WP1 {
+        ///Bit \[0\]: Write 1 to make FILTER_START_14 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_START_14(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to make FILTER_START_14 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_START_14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to make FILTER_END_14 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_END_14(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to make FILTER_END_14 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_END_14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to make FILTER_START_15 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_START_15(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to make FILTER_START_15 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_START_15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Write 1 to make FILTER_END_15 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FILTER_END_15(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Write 1 to make FILTER_END_15 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FILTER_END_15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[30\]: Write 1 to make SAFS_WP0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SAFS_WP0(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Write 1 to make SAFS_WP0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_SAFS_WP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Write 1 to make SAFS_WP1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SAFS_WP1(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to make SAFS_WP1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_SAFS_WP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_SAFS_WP1 {
+        #[inline(always)]
+        fn default() -> ESPI_SAFS_WP1 {
+            ESPI_SAFS_WP1(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_SAFS_WP1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_SAFS_WP1")
+                .field("LOCK_FILTER_START_14", &self.LOCK_FILTER_START_14())
+                .field("LOCK_FILTER_END_14", &self.LOCK_FILTER_END_14())
+                .field("LOCK_FILTER_START_15", &self.LOCK_FILTER_START_15())
+                .field("LOCK_FILTER_END_15", &self.LOCK_FILTER_END_15())
+                .field("LOCK_SAFS_WP0", &self.LOCK_SAFS_WP0())
+                .field("LOCK_SAFS_WP1", &self.LOCK_SAFS_WP1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_SAFS_WP1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_SAFS_WP1 {{ LOCK_FILTER_START_14: {=bool:?}, LOCK_FILTER_END_14: {=bool:?}, LOCK_FILTER_START_15: {=bool:?}, LOCK_FILTER_END_15: {=bool:?}, LOCK_SAFS_WP0: {=bool:?}, LOCK_SAFS_WP1: {=bool:?} }}",
+                self.LOCK_FILTER_START_14(), self.LOCK_FILTER_END_14(), self
+                .LOCK_FILTER_START_15(), self.LOCK_FILTER_END_15(), self.LOCK_SAFS_WP0(),
+                self.LOCK_SAFS_WP1()
+            )
+        }
+    }
+    ///Global status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_STATUS(pub u32);
+    impl ESPI_STATUS {
+        ///Bit \[0\] (read-only): The eSPI controller is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ESPI_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The eSPI controller is enabled.
+        #[inline(always)]
+        pub const fn set_ESPI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[23:16\]: Number of eSPI resets seen. Write 0xEA to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_COUNT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Number of eSPI resets seen. Write 0xEA to clear.
+        #[inline(always)]
+        pub const fn set_RESET_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:28\]: Number of aborted commands.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABORT_COUNT(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\]: Number of aborted commands.
+        #[inline(always)]
+        pub const fn set_ABORT_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for ESPI_STATUS {
+        #[inline(always)]
+        fn default() -> ESPI_STATUS {
+            ESPI_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_STATUS")
+                .field("ESPI_EN", &self.ESPI_EN())
+                .field("RESET_COUNT", &self.RESET_COUNT())
+                .field("ABORT_COUNT", &self.ABORT_COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_STATUS {{ ESPI_EN: {=bool:?}, RESET_COUNT: {=u8:?}, ABORT_COUNT: {=u8:?} }}",
+                self.ESPI_EN(), self.RESET_COUNT(), self.ABORT_COUNT()
+            )
+        }
+    }
+    ///System events of group 0, between master and BMC. Fields marked as read-only come from the master.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_SYSEVT(pub u32);
+    impl ESPI_SYSEVT {
+        ///Bit \[0\] (read-only): S3 sleep control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S3_SLEEP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): S3 sleep control.
+        #[inline(always)]
+        pub const fn set_S3_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): S4 sleep control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S4_SLEEP(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): S4 sleep control.
+        #[inline(always)]
+        pub const fn set_S4_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): S5 sleep control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S5_SLEEP(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): S5 sleep control.
+        #[inline(always)]
+        pub const fn set_S5_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[4\] (read-only): Suspend status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUSPEND_STATUS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Suspend status.
+        #[inline(always)]
+        pub const fn set_SUSPEND_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Platform reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLTRSTN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Platform reset.
+        #[inline(always)]
+        pub const fn set_PLTRSTN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): OOB reset warning.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OOB_RST_WARN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): OOB reset warning.
+        #[inline(always)]
+        pub const fn set_OOB_RST_WARN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\] (read-only): Host reset warning.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_RST_WARN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Host reset warning.
+        #[inline(always)]
+        pub const fn set_HOST_RST_WARN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): SMI out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMI_OUT(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): SMI out.
+        #[inline(always)]
+        pub const fn set_SMI_OUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (read-only): NMI out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NMI_OUT(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): NMI out.
+        #[inline(always)]
+        pub const fn set_NMI_OUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[16\]: OOB reset acknowledge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OOB_RST_ACK(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: OOB reset acknowledge.
+        #[inline(always)]
+        pub const fn set_OOB_RST_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[18\] (read-only): WAKE# level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAKE(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): WAKE# level.
+        #[inline(always)]
+        pub const fn set_WAKE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (read-only): PME# level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PME(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (read-only): PME# level.
+        #[inline(always)]
+        pub const fn set_PME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Slave boot done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLAVE_BOOT_DONE(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Slave boot done.
+        #[inline(always)]
+        pub const fn set_SLAVE_BOOT_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Fatal error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FATAL_ERR(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Fatal error.
+        #[inline(always)]
+        pub const fn set_FATAL_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Non-fatal error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NON_FATAL_ERR(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Non-fatal error.
+        #[inline(always)]
+        pub const fn set_NON_FATAL_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Slave boot status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLAVE_BOOT_STS(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Slave boot status.
+        #[inline(always)]
+        pub const fn set_SLAVE_BOOT_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\] (read-only): SCI# level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCI(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): SCI# level.
+        #[inline(always)]
+        pub const fn set_SCI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (read-only): SMI# level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMI(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (read-only): SMI# level.
+        #[inline(always)]
+        pub const fn set_SMI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Reset CPU INIT#.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RST_CPU_INIT(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Reset CPU INIT#.
+        #[inline(always)]
+        pub const fn set_RST_CPU_INIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Host reset acknowledge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_RST_ACK(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Host reset acknowledge.
+        #[inline(always)]
+        pub const fn set_HOST_RST_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+    }
+    impl Default for ESPI_SYSEVT {
+        #[inline(always)]
+        fn default() -> ESPI_SYSEVT {
+            ESPI_SYSEVT(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_SYSEVT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_SYSEVT")
+                .field("S3_SLEEP", &self.S3_SLEEP())
+                .field("S4_SLEEP", &self.S4_SLEEP())
+                .field("S5_SLEEP", &self.S5_SLEEP())
+                .field("SUSPEND_STATUS", &self.SUSPEND_STATUS())
+                .field("PLTRSTN", &self.PLTRSTN())
+                .field("OOB_RST_WARN", &self.OOB_RST_WARN())
+                .field("HOST_RST_WARN", &self.HOST_RST_WARN())
+                .field("SMI_OUT", &self.SMI_OUT())
+                .field("NMI_OUT", &self.NMI_OUT())
+                .field("OOB_RST_ACK", &self.OOB_RST_ACK())
+                .field("WAKE", &self.WAKE())
+                .field("PME", &self.PME())
+                .field("SLAVE_BOOT_DONE", &self.SLAVE_BOOT_DONE())
+                .field("FATAL_ERR", &self.FATAL_ERR())
+                .field("NON_FATAL_ERR", &self.NON_FATAL_ERR())
+                .field("SLAVE_BOOT_STS", &self.SLAVE_BOOT_STS())
+                .field("SCI", &self.SCI())
+                .field("SMI", &self.SMI())
+                .field("RST_CPU_INIT", &self.RST_CPU_INIT())
+                .field("HOST_RST_ACK", &self.HOST_RST_ACK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_SYSEVT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_SYSEVT {{ S3_SLEEP: {=bool:?}, S4_SLEEP: {=bool:?}, S5_SLEEP: {=bool:?}, SUSPEND_STATUS: {=bool:?}, PLTRSTN: {=bool:?}, OOB_RST_WARN: {=bool:?}, HOST_RST_WARN: {=bool:?}, SMI_OUT: {=bool:?}, NMI_OUT: {=bool:?}, OOB_RST_ACK: {=bool:?}, WAKE: {=bool:?}, PME: {=bool:?}, SLAVE_BOOT_DONE: {=bool:?}, FATAL_ERR: {=bool:?}, NON_FATAL_ERR: {=bool:?}, SLAVE_BOOT_STS: {=bool:?}, SCI: {=bool:?}, SMI: {=bool:?}, RST_CPU_INIT: {=bool:?}, HOST_RST_ACK: {=bool:?} }}",
+                self.S3_SLEEP(), self.S4_SLEEP(), self.S5_SLEEP(), self.SUSPEND_STATUS(),
+                self.PLTRSTN(), self.OOB_RST_WARN(), self.HOST_RST_WARN(), self
+                .SMI_OUT(), self.NMI_OUT(), self.OOB_RST_ACK(), self.WAKE(), self.PME(),
+                self.SLAVE_BOOT_DONE(), self.FATAL_ERR(), self.NON_FATAL_ERR(), self
+                .SLAVE_BOOT_STS(), self.SCI(), self.SMI(), self.RST_CPU_INIT(), self
+                .HOST_RST_ACK()
+            )
+        }
+    }
+    ///System events of group 1, between master and BMC. Fields marked as read-only come from the master.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_SYSEVT1(pub u32);
+    impl ESPI_SYSEVT1 {
+        ///Bit \[0\] (read-only): Suspend warning.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUSPEND_WARN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Suspend warning.
+        #[inline(always)]
+        pub const fn set_SUSPEND_WARN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Suspend power-down acknowledge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUSPEND_PWRDN_ACK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Suspend power-down acknowledge.
+        #[inline(always)]
+        pub const fn set_SUSPEND_PWRDN_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[3\] (read-only): Sleep A# control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn A_SLEEP(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Sleep A# control.
+        #[inline(always)]
+        pub const fn set_A_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): LAN sleep control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LAN_SLEEP(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): LAN sleep control.
+        #[inline(always)]
+        pub const fn set_LAN_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Wireless LAN sleep control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WLAN_SLEEP(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Wireless LAN sleep control.
+        #[inline(always)]
+        pub const fn set_WLAN_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[15:8\] (read-only): Generic events of the PCH.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCH_GENERIC(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Generic events of the PCH.
+        #[inline(always)]
+        pub const fn set_PCH_GENERIC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bit \[16\] (read-only): Host C10 state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_C10(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): Host C10 state.
+        #[inline(always)]
+        pub const fn set_HOST_C10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[20\]: Suspend acknowledge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUSPEND_ACK(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Suspend acknowledge.
+        #[inline(always)]
+        pub const fn set_SUSPEND_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bits \[31:24\] (read-only): Generic events of the BMC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BMC_GENERIC(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Generic events of the BMC.
+        #[inline(always)]
+        pub const fn set_BMC_GENERIC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for ESPI_SYSEVT1 {
+        #[inline(always)]
+        fn default() -> ESPI_SYSEVT1 {
+            ESPI_SYSEVT1(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_SYSEVT1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_SYSEVT1")
+                .field("SUSPEND_WARN", &self.SUSPEND_WARN())
+                .field("SUSPEND_PWRDN_ACK", &self.SUSPEND_PWRDN_ACK())
+                .field("A_SLEEP", &self.A_SLEEP())
+                .field("LAN_SLEEP", &self.LAN_SLEEP())
+                .field("WLAN_SLEEP", &self.WLAN_SLEEP())
+                .field("PCH_GENERIC", &self.PCH_GENERIC())
+                .field("HOST_C10", &self.HOST_C10())
+                .field("SUSPEND_ACK", &self.SUSPEND_ACK())
+                .field("BMC_GENERIC", &self.BMC_GENERIC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_SYSEVT1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_SYSEVT1 {{ SUSPEND_WARN: {=bool:?}, SUSPEND_PWRDN_ACK: {=bool:?}, A_SLEEP: {=bool:?}, LAN_SLEEP: {=bool:?}, WLAN_SLEEP: {=bool:?}, PCH_GENERIC: {=u8:?}, HOST_C10: {=bool:?}, SUSPEND_ACK: {=bool:?}, BMC_GENERIC: {=u8:?} }}",
+                self.SUSPEND_WARN(), self.SUSPEND_PWRDN_ACK(), self.A_SLEEP(), self
+                .LAN_SLEEP(), self.WLAN_SLEEP(), self.PCH_GENERIC(), self.HOST_C10(),
+                self.SUSPEND_ACK(), self.BMC_GENERIC()
+            )
+        }
+    }
+    ///One bit per system event of group 1 from the master.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_SYSEVT1_BITS(pub u32);
+    impl ESPI_SYSEVT1_BITS {
+        ///Bit \[0\]: suspend warning.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUSPEND_WARN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: suspend warning.
+        #[inline(always)]
+        pub const fn set_SUSPEND_WARN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: suspend power-down acknowledge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUSPEND_PWRDN_ACK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: suspend power-down acknowledge.
+        #[inline(always)]
+        pub const fn set_SUSPEND_PWRDN_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[3\]: sleep A# control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn A_SLEEP(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: sleep A# control.
+        #[inline(always)]
+        pub const fn set_A_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: LAN sleep control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LAN_SLEEP(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: LAN sleep control.
+        #[inline(always)]
+        pub const fn set_LAN_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: wireless LAN sleep control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WLAN_SLEEP(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: wireless LAN sleep control.
+        #[inline(always)]
+        pub const fn set_WLAN_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[15:8\]: generic events of the PCH.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCH_GENERIC(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: generic events of the PCH.
+        #[inline(always)]
+        pub const fn set_PCH_GENERIC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bit \[16\]: host C10 state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_C10(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: host C10 state.
+        #[inline(always)]
+        pub const fn set_HOST_C10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for ESPI_SYSEVT1_BITS {
+        #[inline(always)]
+        fn default() -> ESPI_SYSEVT1_BITS {
+            ESPI_SYSEVT1_BITS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_SYSEVT1_BITS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_SYSEVT1_BITS")
+                .field("SUSPEND_WARN", &self.SUSPEND_WARN())
+                .field("SUSPEND_PWRDN_ACK", &self.SUSPEND_PWRDN_ACK())
+                .field("A_SLEEP", &self.A_SLEEP())
+                .field("LAN_SLEEP", &self.LAN_SLEEP())
+                .field("WLAN_SLEEP", &self.WLAN_SLEEP())
+                .field("PCH_GENERIC", &self.PCH_GENERIC())
+                .field("HOST_C10", &self.HOST_C10())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_SYSEVT1_BITS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_SYSEVT1_BITS {{ SUSPEND_WARN: {=bool:?}, SUSPEND_PWRDN_ACK: {=bool:?}, A_SLEEP: {=bool:?}, LAN_SLEEP: {=bool:?}, WLAN_SLEEP: {=bool:?}, PCH_GENERIC: {=u8:?}, HOST_C10: {=bool:?} }}",
+                self.SUSPEND_WARN(), self.SUSPEND_PWRDN_ACK(), self.A_SLEEP(), self
+                .LAN_SLEEP(), self.WLAN_SLEEP(), self.PCH_GENERIC(), self.HOST_C10()
+            )
+        }
+    }
+    ///One flag per system event of group 1 from the master.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_SYSEVT1_STATUS(pub u32);
+    impl ESPI_SYSEVT1_STATUS {
+        ///Bit \[0\] (write 1 to clear): suspend warning.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUSPEND_WARN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): suspend warning.
+        #[inline(always)]
+        pub const fn set_SUSPEND_WARN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): suspend power-down acknowledge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUSPEND_PWRDN_ACK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): suspend power-down acknowledge.
+        #[inline(always)]
+        pub const fn set_SUSPEND_PWRDN_ACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[3\] (write 1 to clear): sleep A# control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn A_SLEEP(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): sleep A# control.
+        #[inline(always)]
+        pub const fn set_A_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): LAN sleep control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LAN_SLEEP(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): LAN sleep control.
+        #[inline(always)]
+        pub const fn set_LAN_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): wireless LAN sleep control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WLAN_SLEEP(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): wireless LAN sleep control.
+        #[inline(always)]
+        pub const fn set_WLAN_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[15:8\] (write 1 to clear): generic events of the PCH.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCH_GENERIC(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (write 1 to clear): generic events of the PCH.
+        #[inline(always)]
+        pub const fn set_PCH_GENERIC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bit \[16\] (write 1 to clear): host C10 state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_C10(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): host C10 state.
+        #[inline(always)]
+        pub const fn set_HOST_C10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for ESPI_SYSEVT1_STATUS {
+        #[inline(always)]
+        fn default() -> ESPI_SYSEVT1_STATUS {
+            ESPI_SYSEVT1_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_SYSEVT1_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_SYSEVT1_STATUS")
+                .field("SUSPEND_WARN", &self.SUSPEND_WARN())
+                .field("SUSPEND_PWRDN_ACK", &self.SUSPEND_PWRDN_ACK())
+                .field("A_SLEEP", &self.A_SLEEP())
+                .field("LAN_SLEEP", &self.LAN_SLEEP())
+                .field("WLAN_SLEEP", &self.WLAN_SLEEP())
+                .field("PCH_GENERIC", &self.PCH_GENERIC())
+                .field("HOST_C10", &self.HOST_C10())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_SYSEVT1_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_SYSEVT1_STATUS {{ SUSPEND_WARN: {=bool:?}, SUSPEND_PWRDN_ACK: {=bool:?}, A_SLEEP: {=bool:?}, LAN_SLEEP: {=bool:?}, WLAN_SLEEP: {=bool:?}, PCH_GENERIC: {=u8:?}, HOST_C10: {=bool:?} }}",
+                self.SUSPEND_WARN(), self.SUSPEND_PWRDN_ACK(), self.A_SLEEP(), self
+                .LAN_SLEEP(), self.WLAN_SLEEP(), self.PCH_GENERIC(), self.HOST_C10()
+            )
+        }
+    }
+    ///One bit per system event of group 0 from the master.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_SYSEVT_BITS(pub u32);
+    impl ESPI_SYSEVT_BITS {
+        ///Bit \[0\]: S3 sleep control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S3_SLEEP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: S3 sleep control.
+        #[inline(always)]
+        pub const fn set_S3_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: S4 sleep control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S4_SLEEP(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: S4 sleep control.
+        #[inline(always)]
+        pub const fn set_S4_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: S5 sleep control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S5_SLEEP(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: S5 sleep control.
+        #[inline(always)]
+        pub const fn set_S5_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[4\]: suspend status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUSPEND_STATUS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: suspend status.
+        #[inline(always)]
+        pub const fn set_SUSPEND_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: platform reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLTRSTN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: platform reset.
+        #[inline(always)]
+        pub const fn set_PLTRSTN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: OOB reset warning.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OOB_RST_WARN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: OOB reset warning.
+        #[inline(always)]
+        pub const fn set_OOB_RST_WARN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\]: host reset warning.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_RST_WARN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: host reset warning.
+        #[inline(always)]
+        pub const fn set_HOST_RST_WARN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: SMI out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMI_OUT(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: SMI out.
+        #[inline(always)]
+        pub const fn set_SMI_OUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: NMI out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NMI_OUT(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: NMI out.
+        #[inline(always)]
+        pub const fn set_NMI_OUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+    }
+    impl Default for ESPI_SYSEVT_BITS {
+        #[inline(always)]
+        fn default() -> ESPI_SYSEVT_BITS {
+            ESPI_SYSEVT_BITS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_SYSEVT_BITS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_SYSEVT_BITS")
+                .field("S3_SLEEP", &self.S3_SLEEP())
+                .field("S4_SLEEP", &self.S4_SLEEP())
+                .field("S5_SLEEP", &self.S5_SLEEP())
+                .field("SUSPEND_STATUS", &self.SUSPEND_STATUS())
+                .field("PLTRSTN", &self.PLTRSTN())
+                .field("OOB_RST_WARN", &self.OOB_RST_WARN())
+                .field("HOST_RST_WARN", &self.HOST_RST_WARN())
+                .field("SMI_OUT", &self.SMI_OUT())
+                .field("NMI_OUT", &self.NMI_OUT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_SYSEVT_BITS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_SYSEVT_BITS {{ S3_SLEEP: {=bool:?}, S4_SLEEP: {=bool:?}, S5_SLEEP: {=bool:?}, SUSPEND_STATUS: {=bool:?}, PLTRSTN: {=bool:?}, OOB_RST_WARN: {=bool:?}, HOST_RST_WARN: {=bool:?}, SMI_OUT: {=bool:?}, NMI_OUT: {=bool:?} }}",
+                self.S3_SLEEP(), self.S4_SLEEP(), self.S5_SLEEP(), self.SUSPEND_STATUS(),
+                self.PLTRSTN(), self.OOB_RST_WARN(), self.HOST_RST_WARN(), self
+                .SMI_OUT(), self.NMI_OUT()
+            )
+        }
+    }
+    ///One flag per system event of group 0 from the master.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_SYSEVT_STATUS(pub u32);
+    impl ESPI_SYSEVT_STATUS {
+        ///Bit \[0\] (write 1 to clear): S3 sleep control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S3_SLEEP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): S3 sleep control.
+        #[inline(always)]
+        pub const fn set_S3_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): S4 sleep control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S4_SLEEP(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): S4 sleep control.
+        #[inline(always)]
+        pub const fn set_S4_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): S5 sleep control.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S5_SLEEP(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): S5 sleep control.
+        #[inline(always)]
+        pub const fn set_S5_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[4\] (write 1 to clear): suspend status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUSPEND_STATUS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): suspend status.
+        #[inline(always)]
+        pub const fn set_SUSPEND_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): platform reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLTRSTN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): platform reset.
+        #[inline(always)]
+        pub const fn set_PLTRSTN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): OOB reset warning.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OOB_RST_WARN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): OOB reset warning.
+        #[inline(always)]
+        pub const fn set_OOB_RST_WARN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\] (write 1 to clear): host reset warning.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_RST_WARN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): host reset warning.
+        #[inline(always)]
+        pub const fn set_HOST_RST_WARN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): SMI out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SMI_OUT(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): SMI out.
+        #[inline(always)]
+        pub const fn set_SMI_OUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): NMI out.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NMI_OUT(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): NMI out.
+        #[inline(always)]
+        pub const fn set_NMI_OUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+    }
+    impl Default for ESPI_SYSEVT_STATUS {
+        #[inline(always)]
+        fn default() -> ESPI_SYSEVT_STATUS {
+            ESPI_SYSEVT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_SYSEVT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_SYSEVT_STATUS")
+                .field("S3_SLEEP", &self.S3_SLEEP())
+                .field("S4_SLEEP", &self.S4_SLEEP())
+                .field("S5_SLEEP", &self.S5_SLEEP())
+                .field("SUSPEND_STATUS", &self.SUSPEND_STATUS())
+                .field("PLTRSTN", &self.PLTRSTN())
+                .field("OOB_RST_WARN", &self.OOB_RST_WARN())
+                .field("HOST_RST_WARN", &self.HOST_RST_WARN())
+                .field("SMI_OUT", &self.SMI_OUT())
+                .field("NMI_OUT", &self.NMI_OUT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_SYSEVT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_SYSEVT_STATUS {{ S3_SLEEP: {=bool:?}, S4_SLEEP: {=bool:?}, S5_SLEEP: {=bool:?}, SUSPEND_STATUS: {=bool:?}, PLTRSTN: {=bool:?}, OOB_RST_WARN: {=bool:?}, HOST_RST_WARN: {=bool:?}, SMI_OUT: {=bool:?}, NMI_OUT: {=bool:?} }}",
+                self.S3_SLEEP(), self.S4_SLEEP(), self.S5_SLEEP(), self.SUSPEND_STATUS(),
+                self.PLTRSTN(), self.OOB_RST_WARN(), self.HOST_RST_WARN(), self
+                .SMI_OUT(), self.NMI_OUT()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_VALUE32(pub u32);
+    impl ESPI_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_VALUE32 {
+        #[inline(always)]
+        fn default() -> ESPI_VALUE32 {
+            ESPI_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Capabilities and configuration of the virtual wire channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_VW_CAPS(pub u32);
+    impl ESPI_VW_CAPS {
+        ///Bit \[0\] (read-only): The channel is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The channel is enabled.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): The channel is ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READY(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): The channel is ready.
+        #[inline(always)]
+        pub const fn set_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[13:8\] (read-only): Largest number of virtual wires supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT_MAX(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[13:8\] (read-only): Largest number of virtual wires supported.
+        #[inline(always)]
+        pub const fn set_COUNT_MAX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
+        }
+        ///Bits \[21:16\] (read-only): Number of virtual wires in use.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\] (read-only): Number of virtual wires in use.
+        #[inline(always)]
+        pub const fn set_COUNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+    }
+    impl Default for ESPI_VW_CAPS {
+        #[inline(always)]
+        fn default() -> ESPI_VW_CAPS {
+            ESPI_VW_CAPS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_VW_CAPS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_VW_CAPS")
+                .field("EN", &self.EN())
+                .field("READY", &self.READY())
+                .field("COUNT_MAX", &self.COUNT_MAX())
+                .field("COUNT", &self.COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_VW_CAPS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_VW_CAPS {{ EN: {=bool:?}, READY: {=bool:?}, COUNT_MAX: {=u8:?}, COUNT: {=u8:?} }}",
+                self.EN(), self.READY(), self.COUNT_MAX(), self.COUNT()
+            )
+        }
+    }
+    ///Virtual wire channel control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_VW_CTRL(pub u32);
+    impl ESPI_VW_CTRL {
+        ///Bit \[0\] (read-only): The channel is ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READY(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The channel is ready.
+        #[inline(always)]
+        pub const fn set_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Software says the channel may carry virtual wire cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_READY(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Software says the channel may carry virtual wire cycles.
+        #[inline(always)]
+        pub const fn set_SW_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\]: Acknowledge the suspend warning by hardware.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_SUSPEND_WARN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Acknowledge the suspend warning by hardware.
+        #[inline(always)]
+        pub const fn set_AUTO_SUSPEND_WARN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Acknowledge the OOB reset warning by hardware.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_OOB_RST_WARN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Acknowledge the OOB reset warning by hardware.
+        #[inline(always)]
+        pub const fn set_AUTO_OOB_RST_WARN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Acknowledge the host reset warning by hardware.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_HOST_RST_WARN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Acknowledge the host reset warning by hardware.
+        #[inline(always)]
+        pub const fn set_AUTO_HOST_RST_WARN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Acknowledge slave boot status by hardware.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_SLAVE_BOOT_STS(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Acknowledge slave boot status by hardware.
+        #[inline(always)]
+        pub const fn set_AUTO_SLAVE_BOOT_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Acknowledge slave boot done by hardware.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_SLAVE_BOOT_DONE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Acknowledge slave boot done by hardware.
+        #[inline(always)]
+        pub const fn set_AUTO_SLAVE_BOOT_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Enable the hardware mode of the virtual wire GPIOs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIO_HW_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Enable the hardware mode of the virtual wire GPIOs.
+        #[inline(always)]
+        pub const fn set_GPIO_HW_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[12\]: Use a GPIO pin as the virtual wire reset source (GPIO Z5 on controller 0, Z6 on controller 1).
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIO_RST_SEL(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Use a GPIO pin as the virtual wire reset source (GPIO Z5 on controller 0, Z6 on controller 1).
+        #[inline(always)]
+        pub const fn set_GPIO_RST_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Invert the GPIO pin that serves as the virtual wire reset source (GPIO Z5 on controller 0, Z6 on controller 1).
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIO_RST_INV(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Invert the GPIO pin that serves as the virtual wire reset source (GPIO Z5 on controller 0, Z6 on controller 1).
+        #[inline(always)]
+        pub const fn set_GPIO_RST_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[30\]: What the GPIO value registers return on a read: 1 = the value written last, 0 = the value from the master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIO_READBACK(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: What the GPIO value registers return on a read: 1 = the value written last, 0 = the value from the master.
+        #[inline(always)]
+        pub const fn set_GPIO_READBACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Sort the virtual wire transmit order.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_SORT(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Sort the virtual wire transmit order.
+        #[inline(always)]
+        pub const fn set_TX_SORT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_VW_CTRL {
+        #[inline(always)]
+        fn default() -> ESPI_VW_CTRL {
+            ESPI_VW_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_VW_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_VW_CTRL")
+                .field("READY", &self.READY())
+                .field("SW_READY", &self.SW_READY())
+                .field("AUTO_SUSPEND_WARN", &self.AUTO_SUSPEND_WARN())
+                .field("AUTO_OOB_RST_WARN", &self.AUTO_OOB_RST_WARN())
+                .field("AUTO_HOST_RST_WARN", &self.AUTO_HOST_RST_WARN())
+                .field("AUTO_SLAVE_BOOT_STS", &self.AUTO_SLAVE_BOOT_STS())
+                .field("AUTO_SLAVE_BOOT_DONE", &self.AUTO_SLAVE_BOOT_DONE())
+                .field("GPIO_HW_EN", &self.GPIO_HW_EN())
+                .field("GPIO_RST_SEL", &self.GPIO_RST_SEL())
+                .field("GPIO_RST_INV", &self.GPIO_RST_INV())
+                .field("GPIO_READBACK", &self.GPIO_READBACK())
+                .field("TX_SORT", &self.TX_SORT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_VW_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_VW_CTRL {{ READY: {=bool:?}, SW_READY: {=bool:?}, AUTO_SUSPEND_WARN: {=bool:?}, AUTO_OOB_RST_WARN: {=bool:?}, AUTO_HOST_RST_WARN: {=bool:?}, AUTO_SLAVE_BOOT_STS: {=bool:?}, AUTO_SLAVE_BOOT_DONE: {=bool:?}, GPIO_HW_EN: {=bool:?}, GPIO_RST_SEL: {=bool:?}, GPIO_RST_INV: {=bool:?}, GPIO_READBACK: {=bool:?}, TX_SORT: {=bool:?} }}",
+                self.READY(), self.SW_READY(), self.AUTO_SUSPEND_WARN(), self
+                .AUTO_OOB_RST_WARN(), self.AUTO_HOST_RST_WARN(), self
+                .AUTO_SLAVE_BOOT_STS(), self.AUTO_SLAVE_BOOT_DONE(), self.GPIO_HW_EN(),
+                self.GPIO_RST_SEL(), self.GPIO_RST_INV(), self.GPIO_READBACK(), self
+                .TX_SORT()
+            )
+        }
+    }
+    ///Direction of the virtual wire GPIOs, GPIO 31 to 0 in element 0 and 63 to 32 in element 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_VW_GPIO_DIR(pub u32);
+    impl ESPI_VW_GPIO_DIR {
+        ///Bits \[31:0\]: One bit per GPIO: 0 = input (master to slave), 1 = output (slave to master).
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: One bit per GPIO: 0 = input (master to slave), 1 = output (slave to master).
+        #[inline(always)]
+        pub const fn set_DIR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_VW_GPIO_DIR {
+        #[inline(always)]
+        fn default() -> ESPI_VW_GPIO_DIR {
+            ESPI_VW_GPIO_DIR(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_VW_GPIO_DIR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_VW_GPIO_DIR").field("DIR", &self.DIR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_VW_GPIO_DIR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_VW_GPIO_DIR {{ DIR: {=u32:?} }}", self.DIR())
+        }
+    }
+    ///GPIO group that the virtual wire GPIOs 0 to 15 are tied to.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_VW_GPIO_GROUP(pub u32);
+    impl ESPI_VW_GPIO_GROUP {
+        ///Bits \[7:0\]: Group for GPIO 0 to 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_LO(&self) -> ESPI_GPIO_GROUP {
+            let val = (self.0 >> 0usize) & 0xff;
+            ESPI_GPIO_GROUP::from_bits(val as u8)
+        }
+        ///Bits \[7:0\]: Group for GPIO 0 to 7.
+        #[inline(always)]
+        pub const fn set_GROUP_LO(&mut self, val: ESPI_GPIO_GROUP) {
+            self.0 = (self.0 & !(0xff << 0usize))
+                | (((val.to_bits() as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Group for GPIO 8 to 15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GROUP_HI(&self) -> ESPI_GPIO_GROUP {
+            let val = (self.0 >> 8usize) & 0xff;
+            ESPI_GPIO_GROUP::from_bits(val as u8)
+        }
+        ///Bits \[15:8\]: Group for GPIO 8 to 15.
+        #[inline(always)]
+        pub const fn set_GROUP_HI(&mut self, val: ESPI_GPIO_GROUP) {
+            self.0 = (self.0 & !(0xff << 8usize))
+                | (((val.to_bits() as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for ESPI_VW_GPIO_GROUP {
+        #[inline(always)]
+        fn default() -> ESPI_VW_GPIO_GROUP {
+            ESPI_VW_GPIO_GROUP(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_VW_GPIO_GROUP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_VW_GPIO_GROUP")
+                .field("GROUP_LO", &self.GROUP_LO())
+                .field("GROUP_HI", &self.GROUP_HI())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_VW_GPIO_GROUP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_VW_GPIO_GROUP {{ GROUP_LO: {:?}, GROUP_HI: {:?} }}", self
+                .GROUP_LO(), self.GROUP_HI()
+            )
+        }
+    }
+    ///Reset source of the virtual wire GPIOs, GPIO 31 to 0 in element 0 and 63 to 32 in element 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_VW_GPIO_RST_SEL(pub u32);
+    impl ESPI_VW_GPIO_RST_SEL {
+        ///Bits \[31:0\]: One bit per GPIO: 0 = reset by the eSPI reset pin or by AUX power good, as VW_CTRL.GPIO_RST_SEL says, 1 = reset by the platform reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SEL(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: One bit per GPIO: 0 = reset by the eSPI reset pin or by AUX power good, as VW_CTRL.GPIO_RST_SEL says, 1 = reset by the platform reset.
+        #[inline(always)]
+        pub const fn set_SEL(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_VW_GPIO_RST_SEL {
+        #[inline(always)]
+        fn default() -> ESPI_VW_GPIO_RST_SEL {
+            ESPI_VW_GPIO_RST_SEL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_VW_GPIO_RST_SEL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_VW_GPIO_RST_SEL").field("SEL", &self.SEL()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_VW_GPIO_RST_SEL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_VW_GPIO_RST_SEL {{ SEL: {=u32:?} }}", self.SEL())
+        }
+    }
+    ///Values of the virtual wire GPIOs. Element 0 holds GPIO 31 to 0 and element 1 holds 63 to 32. A write sets the value sent to the master.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_VW_GPIO_VAL(pub u32);
+    impl ESPI_VW_GPIO_VAL {
+        ///Bits \[31:0\]: One bit per GPIO. A read gives the last written value or the value from the master, as VW_CTRL.GPIO_READBACK says.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: One bit per GPIO. A read gives the last written value or the value from the master, as VW_CTRL.GPIO_READBACK says.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ESPI_VW_GPIO_VAL {
+        #[inline(always)]
+        fn default() -> ESPI_VW_GPIO_VAL {
+            ESPI_VW_GPIO_VAL(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_VW_GPIO_VAL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_VW_GPIO_VAL").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_VW_GPIO_VAL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ESPI_VW_GPIO_VAL {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Interrupt enables of the virtual wire channel, same bits as VW_INTR_STATUS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_VW_INTR_EN(pub u32);
+    impl ESPI_VW_INTR_EN {
+        ///Bit \[0\]: Enable the interrupt for the event: the master changed a system event of group 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SYSEVT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the interrupt for the event: the master changed a system event of group 0.
+        #[inline(always)]
+        pub const fn set_SYSEVT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Enable the interrupt for the event: the master changed a system event of group 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SYSEVT1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Enable the interrupt for the event: the master changed a system event of group 1.
+        #[inline(always)]
+        pub const fn set_SYSEVT1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Enable the interrupt for the event: a virtual wire GPIO input changed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIO(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Enable the interrupt for the event: a virtual wire GPIO input changed.
+        #[inline(always)]
+        pub const fn set_GPIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Enable the interrupt for the event: a virtual wire GP50 input changed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GP50(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Enable the interrupt for the event: a virtual wire GP50 input changed.
+        #[inline(always)]
+        pub const fn set_GP50(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[30\]: Enable the interrupt for the event: the eSPI reset signal was asserted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_FALL(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Enable the interrupt for the event: the eSPI reset signal was asserted.
+        #[inline(always)]
+        pub const fn set_HW_RESET_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Enable the interrupt for the event: the eSPI reset signal was released.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_RISE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Enable the interrupt for the event: the eSPI reset signal was released.
+        #[inline(always)]
+        pub const fn set_HW_RESET_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_VW_INTR_EN {
+        #[inline(always)]
+        fn default() -> ESPI_VW_INTR_EN {
+            ESPI_VW_INTR_EN(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_VW_INTR_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_VW_INTR_EN")
+                .field("SYSEVT", &self.SYSEVT())
+                .field("SYSEVT1", &self.SYSEVT1())
+                .field("GPIO", &self.GPIO())
+                .field("GP50", &self.GP50())
+                .field("HW_RESET_FALL", &self.HW_RESET_FALL())
+                .field("HW_RESET_RISE", &self.HW_RESET_RISE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_VW_INTR_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_VW_INTR_EN {{ SYSEVT: {=bool:?}, SYSEVT1: {=bool:?}, GPIO: {=bool:?}, GP50: {=bool:?}, HW_RESET_FALL: {=bool:?}, HW_RESET_RISE: {=bool:?} }}",
+                self.SYSEVT(), self.SYSEVT1(), self.GPIO(), self.GP50(), self
+                .HW_RESET_FALL(), self.HW_RESET_RISE()
+            )
+        }
+    }
+    ///Interrupt flags of the virtual wire channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_VW_INTR_STATUS(pub u32);
+    impl ESPI_VW_INTR_STATUS {
+        ///Bit \[0\] (write 1 to clear): Set when the master changed a system event of group 0. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SYSEVT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Set when the master changed a system event of group 0. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SYSEVT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Set when the master changed a system event of group 1. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SYSEVT1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Set when the master changed a system event of group 1. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_SYSEVT1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Set when a virtual wire GPIO input changed. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIO(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Set when a virtual wire GPIO input changed. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_GPIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Set when a virtual wire GP50 input changed. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GP50(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Set when a virtual wire GP50 input changed. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_GP50(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[30\] (write 1 to clear): Set when the eSPI reset signal was asserted. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_FALL(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (write 1 to clear): Set when the eSPI reset signal was asserted. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_HW_RESET_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (write 1 to clear): Set when the eSPI reset signal was released. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HW_RESET_RISE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (write 1 to clear): Set when the eSPI reset signal was released. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_HW_RESET_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_VW_INTR_STATUS {
+        #[inline(always)]
+        fn default() -> ESPI_VW_INTR_STATUS {
+            ESPI_VW_INTR_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_VW_INTR_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_VW_INTR_STATUS")
+                .field("SYSEVT", &self.SYSEVT())
+                .field("SYSEVT1", &self.SYSEVT1())
+                .field("GPIO", &self.GPIO())
+                .field("GP50", &self.GP50())
+                .field("HW_RESET_FALL", &self.HW_RESET_FALL())
+                .field("HW_RESET_RISE", &self.HW_RESET_RISE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_VW_INTR_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_VW_INTR_STATUS {{ SYSEVT: {=bool:?}, SYSEVT1: {=bool:?}, GPIO: {=bool:?}, GP50: {=bool:?}, HW_RESET_FALL: {=bool:?}, HW_RESET_RISE: {=bool:?} }}",
+                self.SYSEVT(), self.SYSEVT1(), self.GPIO(), self.GP50(), self
+                .HW_RESET_FALL(), self.HW_RESET_RISE()
+            )
+        }
+    }
+    ///Software control of the interrupt lines IRQ 16 to 31 sent as virtual wires.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_VW_IRQ_SW(pub u32);
+    impl ESPI_VW_IRQ_SW {
+        ///Bits \[15:0\]: Level of each line, bit 0 is IRQ 16.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Level of each line, bit 0 is IRQ 16.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: One bit per line: 1 = the level comes from VALUE, 0 = from hardware.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC_SEL(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: One bit per line: 1 = the level comes from VALUE, 0 = from hardware.
+        #[inline(always)]
+        pub const fn set_SRC_SEL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for ESPI_VW_IRQ_SW {
+        #[inline(always)]
+        fn default() -> ESPI_VW_IRQ_SW {
+            ESPI_VW_IRQ_SW(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_VW_IRQ_SW {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_VW_IRQ_SW")
+                .field("VALUE", &self.VALUE())
+                .field("SRC_SEL", &self.SRC_SEL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_VW_IRQ_SW {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ESPI_VW_IRQ_SW {{ VALUE: {=u16:?}, SRC_SEL: {=u16:?} }}", self
+                .VALUE(), self.SRC_SEL()
+            )
+        }
+    }
+    ///Virtual wire channel status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_VW_STATUS(pub u32);
+    impl ESPI_VW_STATUS {
+        ///Bit \[0\] (read-only): The eSPI controller is enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ESPI_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The eSPI controller is enabled.
+        #[inline(always)]
+        pub const fn set_ESPI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\] (read-only): The master enabled the channel.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): The master enabled the channel.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\] (read-only): Transmit is unlocked. It unlocks after any receive.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_UNLOCKED(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Transmit is unlocked. It unlocks after any receive.
+        #[inline(always)]
+        pub const fn set_TX_UNLOCKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+    }
+    impl Default for ESPI_VW_STATUS {
+        #[inline(always)]
+        fn default() -> ESPI_VW_STATUS {
+            ESPI_VW_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_VW_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_VW_STATUS")
+                .field("ESPI_EN", &self.ESPI_EN())
+                .field("EN", &self.EN())
+                .field("TX_UNLOCKED", &self.TX_UNLOCKED())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_VW_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_VW_STATUS {{ ESPI_EN: {=bool:?}, EN: {=bool:?}, TX_UNLOCKED: {=bool:?} }}",
+                self.ESPI_EN(), self.EN(), self.TX_UNLOCKED()
+            )
+        }
+    }
+    ///Write protection of the virtual wire channel registers, part 0. Locks can not be undone before the next power reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_VW_WP0(pub u32);
+    impl ESPI_VW_WP0 {
+        ///Bit \[0\]: Write 1 to make VW_CTRL read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_VW_CTRL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to make VW_CTRL read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_VW_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to make VW_STATUS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_VW_STATUS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to make VW_STATUS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_VW_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to make VW_INTR_STATUS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_VW_INTR_STATUS(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to make VW_INTR_STATUS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_VW_INTR_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Write 1 to make VW_INTR_EN read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_VW_INTR_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Write 1 to make VW_INTR_EN read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_VW_INTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Write 1 to make SYSEVT read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SYSEVT(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Write 1 to make SYSEVT read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_SYSEVT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Write 1 to make SYSEVT_INTR_EN read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SYSEVT_INTR_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Write 1 to make SYSEVT_INTR_EN read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_SYSEVT_INTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Write 1 to make SYSEVT_INTR_TYPE_0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SYSEVT_INTR_TYPE_0(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Write 1 to make SYSEVT_INTR_TYPE_0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_SYSEVT_INTR_TYPE_0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Write 1 to make SYSEVT_INTR_TYPE_1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SYSEVT_INTR_TYPE_1(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Write 1 to make SYSEVT_INTR_TYPE_1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_SYSEVT_INTR_TYPE_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Write 1 to make SYSEVT_INTR_TYPE_2 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SYSEVT_INTR_TYPE_2(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Write 1 to make SYSEVT_INTR_TYPE_2 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_SYSEVT_INTR_TYPE_2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Write 1 to make SYSEVT_INTR_STATUS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SYSEVT_INTR_STATUS(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Write 1 to make SYSEVT_INTR_STATUS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_SYSEVT_INTR_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[12\]: Write 1 to make SYSEVT1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SYSEVT1(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Write 1 to make SYSEVT1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_SYSEVT1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Write 1 to make SYSEVT1_INTR_EN read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SYSEVT1_INTR_EN(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Write 1 to make SYSEVT1_INTR_EN read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_SYSEVT1_INTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Write 1 to make SYSEVT1_INTR_TYPE_0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SYSEVT1_INTR_TYPE_0(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Write 1 to make SYSEVT1_INTR_TYPE_0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_SYSEVT1_INTR_TYPE_0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Write 1 to make SYSEVT1_INTR_TYPE_1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SYSEVT1_INTR_TYPE_1(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Write 1 to make SYSEVT1_INTR_TYPE_1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_SYSEVT1_INTR_TYPE_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Write 1 to make SYSEVT1_INTR_TYPE_2 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SYSEVT1_INTR_TYPE_2(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Write 1 to make SYSEVT1_INTR_TYPE_2 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_SYSEVT1_INTR_TYPE_2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Write 1 to make SYSEVT1_INTR_STATUS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_SYSEVT1_INTR_STATUS(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Write 1 to make SYSEVT1_INTR_STATUS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_SYSEVT1_INTR_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[20\]: Write 1 to make VW_GPIO_VAL_0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_VW_GPIO_VAL_0(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Write 1 to make VW_GPIO_VAL_0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_VW_GPIO_VAL_0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Write 1 to make VW_GPIO_VAL_1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_VW_GPIO_VAL_1(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Write 1 to make VW_GPIO_VAL_1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_VW_GPIO_VAL_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Write 1 to make VW_GPIO_DIR_0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_VW_GPIO_DIR_0(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Write 1 to make VW_GPIO_DIR_0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_VW_GPIO_DIR_0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Write 1 to make VW_GPIO_DIR_1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_VW_GPIO_DIR_1(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Write 1 to make VW_GPIO_DIR_1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_VW_GPIO_DIR_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Write 1 to make VW_GPIO_RST_SEL_0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_VW_GPIO_RST_SEL_0(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Write 1 to make VW_GPIO_RST_SEL_0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_VW_GPIO_RST_SEL_0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Write 1 to make VW_GPIO_RST_SEL_1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_VW_GPIO_RST_SEL_1(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Write 1 to make VW_GPIO_RST_SEL_1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_VW_GPIO_RST_SEL_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Write 1 to make VW_GPIO_GROUP read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_VW_GPIO_GROUP(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Write 1 to make VW_GPIO_GROUP read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_VW_GPIO_GROUP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[28\]: Write 1 to make GP50_DIR_LO read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_GP50_DIR_LO(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Write 1 to make GP50_DIR_LO read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_GP50_DIR_LO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Write 1 to make GP50_DIR_HI read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_GP50_DIR_HI(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Write 1 to make GP50_DIR_HI read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_GP50_DIR_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: Write 1 to make GP50_VAL_0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_GP50_VAL_0(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Write 1 to make GP50_VAL_0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_GP50_VAL_0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Write 1 to make GP50_VAL_1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_GP50_VAL_1(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to make GP50_VAL_1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_GP50_VAL_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_VW_WP0 {
+        #[inline(always)]
+        fn default() -> ESPI_VW_WP0 {
+            ESPI_VW_WP0(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_VW_WP0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_VW_WP0")
+                .field("LOCK_VW_CTRL", &self.LOCK_VW_CTRL())
+                .field("LOCK_VW_STATUS", &self.LOCK_VW_STATUS())
+                .field("LOCK_VW_INTR_STATUS", &self.LOCK_VW_INTR_STATUS())
+                .field("LOCK_VW_INTR_EN", &self.LOCK_VW_INTR_EN())
+                .field("LOCK_SYSEVT", &self.LOCK_SYSEVT())
+                .field("LOCK_SYSEVT_INTR_EN", &self.LOCK_SYSEVT_INTR_EN())
+                .field("LOCK_SYSEVT_INTR_TYPE_0", &self.LOCK_SYSEVT_INTR_TYPE_0())
+                .field("LOCK_SYSEVT_INTR_TYPE_1", &self.LOCK_SYSEVT_INTR_TYPE_1())
+                .field("LOCK_SYSEVT_INTR_TYPE_2", &self.LOCK_SYSEVT_INTR_TYPE_2())
+                .field("LOCK_SYSEVT_INTR_STATUS", &self.LOCK_SYSEVT_INTR_STATUS())
+                .field("LOCK_SYSEVT1", &self.LOCK_SYSEVT1())
+                .field("LOCK_SYSEVT1_INTR_EN", &self.LOCK_SYSEVT1_INTR_EN())
+                .field("LOCK_SYSEVT1_INTR_TYPE_0", &self.LOCK_SYSEVT1_INTR_TYPE_0())
+                .field("LOCK_SYSEVT1_INTR_TYPE_1", &self.LOCK_SYSEVT1_INTR_TYPE_1())
+                .field("LOCK_SYSEVT1_INTR_TYPE_2", &self.LOCK_SYSEVT1_INTR_TYPE_2())
+                .field("LOCK_SYSEVT1_INTR_STATUS", &self.LOCK_SYSEVT1_INTR_STATUS())
+                .field("LOCK_VW_GPIO_VAL_0", &self.LOCK_VW_GPIO_VAL_0())
+                .field("LOCK_VW_GPIO_VAL_1", &self.LOCK_VW_GPIO_VAL_1())
+                .field("LOCK_VW_GPIO_DIR_0", &self.LOCK_VW_GPIO_DIR_0())
+                .field("LOCK_VW_GPIO_DIR_1", &self.LOCK_VW_GPIO_DIR_1())
+                .field("LOCK_VW_GPIO_RST_SEL_0", &self.LOCK_VW_GPIO_RST_SEL_0())
+                .field("LOCK_VW_GPIO_RST_SEL_1", &self.LOCK_VW_GPIO_RST_SEL_1())
+                .field("LOCK_VW_GPIO_GROUP", &self.LOCK_VW_GPIO_GROUP())
+                .field("LOCK_GP50_DIR_LO", &self.LOCK_GP50_DIR_LO())
+                .field("LOCK_GP50_DIR_HI", &self.LOCK_GP50_DIR_HI())
+                .field("LOCK_GP50_VAL_0", &self.LOCK_GP50_VAL_0())
+                .field("LOCK_GP50_VAL_1", &self.LOCK_GP50_VAL_1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_VW_WP0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_VW_WP0 {{ LOCK_VW_CTRL: {=bool:?}, LOCK_VW_STATUS: {=bool:?}, LOCK_VW_INTR_STATUS: {=bool:?}, LOCK_VW_INTR_EN: {=bool:?}, LOCK_SYSEVT: {=bool:?}, LOCK_SYSEVT_INTR_EN: {=bool:?}, LOCK_SYSEVT_INTR_TYPE_0: {=bool:?}, LOCK_SYSEVT_INTR_TYPE_1: {=bool:?}, LOCK_SYSEVT_INTR_TYPE_2: {=bool:?}, LOCK_SYSEVT_INTR_STATUS: {=bool:?}, LOCK_SYSEVT1: {=bool:?}, LOCK_SYSEVT1_INTR_EN: {=bool:?}, LOCK_SYSEVT1_INTR_TYPE_0: {=bool:?}, LOCK_SYSEVT1_INTR_TYPE_1: {=bool:?}, LOCK_SYSEVT1_INTR_TYPE_2: {=bool:?}, LOCK_SYSEVT1_INTR_STATUS: {=bool:?}, LOCK_VW_GPIO_VAL_0: {=bool:?}, LOCK_VW_GPIO_VAL_1: {=bool:?}, LOCK_VW_GPIO_DIR_0: {=bool:?}, LOCK_VW_GPIO_DIR_1: {=bool:?}, LOCK_VW_GPIO_RST_SEL_0: {=bool:?}, LOCK_VW_GPIO_RST_SEL_1: {=bool:?}, LOCK_VW_GPIO_GROUP: {=bool:?}, LOCK_GP50_DIR_LO: {=bool:?}, LOCK_GP50_DIR_HI: {=bool:?}, LOCK_GP50_VAL_0: {=bool:?}, LOCK_GP50_VAL_1: {=bool:?} }}",
+                self.LOCK_VW_CTRL(), self.LOCK_VW_STATUS(), self.LOCK_VW_INTR_STATUS(),
+                self.LOCK_VW_INTR_EN(), self.LOCK_SYSEVT(), self.LOCK_SYSEVT_INTR_EN(),
+                self.LOCK_SYSEVT_INTR_TYPE_0(), self.LOCK_SYSEVT_INTR_TYPE_1(), self
+                .LOCK_SYSEVT_INTR_TYPE_2(), self.LOCK_SYSEVT_INTR_STATUS(), self
+                .LOCK_SYSEVT1(), self.LOCK_SYSEVT1_INTR_EN(), self
+                .LOCK_SYSEVT1_INTR_TYPE_0(), self.LOCK_SYSEVT1_INTR_TYPE_1(), self
+                .LOCK_SYSEVT1_INTR_TYPE_2(), self.LOCK_SYSEVT1_INTR_STATUS(), self
+                .LOCK_VW_GPIO_VAL_0(), self.LOCK_VW_GPIO_VAL_1(), self
+                .LOCK_VW_GPIO_DIR_0(), self.LOCK_VW_GPIO_DIR_1(), self
+                .LOCK_VW_GPIO_RST_SEL_0(), self.LOCK_VW_GPIO_RST_SEL_1(), self
+                .LOCK_VW_GPIO_GROUP(), self.LOCK_GP50_DIR_LO(), self.LOCK_GP50_DIR_HI(),
+                self.LOCK_GP50_VAL_0(), self.LOCK_GP50_VAL_1()
+            )
+        }
+    }
+    ///Write protection of the virtual wire channel registers, part 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_VW_WP1(pub u32);
+    impl ESPI_VW_WP1 {
+        ///Bit \[0\]: Write 1 to make VW_IRQ_SW read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_VW_IRQ_SW(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to make VW_IRQ_SW read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_VW_IRQ_SW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to make VW_IRQ_RST_SEL_0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_VW_IRQ_RST_SEL_0(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to make VW_IRQ_RST_SEL_0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_VW_IRQ_RST_SEL_0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to make VW_IRQ_RST_SEL_1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_VW_IRQ_RST_SEL_1(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to make VW_IRQ_RST_SEL_1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_VW_IRQ_RST_SEL_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[30\]: Write 1 to make VW_WP0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_VW_WP0(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Write 1 to make VW_WP0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_VW_WP0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Write 1 to make VW_WP1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_VW_WP1(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to make VW_WP1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_VW_WP1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_VW_WP1 {
+        #[inline(always)]
+        fn default() -> ESPI_VW_WP1 {
+            ESPI_VW_WP1(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_VW_WP1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_VW_WP1")
+                .field("LOCK_VW_IRQ_SW", &self.LOCK_VW_IRQ_SW())
+                .field("LOCK_VW_IRQ_RST_SEL_0", &self.LOCK_VW_IRQ_RST_SEL_0())
+                .field("LOCK_VW_IRQ_RST_SEL_1", &self.LOCK_VW_IRQ_RST_SEL_1())
+                .field("LOCK_VW_WP0", &self.LOCK_VW_WP0())
+                .field("LOCK_VW_WP1", &self.LOCK_VW_WP1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_VW_WP1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_VW_WP1 {{ LOCK_VW_IRQ_SW: {=bool:?}, LOCK_VW_IRQ_RST_SEL_0: {=bool:?}, LOCK_VW_IRQ_RST_SEL_1: {=bool:?}, LOCK_VW_WP0: {=bool:?}, LOCK_VW_WP1: {=bool:?} }}",
+                self.LOCK_VW_IRQ_SW(), self.LOCK_VW_IRQ_RST_SEL_0(), self
+                .LOCK_VW_IRQ_RST_SEL_1(), self.LOCK_VW_WP0(), self.LOCK_VW_WP1()
+            )
+        }
+    }
+    ///Write protection of the global registers, part 0. Locks can not be undone before the next power reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_WP_GLOBAL0(pub u32);
+    impl ESPI_WP_GLOBAL0 {
+        ///Bit \[0\]: Write 1 to make CTRL read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_CTRL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to make CTRL read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Write 1 to make STATUS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_STATUS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Write 1 to make STATUS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to make INTR_STATUS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_INTR_STATUS(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to make INTR_STATUS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_INTR_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Write 1 to make INTR_EN read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_INTR_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Write 1 to make INTR_EN read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_INTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Write 1 to make DEV_ID read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_DEV_ID(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Write 1 to make DEV_ID read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_DEV_ID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Write 1 to make GENERAL_CAPS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_GENERAL_CAPS(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Write 1 to make GENERAL_CAPS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_GENERAL_CAPS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Write 1 to make P_CAPS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_P_CAPS(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Write 1 to make P_CAPS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_P_CAPS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Write 1 to make VW_CAPS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_VW_CAPS(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Write 1 to make VW_CAPS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_VW_CAPS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Write 1 to make OOB_CAPS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_OOB_CAPS(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Write 1 to make OOB_CAPS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_OOB_CAPS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Write 1 to make FLASH_CAPS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_CAPS(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Write 1 to make FLASH_CAPS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_CAPS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Write 1 to make FLASH_CAPS2 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_FLASH_CAPS2(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Write 1 to make FLASH_CAPS2 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_FLASH_CAPS2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[12\]: Write 1 to make LINK_STATUS read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_LINK_STATUS(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Write 1 to make LINK_STATUS read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_LINK_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Write 1 to make DEBUG_CTRL read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_DEBUG_CTRL(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Write 1 to make DEBUG_CTRL read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_DEBUG_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Write 1 to make DEBUG_ADDR_LO read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_DEBUG_ADDR_LO(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Write 1 to make DEBUG_ADDR_LO read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_DEBUG_ADDR_LO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Write 1 to make DEBUG_ADDR_HI read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_DEBUG_ADDR_HI(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Write 1 to make DEBUG_ADDR_HI read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_DEBUG_ADDR_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Write 1 to make DEBUG_CMD read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_DEBUG_CMD(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Write 1 to make DEBUG_CMD read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_DEBUG_CMD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Write 1 to make DEBUG_RESP read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_DEBUG_RESP(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Write 1 to make DEBUG_RESP read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_DEBUG_RESP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[19\]: Write 1 to make ACCESS_CTRL read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_ACCESS_CTRL(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Write 1 to make ACCESS_CTRL read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_ACCESS_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Write 1 to make ACCESS_OFFSET1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_ACCESS_OFFSET1(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Write 1 to make ACCESS_OFFSET1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_ACCESS_OFFSET1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Write 1 to make ACCESS_OFFSET2 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_ACCESS_OFFSET2(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Write 1 to make ACCESS_OFFSET2 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_ACCESS_OFFSET2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+    }
+    impl Default for ESPI_WP_GLOBAL0 {
+        #[inline(always)]
+        fn default() -> ESPI_WP_GLOBAL0 {
+            ESPI_WP_GLOBAL0(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_WP_GLOBAL0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_WP_GLOBAL0")
+                .field("LOCK_CTRL", &self.LOCK_CTRL())
+                .field("LOCK_STATUS", &self.LOCK_STATUS())
+                .field("LOCK_INTR_STATUS", &self.LOCK_INTR_STATUS())
+                .field("LOCK_INTR_EN", &self.LOCK_INTR_EN())
+                .field("LOCK_DEV_ID", &self.LOCK_DEV_ID())
+                .field("LOCK_GENERAL_CAPS", &self.LOCK_GENERAL_CAPS())
+                .field("LOCK_P_CAPS", &self.LOCK_P_CAPS())
+                .field("LOCK_VW_CAPS", &self.LOCK_VW_CAPS())
+                .field("LOCK_OOB_CAPS", &self.LOCK_OOB_CAPS())
+                .field("LOCK_FLASH_CAPS", &self.LOCK_FLASH_CAPS())
+                .field("LOCK_FLASH_CAPS2", &self.LOCK_FLASH_CAPS2())
+                .field("LOCK_LINK_STATUS", &self.LOCK_LINK_STATUS())
+                .field("LOCK_DEBUG_CTRL", &self.LOCK_DEBUG_CTRL())
+                .field("LOCK_DEBUG_ADDR_LO", &self.LOCK_DEBUG_ADDR_LO())
+                .field("LOCK_DEBUG_ADDR_HI", &self.LOCK_DEBUG_ADDR_HI())
+                .field("LOCK_DEBUG_CMD", &self.LOCK_DEBUG_CMD())
+                .field("LOCK_DEBUG_RESP", &self.LOCK_DEBUG_RESP())
+                .field("LOCK_ACCESS_CTRL", &self.LOCK_ACCESS_CTRL())
+                .field("LOCK_ACCESS_OFFSET1", &self.LOCK_ACCESS_OFFSET1())
+                .field("LOCK_ACCESS_OFFSET2", &self.LOCK_ACCESS_OFFSET2())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_WP_GLOBAL0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_WP_GLOBAL0 {{ LOCK_CTRL: {=bool:?}, LOCK_STATUS: {=bool:?}, LOCK_INTR_STATUS: {=bool:?}, LOCK_INTR_EN: {=bool:?}, LOCK_DEV_ID: {=bool:?}, LOCK_GENERAL_CAPS: {=bool:?}, LOCK_P_CAPS: {=bool:?}, LOCK_VW_CAPS: {=bool:?}, LOCK_OOB_CAPS: {=bool:?}, LOCK_FLASH_CAPS: {=bool:?}, LOCK_FLASH_CAPS2: {=bool:?}, LOCK_LINK_STATUS: {=bool:?}, LOCK_DEBUG_CTRL: {=bool:?}, LOCK_DEBUG_ADDR_LO: {=bool:?}, LOCK_DEBUG_ADDR_HI: {=bool:?}, LOCK_DEBUG_CMD: {=bool:?}, LOCK_DEBUG_RESP: {=bool:?}, LOCK_ACCESS_CTRL: {=bool:?}, LOCK_ACCESS_OFFSET1: {=bool:?}, LOCK_ACCESS_OFFSET2: {=bool:?} }}",
+                self.LOCK_CTRL(), self.LOCK_STATUS(), self.LOCK_INTR_STATUS(), self
+                .LOCK_INTR_EN(), self.LOCK_DEV_ID(), self.LOCK_GENERAL_CAPS(), self
+                .LOCK_P_CAPS(), self.LOCK_VW_CAPS(), self.LOCK_OOB_CAPS(), self
+                .LOCK_FLASH_CAPS(), self.LOCK_FLASH_CAPS2(), self.LOCK_LINK_STATUS(),
+                self.LOCK_DEBUG_CTRL(), self.LOCK_DEBUG_ADDR_LO(), self
+                .LOCK_DEBUG_ADDR_HI(), self.LOCK_DEBUG_CMD(), self.LOCK_DEBUG_RESP(),
+                self.LOCK_ACCESS_CTRL(), self.LOCK_ACCESS_OFFSET1(), self
+                .LOCK_ACCESS_OFFSET2()
+            )
+        }
+    }
+    ///Write protection of the global registers, part 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ESPI_WP_GLOBAL1(pub u32);
+    impl ESPI_WP_GLOBAL1 {
+        ///Bit \[30\]: Write 1 to make WP_GLOBAL0 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_WP_GLOBAL0(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Write 1 to make WP_GLOBAL0 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_WP_GLOBAL0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Write 1 to make WP_GLOBAL1 read-only until the next power reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_WP_GLOBAL1(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Write 1 to make WP_GLOBAL1 read-only until the next power reset.
+        #[inline(always)]
+        pub const fn set_LOCK_WP_GLOBAL1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ESPI_WP_GLOBAL1 {
+        #[inline(always)]
+        fn default() -> ESPI_WP_GLOBAL1 {
+            ESPI_WP_GLOBAL1(0)
+        }
+    }
+    impl core::fmt::Debug for ESPI_WP_GLOBAL1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ESPI_WP_GLOBAL1")
+                .field("LOCK_WP_GLOBAL0", &self.LOCK_WP_GLOBAL0())
+                .field("LOCK_WP_GLOBAL1", &self.LOCK_WP_GLOBAL1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_WP_GLOBAL1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ESPI_WP_GLOBAL1 {{ LOCK_WP_GLOBAL0: {=bool:?}, LOCK_WP_GLOBAL1: {=bool:?} }}",
+                self.LOCK_WP_GLOBAL0(), self.LOCK_WP_GLOBAL1()
+            )
+        }
+    }
+    ///Flash block erase size.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum ESPI_ERASE_SIZE {
+        _RESERVED_0 = 0x0,
+        ///4 KB.
+        K4 = 0x01,
+        ///64 KB.
+        K64 = 0x02,
+        ///4 KB and 64 KB.
+        K4_K64 = 0x03,
+        ///128 KB.
+        K128 = 0x04,
+        ///256 KB.
+        K256 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl ESPI_ERASE_SIZE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> ESPI_ERASE_SIZE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for ESPI_ERASE_SIZE {
+        #[inline(always)]
+        fn from(val: u8) -> ESPI_ERASE_SIZE {
+            ESPI_ERASE_SIZE::from_bits(val)
+        }
+    }
+    impl From<ESPI_ERASE_SIZE> for u8 {
+        #[inline(always)]
+        fn from(val: ESPI_ERASE_SIZE) -> u8 {
+            ESPI_ERASE_SIZE::to_bits(val)
+        }
+    }
+    ///Who handles flash commands.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum ESPI_FLASH_MODE {
+        ///Reads in hardware, writes and erases in software.
+        MIXED = 0x0,
+        ///All read, write and erase commands in software.
+        SOFTWARE = 0x01,
+        ///All read, write and erase commands in hardware.
+        HARDWARE = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl ESPI_FLASH_MODE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> ESPI_FLASH_MODE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for ESPI_FLASH_MODE {
+        #[inline(always)]
+        fn from(val: u8) -> ESPI_FLASH_MODE {
+            ESPI_FLASH_MODE::from_bits(val)
+        }
+    }
+    impl From<ESPI_FLASH_MODE> for u8 {
+        #[inline(always)]
+        fn from(val: ESPI_FLASH_MODE) -> u8 {
+            ESPI_FLASH_MODE::to_bits(val)
+        }
+    }
+    ///Cycle types of a flash transmit packet.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd)]
+    pub struct ESPI_FLASH_TX_CYCLE(u8);
+    impl ESPI_FLASH_TX_CYCLE {
+        ///Flash read.
+        pub const READ: Self = Self(0x0);
+        ///Flash write.
+        pub const WRITE: Self = Self(0x01);
+        ///Flash erase.
+        pub const ERASE: Self = Self(0x02);
+        ///Successful completion without data.
+        pub const CPL_NO_DATA: Self = Self(0x06);
+        ///Middle successful completion with data.
+        pub const CPL_MIDDLE: Self = Self(0x09);
+        ///First successful completion with data.
+        pub const CPL_FIRST: Self = Self(0x0b);
+        ///Last unsuccessful completion without data.
+        pub const CPL_LAST_FAIL: Self = Self(0x0c);
+        ///Last successful completion with data.
+        pub const CPL_LAST: Self = Self(0x0d);
+        ///Only unsuccessful completion without data.
+        pub const CPL_ONLY_FAIL: Self = Self(0x0e);
+        ///Only successful completion with data.
+        pub const CPL_ONLY: Self = Self(0x0f);
+    }
+    impl ESPI_FLASH_TX_CYCLE {
+        pub const fn from_bits(val: u8) -> ESPI_FLASH_TX_CYCLE {
+            Self(val & 0xff)
+        }
+        pub const fn to_bits(self) -> u8 {
+            self.0
+        }
+    }
+    impl core::fmt::Debug for ESPI_FLASH_TX_CYCLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            match self.0 {
+                0x0 => f.write_str("READ"),
+                0x01 => f.write_str("WRITE"),
+                0x02 => f.write_str("ERASE"),
+                0x06 => f.write_str("CPL_NO_DATA"),
+                0x09 => f.write_str("CPL_MIDDLE"),
+                0x0b => f.write_str("CPL_FIRST"),
+                0x0c => f.write_str("CPL_LAST_FAIL"),
+                0x0d => f.write_str("CPL_LAST"),
+                0x0e => f.write_str("CPL_ONLY_FAIL"),
+                0x0f => f.write_str("CPL_ONLY"),
+                other => core::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_FLASH_TX_CYCLE {
+        fn format(&self, f: defmt::Formatter) {
+            match self.0 {
+                0x0 => defmt::write!(f, "READ"),
+                0x01 => defmt::write!(f, "WRITE"),
+                0x02 => defmt::write!(f, "ERASE"),
+                0x06 => defmt::write!(f, "CPL_NO_DATA"),
+                0x09 => defmt::write!(f, "CPL_MIDDLE"),
+                0x0b => defmt::write!(f, "CPL_FIRST"),
+                0x0c => defmt::write!(f, "CPL_LAST_FAIL"),
+                0x0d => defmt::write!(f, "CPL_LAST"),
+                0x0e => defmt::write!(f, "CPL_ONLY_FAIL"),
+                0x0f => defmt::write!(f, "CPL_ONLY"),
+                other => defmt::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    impl From<u8> for ESPI_FLASH_TX_CYCLE {
+        #[inline(always)]
+        fn from(val: u8) -> ESPI_FLASH_TX_CYCLE {
+            ESPI_FLASH_TX_CYCLE::from_bits(val)
+        }
+    }
+    impl From<ESPI_FLASH_TX_CYCLE> for u8 {
+        #[inline(always)]
+        fn from(val: ESPI_FLASH_TX_CYCLE) -> u8 {
+            ESPI_FLASH_TX_CYCLE::to_bits(val)
+        }
+    }
+    ///Clock frequency.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum ESPI_FREQ {
+        ///20 MHz.
+        MHZ20 = 0x0,
+        ///25 MHz.
+        MHZ25 = 0x01,
+        ///33 MHz.
+        MHZ33 = 0x02,
+        ///50 MHz.
+        MHZ50 = 0x03,
+        ///66 MHz.
+        MHZ66 = 0x04,
+        _RESERVED_5 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl ESPI_FREQ {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> ESPI_FREQ {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for ESPI_FREQ {
+        #[inline(always)]
+        fn from(val: u8) -> ESPI_FREQ {
+            ESPI_FREQ::from_bits(val)
+        }
+    }
+    impl From<ESPI_FREQ> for u8 {
+        #[inline(always)]
+        fn from(val: ESPI_FREQ) -> u8 {
+            ESPI_FREQ::to_bits(val)
+        }
+    }
+    ///GPIO group.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd)]
+    pub struct ESPI_GPIO_GROUP(u8);
+    impl ESPI_GPIO_GROUP {
+        ///GPIO group A.
+        pub const GPIOA: Self = Self(0x0);
+        ///GPIO group B.
+        pub const GPIOB: Self = Self(0x01);
+        ///GPIO group C.
+        pub const GPIOC: Self = Self(0x02);
+        ///GPIO group D.
+        pub const GPIOD: Self = Self(0x03);
+        ///GPIO group E.
+        pub const GPIOE: Self = Self(0x04);
+        ///GPIO group F.
+        pub const GPIOF: Self = Self(0x05);
+        ///GPIO group G.
+        pub const GPIOG: Self = Self(0x06);
+        ///GPIO group H.
+        pub const GPIOH: Self = Self(0x07);
+        ///GPIO group I.
+        pub const GPIOI: Self = Self(0x08);
+        ///GPIO group J.
+        pub const GPIOJ: Self = Self(0x09);
+        ///GPIO group K.
+        pub const GPIOK: Self = Self(0x0a);
+        ///GPIO group L.
+        pub const GPIOL: Self = Self(0x0b);
+        ///GPIO group M.
+        pub const GPIOM: Self = Self(0x0c);
+        ///GPIO group N.
+        pub const GPION: Self = Self(0x0d);
+        ///GPIO group O.
+        pub const GPIOO: Self = Self(0x0e);
+        ///GPIO group P.
+        pub const GPIOP: Self = Self(0x0f);
+        ///GPIO group Q.
+        pub const GPIOQ: Self = Self(0x11);
+        ///GPIO group R.
+        pub const GPIOR: Self = Self(0x12);
+        ///GPIO group S.
+        pub const GPIOS: Self = Self(0x13);
+        ///GPIO group T.
+        pub const GPIOT: Self = Self(0x14);
+        ///GPIO group U.
+        pub const GPIOU: Self = Self(0x15);
+        ///GPIO group V.
+        pub const GPIOV: Self = Self(0x16);
+        ///GPIO group W.
+        pub const GPIOW: Self = Self(0x17);
+        ///GPIO group X.
+        pub const GPIOX: Self = Self(0x18);
+        ///GPIO group Y.
+        pub const GPIOY: Self = Self(0x19);
+        ///GPIO group Z.
+        pub const GPIOZ: Self = Self(0x1a);
+        ///GPIO group AA.
+        pub const GPIOAA: Self = Self(0x1b);
+    }
+    impl ESPI_GPIO_GROUP {
+        pub const fn from_bits(val: u8) -> ESPI_GPIO_GROUP {
+            Self(val & 0xff)
+        }
+        pub const fn to_bits(self) -> u8 {
+            self.0
+        }
+    }
+    impl core::fmt::Debug for ESPI_GPIO_GROUP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            match self.0 {
+                0x0 => f.write_str("GPIOA"),
+                0x01 => f.write_str("GPIOB"),
+                0x02 => f.write_str("GPIOC"),
+                0x03 => f.write_str("GPIOD"),
+                0x04 => f.write_str("GPIOE"),
+                0x05 => f.write_str("GPIOF"),
+                0x06 => f.write_str("GPIOG"),
+                0x07 => f.write_str("GPIOH"),
+                0x08 => f.write_str("GPIOI"),
+                0x09 => f.write_str("GPIOJ"),
+                0x0a => f.write_str("GPIOK"),
+                0x0b => f.write_str("GPIOL"),
+                0x0c => f.write_str("GPIOM"),
+                0x0d => f.write_str("GPION"),
+                0x0e => f.write_str("GPIOO"),
+                0x0f => f.write_str("GPIOP"),
+                0x11 => f.write_str("GPIOQ"),
+                0x12 => f.write_str("GPIOR"),
+                0x13 => f.write_str("GPIOS"),
+                0x14 => f.write_str("GPIOT"),
+                0x15 => f.write_str("GPIOU"),
+                0x16 => f.write_str("GPIOV"),
+                0x17 => f.write_str("GPIOW"),
+                0x18 => f.write_str("GPIOX"),
+                0x19 => f.write_str("GPIOY"),
+                0x1a => f.write_str("GPIOZ"),
+                0x1b => f.write_str("GPIOAA"),
+                other => core::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_GPIO_GROUP {
+        fn format(&self, f: defmt::Formatter) {
+            match self.0 {
+                0x0 => defmt::write!(f, "GPIOA"),
+                0x01 => defmt::write!(f, "GPIOB"),
+                0x02 => defmt::write!(f, "GPIOC"),
+                0x03 => defmt::write!(f, "GPIOD"),
+                0x04 => defmt::write!(f, "GPIOE"),
+                0x05 => defmt::write!(f, "GPIOF"),
+                0x06 => defmt::write!(f, "GPIOG"),
+                0x07 => defmt::write!(f, "GPIOH"),
+                0x08 => defmt::write!(f, "GPIOI"),
+                0x09 => defmt::write!(f, "GPIOJ"),
+                0x0a => defmt::write!(f, "GPIOK"),
+                0x0b => defmt::write!(f, "GPIOL"),
+                0x0c => defmt::write!(f, "GPIOM"),
+                0x0d => defmt::write!(f, "GPION"),
+                0x0e => defmt::write!(f, "GPIOO"),
+                0x0f => defmt::write!(f, "GPIOP"),
+                0x11 => defmt::write!(f, "GPIOQ"),
+                0x12 => defmt::write!(f, "GPIOR"),
+                0x13 => defmt::write!(f, "GPIOS"),
+                0x14 => defmt::write!(f, "GPIOT"),
+                0x15 => defmt::write!(f, "GPIOU"),
+                0x16 => defmt::write!(f, "GPIOV"),
+                0x17 => defmt::write!(f, "GPIOW"),
+                0x18 => defmt::write!(f, "GPIOX"),
+                0x19 => defmt::write!(f, "GPIOY"),
+                0x1a => defmt::write!(f, "GPIOZ"),
+                0x1b => defmt::write!(f, "GPIOAA"),
+                other => defmt::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    impl From<u8> for ESPI_GPIO_GROUP {
+        #[inline(always)]
+        fn from(val: u8) -> ESPI_GPIO_GROUP {
+            ESPI_GPIO_GROUP::from_bits(val)
+        }
+    }
+    impl From<ESPI_GPIO_GROUP> for u8 {
+        #[inline(always)]
+        fn from(val: ESPI_GPIO_GROUP) -> u8 {
+            ESPI_GPIO_GROUP::to_bits(val)
+        }
+    }
+    ///I/O mode in use.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum ESPI_IO_MODE {
+        ///Single I/O.
+        SINGLE = 0x0,
+        ///Dual I/O.
+        DUAL = 0x01,
+        ///Quad I/O.
+        QUAD = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl ESPI_IO_MODE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> ESPI_IO_MODE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for ESPI_IO_MODE {
+        #[inline(always)]
+        fn from(val: u8) -> ESPI_IO_MODE {
+            ESPI_IO_MODE::from_bits(val)
+        }
+    }
+    impl From<ESPI_IO_MODE> for u8 {
+        #[inline(always)]
+        fn from(val: ESPI_IO_MODE) -> u8 {
+            ESPI_IO_MODE::to_bits(val)
+        }
+    }
+    ///I/O modes supported.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum ESPI_IO_MODE_SUPPORT {
+        ///Single I/O only.
+        SINGLE = 0x0,
+        ///Single and dual I/O.
+        SINGLE_DUAL = 0x01,
+        ///Single and quad I/O.
+        SINGLE_QUAD = 0x02,
+        ///Single, dual and quad I/O.
+        ALL = 0x03,
+    }
+    impl ESPI_IO_MODE_SUPPORT {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> ESPI_IO_MODE_SUPPORT {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for ESPI_IO_MODE_SUPPORT {
+        #[inline(always)]
+        fn from(val: u8) -> ESPI_IO_MODE_SUPPORT {
+            ESPI_IO_MODE_SUPPORT::from_bits(val)
+        }
+    }
+    impl From<ESPI_IO_MODE_SUPPORT> for u8 {
+        #[inline(always)]
+        fn from(val: ESPI_IO_MODE_SUPPORT) -> u8 {
+            ESPI_IO_MODE_SUPPORT::to_bits(val)
+        }
+    }
+    ///Reset source of an interrupt line.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum ESPI_IRQ_RST {
+        ///Platform reset.
+        PLTRSTN = 0x0,
+        ///eSPI reset.
+        ESPI_RSTN = 0x01,
+        ///Auxiliary power good.
+        AUX_PWRGD = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl ESPI_IRQ_RST {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> ESPI_IRQ_RST {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for ESPI_IRQ_RST {
+        #[inline(always)]
+        fn from(val: u8) -> ESPI_IRQ_RST {
+            ESPI_IRQ_RST::from_bits(val)
+        }
+    }
+    impl From<ESPI_IRQ_RST> for u8 {
+        #[inline(always)]
+        fn from(val: ESPI_IRQ_RST) -> u8 {
+            ESPI_IRQ_RST::to_bits(val)
+        }
+    }
+    ///Cycle types of a non-posted peripheral transmit packet.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd)]
+    pub struct ESPI_NP_TX_CYCLE(u8);
+    impl ESPI_NP_TX_CYCLE {
+        ///Memory read, 32 bit address.
+        pub const MEM_READ32: Self = Self(0x0);
+        ///Memory read, 64 bit address.
+        pub const MEM_READ64: Self = Self(0x02);
+    }
+    impl ESPI_NP_TX_CYCLE {
+        pub const fn from_bits(val: u8) -> ESPI_NP_TX_CYCLE {
+            Self(val & 0xff)
+        }
+        pub const fn to_bits(self) -> u8 {
+            self.0
+        }
+    }
+    impl core::fmt::Debug for ESPI_NP_TX_CYCLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            match self.0 {
+                0x0 => f.write_str("MEM_READ32"),
+                0x02 => f.write_str("MEM_READ64"),
+                other => core::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_NP_TX_CYCLE {
+        fn format(&self, f: defmt::Formatter) {
+            match self.0 {
+                0x0 => defmt::write!(f, "MEM_READ32"),
+                0x02 => defmt::write!(f, "MEM_READ64"),
+                other => defmt::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    impl From<u8> for ESPI_NP_TX_CYCLE {
+        #[inline(always)]
+        fn from(val: u8) -> ESPI_NP_TX_CYCLE {
+            ESPI_NP_TX_CYCLE::from_bits(val)
+        }
+    }
+    impl From<ESPI_NP_TX_CYCLE> for u8 {
+        #[inline(always)]
+        fn from(val: ESPI_NP_TX_CYCLE) -> u8 {
+            ESPI_NP_TX_CYCLE::to_bits(val)
+        }
+    }
+    ///Cycle types of an OOB transmit packet.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd)]
+    pub struct ESPI_OOB_TX_CYCLE(u8);
+    impl ESPI_OOB_TX_CYCLE {
+        ///Out-of-band message.
+        pub const OOB: Self = Self(0x21);
+    }
+    impl ESPI_OOB_TX_CYCLE {
+        pub const fn from_bits(val: u8) -> ESPI_OOB_TX_CYCLE {
+            Self(val & 0xff)
+        }
+        pub const fn to_bits(self) -> u8 {
+            self.0
+        }
+    }
+    impl core::fmt::Debug for ESPI_OOB_TX_CYCLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            match self.0 {
+                0x21 => f.write_str("OOB"),
+                other => core::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_OOB_TX_CYCLE {
+        fn format(&self, f: defmt::Formatter) {
+            match self.0 {
+                0x21 => defmt::write!(f, "OOB"),
+                other => defmt::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    impl From<u8> for ESPI_OOB_TX_CYCLE {
+        #[inline(always)]
+        fn from(val: u8) -> ESPI_OOB_TX_CYCLE {
+            ESPI_OOB_TX_CYCLE::from_bits(val)
+        }
+    }
+    impl From<ESPI_OOB_TX_CYCLE> for u8 {
+        #[inline(always)]
+        fn from(val: ESPI_OOB_TX_CYCLE) -> u8 {
+            ESPI_OOB_TX_CYCLE::to_bits(val)
+        }
+    }
+    ///Maximum payload size.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum ESPI_PAYLOAD_SIZE {
+        _RESERVED_0 = 0x0,
+        ///64 bytes.
+        B64 = 0x01,
+        ///128 bytes.
+        B128 = 0x02,
+        ///256 bytes.
+        B256 = 0x03,
+        _RESERVED_4 = 0x04,
+        _RESERVED_5 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl ESPI_PAYLOAD_SIZE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> ESPI_PAYLOAD_SIZE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for ESPI_PAYLOAD_SIZE {
+        #[inline(always)]
+        fn from(val: u8) -> ESPI_PAYLOAD_SIZE {
+            ESPI_PAYLOAD_SIZE::from_bits(val)
+        }
+    }
+    impl From<ESPI_PAYLOAD_SIZE> for u8 {
+        #[inline(always)]
+        fn from(val: ESPI_PAYLOAD_SIZE) -> u8 {
+            ESPI_PAYLOAD_SIZE::to_bits(val)
+        }
+    }
+    ///Cycle types of a posted peripheral transmit packet.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd)]
+    pub struct ESPI_P_TX_CYCLE(u8);
+    impl ESPI_P_TX_CYCLE {
+        ///Memory write, 32 bit address.
+        pub const MEM_WRITE32: Self = Self(0x01);
+        ///Memory write, 64 bit address.
+        pub const MEM_WRITE64: Self = Self(0x03);
+        ///Successful completion without data.
+        pub const CPL_NO_DATA: Self = Self(0x06);
+        ///Middle successful completion with data.
+        pub const CPL_MIDDLE: Self = Self(0x09);
+        ///First successful completion with data.
+        pub const CPL_FIRST: Self = Self(0x0b);
+        ///Last successful completion with data.
+        pub const CPL_LAST: Self = Self(0x0d);
+        ///Only successful completion with data.
+        pub const CPL_ONLY: Self = Self(0x0f);
+        ///Message.
+        pub const MESSAGE: Self = Self(0x40);
+        ///Message with data.
+        pub const MESSAGE_DATA: Self = Self(0x41);
+    }
+    impl ESPI_P_TX_CYCLE {
+        pub const fn from_bits(val: u8) -> ESPI_P_TX_CYCLE {
+            Self(val & 0xff)
+        }
+        pub const fn to_bits(self) -> u8 {
+            self.0
+        }
+    }
+    impl core::fmt::Debug for ESPI_P_TX_CYCLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            match self.0 {
+                0x01 => f.write_str("MEM_WRITE32"),
+                0x03 => f.write_str("MEM_WRITE64"),
+                0x06 => f.write_str("CPL_NO_DATA"),
+                0x09 => f.write_str("CPL_MIDDLE"),
+                0x0b => f.write_str("CPL_FIRST"),
+                0x0d => f.write_str("CPL_LAST"),
+                0x0f => f.write_str("CPL_ONLY"),
+                0x40 => f.write_str("MESSAGE"),
+                0x41 => f.write_str("MESSAGE_DATA"),
+                other => core::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ESPI_P_TX_CYCLE {
+        fn format(&self, f: defmt::Formatter) {
+            match self.0 {
+                0x01 => defmt::write!(f, "MEM_WRITE32"),
+                0x03 => defmt::write!(f, "MEM_WRITE64"),
+                0x06 => defmt::write!(f, "CPL_NO_DATA"),
+                0x09 => defmt::write!(f, "CPL_MIDDLE"),
+                0x0b => defmt::write!(f, "CPL_FIRST"),
+                0x0d => defmt::write!(f, "CPL_LAST"),
+                0x0f => defmt::write!(f, "CPL_ONLY"),
+                0x40 => defmt::write!(f, "MESSAGE"),
+                0x41 => defmt::write!(f, "MESSAGE_DATA"),
+                other => defmt::write!(f, "0x{:02X}", other),
+            }
+        }
+    }
+    impl From<u8> for ESPI_P_TX_CYCLE {
+        #[inline(always)]
+        fn from(val: u8) -> ESPI_P_TX_CYCLE {
+            ESPI_P_TX_CYCLE::from_bits(val)
+        }
+    }
+    impl From<ESPI_P_TX_CYCLE> for u8 {
+        #[inline(always)]
+        fn from(val: ESPI_P_TX_CYCLE) -> u8 {
+            ESPI_P_TX_CYCLE::to_bits(val)
+        }
+    }
+    ///Read request size, aligned to its size.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum ESPI_READ_REQ_SIZE {
+        _RESERVED_0 = 0x0,
+        ///64 bytes.
+        B64 = 0x01,
+        ///128 bytes.
+        B128 = 0x02,
+        ///256 bytes.
+        B256 = 0x03,
+        ///512 bytes.
+        B512 = 0x04,
+        ///1024 bytes.
+        B1024 = 0x05,
+        ///2048 bytes.
+        B2048 = 0x06,
+        ///4096 bytes.
+        B4096 = 0x07,
+    }
+    impl ESPI_READ_REQ_SIZE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> ESPI_READ_REQ_SIZE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for ESPI_READ_REQ_SIZE {
+        #[inline(always)]
+        fn from(val: u8) -> ESPI_READ_REQ_SIZE {
+            ESPI_READ_REQ_SIZE::from_bits(val)
+        }
+    }
+    impl From<ESPI_READ_REQ_SIZE> for u8 {
+        #[inline(always)]
+        fn from(val: ESPI_READ_REQ_SIZE) -> u8 {
+            ESPI_READ_REQ_SIZE::to_bits(val)
+        }
+    }
+    ///Read request size supported by the target.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum ESPI_TGT_READ_REQ_SIZE {
+        ///64 bytes.
+        B64_A = 0x0,
+        ///64 bytes.
+        B64_B = 0x01,
+        ///128 bytes.
+        B128 = 0x02,
+        ///256 bytes.
+        B256 = 0x03,
+        ///512 bytes.
+        B512 = 0x04,
+        ///1024 bytes.
+        B1024 = 0x05,
+        ///2048 bytes.
+        B2048 = 0x06,
+        ///4096 bytes.
+        B4096 = 0x07,
+    }
+    impl ESPI_TGT_READ_REQ_SIZE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> ESPI_TGT_READ_REQ_SIZE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for ESPI_TGT_READ_REQ_SIZE {
+        #[inline(always)]
+        fn from(val: u8) -> ESPI_TGT_READ_REQ_SIZE {
+            ESPI_TGT_READ_REQ_SIZE::from_bits(val)
+        }
+    }
+    impl From<ESPI_TGT_READ_REQ_SIZE> for u8 {
+        #[inline(always)]
+        fn from(val: ESPI_TGT_READ_REQ_SIZE) -> u8 {
+            ESPI_TGT_READ_REQ_SIZE::to_bits(val)
         }
     }
 }
