@@ -217,6 +217,11 @@ peripherals:
     address: 0x1E6EE000
     description: "eSPI controller"
 
+  - name:    UDMA
+    block:   udma_ast2500_v1::UDMA
+    address: 0x1E79E000
+    description: "DMA for UART 1 to 4"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }

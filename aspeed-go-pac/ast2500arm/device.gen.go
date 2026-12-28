@@ -81,6 +81,8 @@ const (
 	SGPIOSlave2Base = 0x1e780380
 	// eSPI controller
 	ESPIBase = 0x1e6ee000
+	// DMA for UART 1 to 4
+	UDMABase = 0x1e79e000
 )
 
 // Interrupt numbers.
