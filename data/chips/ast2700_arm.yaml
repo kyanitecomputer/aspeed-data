@@ -444,6 +444,11 @@ peripherals:
     address: 0x12C0B000
     description: "eMMC boot controller"
 
+  - name:    UFS
+    block:   ufs_ast2700_v1::UFS
+    address: 0x12C08000
+    description: "UFS host controller"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.

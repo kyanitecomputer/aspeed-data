@@ -1,569 +1,1621 @@
-# AST2700 UFS 3.0 host controller and MPHY registers.
+# AST2700 UFS 3.0 host controller (CPU die), with the registers of its two-lane MPHY.
+# 0x000 to 0x0A4 control the PHY and the glue logic, 0x200 to 0x2FC are the host controller
+# registers of the standard UFS host interface, plus some extras (unified memory area,
+# C-port direct access, loopback mode, bus throttle). The controller has two transmit and
+# two receive lanes.
+# Bring-up: write the PHY and glue settings, set HCLKDIV to the HCLK frequency in MHz,
+# set HCE, wait until HCE reads 1, then start the link with the UIC command LINKSTARTUP
+# and enable the request lists with the run/stop registers.
 
 block/UFS:
-  description: AST2700 UFS controller at 0x12C08000.
+  description: >
+    UFS host controller with MPHY registers.
   items:
     - name: MPHY_SW_RST
-      description: MPHY software reset register.
-      byte_offset: 0x000
-      fieldset: MPHY_SW_RST
+      description: >
+        PHY software reset. Reset 0.
+      byte_offset: 0x0
+      fieldset: UFS_MPHY_SW_RST
+
     - name: MPHY_SPECIAL_DEBUG
-      byte_offset: 0x004
-      fieldset: MPHY_SPECIAL_DEBUG
+      description: >
+        PHY debug controls. Reset 0.
+      byte_offset: 0x4
+      fieldset: UFS_MPHY_SPECIAL_DEBUG
+
     - name: MPHY_SF_WATCHDOG
-      byte_offset: 0x008
-      fieldset: MPHY_SF_WATCHDOG
+      description: >
+        Enables of the PHY watchdogs for safety functions. Reset 0.
+      byte_offset: 0x8
+      fieldset: UFS_MPHY_SF_WATCHDOG
+
     - name: MPHY_SF_ERROR_FLAG
-      byte_offset: 0x00c
-      fieldset: MPHY_SF_ERROR_FLAG
+      description: >
+        Errors found by the PHY watchdogs. Each source reports a missing
+        reference clock, feedback clock or digital clock. Reset 0.
+      byte_offset: 0xc
+      fieldset: UFS_MPHY_SF_ERROR_FLAG
+
     - name: MPHY_DEBUG_SEL
-      byte_offset: 0x010
+      description: >
+        Selects which PHY signals go to the debug output. Reset 0.
+      byte_offset: 0x10
+      fieldset: UFS_MPHY_DEBUG_SEL
+
     - name: MPHY_DEBUG_OUT
-      byte_offset: 0x014
+      description: >
+        Debug signals of the PHY selected by MPHY_DEBUG_SEL. Reset 0.
+      byte_offset: 0x14
+      fieldset: UFS_VALUE32
+
     - name: MPHY_CTL
-      byte_offset: 0x018
-      fieldset: MPHY_CTL
+      description: >
+        PHY configuration. Reset 0xA0.
+      byte_offset: 0x18
+      fieldset: UFS_MPHY_CTL
+
     - name: MPHY_RELEASE
-      byte_offset: 0x01c
+      description: >
+        Release numbers that the PHY reports for its transmitter and receiver.
+        Reset 0.
+      byte_offset: 0x1c
+      fieldset: UFS_MPHY_RELEASE
+
     - name: MPHY_XCFGD
-      byte_offset: 0x020
+      description: >
+        Digital configuration of the PHY, 133 bits in five words, lowest word
+        first. Element 4 has only bits 4:0. Element 0 starts at 0x01000000.
+        Reset 0.
       array:
         len: 5
-        stride: 4
+        stride: 0x4
+      byte_offset: 0x20
+      fieldset: UFS_VALUE32
+
     - name: MPHY_XCFGA
-      byte_offset: 0x034
+      description: >
+        Analog configuration of the PHY, 393 bits in 13 words, lowest word
+        first. Element 12 has only bits 8:0. Element 0 starts at 0x01000000.
+        Reset 0.
       array:
         len: 13
-        stride: 4
+        stride: 0x4
+      byte_offset: 0x34
+      fieldset: UFS_VALUE32
+
     - name: MPHY_XCFGO
-      byte_offset: 0x068
-      access: Read
+      description: >
+        Output status of the PHY configuration, 264 bits in nine words, lowest
+        word first. Element 8 has only bits 7:0. Reset 0.
       array:
         len: 9
-        stride: 4
+        stride: 0x4
+      byte_offset: 0x68
+      access: Read
+      fieldset: UFS_VALUE32
+
     - name: MPHY_CALI_IN0
-      byte_offset: 0x08c
-      fieldset: MPHY_CALI_IN0
+      description: >
+        Calibration values to feed the PHY. Reset 0.
+      byte_offset: 0x8c
+      fieldset: UFS_MPHY_CALI_IN0
+
     - name: MPHY_CALI_IN1
-      byte_offset: 0x090
-      fieldset: MPHY_CALI_IN1
+      description: >
+        Calibration values to feed the PHY, part 2. Reset 0.
+      byte_offset: 0x90
+      fieldset: UFS_MPHY_CALI_IN1
+
     - name: MPHY_CALI_OUT
-      byte_offset: 0x094
+      description: >
+        Calibration results of the PHY. Reset 0.
+      byte_offset: 0x94
       access: Read
-      fieldset: MPHY_CALI_OUT
+      fieldset: UFS_MPHY_CALI_OUT
+
     - name: MPHY_VCONTROL
-      byte_offset: 0x098
-      fieldset: MPHY_VCONTROL
+      description: >
+        PHY voltage control. Reset 0.
+      byte_offset: 0x98
+      fieldset: UFS_MPHY_VCONTROL
+
     - name: MPHY_BIST_OK
-      byte_offset: 0x09c
+      description: >
+        Result of the PHY self test of each lane. Reset 0.
+      byte_offset: 0x9c
       access: Read
-      fieldset: MPHY_BIST_OK
+      fieldset: UFS_MPHY_BIST_OK
+
     - name: HC_CTL
-      byte_offset: 0x0a0
-      fieldset: HC_CTL
+      description: >
+        Host controller glue control. Reset 0.
+      byte_offset: 0xa0
+      fieldset: UFS_HC_CTL
+
     - name: HC_ST
-      byte_offset: 0x0a4
+      description: >
+        Host controller glue status. Reset 0.
+      byte_offset: 0xa4
       access: Read
-      fieldset: HC_ST
+      fieldset: UFS_HC_ST
+
     - name: CAP
+      description: >
+        Controller capabilities. Reset 0.
       byte_offset: 0x200
       access: Read
-      fieldset: CAP
+      fieldset: UFS_CAP
+
     - name: UMACAP
+      description: >
+        Unified memory area capabilities. Reset 0.
       byte_offset: 0x204
       access: Read
+      fieldset: UFS_UMACAP
+
     - name: VER
+      description: >
+        Version of the host controller interface, in BCD. Reset 0x200.
       byte_offset: 0x208
       access: Read
-      fieldset: VER
+      fieldset: UFS_VER
+
     - name: HCPID
+      description: >
+        Product ID of the host controller. Reset 0.
       byte_offset: 0x210
       access: Read
+      fieldset: UFS_VALUE32
+
     - name: HCMID
+      description: >
+        Manufacturer ID of the host controller. Reset 0.
       byte_offset: 0x214
       access: Read
+      fieldset: UFS_HCMID
+
     - name: AHIT
-      description: Auto-hibernate idle timer configuration.
+      description: >
+        Auto-hibernate idle timer. Reset 0.
       byte_offset: 0x218
-      fieldset: AHIT
+      fieldset: UFS_AHIT
+
     - name: IS
+      description: >
+        Interrupt status. A set bit means the event happened. Reset 0.
       byte_offset: 0x220
       fieldset: INT_STATUS
+
     - name: IE
+      description: >
+        Interrupt enable, one bit for each event of IS. Reset 0.
       byte_offset: 0x224
-      fieldset: INT_STATUS
+      fieldset: INT_ENABLE
+
     - name: HCS
+      description: >
+        Host controller status. Reset 0.
       byte_offset: 0x230
       access: Read
-      fieldset: HCS
+      fieldset: UFS_HCS
+
     - name: HCE
-      description: Host controller enable register.
+      description: >
+        Host controller enable. Reset 0.
       byte_offset: 0x234
-      fieldset: HCE
+      fieldset: UFS_HCE
+
     - name: UIC_ERROR
-      description: UIC error code registers UECPA, UECDL, UECN, UECT, UECDME.
-      byte_offset: 0x238
-      access: Read
+      description: >
+        UIC error codes of five layers, in order: PHY adapter, data link,
+        network, transport, DME. Bit 31 says an error happened, the low bits
+        hold the code. Reset 0.
       array:
         len: 5
-        stride: 4
+        stride: 0x4
+      byte_offset: 0x238
+      access: Read
+      fieldset: UFS_UIC_ERROR
+
     - name: UTRIACR
+      description: >
+        Interrupt aggregation of transfer requests. Reset 0.
       byte_offset: 0x24c
-      fieldset: UTRIACR
+      fieldset: UFS_UTRIACR
+
     - name: UTRLBA
+      description: >
+        Base address of the transfer request list, lower part. Bits 9:0 are
+        not part of the address. Reset 0.
       byte_offset: 0x250
+      fieldset: UFS_UTRLBA
+
     - name: UTRLBAU
+      description: >
+        Base address of the transfer request list, upper 32 bits. Reset 0.
       byte_offset: 0x254
+      fieldset: UFS_VALUE32
+
     - name: UTRLDBR
+      description: >
+        Doorbell of the transfer request list, one bit per slot. Set a bit to
+        hand the slot to the controller. Reset 0.
       byte_offset: 0x258
+      fieldset: UFS_VALUE32
+
     - name: UTRLCLR
+      description: >
+        Clear of the transfer request list, one bit per slot. Clear a bit to
+        remove the request in that slot. Reset 0.
       byte_offset: 0x25c
+      fieldset: UFS_VALUE32
+
     - name: UTRLRSR
+      description: >
+        Run and stop of the transfer request list. Reset 0.
       byte_offset: 0x260
-      fieldset: RUN_STOP
+      fieldset: UFS_UTRLRSR
+
     - name: UTRLCNR
+      description: >
+        Completion notification of the transfer request list, one bit per
+        slot. Reset 0.
       byte_offset: 0x264
+      fieldset: UFS_VALUE32
+
     - name: UTMRLBA
+      description: >
+        Base address of the task management request list, lower part. Reset 0.
       byte_offset: 0x270
+      fieldset: UFS_UTMRLBA
+
     - name: UTMRLBAU
+      description: >
+        Base address of the task management request list, upper 32 bits. Reset
+        0.
       byte_offset: 0x274
+      fieldset: UFS_VALUE32
+
     - name: UTMRLDBR
+      description: >
+        Doorbell of the task management request list, one bit per slot. Reset
+        0.
       byte_offset: 0x278
+      fieldset: UFS_UTMRLDBR
+
     - name: UTMRLCLR
+      description: >
+        Clear of the task management request list, one bit per slot. Reset 0.
       byte_offset: 0x27c
+      fieldset: UFS_UTMRLCLR
+
     - name: UTMRLRSR
+      description: >
+        Run and stop of the task management request list. Reset 0.
       byte_offset: 0x280
-      fieldset: RUN_STOP
+      fieldset: UFS_UTMRLRSR
+
     - name: UICCMD
+      description: >
+        UIC command. Write the arguments first, the opcode last, then wait for
+        the completion interrupt. Reset 0.
       byte_offset: 0x290
-      fieldset: UICCMD
+      fieldset: UFS_UICCMD
+
     - name: UICCMDARG
-      byte_offset: 0x294
+      description: >
+        Arguments and result of the UIC command. Element 0: MIB attribute in
+        the upper half and selector index in the lower half. Element 1: bits
+        23:16 hold the set type for SET and PEER commands, bits 7:0 return the
+        result code. Element 2: the value to write, or the value read. Reset
+        0.
       array:
         len: 3
-        stride: 4
+        stride: 0x4
+      byte_offset: 0x294
+      fieldset: UFS_VALUE32
+
     - name: UMABA
+      description: >
+        Base address of the unified memory area, lower part. Reset 0.
       byte_offset: 0x2b0
+      fieldset: UFS_UMABA
+
     - name: UMABAU
+      description: >
+        Base address of the unified memory area, upper 32 bits. Reset 0.
       byte_offset: 0x2b4
+      fieldset: UFS_VALUE32
+
     - name: UMAOMAX
+      description: >
+        Largest offset in the unified memory area. Reset 0.
       byte_offset: 0x2b8
+      fieldset: UFS_UMAOMAX
+
     - name: UMACONF
+      description: >
+        Unified memory area configuration. Reset 0.
       byte_offset: 0x2bc
-      fieldset: UMACONF
+      fieldset: UFS_UMACONF
+
     - name: BUSTHRTL
+      description: >
+        Throttle and power settings of the system bus interface. Reset 0.
       byte_offset: 0x2c0
-      fieldset: BUSTHRTL
+      fieldset: UFS_BUSTHRTL
+
     - name: CDACFG
+      description: >
+        C-port direct access setup. Reset 0.
       byte_offset: 0x2d0
-      fieldset: CDACFG
+      fieldset: UFS_CDACFG
+
     - name: CDATX
+      description: >
+        Data to send by direct access. Element 0 holds bytes 4 to 7 (byte 4 in
+        the top byte), element 1 holds bytes 0 to 3 (byte 0 in the top byte).
+        Reset 0.
+      array:
+        len: 2
+        stride: 0x4
       byte_offset: 0x2d4
-      array:
-        len: 2
-        stride: 4
+      fieldset: UFS_VALUE32
+
     - name: CDARX
-      byte_offset: 0x2dc
-      access: Read
+      description: >
+        Data received by direct access. Element 0 holds bytes 4 to 7 (byte 4
+        in the top byte), element 1 holds bytes 0 to 3 (byte 0 in the top
+        byte). Reset 0.
       array:
         len: 2
-        stride: 4
+        stride: 0x4
+      byte_offset: 0x2dc
+      fieldset: UFS_VALUE32
+
     - name: CDASTA
+      description: >
+        C-port direct access status. Reset 0.
       byte_offset: 0x2e4
       access: Read
-      fieldset: CDASTA
+      fieldset: UFS_CDASTA
+
     - name: LBMCFG
+      description: >
+        Loopback mode setup. Reset 0.
       byte_offset: 0x2f0
-      fieldset: LBMCFG
+      fieldset: UFS_LBMCFG
+
     - name: LBMSTA
+      description: >
+        Loopback mode status. Reset 0.
       byte_offset: 0x2f4
-      fieldset: LBMSTA
+      fieldset: UFS_LBMSTA
+
     - name: HCLKDIV
-      description: UFS host clock divider; HCLK frequency in MHz.
+      description: >
+        Frequency of HCLK. Reset 0.
       byte_offset: 0x2fc
-      fieldset: HCLKDIV
+      fieldset: UFS_HCLKDIV
 
-fieldset/MPHY_SW_RST:
-  fields:
-    - name: SW_RST
-      bit_offset: 0
-      bit_size: 1
-
-fieldset/MPHY_SPECIAL_DEBUG:
-  fields:
-    - name: CMN_MPX_EN
-      bit_offset: 0
-      bit_size: 1
-    - name: CMN_MPX_SEL
-      bit_offset: 1
-      bit_size: 3
-    - name: TX0_TEST15
-      bit_offset: 4
-      bit_size: 1
-    - name: TX1_TEST15
-      bit_offset: 5
-      bit_size: 1
-
-fieldset/MPHY_SF_WATCHDOG:
-  fields:
-    - name: PLL
-      bit_offset: 0
-      bit_size: 1
-    - name: CDR0
-      bit_offset: 1
-      bit_size: 1
-    - name: CDR1
-      bit_offset: 2
-      bit_size: 1
-
-fieldset/MPHY_SF_ERROR_FLAG:
+fieldset/UFS_VALUE32:
+  description: A plain 32-bit value.
   fields:
     - name: VALUE
-      bit_offset: 0
-      bit_size: 11
-
-fieldset/MPHY_CTL:
-  fields:
-    - name: TX_FSM_RD_CFN
-      bit_offset: 0
-      bit_size: 1
-    - name: RX_FSM_RD_CFN
-      bit_offset: 1
-      bit_size: 1
-    - name: REF_CLOCK_SHARED
-      bit_offset: 2
-      bit_size: 1
-    - name: TX_DEEP_STALL_EN
-      bit_offset: 3
-      bit_size: 1
-    - name: RX_DEEP_STALL_EN
-      bit_offset: 4
-      bit_size: 1
-    - name: REFCLK_FREQ_SEL
-      bit_offset: 5
-      bit_size: 2
-    - name: REFCLK_NOGATED
-      bit_offset: 7
-      bit_size: 1
-    - name: LLI_SUPPORT
-      bit_offset: 8
-      bit_size: 1
-
-fieldset/MPHY_CALI_IN0:
-  fields:
-    - name: LSVCO_DAC
-      bit_offset: 0
-      bit_size: 8
-    - name: TX0_LDO_LA
-      bit_offset: 8
-      bit_size: 4
-    - name: TX1_LDO_LA
-      bit_offset: 12
-      bit_size: 4
-    - name: TX0_LDO_SA
-      bit_offset: 16
-      bit_size: 4
-    - name: TX1_LDO_SA
-      bit_offset: 20
-      bit_size: 4
-    - name: TX0_DEEMPH
-      bit_offset: 24
-      bit_size: 4
-    - name: TX1_DEEMPH
-      bit_offset: 28
-      bit_size: 4
-
-fieldset/MPHY_CALI_IN1:
-  fields:
-    - name: RX0_ODT
-      bit_offset: 0
-      bit_size: 6
-    - name: RX1_ODT
-      bit_offset: 8
-      bit_size: 6
-    - name: REXT
-      bit_offset: 16
-      bit_size: 5
-
-fieldset/MPHY_CALI_OUT:
-  fields:
-    - name: LSVCO_DAC
-      bit_offset: 0
-      bit_size: 8
-    - name: RX0_ODT
-      bit_offset: 8
-      bit_size: 6
-    - name: RX1_ODT
-      bit_offset: 16
-      bit_size: 6
-    - name: LSVCO_DONE
-      bit_offset: 24
-      bit_size: 1
-    - name: TXPLL_ERR
-      bit_offset: 25
-      bit_size: 1
-    - name: RXCDR0_ERR
-      bit_offset: 26
-      bit_size: 1
-    - name: RXCDR1_ERR
-      bit_offset: 27
-      bit_size: 1
-
-fieldset/MPHY_VCONTROL:
-  fields:
-    - name: VALUE
-      bit_offset: 0
-      bit_size: 10
-    - name: DEEMP_SEL
-      bit_offset: 12
-      bit_size: 1
-    - name: LA_SA_SEL
-      bit_offset: 13
-      bit_size: 2
-
-fieldset/MPHY_BIST_OK:
-  fields:
-    - name: LANE0
-      bit_offset: 0
-      bit_size: 1
-    - name: LANE1
-      bit_offset: 1
-      bit_size: 1
-
-fieldset/HC_CTL:
-  fields:
-    - name: LP_ISOL_EN
-      bit_offset: 0
-      bit_size: 1
-    - name: MK2_EXTENSION_EN
-      bit_offset: 1
-      bit_size: 1
-
-fieldset/HC_ST:
-  fields:
-    - name: IDLE_IND
-      bit_offset: 0
-      bit_size: 1
-
-fieldset/CAP:
-  fields:
-    - name: NUTRS
-      bit_offset: 0
-      bit_size: 5
-    - name: NORTTS
-      bit_offset: 8
-      bit_size: 8
-    - name: NUTMRS
-      bit_offset: 16
-      bit_size: 3
-    - name: AUTOH8
-      bit_offset: 23
-      bit_size: 1
-    - name: AS64
-      bit_offset: 24
-      bit_size: 1
-
-fieldset/VER:
-  fields:
-    - name: VS
-      bit_offset: 0
-      bit_size: 4
-    - name: MNR
-      bit_offset: 4
-      bit_size: 4
-    - name: MJR
-      bit_offset: 8
-      bit_size: 8
-
-fieldset/AHIT:
-  fields:
-    - name: AH8ITV
-      bit_offset: 0
-      bit_size: 10
-    - name: TS
-      bit_offset: 10
-      bit_size: 3
-
-fieldset/INT_STATUS:
-  fields:
-    - name: VALUE
+      description: The register value.
       bit_offset: 0
       bit_size: 32
 
-fieldset/HCS:
+fieldset/INT_STATUS:
+  description: >
+    Interrupt status bits. A set bit means the event happened.
   fields:
-    - name: DP
+    - name: UTRCS
+      description: >
+        Bit [0]: A transfer request is complete.
       bit_offset: 0
       bit_size: 1
-    - name: UTRLRDY
+    - name: UDEPRI
+      description: >
+        Bit [1]: An endpoint reset was indicated by the DME.
       bit_offset: 1
       bit_size: 1
-    - name: UTMRLRDY
+    - name: UE
+      description: >
+        Bit [2]: A UIC error happened. The codes are in UIC_ERROR.
       bit_offset: 2
       bit_size: 1
-    - name: UCRDY
+    - name: UTMS
+      description: >
+        Bit [3]: The test mode command is complete.
       bit_offset: 3
       bit_size: 1
-    - name: UPMCRS
+    - name: UPMS
+      description: >
+        Bit [4]: A power mode change is complete.
+      bit_offset: 4
+      bit_size: 1
+    - name: UHXS
+      description: >
+        Bit [5]: Hibernate exit is complete.
+      bit_offset: 5
+      bit_size: 1
+    - name: UHES
+      description: >
+        Bit [6]: Hibernate enter is complete.
+      bit_offset: 6
+      bit_size: 1
+    - name: ULLS
+      description: >
+        Bit [7]: The link was lost.
+      bit_offset: 7
+      bit_size: 1
+    - name: ULSS
+      description: >
+        Bit [8]: Link startup is complete.
       bit_offset: 8
-      bit_size: 3
-    - name: CCS
+      bit_size: 1
+    - name: UTMRCS
+      description: >
+        Bit [9]: A task management request is complete.
+      bit_offset: 9
+      bit_size: 1
+    - name: UCCS
+      description: >
+        Bit [10]: A UIC command is complete.
+      bit_offset: 10
+      bit_size: 1
+    - name: DFES
+      description: >
+        Bit [11]: Device fatal error.
       bit_offset: 11
       bit_size: 1
-    - name: UTPEC
+    - name: UTPES
+      description: >
+        Bit [12]: UTP error. The code is in UTPEC of HCS.
       bit_offset: 12
-      bit_size: 4
-    - name: TTAGUTPE
-      bit_offset: 16
-      bit_size: 8
-    - name: TLUNUTPE
-      bit_offset: 24
-      bit_size: 8
-
-fieldset/HCE:
-  fields:
-    - name: ENABLE
-      description: Host controller enable bit.
-      bit_offset: 0
       bit_size: 1
-
-fieldset/UTRIACR:
-  fields:
-    - name: IATOVAL
-      bit_offset: 0
-      bit_size: 8
-    - name: IACTH
-      bit_offset: 8
-      bit_size: 5
-    - name: CTR
+    - name: HCFES
+      description: >
+        Bit [16]: Host controller fatal error.
       bit_offset: 16
       bit_size: 1
-    - name: IASB
-      bit_offset: 20
+    - name: SBFES
+      description: >
+        Bit [17]: System bus fatal error.
+      bit_offset: 17
       bit_size: 1
-    - name: IAPWEN
-      bit_offset: 24
+    - name: CIS
+      description: >
+        Bit [29]: Card inserted.
+      bit_offset: 29
       bit_size: 1
-    - name: IAEN
+    - name: CRS
+      description: >
+        Bit [30]: Card removed.
+      bit_offset: 30
+      bit_size: 1
+    - name: CTES
+      description: >
+        Bit [31]: Card toggle event.
       bit_offset: 31
       bit_size: 1
 
-fieldset/RUN_STOP:
+fieldset/INT_ENABLE:
+  description: >
+    Interrupt enable bits. 1 = the event raises an interrupt.
   fields:
-    - name: RUN_STOP
+    - name: UTRCE
+      description: >
+        Bit [0]: A transfer request is complete.
+      bit_offset: 0
+      bit_size: 1
+    - name: UDEPRIE
+      description: >
+        Bit [1]: An endpoint reset was indicated by the DME.
+      bit_offset: 1
+      bit_size: 1
+    - name: UEE
+      description: >
+        Bit [2]: A UIC error happened.
+      bit_offset: 2
+      bit_size: 1
+    - name: UTMSE
+      description: >
+        Bit [3]: The test mode command is complete.
+      bit_offset: 3
+      bit_size: 1
+    - name: UPMSE
+      description: >
+        Bit [4]: A power mode change is complete.
+      bit_offset: 4
+      bit_size: 1
+    - name: UHXSE
+      description: >
+        Bit [5]: Hibernate exit is complete.
+      bit_offset: 5
+      bit_size: 1
+    - name: UHESE
+      description: >
+        Bit [6]: Hibernate enter is complete.
+      bit_offset: 6
+      bit_size: 1
+    - name: ULLSE
+      description: >
+        Bit [7]: The link was lost.
+      bit_offset: 7
+      bit_size: 1
+    - name: ULSSE
+      description: >
+        Bit [8]: Link startup is complete.
+      bit_offset: 8
+      bit_size: 1
+    - name: UTMRCE
+      description: >
+        Bit [9]: A task management request is complete.
+      bit_offset: 9
+      bit_size: 1
+    - name: UCCE
+      description: >
+        Bit [10]: A UIC command is complete.
+      bit_offset: 10
+      bit_size: 1
+    - name: DFEE
+      description: >
+        Bit [11]: Device fatal error.
+      bit_offset: 11
+      bit_size: 1
+    - name: UTPEE
+      description: >
+        Bit [12]: UTP error.
+      bit_offset: 12
+      bit_size: 1
+    - name: HCFEE
+      description: >
+        Bit [16]: Host controller fatal error.
+      bit_offset: 16
+      bit_size: 1
+    - name: SBFEE
+      description: >
+        Bit [17]: System bus fatal error.
+      bit_offset: 17
+      bit_size: 1
+    - name: CIE
+      description: >
+        Bit [29]: Card inserted.
+      bit_offset: 29
+      bit_size: 1
+    - name: CRE
+      description: >
+        Bit [30]: Card removed.
+      bit_offset: 30
+      bit_size: 1
+    - name: CTEE
+      description: >
+        Bit [31]: Card toggle event.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/UFS_MPHY_SW_RST:
+  description: >
+    PHY software reset.
+  fields:
+    - name: SW_RST
+      description: >
+        Bit [0]: Reset the PHY: 0 = run, 1 = reset.
       bit_offset: 0
       bit_size: 1
 
-fieldset/UICCMD:
+fieldset/UFS_MPHY_SPECIAL_DEBUG:
+  description: >
+    PHY debug controls.
   fields:
-    - name: CMDOP
+    - name: CMN_MPX_EN
+      description: >
+        Bit [0]: Enable the common debug output multiplexer.
+      bit_offset: 0
+      bit_size: 1
+    - name: CMN_MPX_SEL
+      description: >
+        Bits [3:1]: Select the signal that the common debug output shows.
+      bit_offset: 1
+      bit_size: 3
+    - name: TX0_TEST15
+      description: >
+        Bit [4]: Debug bit of the transmitter on lane 0.
+      bit_offset: 4
+      bit_size: 1
+    - name: TX1_TEST15
+      description: >
+        Bit [5]: Debug bit of the transmitter on lane 1.
+      bit_offset: 5
+      bit_size: 1
+
+fieldset/UFS_MPHY_SF_WATCHDOG:
+  description: >
+    Enables of the PHY watchdogs for safety functions.
+  fields:
+    - name: PLL
+      description: >
+        Bit [0]: Watch the PLL.
+      bit_offset: 0
+      bit_size: 1
+    - name: CDR0
+      description: >
+        Bit [1]: Watch the clock and data recovery of lane 0.
+      bit_offset: 1
+      bit_size: 1
+    - name: CDR1
+      description: >
+        Bit [2]: Watch the clock and data recovery of lane 1.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/UFS_MPHY_SF_ERROR_FLAG:
+  description: >
+    Errors found by the PHY watchdogs. Each source reports a missing reference
+    clock, feedback clock or digital clock.
+  fields:
+    - name: PLL_MISS_DIG
+      description: >
+        Bit [0]: PLL: digital clock missing.
+      bit_offset: 0
+      bit_size: 1
+    - name: PLL_MISS_FBK
+      description: >
+        Bit [1]: PLL: feedback clock missing.
+      bit_offset: 1
+      bit_size: 1
+    - name: PLL_MISS_REF
+      description: >
+        Bit [2]: PLL: reference clock missing.
+      bit_offset: 2
+      bit_size: 1
+    - name: CDR0_MISS_DIG
+      description: >
+        Bit [4]: Lane 0 recovery: digital clock missing.
+      bit_offset: 4
+      bit_size: 1
+    - name: CDR0_MISS_FBK
+      description: >
+        Bit [5]: Lane 0 recovery: feedback clock missing.
+      bit_offset: 5
+      bit_size: 1
+    - name: CDR0_MISS_REF
+      description: >
+        Bit [6]: Lane 0 recovery: reference clock missing.
+      bit_offset: 6
+      bit_size: 1
+    - name: CDR1_MISS_DIG
+      description: >
+        Bit [8]: Lane 1 recovery: digital clock missing.
+      bit_offset: 8
+      bit_size: 1
+    - name: CDR1_MISS_FBK
+      description: >
+        Bit [9]: Lane 1 recovery: feedback clock missing.
+      bit_offset: 9
+      bit_size: 1
+    - name: CDR1_MISS_REF
+      description: >
+        Bit [10]: Lane 1 recovery: reference clock missing.
+      bit_offset: 10
+      bit_size: 1
+
+fieldset/UFS_MPHY_DEBUG_SEL:
+  description: >
+    Selects which PHY signals go to the debug output.
+  fields:
+    - name: SEL
+      description: >
+        Bits [6:0]: Debug signal group.
+      bit_offset: 0
+      bit_size: 7
+
+fieldset/UFS_MPHY_CTL:
+  description: >
+    PHY configuration.
+  fields:
+    - name: TX_FSM_RD_CFN
+      description: >
+        Bit [0]: Transmitter state machine reads its configuration.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_FSM_RD_CFN
+      description: >
+        Bit [1]: Receiver state machine reads its configuration.
+      bit_offset: 1
+      bit_size: 1
+    - name: REF_CLOCK_SHARED
+      description: >
+        Bit [2]: The reference clock is shared with the device.
+      bit_offset: 2
+      bit_size: 1
+    - name: TX_DEEP_STALL_EN
+      description: >
+        Bit [3]: Allow the deep stall state in the transmitter.
+      bit_offset: 3
+      bit_size: 1
+    - name: RX_DEEP_STALL_EN
+      description: >
+        Bit [4]: Allow the deep stall state in the receiver.
+      bit_offset: 4
+      bit_size: 1
+    - name: REFCLK_FREQ_SEL
+      description: >
+        Bits [6:5]: Frequency of the reference clock.
+      bit_offset: 5
+      bit_size: 2
+      enum: UfsRefclk
+    - name: REFCLK_NOGATED
+      description: >
+        Bit [7]: The reference clock is never gated.
+      bit_offset: 7
+      bit_size: 1
+    - name: LLI_SUPPORT
+      description: >
+        Bit [8]: Support for the low latency interface.
+      bit_offset: 8
+      bit_size: 1
+
+fieldset/UFS_MPHY_RELEASE:
+  description: >
+    Release numbers that the PHY reports for its transmitter and receiver.
+  fields:
+    - name: TX_MAJORMINOR_RELEASE
+      description: >
+        Bits [7:0]: Transmitter major and minor release.
+      bit_offset: 0
+      bit_size: 8
+    - name: TX_EDITION_RELEASE
+      description: >
+        Bits [15:8]: Transmitter editorial release.
+      bit_offset: 8
+      bit_size: 8
+    - name: RX_MAJORMINOR_RELEASE
+      description: >
+        Bits [23:16]: Receiver major and minor release.
+      bit_offset: 16
+      bit_size: 8
+    - name: RX_EDITION_RELEASE
+      description: >
+        Bits [31:24]: Receiver editorial release.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/UFS_MPHY_CALI_IN0:
+  description: >
+    Calibration values to feed the PHY.
+  fields:
+    - name: LSVCO_DAC
+      description: >
+        Bits [7:0]: Low speed oscillator control value.
+      bit_offset: 0
+      bit_size: 8
+    - name: TX0_LDO_LA
+      description: >
+        Bits [11:8]: Lane 0 transmit regulator, LA setting.
+      bit_offset: 8
+      bit_size: 4
+    - name: TX1_LDO_LA
+      description: >
+        Bits [15:12]: Lane 1 transmit regulator, LA setting.
+      bit_offset: 12
+      bit_size: 4
+    - name: TX0_LDO_SA
+      description: >
+        Bits [19:16]: Lane 0 transmit regulator, SA setting.
+      bit_offset: 16
+      bit_size: 4
+    - name: TX1_LDO_SA
+      description: >
+        Bits [23:20]: Lane 1 transmit regulator, SA setting.
+      bit_offset: 20
+      bit_size: 4
+    - name: TX0_DEEMPH
+      description: >
+        Bits [27:24]: Lane 0 transmit de-emphasis.
+      bit_offset: 24
+      bit_size: 4
+    - name: TX1_DEEMPH
+      description: >
+        Bits [31:28]: Lane 1 transmit de-emphasis.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/UFS_MPHY_CALI_IN1:
+  description: >
+    Calibration values to feed the PHY, part 2.
+  fields:
+    - name: RX0_ODT
+      description: >
+        Bits [5:0]: Lane 0 receiver termination.
+      bit_offset: 0
+      bit_size: 6
+    - name: RX1_ODT
+      description: >
+        Bits [13:8]: Lane 1 receiver termination.
+      bit_offset: 8
+      bit_size: 6
+    - name: REXT
+      description: >
+        Bits [20:16]: External resistor value.
+      bit_offset: 16
+      bit_size: 5
+
+fieldset/UFS_MPHY_CALI_OUT:
+  description: >
+    Calibration results of the PHY.
+  fields:
+    - name: LSVCO_DAC
+      description: >
+        Bits [7:0] (read-only): Low speed oscillator calibration result.
+      bit_offset: 0
+      bit_size: 8
+    - name: RX0_ODT
+      description: >
+        Bits [13:8] (read-only): Lane 0 receiver termination result.
+      bit_offset: 8
+      bit_size: 6
+    - name: RX1_ODT
+      description: >
+        Bits [21:16] (read-only): Lane 1 receiver termination result.
+      bit_offset: 16
+      bit_size: 6
+    - name: LSVCO_DONE
+      description: >
+        Bit [24] (read-only): Low speed oscillator calibration is done.
+      bit_offset: 24
+      bit_size: 1
+    - name: TXPLL_ERR
+      description: >
+        Bit [25] (read-only): Transmit PLL error.
+      bit_offset: 25
+      bit_size: 1
+    - name: RXCDR0_ERR
+      description: >
+        Bit [26] (read-only): Lane 0 clock and data recovery error.
+      bit_offset: 26
+      bit_size: 1
+    - name: RXCDR1_ERR
+      description: >
+        Bit [27] (read-only): Lane 1 clock and data recovery error.
+      bit_offset: 27
+      bit_size: 1
+
+fieldset/UFS_MPHY_VCONTROL:
+  description: >
+    PHY voltage control.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [9:0]: Control value.
+      bit_offset: 0
+      bit_size: 10
+    - name: DEEMP_SEL
+      description: >
+        Bit [12]: Select the de-emphasis setting.
+      bit_offset: 12
+      bit_size: 1
+    - name: LA_SA_SEL
+      description: >
+        Bits [14:13]: Select between the LA and SA regulator settings.
+      bit_offset: 13
+      bit_size: 2
+
+fieldset/UFS_MPHY_BIST_OK:
+  description: >
+    Result of the PHY self test of each lane.
+  fields:
+    - name: LANE0
+      description: >
+        Bit [0] (read-only): Lane 0 passed.
+      bit_offset: 0
+      bit_size: 1
+    - name: LANE1
+      description: >
+        Bit [1] (read-only): Lane 1 passed.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/UFS_HC_CTL:
+  description: >
+    Host controller glue control.
+  fields:
+    - name: LP_ISOL_EN
+      description: >
+        Bit [0]: Enable isolation for low power.
+      bit_offset: 0
+      bit_size: 1
+    - name: MK2_EXTENSION_EN
+      description: >
+        Bit [1]: Enable the MK2 extension.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/UFS_HC_ST:
+  description: >
+    Host controller glue status.
+  fields:
+    - name: IDLE_IND
+      description: >
+        Bit [0] (read-only): Controller is idle.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/UFS_CAP:
+  description: >
+    Controller capabilities.
+  fields:
+    - name: NUTRS
+      description: >
+        Bits [4:0] (read-only): Number of transfer request slots.
+      bit_offset: 0
+      bit_size: 5
+    - name: NORTTS
+      description: >
+        Bits [15:8] (read-only): Number of outstanding ready-to-transfer
+        requests supported,.
+      bit_offset: 8
+      bit_size: 8
+    - name: NUTMRS
+      description: >
+        Bits [18:16] (read-only): Number of task management request slots.
+      bit_offset: 16
+      bit_size: 3
+    - name: AUTOH8
+      description: >
+        Bit [23] (read-only): Auto-hibernate is supported.
+      bit_offset: 23
+      bit_size: 1
+    - name: AS64
+      description: >
+        Bit [24] (read-only): 64-bit addressing is supported.
+      bit_offset: 24
+      bit_size: 1
+    - name: OODDS
+      description: >
+        Bit [25] (read-only): Out of order data delivery is supported.
+      bit_offset: 25
+      bit_size: 1
+    - name: UICDMETMS
+      description: >
+        Bit [26] (read-only): The UIC DME test mode command is supported.
+      bit_offset: 26
+      bit_size: 1
+    - name: DBMMS
+      description: >
+        Bit [27] (read-only): Device bus master mode is supported.
+      bit_offset: 27
+      bit_size: 1
+
+fieldset/UFS_UMACAP:
+  description: >
+    Unified memory area capabilities.
+  fields:
+    - name: MNOOUR
+      description: >
+        Bits [2:0] (read-only): Largest number of outstanding UMPIU requests.
+      bit_offset: 0
+      bit_size: 3
+
+fieldset/UFS_VER:
+  description: >
+    Version of the host controller interface, in BCD.
+  fields:
+    - name: VS
+      description: >
+        Bits [3:0] (read-only): Version suffix.
+      bit_offset: 0
+      bit_size: 4
+    - name: MNR
+      description: >
+        Bits [7:4] (read-only): Minor version.
+      bit_offset: 4
+      bit_size: 4
+    - name: MJR
+      description: >
+        Bits [15:8] (read-only): Major version.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/UFS_HCMID:
+  description: >
+    Manufacturer ID of the host controller.
+  fields:
+    - name: MIC
+      description: >
+        Bits [7:0] (read-only): Manufacturer ID code.
+      bit_offset: 0
+      bit_size: 8
+    - name: BI
+      description: >
+        Bits [15:8] (read-only): Bank index.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/UFS_AHIT:
+  description: >
+    Auto-hibernate idle timer.
+  fields:
+    - name: AH8ITV
+      description: >
+        Bits [9:0]: Idle time before the link goes into hibernate by itself,
+        in units of TS. 0 = never.
+      bit_offset: 0
+      bit_size: 10
+    - name: TS
+      description: >
+        Bits [12:10]: Unit of AH8ITV.
+      bit_offset: 10
+      bit_size: 3
+      enum: UfsTimerScale
+
+fieldset/UFS_HCS:
+  description: >
+    Host controller status.
+  fields:
+    - name: DP
+      description: >
+        Bit [0] (read-only): A device is present.
+      bit_offset: 0
+      bit_size: 1
+    - name: UTRLRDY
+      description: >
+        Bit [1] (read-only): The transfer request list is ready.
+      bit_offset: 1
+      bit_size: 1
+    - name: UTMRLRDY
+      description: >
+        Bit [2] (read-only): The task management request list is ready.
+      bit_offset: 2
+      bit_size: 1
+    - name: UCRDY
+      description: >
+        Bit [3] (read-only): The UIC command interface is ready for a command.
+      bit_offset: 3
+      bit_size: 1
+    - name: UPMCRS
+      description: >
+        Bits [10:8] (read-only): Status of the last power mode change request.
+      bit_offset: 8
+      bit_size: 3
+    - name: CCS
+      description: >
+        Bit [11] (read-only): A card is connected.
+      bit_offset: 11
+      bit_size: 1
+    - name: UTPEC
+      description: >
+        Bits [15:12] (read-only): Code of the UTP error. Only valid while
+        UTPES in IS is set.
+      bit_offset: 12
+      bit_size: 4
+      enum: UfsUtpError
+    - name: TTAGUTPE
+      description: >
+        Bits [23:16] (read-only): Task tag of the UTP error.
+      bit_offset: 16
+      bit_size: 8
+    - name: TLUNUTPE
+      description: >
+        Bits [31:24] (read-only): Target LUN of the UTP error.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/UFS_HCE:
+  description: >
+    Host controller enable.
+  fields:
+    - name: ENABLE
+      description: >
+        Bit [0]: Enable the controller: 0 = disabled and reset, 1 = enabled.
+        Wait until it reads back 1.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/UFS_UIC_ERROR:
+  description: >
+    UIC error codes of five layers, in order: PHY adapter, data link, network,
+    transport, DME. Bit 31 says an error happened, the low bits hold the code.
+  fields:
+    - name: ERR
+      description: >
+        Bit [31] (read-only): An error was recorded.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/UFS_UTRIACR:
+  description: >
+    Interrupt aggregation of transfer requests.
+  fields:
+    - name: IATOVAL
+      description: >
+        Bits [7:0]: Timeout for the aggregation.
+      bit_offset: 0
+      bit_size: 8
+    - name: IACTH
+      description: >
+        Bits [12:8]: Number of completed requests that raises the interrupt.
+      bit_offset: 8
+      bit_size: 5
+    - name: CTR
+      description: >
+        Bit [16] (write-only): Write 1 to reset the counter and timer.
+      bit_offset: 16
+      bit_size: 1
+    - name: IASB
+      description: >
+        Bit [20] (read-only): Aggregation is active: the timer or counter has
+        started.
+      bit_offset: 20
+      bit_size: 1
+    - name: IAPWEN
+      description: >
+        Bit [24] (write-only): Write 1 to make a write of IACTH and IATOVAL
+        count.
+      bit_offset: 24
+      bit_size: 1
+    - name: IAEN
+      description: >
+        Bit [31]: Enable interrupt aggregation.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/UFS_UTRLBA:
+  description: >
+    Base address of the transfer request list, lower part. Bits 9:0 are not
+    part of the address.
+  fields:
+    - name: UTRLBA
+      description: >
+        Bits [31:10]: Address bits 31:10 of the list.
+      bit_offset: 10
+      bit_size: 22
+
+fieldset/UFS_UTRLRSR:
+  description: >
+    Run and stop of the transfer request list.
+  fields:
+    - name: RUN_STOP
+      description: >
+        Bit [0]: 0 = stop, 1 = run.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/UFS_UTMRLBA:
+  description: >
+    Base address of the task management request list, lower part.
+  fields:
+    - name: UTMRLBA
+      description: >
+        Bits [31:10]: Address bits 31:10 of the list.
+      bit_offset: 10
+      bit_size: 22
+
+fieldset/UFS_UTMRLDBR:
+  description: >
+    Doorbell of the task management request list, one bit per slot.
+  fields:
+    - name: UTMRLDBR
+      description: >
+        Bits [7:0]: Set a bit to hand the slot to the controller.
       bit_offset: 0
       bit_size: 8
 
-fieldset/UMACONF:
+fieldset/UFS_UTMRLCLR:
+  description: >
+    Clear of the task management request list, one bit per slot.
+  fields:
+    - name: UTMRLCLR
+      description: >
+        Bits [7:0]: Clear a bit to remove the request in that slot.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/UFS_UTMRLRSR:
+  description: >
+    Run and stop of the task management request list.
+  fields:
+    - name: RUN_STOP
+      description: >
+        Bit [0]: 0 = stop, 1 = run.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/UFS_UICCMD:
+  description: >
+    UIC command. Write the arguments first, the opcode last, then wait for the
+    completion interrupt.
+  fields:
+    - name: CMDOP
+      description: >
+        Bits [7:0]: Opcode of the command.
+      bit_offset: 0
+      bit_size: 8
+      enum: UfsUicCmd
+
+fieldset/UFS_UMABA:
+  description: >
+    Base address of the unified memory area, lower part.
+  fields:
+    - name: UMABA
+      description: >
+        Bits [31:10]: Address bits 31:10.
+      bit_offset: 10
+      bit_size: 22
+
+fieldset/UFS_UMAOMAX:
+  description: >
+    Largest offset in the unified memory area.
+  fields:
+    - name: UMAOMAX
+      description: >
+        Bits [31:10]: Offset limit, bits 31:10.
+      bit_offset: 10
+      bit_size: 22
+
+fieldset/UFS_UMACONF:
+  description: >
+    Unified memory area configuration.
   fields:
     - name: UMEN
+      description: >
+        Bit [0]: Enable the unified memory area.
       bit_offset: 0
       bit_size: 1
     - name: CPORTCONFEN
+      description: >
+        Bit [8]: Enable the C-port configuration.
       bit_offset: 8
       bit_size: 1
 
-fieldset/BUSTHRTL:
+fieldset/UFS_BUSTHRTL:
+  description: >
+    Throttle and power settings of the system bus interface.
   fields:
     - name: BUSDLY
+      description: >
+        Bits [7:0]: Delay on the system bus.
       bit_offset: 0
       bit_size: 8
     - name: CGE
+      description: >
+        Bit [12]: Enable clock gating.
       bit_offset: 12
       bit_size: 1
     - name: MBL
+      description: >
+        Bits [15:13]: Longest burst on the system bus.
       bit_offset: 13
       bit_size: 3
+      enum: UfsBurstLen
     - name: LP_PGE
+      description: >
+        Bit [16]: Power gate in low power mode.
       bit_offset: 16
       bit_size: 1
     - name: LP_AH8_PGE
+      description: >
+        Bit [17]: Power gate while hibernating.
       bit_offset: 17
       bit_size: 1
     - name: MAXOBUSR
+      description: >
+        Bits [23:18]: Most reads that may wait on the system bus at one time.
       bit_offset: 18
       bit_size: 6
     - name: DME_CTRL_LOGIC_EN
+      description: >
+        Bit [28]: Enable the DME control logic.
       bit_offset: 28
       bit_size: 1
     - name: LP_NOCARD_PGE
+      description: >
+        Bit [29]: Power gate while no card is connected.
       bit_offset: 29
       bit_size: 1
 
-fieldset/CDACFG:
+fieldset/UFS_CDACFG:
+  description: >
+    C-port direct access setup.
   fields:
     - name: CDABE
+      description: >
+        Bits [15:8]: Byte enables for the eight data bytes. Bit 15 is byte 0,
+        bit 8 is byte 7.
       bit_offset: 8
       bit_size: 8
     - name: CDAEOM
+      description: >
+        Bit [16]: Mark the data as the end of a message.
       bit_offset: 16
       bit_size: 1
     - name: CDAEN
+      description: >
+        Bit [28]: Enable direct access.
       bit_offset: 28
       bit_size: 1
 
-fieldset/CDASTA:
+fieldset/UFS_CDASTA:
+  description: >
+    C-port direct access status.
   fields:
     - name: CDABE
+      description: >
+        Bits [15:8] (read-only): Byte enables of the received data.
       bit_offset: 8
       bit_size: 8
     - name: CDASOM
+      description: >
+        Bit [16] (read-only): Received data was the start of a message.
       bit_offset: 16
       bit_size: 1
     - name: CDAEOM
+      description: >
+        Bit [17] (read-only): Received data was the end of a message.
       bit_offset: 17
       bit_size: 1
     - name: CDASTA
+      description: >
+        Bit [18] (read-only): Status of the access.
       bit_offset: 18
       bit_size: 1
     - name: CDABUSY
+      description: >
+        Bit [19] (read-only): An access is running.
       bit_offset: 19
       bit_size: 1
     - name: CDARES
+      description: >
+        Bits [22:20] (read-only): Result of the access.
       bit_offset: 20
       bit_size: 3
 
-fieldset/LBMCFG:
+fieldset/UFS_LBMCFG:
+  description: >
+    Loopback mode setup.
   fields:
     - name: UDLY
+      description: >
+        Bits [3:0]: Delay length.
       bit_offset: 0
       bit_size: 4
     - name: USDLY
+      description: >
+        Bit [4]: Delay period.
       bit_offset: 4
       bit_size: 1
     - name: PDSIZE
+      description: >
+        Bits [8:5]: Size of the ready-to-transfer request.
       bit_offset: 5
       bit_size: 4
     - name: LBME
+      description: >
+        Bit [9]: Enable loopback mode.
       bit_offset: 9
       bit_size: 1
     - name: MRTTE
+      description: >
+        Bit [10]: Allow several ready-to-transfer requests at the same time.
       bit_offset: 10
       bit_size: 1
     - name: TRTLDV
+      description: >
+        Bits [14:11]: Throttle divider ratio.
       bit_offset: 11
       bit_size: 4
     - name: BEPS
+      description: >
+        Bit [15]: Use the BEP pattern for the byte enables.
       bit_offset: 15
       bit_size: 1
     - name: BEP
+      description: >
+        Bits [19:16]: Byte enable pattern, used when BEPS is set.
       bit_offset: 16
       bit_size: 4
+      enum: UfsBytePattern
 
-fieldset/LBMSTA:
+fieldset/UFS_LBMSTA:
+  description: >
+    Loopback mode status.
   fields:
     - name: ERR
+      description: >
+        Bit [0]: A general error happened.
       bit_offset: 0
       bit_size: 1
 
-fieldset/HCLKDIV:
+fieldset/UFS_HCLKDIV:
+  description: >
+    Frequency of HCLK.
   fields:
     - name: VALUE
+      description: >
+        Bits [15:0]: HCLK frequency in MHz. Set it before enabling the
+        controller.
       bit_offset: 0
       bit_size: 16
+
+enum/UfsRefclk:
+  description: >
+    Frequency of the reference clock.
+  bit_size: 2
+  variants:
+    - name: MHZ19_2
+      description: >
+        19.2 MHz.
+      value: 0
+    - name: MHZ26
+      description: >
+        26 MHz.
+      value: 1
+
+enum/UfsTimerScale:
+  description: >
+    Unit of the auto-hibernate idle timer.
+  bit_size: 3
+  variants:
+    - name: US1
+      description: >
+        1 microsecond.
+      value: 0
+    - name: US10
+      description: >
+        10 microseconds.
+      value: 1
+    - name: US100
+      description: >
+        100 microseconds.
+      value: 2
+    - name: MS1
+      description: >
+        1 millisecond.
+      value: 3
+    - name: MS10
+      description: >
+        10 milliseconds.
+      value: 4
+    - name: MS100
+      description: >
+        100 milliseconds.
+      value: 5
+
+enum/UfsUtpError:
+  description: >
+    Cause of a UTP error.
+  bit_size: 4
+  variants:
+    - name: REJECT_UPIU
+      description: >
+        A reject UPIU has an invalid task tag or LUN.
+      value: 0
+    - name: BAD_TRANSACTION_TYPE
+      description: >
+        Invalid transaction type.
+      value: 1
+    - name: BAD_INBOUND_TRANSFER
+      description: >
+        An inbound UPIU of a transfer request has an invalid task tag or LUN.
+      value: 2
+    - name: BAD_INBOUND_TASK
+      description: >
+        An inbound UPIU of a task management request has an invalid task tag
+        or LUN.
+      value: 3
+
+enum/UfsUicCmd:
+  description: >
+    UIC command opcode.
+  bit_size: 8
+  variants:
+    - name: DME_GET
+      description: >
+        Read a local attribute.
+      value: 1
+    - name: DME_SET
+      description: >
+        Write a local attribute.
+      value: 2
+    - name: DME_PEER_GET
+      description: >
+        Read an attribute of the device.
+      value: 3
+    - name: DME_PEER_SET
+      description: >
+        Write an attribute of the device.
+      value: 4
+    - name: DME_RESET
+      description: >
+        Reset the link layers.
+      value: 20
+    - name: DME_ENDPOINTRESET
+      description: >
+        Reset the endpoint.
+      value: 21
+    - name: DME_LINKSTARTUP
+      description: >
+        Start the link.
+      value: 22
+    - name: DME_HIBERNATE_ENTER
+      description: >
+        Put the link into hibernate.
+      value: 23
+    - name: DME_HIBERNATE_EXIT
+      description: >
+        Wake the link from hibernate.
+      value: 24
+
+enum/UfsBurstLen:
+  description: >
+    Longest burst on the system bus.
+  bit_size: 3
+  variants:
+    - name: BEATS_4
+      description: >
+        4 beats.
+      value: 1
+    - name: BEATS_8
+      description: >
+        8 beats.
+      value: 2
+    - name: BEATS_16
+      description: >
+        16 beats.
+      value: 3
+    - name: BEATS_32
+      description: >
+        32 beats.
+      value: 4
+    - name: BEATS_64
+      description: >
+        64 beats.
+      value: 5
+    - name: BEATS_128
+      description: >
+        128 beats.
+      value: 6
+    - name: BEATS_256
+      description: >
+        256 beats.
+      value: 7
+
+enum/UfsBytePattern:
+  description: >
+    Which of the eight bytes are enabled.
+  bit_size: 4
+  variants:
+    - name: B7
+      description: >
+        Byte 7.
+      value: 1
+    - name: B7_6
+      description: >
+        Bytes 7 to 6.
+      value: 2
+    - name: B7_5
+      description: >
+        Bytes 7 to 5.
+      value: 3
+    - name: B7_4
+      description: >
+        Bytes 7 to 4.
+      value: 4
+    - name: B7_3
+      description: >
+        Bytes 7 to 3.
+      value: 5
+    - name: B7_2
+      description: >
+        Bytes 7 to 2.
+      value: 6
+    - name: B7_1
+      description: >
+        Bytes 7 to 1.
+      value: 7
+    - name: B7_0
+      description: >
+        Bytes 7 to 0, also for all other values.
+      value: 0

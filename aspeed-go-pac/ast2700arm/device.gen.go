@@ -175,6 +175,8 @@ const (
 	EMMCBase = 0x12090000
 	// eMMC boot controller
 	EMMCBootBase = 0x12c0b000
+	// UFS host controller
+	UFSBase = 0x12c08000
 )
 
 // Interrupt numbers.
