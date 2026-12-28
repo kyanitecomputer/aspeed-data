@@ -1,1289 +1,3512 @@
-# AST2500 System Control Unit (SCU) registers.
-#
-# Base address: 0x1E6E_2000 (ARM main-core view).
-# This file has the SCU registers that early start-up needs:
-# protection key, reset and clock control, M/H/D2-PLL, misc control, VGA
-# handshake (DRAM init status), UART clock selection, MAC clock delays and
-# duty, hardware strap, the MAC management pin functions, silicon revision
-# and chip unique ID.
-#
-# The AST2500 SCU layout differs from the AST2600/AST2700 SCUs; do not
-# reuse this file for other generations.
-#
-# Key protection:
-#   SCU00-SCUEC are protected by SCU00 (write 0x1688_A8A8 to unlock).
-#   SCU100 and above are not key protected.
-#
-# Strap semantics:
-#   SCU70 writes can only set bits to 1.  To clear a SCU70 bit, write 1 to
-#   the same bit position at SCU7C (write-1-to-clear).  Reading SCU7C
-#   returns the silicon revision ID instead, so offset 0x7C is modelled as
-#   two registers: SILICON_REV (read) and HWSTRAP_CLR (write).
+# AST2500 system control unit (SCU) at 0x1E6E2000: resets, clocks, PLLs, pin multiplexing, straps, PCIe settings and misc controls.
+# All registers except FREQ_CTRL, FREQ_RANGE, INT_CTRL and the coprocessor registers (0x100 to 0x128) ignore writes while PROTECT is locked. Write the key 0x1688A8A8 to unlock.
+# The coprocessor registers at 0x100 to 0x128 (control, nine segment bases, cache control) are in block COPROC and are not repeated here.
+# Order for starting an engine that was stopped: set its reset bit in SYSRST_CTRL (or SYSRST_CTRL2), wait 100 us, clear its stop bit in CLK_STOP_CTRL (or CLK_STOP_CTRL2), wait 10 ms, clear the reset bit. All of the reserved bits that the reset value shows as 1 must be written back as 1.
+# PLL output is CLKIN (24 MHz) * (M+1) / (N+1) / (P+1), and for D2PLL and DPLL also / (OD+1).
 
 block/SCU:
   description: >
-    AST2500 System Control Unit (SCU).
-    Base address: 0x1E6E_2000.
-    Chip-level reset, clock, PLL, strap and identification registers.
+    System control unit.
   items:
     - name: PROTECT
       description: >
-        Protection Key Register (SCU00).
-        Write 0x1688_A8A8 to unlock SCU00-SCUEC; write any other value to
-        lock.  Reads back 0x0000_0001 when unlocked and 0x0000_0000 when
-        locked.
-      byte_offset: 0x00
+        Lock for the SCU registers. Reset 0.
+      byte_offset: 0x0
       fieldset: SCU_PROTECT
 
     - name: SYSRST_CTRL
       description: >
-        System Reset Control Register (SCU04).
-        Init = 0xF7CF_FEDC.  Each bit holds the corresponding controller in
-        reset (1) or releases it (0).
-      byte_offset: 0x04
+        Reset of the controllers. 1 = in reset, which most of them are after
+        power on. Bits 31:26, 21:19 and 17 are reserved: keep them at
+        0b111111, 0b001 and 1. Reset 0xF7CFFEDC.
+      byte_offset: 0x4
       fieldset: SCU_SYSRST_CTRL
 
     - name: CLK_SEL
       description: >
-        Clock Selection Register (SCU08).
-        Init = 0xF3F4_0000.  Bus clock dividers and CPU slow-down control.
-      byte_offset: 0x08
+        Clock sources and dividers. Reset 0xF3F40000.
+      byte_offset: 0x8
       fieldset: SCU_CLK_SEL
 
     - name: CLK_STOP_CTRL
       description: >
-        Clock Stop Control Register (SCU0C).
-        Init = 0xEFF4_3E8B.  Bits 19, 25, 26 and 28 can start with the
-        opposite value; read the register instead of assuming one.
-        Engine start sequence: assert reset at SCU04,
-        wait 100 us, enable the clock here, wait 10 ms, release reset.
-      byte_offset: 0x0C
+        Clock gates. 1 = clock stopped. Bits 31:29, 23:22, 18 and 12:11 are
+        reserved and must be kept at 1. Reset 0xEFF43E8B.
+      byte_offset: 0xc
       fieldset: SCU_CLK_STOP_CTRL
+
+    - name: FREQ_CTRL
+      description: >
+        Frequency counter control. Works without the key. Measures a clock by
+        counting it while 512 cycles of 24 MHz pass: frequency = 24 MHz / 512
+        * (COUNT + 1). Sequence: write 0x30, wait until COUNT is 0, set
+        RING_EN and CLK_SEL, wait 1 ms, set CNT_EN, wait for DONE, read COUNT.
+        Reset 0.
+      byte_offset: 0x10
+      fieldset: SCU_FREQ_CTRL
+
+    - name: FREQ_RANGE
+      description: >
+        Pass range of the frequency counter. Works without the key. Undefined
+        after reset.
+      byte_offset: 0x14
+      fieldset: SCU_FREQ_RANGE
+
+    - name: INT_CTRL
+      description: >
+        Interrupts of reset pins and VGA events. Works without the key. Reset
+        0.
+      byte_offset: 0x18
+      fieldset: SCU_INT_CTRL
 
     - name: D2PLL
       description: >
-        D2-PLL Parameter Register (SCU1C).
-        Init = 0x0004_E029; the D2-PLL is off after reset (D2PLL_EXT and
-        SCU2C[4]).  It is the default source of the RGMII 125 MHz and RMII
-        50 MHz MAC clocks.
-        Output = CLKIN * (M+1) / (N+1) / (P+1) / (OD+1).
-      byte_offset: 0x1C
+        D2-PLL parameters. Off after reset. Further bits in D2PLL_EXT,
+        D2PLL_PARAM and D2PLL_FRAC. Reset 0x0004E029.
+      byte_offset: 0x1c
       fieldset: SCU_D2PLL
 
     - name: MPLL
       description: >
-        M-PLL Parameter Register (SCU20).
-        Init = 0x9300_2400.  M-PLL clocks the memory controller.
-        Output = CLKIN(24MHz) * (M+1) / (N+1) / (P+1).
+        M-PLL parameters, it makes the memory clock. Off and bypassed after
+        reset. Further bits in MHPLL_EXT. Reset 0x93002400.
       byte_offset: 0x20
       fieldset: SCU_PLL
 
     - name: HPLL
       description: >
-        H-PLL Parameter Register (SCU24).
-        Init = 0x9300_0400.  H-PLL clocks the ARM CPU (792 MHz default with
-        a 24 MHz CLKIN).  Output = CLKIN(24MHz) * (M+1) / (N+1) / (P+1).
+        H-PLL parameters, it makes the CPU clock, 792 MHz after reset with a
+        24 MHz input. Further bits in MHPLL_EXT. Reset 0x93000400.
       byte_offset: 0x24
       fieldset: SCU_PLL
 
+    - name: DPLL
+      description: >
+        D-PLL parameters, for the display. Off after reset. Further bits in
+        DPLL_EXT, DPLL_PARAM and DPLL_FRAC. Reset 0x0004E029.
+      byte_offset: 0x28
+      fieldset: SCU_D2PLL
+
     - name: MISC_CTRL
       description: >
-        Misc. Control Register (SCU2C).
-        Init = 0x0000_0010.
-      byte_offset: 0x2C
+        Miscellaneous controls. Reset 0x00000010.
+      byte_offset: 0x2c
       fieldset: SCU_MISC_CTRL
+
+    - name: PCI_CFG1
+      description: >
+        PCI device and vendor ID of the VGA and BMC devices. Reset 0x20001A03.
+      byte_offset: 0x30
+      fieldset: SCU_PCI_CFG1
+
+    - name: PCI_CFG2
+      description: >
+        PCI subsystem IDs. Reset 0x20001A03.
+      byte_offset: 0x34
+      fieldset: SCU_PCI_CFG2
+
+    - name: PCI_CFG3
+      description: >
+        PCI class code and revision. Reset 0x04000041.
+      byte_offset: 0x38
+      fieldset: SCU_PCI_CFG3
 
     - name: SYSRST_STATUS
       description: >
-        System Reset Control/Status Register (SCU3C).
-        Init = 0x0000_0001.  Reset-cause flags; cleared by SRST# and by
-        software after checking them.
-      byte_offset: 0x3C
+        Cause of the last reset. Each flag is set by the event and cleared by
+        software or SRST#. Reset 0x00000001.
+      byte_offset: 0x3c
       fieldset: SCU_SYSRST_STATUS
 
     - name: VGA_HANDSHAKE0
       description: >
-        ASPEED Defined for VGA Function Handshake (SCU40).
-        Init = 0.  Firmware/VBIOS handshake, including the DRAM
-        initialisation ownership and ready flags (bits 7:6).
+        Bytes that the host and firmware agree on for VGA start-up. Reset 0.
       byte_offset: 0x40
       fieldset: SCU_VGA_HANDSHAKE0
 
     - name: VGA_HANDSHAKE1
       description: >
-        ASPEED Defined for VGA Function Handshake (SCU44).
-        Init = 0.  The last serviced IRQ number.
+        The number of the interrupt that was served last. Reset 0.
       byte_offset: 0x44
       fieldset: SCU_VALUE32
 
     - name: MAC_CLK_DELAY
       description: >
-        MAC Interface Clock Delay Setting (SCU48).
-        Init = 0.  RGMII/RMII clock delays and clock sources, for 1G and,
-        unless enabled in SCUB8/SCUBC, also for 100M and 10M.  Modify only
-        while both MACs are held in reset (SCU04).
+        Clock delays and modes of the two Ethernet MACs. Change only while the
+        MACs are in reset. One step is 0.12 ns. Reset 0.
       byte_offset: 0x48
       fieldset: SCU_MAC_CLK_DELAY
 
     - name: MISC2_CTRL
       description: >
-        Misc. 2 Control Register (SCU4C).
-        Init = 0x03.  UART clock source and Ethernet clock dividers.
-      byte_offset: 0x4C
+        More miscellaneous controls. Reset 0x03.
+      byte_offset: 0x4c
       fieldset: SCU_MISC2_CTRL
 
     - name: VGA_SCRATCH
       description: >
-        VGA Scratch Registers (SCU50-SCU6C).
-        Init = 0.  Written by the host CPU, read-only from the ARM side;
-        bit meanings are software defined.
+        The 256-bit scratch area that the host fills for the firmware.
+        Register n holds bits 32n+31 down to 32n. Their meaning is up to the
+        software. Reset 0.
+      array:
+        len: 8
+        stride: 0x4
       byte_offset: 0x50
       access: Read
       fieldset: SCU_VALUE32
-      array:
-        len: 8
-        stride: 4
 
     - name: HWSTRAP
       description: >
-        Hardware Strap Register (SCU70).
-        Init = strap pins.  Writes can only set bits to 1; to clear a bit,
-        write 1 to the same position in HWSTRAP_CLR (SCU7C).
+        Hardware straps. Writes only set bits; clear them with HWSTRAP_CLR at
+        0x7C. Undefined after reset.
       byte_offset: 0x70
       fieldset: SCU_HWSTRAP
 
+    - name: RNG_CTRL
+      description: >
+        Random number generator control. Reset 0xE.
+      byte_offset: 0x74
+      fieldset: SCU_RNG_CTRL
+
+    - name: RNG_DATA
+      description: >
+        Random number. New every 1 us, so read at 1 us intervals or every 32nd
+        read for a new one. Reset 0.
+      byte_offset: 0x78
+      access: Read
+      fieldset: SCU_VALUE32
+
     - name: SILICON_REV
       description: >
-        Silicon Revision ID Register (SCU7C, read view).
-        AST2500-A0 = 0x0400_0303, AST2500-A1 = 0x0401_0303,
-        AST2500-A2 = 0x0403_0303.
-      byte_offset: 0x7C
+        Silicon revision and bonding option. Writes to this offset go to
+        HWSTRAP_CLR.
+      byte_offset: 0x7c
       access: Read
       fieldset: SCU_SILICON_REV
 
     - name: HWSTRAP_CLR
       description: >
-        Hardware strap clear (SCU7C, write view).
-        Writing 1 to a bit clears the same bit in HWSTRAP (SCU70)
-        (write-1-to-clear); writing 0 has no effect.
-      byte_offset: 0x7C
+        Write 1 to a bit to clear it in HWSTRAP. Reads of this offset give
+        SILICON_REV.
+      byte_offset: 0x7c
       access: Write
       fieldset: SCU_HWSTRAP
 
+    - name: PIN_CTRL1
+      description: >
+        Pin function selection 1. 1 = the pin has the function listed, 0 = it
+        keeps its other function. Reset 0.
+      byte_offset: 0x80
+      fieldset: SCU_PIN_CTRL1
+
+    - name: PIN_CTRL2
+      description: >
+        Pin function selection 2. 1 = the pin has the function listed, 0 = it
+        keeps its other function. Pins marked video are video input pins
+        instead when PIN_CTRL5.VIDEO_IN is 2. Reset 0x0000F000.
+      byte_offset: 0x84
+      fieldset: SCU_PIN_CTRL2
+
     - name: PIN_CTRL3
       description: >
-        Multi-function Pin Control #3 (SCU88).
-        Init = 0x0300_0000.  Only the MAC#1 management pins are modelled.
+        Pin function selection 3. 1 = the pin has the function listed, 0 = it
+        keeps its other function. Pins marked video are video input pins
+        instead when PIN_CTRL5.VIDEO_IN is 2. Reset 0x03000000.
       byte_offset: 0x88
       fieldset: SCU_PIN_CTRL3
 
+    - name: PIN_CTRL4
+      description: >
+        Pull-downs of the GPIO groups, GPIO pass-through and video output
+        pins. Reset 0.
+      byte_offset: 0x8c
+      fieldset: SCU_PIN_CTRL4
+
     - name: PIN_CTRL5
       description: >
-        Multi-function Pin Control #5 (SCU90).
-        Init = 0x0000_A000.  Only the MAC#2 management pins and the MAC pin
-        pull-downs are modelled.
+        Pin function selection 5: interfaces, MDIO, SD, video input, drive
+        strength. Reset 0x0000A000.
       byte_offset: 0x90
       fieldset: SCU_PIN_CTRL5
 
+    - name: PIN_CTRL6
+      description: >
+        Pin function selection 6: USB port 2, SGPIO and video output. Reset 0.
+      byte_offset: 0x94
+      fieldset: SCU_PIN_CTRL6
+
+    - name: EXTRST_MASK
+      description: >
+        Parts of the chip that a reset from the EXTRST# pin resets. Reset
+        0x023FFFF3.
+      byte_offset: 0x9c
+      fieldset: SCU_EXTRST_MASK
+
+    - name: PIN_CTRL7
+      description: >
+        Pin function selection 7: GPIO or MAC function of ports T, U and V,
+        and GPIW inputs. Reset 0.
+      byte_offset: 0xa0
+      fieldset: SCU_PIN_CTRL7
+
+    - name: PIN_CTRL8
+      description: >
+        Pin function selection 8. 1 = the pin has the function listed, 0 = it
+        keeps its other function. Pins marked video are video output pins
+        instead when PIN_CTRL6.VIDEO_OUT is not 0. Reset 0x0000F000.
+      byte_offset: 0xa4
+      fieldset: SCU_PIN_CTRL8
+
+    - name: PIN_CTRL9
+      description: >
+        Pull-downs of the ADC pins, GPIO pass-through debounce and video
+        output control pins. Reset 0x000FFFF0.
+      byte_offset: 0xa8
+      fieldset: SCU_PIN_CTRL9
+
+    - name: PIN_CTRL10
+      description: >
+        Pin function selection 10: LPC pins. Reset 0xFF.
+      byte_offset: 0xac
+      fieldset: SCU_PIN_CTRL10
+
+    - name: MAC_CLK_DELAY_100M
+      description: >
+        Clock delays of the RGMII ports at 100 Mb/s, for boards that need
+        other values than MAC_CLK_DELAY. Reset 0.
+      byte_offset: 0xb8
+      fieldset: SCU_MAC_CLK_DELAY_SPEED
+
+    - name: MAC_CLK_DELAY_10M
+      description: >
+        Clock delays of the RGMII ports at 10 Mb/s, for boards that need other
+        values than MAC_CLK_DELAY. Reset 0.
+      byte_offset: 0xbc
+      fieldset: SCU_MAC_CLK_DELAY_SPEED
+
+    - name: WAKEUP_EN
+      description: >
+        Power saving wakeup switch. Reset 0.
+      byte_offset: 0xc0
+      access: Write
+      fieldset: SCU_WAKEUP_EN
+
+    - name: WAKEUP_CTRL
+      description: >
+        Wakeup sources of the power saving mode. Reset 0.
+      byte_offset: 0xc4
+      fieldset: SCU_WAKEUP_CTRL
+
+    - name: SYSRST_CTRL2
+      description: >
+        Reset of more controllers. 1 = in reset. Bits 8:6 and 4:0 are reserved
+        and must be kept at 1. Reset 0x1FF.
+      byte_offset: 0xd4
+      fieldset: SCU_SYSRST_CTRL2
+
+    - name: CLK_SEL2
+      description: >
+        More clock selections. Reset 0x3D.
+      byte_offset: 0xd8
+      fieldset: SCU_CLK_SEL2
+
+    - name: CLK_STOP_CTRL2
+      description: >
+        More clock gates. Every bit is reserved and must be kept as it was
+        after reset, so leave this register alone. Reset 0x7FF.
+      byte_offset: 0xdc
+      fieldset: SCU_VALUE32
+
+    - name: FREE_RUN_CNT_L
+      description: >
+        Free-running counter of 48 bits, low 32 bits. It counts at 24 MHz but
+        this copy updates once per microsecond. SRST# resets it. Reset 0.
+      byte_offset: 0xe0
+      access: Read
+      fieldset: SCU_VALUE32
+
+    - name: FREE_RUN_CNT_H
+      description: >
+        Free-running counter, upper bits. Reset 0.
+      byte_offset: 0xe4
+      access: Read
+      fieldset: SCU_FREE_RUN_CNT_H
+
+    - name: DUTY_CTRL
+      description: >
+        Measurement of the duty of output clocks. Sequence per measurement:
+        choose the stage in CLK_DUTY and the ring clock in RING_CLK_SEL, set
+        RING_EN, wait 1 us, set START, wait for the done flag, clear START.
+        Repeat at least twice and average, then repeat for all stages and use
+        the stage with the highest value. Output clock delays must not change
+        afterwards. Reset 0.
+      byte_offset: 0xe8
+      fieldset: SCU_DUTY_CTRL
+
+    - name: DUTY_RESULT
+      description: >
+        Result of the duty measurement. Undefined after reset.
+      byte_offset: 0xec
+      access: Read
+      fieldset: SCU_DUTY_RESULT
+
+    - name: DPLL_EXT
+      description: >
+        Extra D-PLL parameters. Reset 0.
+      byte_offset: 0x130
+      fieldset: SCU_D2PLL_EXT
+
+    - name: DPLL_PARAM
+      description: >
+        Low part of the D-PLL parameter. Reset 0.
+      byte_offset: 0x134
+      fieldset: SCU_PLL_PARAM
+
+    - name: DPLL_FRAC
+      description: >
+        Fraction of the D-PLL. Reset 0.
+      byte_offset: 0x138
+      fieldset: SCU_PLL_FRAC
+
     - name: D2PLL_EXT
       description: >
-        D2-PLL Extended Parameter Register (SCU13C).
-        Init = 0.  Not key protected.  D2-PLL power, reset, bypass and
-        parameter bits [36:28].
-      byte_offset: 0x13C
+        Extra D2-PLL parameters. Reset 0.
+      byte_offset: 0x13c
       fieldset: SCU_D2PLL_EXT
+
+    - name: D2PLL_PARAM
+      description: >
+        Low part of the D2-PLL parameter. Reset 0.
+      byte_offset: 0x140
+      fieldset: SCU_PLL_PARAM
+
+    - name: D2PLL_FRAC
+      description: >
+        Fraction of the D2-PLL. Reset 0.
+      byte_offset: 0x144
+      fieldset: SCU_PLL_FRAC
 
     - name: MHPLL_EXT
       description: >
-        Extended Parameter of M/H-PLL Register (SCU148).
-        Init = 0x0019_0019.  Not key protected.  PLL parameter high bits and
-        lock status.
+        Extra parameters and lock state of M-PLL and H-PLL. Reset 0x00190019.
       byte_offset: 0x148
       fieldset: SCU_MHPLL_EXT
 
     - name: UNIQUE_ID_L
       description: >
-        Chip Unique ID L (SCU150). Read-only. Unique ID bits [31:0].
+        Chip unique ID, bits 31:0.
       byte_offset: 0x150
       access: Read
       fieldset: SCU_VALUE32
 
     - name: UNIQUE_ID_H
       description: >
-        Chip Unique ID H (SCU154). Read-only. ADC compensation and unique ID
-        high bits.
+        Chip unique ID, upper bits, and the ADC compensation value.
       byte_offset: 0x154
       access: Read
       fieldset: SCU_UNIQUE_ID_H
 
     - name: UART_24M_REF
       description: >
-        Generate UART 24 MHz Reference from H-PLL when CLKIN is 25 MHz
-        (SCU160).  Init = 0x0001_1320.
-        CLK24M frequency = H-PLL * R / (N * 4).
+        Makes a 24 MHz UART reference from H-PLL for boards with a 25 MHz
+        CLKIN. Result = H-PLL * R / (N * 4). Reset 0x00011320.
       byte_offset: 0x160
       fieldset: SCU_UART_24M_REF
 
+    - name: PCIE_CTRL
+      description: >
+        PCIe device settings of the VGA device (device 0) and the BMC device
+        (device 1). Reset 0x000C007B.
+      byte_offset: 0x180
+      fieldset: SCU_PCIE_CTRL
+
+    - name: MMIO_DECODE
+      description: >
+        Which controllers answer in the BMC MMIO window of the PCIe BMC
+        device. The offsets are inside that window. Reset 0.
+      byte_offset: 0x184
+      fieldset: SCU_MMIO_DECODE
+
+    - name: MMIO_RELOC1_BASE
+      description: >
+        Location of the first relocated controller area in the MMIO window.
+        Reset 0.
+      byte_offset: 0x188
+      fieldset: SCU_MMIO_RELOC1_BASE
+
+    - name: MMIO_RELOC2_BASE
+      description: >
+        Location of the second relocated controller area in the MMIO window.
+        Reset 0.
+      byte_offset: 0x18c
+      fieldset: SCU_MMIO_RELOC2_BASE
+
+    - name: MMIO_MAILBOX_BASE
+      description: >
+        Location of the mailbox area in the MMIO window. Reset 0.
+      byte_offset: 0x190
+      fieldset: SCU_MMIO_MAILBOX_BASE
+
+    - name: MMIO_SRAM_BASE
+      description: >
+        Location of the shared SRAM area. Address is 0x1E720000 plus BASE in
+        steps of 4 KB. Reset 0.
+      byte_offset: 0x194
+      fieldset: SCU_MMIO_SRAM_BASE
+
+    - name: MMIO_DRAM_BASE
+      description: >
+        Location of the shared memory area at MMIO offset 0xE000. Bits 31:29
+        of the address are 2. Reset 0.
+      byte_offset: 0x198
+      fieldset: SCU_MMIO_DRAM_BASE
+
+    - name: BMC_CLASS_REV
+      description: >
+        Class code and revision ID of the BMC PCIe device. Reset 0.
+      byte_offset: 0x19c
+      fieldset: SCU_VALUE32
+
+    - name: BMC_DEVICE_ID
+      description: >
+        Device ID of the BMC PCIe device. Reset 0x25032402.
+      byte_offset: 0x1a4
+      fieldset: SCU_BMC_DEVICE_ID
+
     - name: CLK_DUTY
       description: >
-        Clock Duty Selection (SCU1DC).
-        Init = 0.  Not key protected.  Duty calibration of the RGMII
-        transmit clocks and DCLK.
-      byte_offset: 0x1DC
+        Duty calibration of output clocks. Each field: bit 6 enables the
+        calibration, bit 5 inverts the source clock, bits 4:0 choose the
+        stage. Reset 0.
+      byte_offset: 0x1dc
       fieldset: SCU_CLK_DUTY
 
-# ── Fieldsets ──────────────────────────────────────────────────────────────────
-
 fieldset/SCU_VALUE32:
-  description: Plain 32-bit value.
+  description: A plain 32-bit value.
   fields:
     - name: VALUE
-      description: 32-bit register value.
+      description: The register value.
       bit_offset: 0
       bit_size: 32
 
+fieldset/SCU_PLL:
+  description: >
+    M-PLL and H-PLL parameters.
+  fields:
+    - name: N
+      description: >
+        Bits [4:0]: Denominator N, divides by N + 1.
+      bit_offset: 0
+      bit_size: 5
+    - name: M
+      description: >
+        Bits [12:5]: Numerator M, multiplies by M + 1.
+      bit_offset: 5
+      bit_size: 8
+    - name: P
+      description: >
+        Bits [18:13]: Post divider P, divides by P + 1.
+      bit_offset: 13
+      bit_size: 6
+    - name: OFF
+      description: >
+        Bit [19]: 1 = the PLL is off. It may output 0 or 1 then.
+      bit_offset: 19
+      bit_size: 1
+    - name: BYPASS
+      description: >
+        Bit [20]: 1 = the PLL output is the CLKIN input.
+      bit_offset: 20
+      bit_size: 1
+    - name: RESET
+      description: >
+        Bit [21]: 1 = hold the PLL in reset.
+      bit_offset: 21
+      bit_size: 1
+    - name: PARAM
+      description: >
+        Bits [31:22]: Bits 9:0 of the PLL parameter, further bits in
+        MHPLL_EXT.
+      bit_offset: 22
+      bit_size: 10
+
+fieldset/SCU_D2PLL:
+  description: >
+    D-PLL and D2-PLL parameters.
+  fields:
+    - name: M
+      description: >
+        Bits [7:0]: Numerator M, multiplies by M + 1.
+      bit_offset: 0
+      bit_size: 8
+    - name: N
+      description: >
+        Bits [12:8]: Denominator N, divides by N + 1.
+      bit_offset: 8
+      bit_size: 5
+    - name: P
+      description: >
+        Bits [18:13]: Post divider P, divides by P + 1.
+      bit_offset: 13
+      bit_size: 6
+    - name: OD
+      description: >
+        Bits [21:19]: Output divider OD, divides by OD + 1.
+      bit_offset: 19
+      bit_size: 3
+    - name: SIC
+      description: >
+        Bits [26:22]: SIC setting.
+      bit_offset: 22
+      bit_size: 5
+    - name: SIP
+      description: >
+        Bits [31:27]: SIP setting.
+      bit_offset: 27
+      bit_size: 5
+
+fieldset/SCU_D2PLL_EXT:
+  description: >
+    Extra parameters of D-PLL and D2-PLL.
+  fields:
+    - name: POWER_DOWN
+      description: >
+        Bit [0]: 1 = the PLL is off and outputs 0. It is off after reset.
+      bit_offset: 0
+      bit_size: 1
+    - name: BYPASS
+      description: >
+        Bit [1]: 1 = the PLL output is the CLKIN input.
+      bit_offset: 1
+      bit_size: 1
+    - name: RESET
+      description: >
+        Bit [2]: 1 = hold the PLL in reset.
+      bit_offset: 2
+      bit_size: 1
+    - name: MODE
+      description: >
+        Bits [4:3]: PLL mode.
+      bit_offset: 3
+      bit_size: 2
+    - name: PARAM
+      description: >
+        Bits [13:5]: Bits 36:28 of the PLL parameter.
+      bit_offset: 5
+      bit_size: 9
+
+fieldset/SCU_PLL_PARAM:
+  description: >
+    Low part of a PLL parameter.
+  fields:
+    - name: PARAM
+      description: >
+        Bits [27:0]: Bits 27:0 of the PLL parameter.
+      bit_offset: 0
+      bit_size: 28
+    - name: LOCK
+      description: >
+        Bit [28] (read-only): 1 = the PLL has locked.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/SCU_PLL_FRAC:
+  description: >
+    Fraction of a PLL.
+  fields:
+    - name: FRAC
+      description: >
+        Bits [18:0]: Fraction part of the multiplier.
+      bit_offset: 0
+      bit_size: 19
+
+fieldset/SCU_EXTRST_MASK:
+  description: >
+    Parts of the chip that a reset from the EXTRST# pin resets. 1 = reset it.
+  fields:
+    - name: ARM
+      description: >
+        Bit [0]: 1 = reset the ARM CPU.
+      bit_offset: 0
+      bit_size: 1
+    - name: COPROC
+      description: >
+        Bit [1]: 1 = reset the coprocessor.
+      bit_offset: 1
+      bit_size: 1
+    - name: SDRAM
+      description: >
+        Bit [2]: 1 = reset the SDRAM controller.
+      bit_offset: 2
+      bit_size: 1
+    - name: AHB
+      description: >
+        Bit [3]: 1 = reset the AHB bridges.
+      bit_offset: 3
+      bit_size: 1
+    - name: I2C
+      description: >
+        Bit [4]: 1 = reset the I2C controllers.
+      bit_offset: 4
+      bit_size: 1
+    - name: MAC1
+      description: >
+        Bit [5]: 1 = reset MAC1.
+      bit_offset: 5
+      bit_size: 1
+    - name: MAC2
+      description: >
+        Bit [6]: 1 = reset MAC2.
+      bit_offset: 6
+      bit_size: 1
+    - name: GCRT
+      description: >
+        Bit [7]: 1 = reset the CRT graphics controller.
+      bit_offset: 7
+      bit_size: 1
+    - name: USB20_HUB
+      description: >
+        Bit [8]: 1 = reset the USB 2.0 host and hub.
+      bit_offset: 8
+      bit_size: 1
+    - name: USB11_HOST
+      description: >
+        Bit [9]: 1 = reset the USB 1.1 host.
+      bit_offset: 9
+      bit_size: 1
+    - name: USB_PORT2
+      description: >
+        Bit [10]: 1 = reset the USB 1.1 HID and the USB 2.0 host 2.
+      bit_offset: 10
+      bit_size: 1
+    - name: VIDEO
+      description: >
+        Bit [11]: 1 = reset the video engine.
+      bit_offset: 11
+      bit_size: 1
+    - name: HAC
+      description: >
+        Bit [12]: 1 = reset the hash and crypto engine.
+      bit_offset: 12
+      bit_size: 1
+    - name: LPC
+      description: >
+        Bit [13]: 1 = reset the LPC controller.
+      bit_offset: 13
+      bit_size: 1
+    - name: SDIO
+      description: >
+        Bit [14]: 1 = reset the SD/SDIO controller.
+      bit_offset: 14
+      bit_size: 1
+    - name: MIC
+      description: >
+        Bit [15]: 1 = reset the MIC controller.
+      bit_offset: 15
+      bit_size: 1
+    - name: CRT_2D
+      description: >
+        Bit [16]: 1 = reset the 2D engine of the CRT mode.
+      bit_offset: 16
+      bit_size: 1
+    - name: PWM
+      description: >
+        Bit [17]: 1 = reset the PWM controller.
+      bit_offset: 17
+      bit_size: 1
+    - name: PECI
+      description: >
+        Bit [18]: 1 = reset the PECI controller.
+      bit_offset: 18
+      bit_size: 1
+    - name: JTAG_MASTER
+      description: >
+        Bit [19]: 1 = reset the JTAG master.
+      bit_offset: 19
+      bit_size: 1
+    - name: ADC
+      description: >
+        Bit [20]: 1 = reset the ADC.
+      bit_offset: 20
+      bit_size: 1
+    - name: GPIO
+      description: >
+        Bit [21]: 1 = reset the GPIO controller.
+      bit_offset: 21
+      bit_size: 1
+    - name: MCTP
+      description: >
+        Bit [22]: 1 = reset the MCTP controller.
+      bit_offset: 22
+      bit_size: 1
+    - name: XDMA
+      description: >
+        Bit [23]: 1 = reset the X-DMA controller.
+      bit_offset: 23
+      bit_size: 1
+    - name: SPI
+      description: >
+        Bit [24]: 1 = reset the SPI controller.
+      bit_offset: 24
+      bit_size: 1
+    - name: MISC
+      description: >
+        Bit [25]: 1 = reset the miscellaneous block: RTC, timers, UARTs and
+        SRAM.
+      bit_offset: 25
+      bit_size: 1
+
+fieldset/SCU_MAC_CLK_DELAY_SPEED:
+  description: >
+    RGMII clock delays for one speed. One step is 0.12 ns.
+  fields:
+    - name: MAC1_TX_DELAY
+      description: >
+        Bits [5:0]: Output delay of the TXCLK of MAC1.
+      bit_offset: 0
+      bit_size: 6
+    - name: MAC2_TX_DELAY
+      description: >
+        Bits [11:6]: Output delay of the TXCLK of MAC2.
+      bit_offset: 6
+      bit_size: 6
+    - name: MAC1_RX_DELAY
+      description: >
+        Bits [17:12]: Input delay of the RXCLK of MAC1.
+      bit_offset: 12
+      bit_size: 6
+    - name: MAC2_RX_DELAY
+      description: >
+        Bits [23:18]: Input delay of the RXCLK of MAC2.
+      bit_offset: 18
+      bit_size: 6
+    - name: EN
+      description: >
+        Bit [24]: 1 = use these delays at this speed.
+      bit_offset: 24
+      bit_size: 1
+
+fieldset/SCU_HWSTRAP:
+  description: >
+    Hardware strap values, sampled at power on.
+  fields:
+    - name: CPU_BOOT_DIS
+      description: >
+        Bit [0]: 1 = the CPU does not start, for when no firmware exists.
+      bit_offset: 0
+      bit_size: 1
+    - name: VGA_MEM_SIZE
+      description: >
+        Bits [3:2]: Memory shared with the VGA: 0 = 8 MB, 1 = 16 MB, 2 = 32
+        MB, 3 = 64 MB.
+      bit_offset: 2
+      bit_size: 2
+    - name: VGA_BIOS_ROM_EN
+      description: >
+        Bit [5]: 1 = a dedicated VGA BIOS ROM exists, 0 = the VGA BIOS is in
+        the system BIOS.
+      bit_offset: 5
+      bit_size: 1
+    - name: MAC1_RGMII
+      description: >
+        Bit [6]: MAC1 interface: 0 = RMII or NC-SI, 1 = RGMII.
+      bit_offset: 6
+      bit_size: 1
+    - name: MAC2_RGMII
+      description: >
+        Bit [7]: MAC2 interface: 0 = RMII or NC-SI, 1 = RGMII.
+      bit_offset: 7
+      bit_size: 1
+    - name: AXI_AHB_RATIO
+      description: >
+        Bits [11:9]: AXI to AHB clock ratio n:1 = n + 1, from 2:1 (value 1) to
+        8:1 (value 7); 0 is undefined. HCLK = H-PLL / 2 / ratio.
+      bit_offset: 9
+      bit_size: 3
+    - name: SPI_MODE
+      description: >
+        Bits [13:12]: SPI interface: 0 = off, 1 = master, 2 = master and
+        slave-to-AHB bridge (debug), 3 = pass-through.
+      bit_offset: 12
+      bit_size: 2
+    - name: LPC_DEDICATED_RESET
+      description: >
+        Bit [14]: 0 = LPC reset comes from the PCIe reset pin, 1 = LPC reset
+        has a pin of its own, shared with GPIOAC7.
+      bit_offset: 14
+      bit_size: 1
+    - name: VGA_CLASS_CODE
+      description: >
+        Bit [15]: 0 = class code of a video device, 1 = of a VGA device.
+      bit_offset: 15
+      bit_size: 1
+    - name: SIO_ADDR_4E
+      description: >
+        Bit [16]: Super I/O configuration address: 0 = 0x2E, 1 = 0x4E.
+      bit_offset: 16
+      bit_size: 1
+    - name: BOOT_2ND_WDT_EN
+      description: >
+        Bit [17]: 1 = the watchdog for the second boot (WDT2) starts at power
+        up. It resets the BMC and boots from the second flash on CS1# if
+        firmware does not stop it.
+      bit_offset: 17
+      bit_size: 1
+    - name: USBCKI_48MHZ
+      description: >
+        Bit [18]: USBCKI frequency: 0 = 24 MHz, 1 = 48 MHz.
+      bit_offset: 18
+      bit_size: 1
+    - name: ACPI_EN
+      description: >
+        Bit [19]: 1 = ACPI on.
+      bit_offset: 19
+      bit_size: 1
+    - name: SIO_DECODE_DIS
+      description: >
+        Bit [20]: 1 = the LPC does not decode the Super I/O address 0x2E or
+        0x4E.
+      bit_offset: 20
+      bit_size: 1
+    - name: GPIOD_PASSTHRU
+      description: >
+        Bit [21]: 1 = pass-through of GPIOD pairs is on from power up.
+      bit_offset: 21
+      bit_size: 1
+    - name: GPIOE_PASSTHRU
+      description: >
+        Bit [22]: 1 = pass-through of GPIOE pairs is on from power up.
+      bit_offset: 22
+      bit_size: 1
+    - name: CLKIN_25MHZ
+      description: >
+        Bit [23]: 0 = CLKIN is 24 MHz, 1 = CLKIN runs at 25 MHz, with USBCKI
+        at 24 or 48 MHz.
+      bit_offset: 23
+      bit_size: 1
+    - name: DDR4
+      description: >
+        Bit [24]: 0 = DDR3 SDRAM, 1 = DDR4 SDRAM.
+      bit_offset: 24
+      bit_size: 1
+    - name: ESPI_MODE
+      description: >
+        Bit [25]: 0 = LPC mode, 1 = eSPI mode.
+      bit_offset: 25
+      bit_size: 1
+    - name: ESPI_FLASH_MODE
+      description: >
+        Bit [26]: 0 = eSPI answers that no flash is attached, 1 = flash
+        attached. Only with eSPI on.
+      bit_offset: 26
+      bit_size: 1
+    - name: ICE_FAST_RESET
+      description: >
+        Bit [27]: 0 = long reset, 1 = fast reset so that an ICE debugger can
+        stop the ARM at address 0.
+      bit_offset: 27
+      bit_size: 1
+    - name: DEBUG_UART5
+      description: >
+        Bit [29]: Debug UART port: 0 = UART1, 1 = UART5.
+      bit_offset: 29
+      bit_size: 1
+    - name: GPIO_STRAP_MODE
+      description: >
+        Bit [30]: 1 = strap values come from GPIO pins.
+      bit_offset: 30
+      bit_size: 1
+    - name: SPI_STRAP_AUTOFETCH
+      description: >
+        Bit [31]: 1 = fetch the strap values from the SPI flash automatically.
+      bit_offset: 31
+      bit_size: 1
+
 fieldset/SCU_PROTECT:
-  description: Protection Key Register (SCU00).
+  description: >
+    Lock for the SCU registers.
   fields:
     - name: KEY
       description: >
-        Protection key.  Write 0x1688_A8A8 to unlock, any other value to
-        lock.  Reads 1 when unlocked, 0 when locked.
+        Bits [31:0]: Write 0x1688A8A8 to unlock, any other value to lock.
+        Reads 1 when unlocked and 0 when locked. Only the firmware should lock
+        it.
       bit_offset: 0
       bit_size: 32
 
 fieldset/SCU_SYSRST_CTRL:
   description: >
-    System Reset Control Register (SCU04).
-    Reserved bits must be written as: [31:26] = 111111, [21:19] = 001,
-    [17] = 1.  The Init value has bit 27 clear; modify() keeps whatever the
-    chip reads.
-    AHB clears itself: write it 0 unless an AHB reset is wanted, so that a
-    modify() does not request it twice.
+    Reset of the controllers. 1 = in reset, which most of them are after power
+    on. Bits 31:26, 21:19 and 17 are reserved: keep them at 0b111111, 0b001
+    and 1.
   fields:
     - name: SDRAM_WDT_RST_EN
       description: >
-        SCU04[0]: Enable reset SDRAM controller when full chip Watchdog
-        reset occurs.  0 = no operation (default); 1 = enable.
+        Bit [0]: 1 = a full chip watchdog reset also resets the SDRAM
+        controller. This breaks all DRAM use, the VGA included.
       bit_offset: 0
       bit_size: 1
     - name: AHB
       description: >
-        SCU04[1]: Reset AHB bridges (AHB-to-MBus, AHB-to-APB, PCI-to-AHB).
-        Hardware clears this bit after the reset completes.
+        Bit [1]: 1 = reset the AHB bridges (AHB to M-bus, AHB to APB, PCI to
+        AHB). Clears itself when done.
       bit_offset: 1
       bit_size: 1
     - name: I2C
-      description: "SCU04[2]: Reset all 14 I2C/SMBus controllers (default 1)."
+      description: >
+        Bit [2]: 1 = reset all I2C controllers at once.
       bit_offset: 2
       bit_size: 1
     - name: USB_PORT2
       description: >
-        SCU04[3]: Reset USB1.1 HID/USB2.0 Host2/USB2.0 Device controller
-        (default 1).  The port function is selected by SCU94[14:13].
+        Bit [3]: 1 = reset the USB 1.1 HID, USB 2.0 host 2 and USB 2.0 device
+        controllers. Only the one chosen in PIN_CTRL6 works, the others stay
+        in reset.
       bit_offset: 3
       bit_size: 1
     - name: HAC
-      description: "SCU04[4]: Reset HAC engine (default 1)."
+      description: >
+        Bit [4]: 1 = reset the hash and crypto engine.
       bit_offset: 4
       bit_size: 1
     - name: LPC
       description: >
-        SCU04[5]: Reset LPC controller (BMC part only, default 0).
+        Bit [5]: 1 = reset the BMC part of the LPC controller.
       bit_offset: 5
       bit_size: 1
     - name: VIDEO
-      description: "SCU04[6]: Reset Video engine (default 1)."
+      description: >
+        Bit [6]: 1 = reset the video engine.
       bit_offset: 6
       bit_size: 1
     - name: CRT_2D
       description: >
-        SCU04[7]: Reset 2D engine (default 1). Valid only in CRT mode
-        (SCU2C[7]).
+        Bit [7]: 1 = reset the 2D engine. Only in CRT mode
+        (MISC_CTRL.CRT_MODE).
       bit_offset: 7
       bit_size: 1
     - name: PCI_VGA_DIS
       description: >
-        SCU04[8]: Disable PCI bus controller and VGA controller (default 0).
+        Bit [8]: 1 = switch off the PCI bus controller and the VGA controller.
       bit_offset: 8
       bit_size: 1
     - name: PWM
-      description: "SCU04[9]: Reset PWM controller (default 1)."
+      description: >
+        Bit [9]: 1 = reset the PWM controller.
       bit_offset: 9
       bit_size: 1
     - name: PECI
-      description: "SCU04[10]: Reset PECI controller (default 1)."
+      description: >
+        Bit [10]: 1 = reset the PECI controller.
       bit_offset: 10
       bit_size: 1
     - name: MAC1
-      description: "SCU04[11]: Reset MAC#1 controller (default 1)."
+      description: >
+        Bit [11]: 1 = reset MAC1.
       bit_offset: 11
       bit_size: 1
     - name: MAC2
-      description: "SCU04[12]: Reset MAC#2 controller (default 1)."
+      description: >
+        Bit [12]: 1 = reset MAC2.
       bit_offset: 12
       bit_size: 1
     - name: CRT
-      description: "SCU04[13]: Reset CRT controller (default 1)."
+      description: >
+        Bit [13]: 1 = reset the CRT controller.
       bit_offset: 13
       bit_size: 1
     - name: USB20_HUB
       description: >
-        SCU04[14]: Reset USB2.0 Hub/Host controller (default 1).
-        Host/Hub selection is SCU90[29].
+        Bit [14]: 1 = reset the USB 2.0 host and hub. Only the one chosen in
+        PIN_CTRL5.USB20_HOST_EN works, the other stays in reset.
       bit_offset: 14
       bit_size: 1
     - name: USB11_HOST
-      description: "SCU04[15]: Reset USB1.1 Host controller (default 1)."
+      description: >
+        Bit [15]: 1 = reset the USB 1.1 host.
       bit_offset: 15
       bit_size: 1
     - name: SDIO
-      description: "SCU04[16]: Reset SD/SDIO card controller (default 1)."
+      description: >
+        Bit [16]: 1 = reset the SD/SDIO controller.
       bit_offset: 16
       bit_size: 1
     - name: MIC
-      description: "SCU04[18]: Reset MIC controller (default 1)."
+      description: >
+        Bit [18]: 1 = reset the MIC controller.
       bit_offset: 18
       bit_size: 1
     - name: JTAG_MASTER
       description: >
-        SCU04[22]: Reset JTAG Master controller (default 1).
-        Also selects the JTAG interface mode: 0 = JTAG master mode (slave
-        held in reset); 1 = JTAG slave mode (ARM ICE).  Firmware must enable
-        JTAG master mode for mass production.
+        Bit [22]: 1 = reset the JTAG master. Also selects the JTAG mode: 0 =
+        master mode, the JTAG slave is in reset, 1 = slave mode for an ICE
+        debugger. Set master mode for production.
       bit_offset: 22
       bit_size: 1
     - name: ADC
-      description: "SCU04[23]: Reset ADC controller (default 1)."
+      description: >
+        Bit [23]: 1 = reset the ADC.
       bit_offset: 23
       bit_size: 1
     - name: MCTP
-      description: "SCU04[24]: Reset MCTP controller (default 1)."
+      description: >
+        Bit [24]: 1 = reset the MCTP controller.
       bit_offset: 24
       bit_size: 1
     - name: XDMA
-      description: "SCU04[25]: Reset X-DMA controller (default 1)."
+      description: >
+        Bit [25]: 1 = reset the X-DMA controller.
       bit_offset: 25
       bit_size: 1
 
 fieldset/SCU_CLK_SEL:
   description: >
-    Clock Selection Register (SCU08).
-    Bits [11:9] are reserved and must keep their default value.
+    Clock sources and dividers.
   fields:
     - name: CPU_DYN_SLOWDOWN_EN
       description: >
-        SCU08[0]: CPU/AHB clock dynamic slow down enable.
-        The slow down ratio is defined at bits [6:4].
+        Bit [0]: 1 = slow the CPU and AHB clock down by CPU_SLOWDOWN_DIV when
+        idle.
       bit_offset: 0
       bit_size: 1
     - name: CPU_DYN_SLOWDOWN_IDLE
       description: >
-        SCU08[1]: CPU/AHB clock dynamic slow down idle timer.
-        0 = 128 HCLK idle (default); 1 = 256 HCLK idle.
+        Bit [1]: Idle time before the dynamic slow down: 0 = 128 HCLK, 1 = 256
+        HCLK.
       bit_offset: 1
       bit_size: 1
     - name: ECLK_SRC
       description: >
-        SCU08[3:2]: Video Engine ECLK clock source selection.
-        00 = M-PLL; 01 = H-PLL; 1x = D1-PLL.
+        Bits [3:2]: Video engine clock source: 0 = M-PLL, 1 = H-PLL, 2 or 3 =
+        D1-PLL. Stop ECLK and reset the video engine before changing it.
       bit_offset: 2
       bit_size: 2
     - name: CPU_SLOWDOWN_DIV
       description: >
-        SCU08[6:4]: ARM CPU clock static/dynamic slow down setting.
-        H-PLL / (2 * (value + 1)), i.e. 000 = H-PLL/2 ... 111 = H-PLL/16.
+        Bits [6:4]: CPU clock when slowed down, static or dynamic = H-PLL / (2
+        + 2n).
       bit_offset: 4
       bit_size: 3
     - name: CPU_STATIC_SLOWDOWN_EN
       description: >
-        SCU08[7]: ARM CPU/AHB clock static slow down enable.
-        Enabling this disables dynamic mode.
+        Bit [7]: 1 = slow the CPU and AHB clock down by CPU_SLOWDOWN_DIV.
+        Switches the dynamic mode off.
       bit_offset: 7
       bit_size: 1
     - name: GCRT_CLK_SEL_LO
       description: >
-        SCU08[8]: Graphics CRT port output clock selection, low bit.
-        {SCU2C[21], SCU08[8]}: 00 = D-PLL; 01 = D2-PLL;
-        1x = 40 MHz from USB2.0 port1 PHY.
+        Bit [8]: Low bit of the clock of the graphics CRT output, high bit in
+        MISC_CTRL: 0 = D-PLL, 1 = D2-PLL, 2 or 3 = 40 MHz from the USB 2.0
+        port 1 PHY.
       bit_offset: 8
       bit_size: 1
     - name: SDCLK_DIV
       description: >
-        SCU08[14:12]: SD/SDIO divider selection.
-        SDCLK = H-PLL / (4 * (value + 1)).
+        Bits [14:12]: SD/SDIO clock = H-PLL / (4 + 4n).
       bit_offset: 12
       bit_size: 3
     - name: SDCLK_EN
-      description: "SCU08[15]: SD/SDIO clock running enable."
+      description: >
+        Bit [15]: 1 = SD/SDIO clock runs.
       bit_offset: 15
       bit_size: 1
     - name: MAC_AHB_DIV
       description: >
-        SCU08[18:16]: MAC AHB bus clock divider selection.
-        000 = H-PLL/4; 001 = H-PLL/4; 010 = H-PLL/6 ... 111 = H-PLL/16.
+        Bits [18:16]: Clock of the MAC bridge = H-PLL / d: 0 and 1 = 4, 2 = 6,
+        3 = 8, ..., 7 = 16. At least 25 MHz when all ports run at 10/100 Mb/s,
+        at least 100 MHz when one runs at 1 Gb/s.
       bit_offset: 16
       bit_size: 3
     - name: LHCLK_EN
       description: >
-        SCU08[19]: LPC Host LHCLK clock generation/output enable.
-        0 = LHCLK from external source; 1 = generated internally.
+        Bit [19]: 1 = the LPC host clock is generated here, 0 = it comes from
+        outside.
       bit_offset: 19
       bit_size: 1
     - name: LHCLK_DIV
       description: >
-        SCU08[22:20]: LPC Host LHCLK divider selection.
-        LHCLK = H-PLL / (4 * (value + 1)).
+        Bits [22:20]: LPC host clock = H-PLL / (4 + 4n).
       bit_offset: 20
       bit_size: 3
     - name: PCLK_DIV
       description: >
-        SCU08[25:23]: APB Bus PCLK divider selection.
-        PCLK = H-PLL / (4 * (value + 1)).  PCLK must exceed 0.5 * LCLK.
+        Bits [25:23]: APB clock = H-PLL / (4 + 4n), n = 0 to 7. PCLK must stay
+        above half of LCLK, 33 MHz.
       bit_offset: 23
       bit_size: 3
     - name: GCLK_THROTTLE_EN
       description: >
-        SCU08[26]: 2D Engine GCLK clock throttling enable.
-        Valid only in CRT mode (SCU2C[7]).
+        Bit [26]: 1 = throttle the 2D engine clock. Only in CRT mode.
       bit_offset: 26
       bit_size: 1
     - name: GCLK_INV_MCLK
       description: >
-        SCU08[27]: 2D Engine GCLK clock source selection.
-        0 = MCLK; 1 = inverted MCLK.  Valid only in CRT mode (SCU2C[7]).
+        Bit [27]: 2D engine clock: 0 = MCLK, 1 = inverted MCLK. Only in CRT
+        mode.
       bit_offset: 27
       bit_size: 1
     - name: ECLK_DIV
       description: >
-        SCU08[30:28]: Video Engine clock source divider.
-        000 = /2; 001 = /2; 010 = /3 ... 111 = /8.
+        Bits [30:28]: Video engine clock = source / n: 0 and 1 = 2, 2 = 3,
+        ..., 7 = 8.
       bit_offset: 28
       bit_size: 3
     - name: ECLK_DYN_SLOWDOWN_EN
       description: >
-        SCU08[31]: Enable Video Engine clock dynamic slow down
-        (ECLK source / 8).
+        Bit [31]: 1 = slow the video engine clock down to the source divided
+        by 8 when idle.
       bit_offset: 31
       bit_size: 1
 
 fieldset/SCU_CLK_STOP_CTRL:
   description: >
-    Clock Stop Control Register (SCU0C).
-    1 = stop clock, 0 = clock running, except USB20_HOST_EN (bit 14).
-    Reserved bits must keep: [31:29] = 111, [23:22] = 11, [18] = 1,
-    [12:11] = 11.
+    Clock gates. 1 = clock stopped. Bits 31:29, 23:22, 18 and 12:11 are
+    reserved and must be kept at 1.
   fields:
     - name: ECLK
-      description: "SCU0C[0]: Stop ECLK (Video Engine). Default stopped."
+      description: >
+        Bit [0]: 1 = stop the video engine clock.
       bit_offset: 0
       bit_size: 1
     - name: GCLK
       description: >
-        SCU0C[1]: Stop GCLK (2D Engine). Default stopped.
-        Valid only in CRT mode (SCU2C[7]).
+        Bit [1]: 1 = stop the 2D engine clock. Only in CRT mode.
       bit_offset: 1
       bit_size: 1
     - name: MCLK
-      description: "SCU0C[2]: Stop MCLK (SDRAM controller). Default running."
+      description: >
+        Bit [2]: 1 = stop the SDRAM controller clock.
       bit_offset: 2
       bit_size: 1
     - name: VCLK
-      description: "SCU0C[3]: Stop VCLK (Video Capture). Default stopped."
+      description: >
+        Bit [3]: 1 = stop the video capture clock.
       bit_offset: 3
       bit_size: 1
     - name: BCLK
-      description: "SCU0C[4]: Stop BCLK (PCIe/PCI bus). Default running."
+      description: >
+        Bit [4]: 1 = stop the PCIe and PCI bus clock.
       bit_offset: 4
       bit_size: 1
     - name: DCLK
-      description: "SCU0C[5]: Stop DCLK (DAC). Default running."
+      description: >
+        Bit [5]: 1 = stop the DAC clock.
       bit_offset: 5
       bit_size: 1
     - name: REFCLK
-      description: "SCU0C[6]: REFCLK stop enable. Default running."
+      description: >
+        Bit [6]: 1 = stop the reference clock.
       bit_offset: 6
       bit_size: 1
     - name: USB_PORT2
       description: >
-        SCU0C[7]: Stop clock of USB1.1/USB2.0 Host2/USB2.0 Device and
-        power down the port2 PHY.  Default stopped.
+        Bit [7]: 1 = stop the clock of the USB 1.1 HID, USB 2.0 host 2 and
+        device controllers and power the PHY down. It covers the one chosen in
+        PIN_CTRL6.
       bit_offset: 7
       bit_size: 1
     - name: LCLK
-      description: "SCU0C[8]: Stop LCLK (LPC controller). Default running."
+      description: >
+        Bit [8]: 1 = stop the LPC clock.
       bit_offset: 8
       bit_size: 1
     - name: USB11_HOST
-      description: "SCU0C[9]: Stop USB1.1 Host controller clock. Default stopped."
+      description: >
+        Bit [9]: 1 = stop the USB 1.1 host clock.
       bit_offset: 9
       bit_size: 1
     - name: D1CLK
-      description: "SCU0C[10]: Stop D1CLK (GFXCRT). Default stopped."
+      description: >
+        Bit [10]: 1 = stop the graphics CRT clock.
       bit_offset: 10
       bit_size: 1
     - name: YCLK
-      description: "SCU0C[13]: Stop YCLK (HAC). Default stopped."
+      description: >
+        Bit [13]: 1 = stop the clock of the hash and crypto engine.
       bit_offset: 13
       bit_size: 1
     - name: USB20_HOST_EN
       description: >
-        SCU0C[14]: Enable USB2.0 Host/Hub clock (inverted polarity).
-        0 = stop clock and power down USB2.0 PHY (default); 1 = run.
+        Bit [14]: 0 = stop the USB 2.0 host or hub clock and power the PHY
+        down, 1 = run it. Note the inverted meaning. Set
+        PIN_CTRL5.USB20_HOST_EN, set the reset in SYSRST_CTRL, enable this,
+        wait 10 ms, clear the reset.
       bit_offset: 14
       bit_size: 1
     - name: UART1
-      description: "SCU0C[15]: Stop UART1CLK. Default running."
+      description: >
+        Bit [15]: 1 = stop the UART1 clock.
       bit_offset: 15
       bit_size: 1
     - name: UART2
-      description: "SCU0C[16]: Stop UART2CLK. Default running."
+      description: >
+        Bit [16]: 1 = stop the UART2 clock.
       bit_offset: 16
       bit_size: 1
     - name: UART5
-      description: "SCU0C[17]: Stop UART5CLK. Default running."
+      description: >
+        Bit [17]: 1 = stop the UART5 clock.
       bit_offset: 17
       bit_size: 1
     - name: ESPI
-      description: "SCU0C[19]: Stop eSPI clock. Default stopped."
+      description: >
+        Bit [19]: 1 = stop the eSPI clock.
       bit_offset: 19
       bit_size: 1
     - name: MAC1
-      description: "SCU0C[20]: Stop MAC#1 clock. Default stopped."
+      description: >
+        Bit [20]: 1 = stop the MAC1 clock.
       bit_offset: 20
       bit_size: 1
     - name: MAC2
-      description: "SCU0C[21]: Stop MAC#2 clock. Default stopped."
+      description: >
+        Bit [21]: 1 = stop the MAC2 clock.
       bit_offset: 21
       bit_size: 1
     - name: RSA
-      description: "SCU0C[24]: Stop RSACLK (RSA engine). Default stopped."
+      description: >
+        Bit [24]: 1 = stop the RSA engine clock.
       bit_offset: 24
       bit_size: 1
     - name: UART3
-      description: "SCU0C[25]: Stop UART3CLK. Default running."
+      description: >
+        Bit [25]: 1 = stop the UART3 clock.
       bit_offset: 25
       bit_size: 1
     - name: UART4
-      description: "SCU0C[26]: Stop UART4CLK. Default running."
+      description: >
+        Bit [26]: 1 = stop the UART4 clock.
       bit_offset: 26
       bit_size: 1
     - name: SDCLK
-      description: "SCU0C[27]: Stop SDCLK (SD/SDIO controller). Default stopped."
+      description: >
+        Bit [27]: 1 = stop the SD/SDIO clock.
       bit_offset: 27
       bit_size: 1
     - name: LHCLK
       description: >
-        SCU0C[28]: Stop LHCLK (LPC Master and LPC Plus controller).
-        Default stopped.
+        Bit [28]: 1 = stop the LPC host clock (LPC master and LPC plus).
       bit_offset: 28
       bit_size: 1
 
-fieldset/SCU_PLL:
+fieldset/SCU_FREQ_CTRL:
   description: >
-    M-PLL / H-PLL Parameter Register (SCU20 / SCU24).
-    Output = CLKIN(24MHz) * (M+1) / (N+1) / (P+1).
-    PLL parameter bits [15:10] live in SCU148.
+    Frequency counter control. Works without the key. Measures a clock by
+    counting it while 512 cycles of 24 MHz pass: frequency = 24 MHz / 512 *
+    (COUNT + 1). Sequence: write 0x30, wait until COUNT is 0, set RING_EN and
+    CLK_SEL, wait 1 ms, set CNT_EN, wait for DONE, read COUNT.
   fields:
-    - name: N
-      description: "Bits [4:0]: PLL Denumerator (N)."
-      bit_offset: 0
-      bit_size: 5
-    - name: M
-      description: "Bits [12:5]: PLL Numerator (M)."
-      bit_offset: 5
-      bit_size: 8
-    - name: P
-      description: "Bits [18:13]: PLL Post Divider (P)."
-      bit_offset: 13
-      bit_size: 6
-    - name: OFF
+    - name: RING_EN
       description: >
-        Bit [19]: Turn off PLL (power down; output may be 0 or 1).
-        M-PLL defaults to off and bypassed.
+        Bit [0]: 1 = ring oscillators on. Switch off after use to save power.
+      bit_offset: 0
+      bit_size: 1
+    - name: CNT_EN
+      description: >
+        Bit [1]: 1 = counter runs, 0 = it is cleared.
+      bit_offset: 1
+      bit_size: 1
+    - name: CLK_SEL
+      description: >
+        Bits [5:2]: Clock to measure: 0 = delay cell ring oscillator, 1 = NAND
+        ring oscillator, 2 = DLY16, 3 = DLY32, 4 = D-PLL, 5 = D2-PLL, 6 =
+        XPCLK, 7 = BCLK, 8 = MCLK, 9 = HCLK, 10 = GRCLK, 11 = LCLK, 12 = 12
+        MHz, 13 = VPBCLK, 14 = VPACLK, 15 = PCLK.
+      bit_offset: 2
+      bit_size: 4
+    - name: DONE
+      description: >
+        Bit [6] (read-only): 1 = counting is finished. Cleared by CNT_EN = 0.
+      bit_offset: 6
+      bit_size: 1
+    - name: CMP_PASS
+      description: >
+        Bit [7] (read-only): 1 = COUNT is between the limits in FREQ_RANGE.
+      bit_offset: 7
+      bit_size: 1
+    - name: OSC_OUT_EN
+      description: >
+        Bit [8]: 1 = output the counter result to a pin, for debugging.
+      bit_offset: 8
+      bit_size: 1
+    - name: RING_STAGE
+      description: >
+        Bits [15:9]: Delay ring stage setting.
+      bit_offset: 9
+      bit_size: 7
+    - name: COUNT
+      description: >
+        Bits [29:16] (read-only): Counter value, cleared when counting starts.
+      bit_offset: 16
+      bit_size: 14
+
+fieldset/SCU_FREQ_RANGE:
+  description: >
+    Pass range of the frequency counter. Works without the key.
+  fields:
+    - name: LOWER
+      description: >
+        Bits [13:0]: Lowest passing counter value.
+      bit_offset: 0
+      bit_size: 14
+    - name: UPPER
+      description: >
+        Bits [29:16]: Highest passing counter value.
+      bit_offset: 16
+      bit_size: 14
+
+fieldset/SCU_INT_CTRL:
+  description: >
+    Interrupts of reset pins and VGA events. Works without the key.
+  fields:
+    - name: VGA_CURSOR_EN
+      description: >
+        Bit [0]: Interrupt on VGA_CURSOR_CHANGE.
+      bit_offset: 0
+      bit_size: 1
+    - name: VGA_SCRATCH_EN
+      description: >
+        Bit [1]: Interrupt on VGA_SCRATCH_CHANGE.
+      bit_offset: 1
+      bit_size: 1
+    - name: PCIE_RST_RISE_EN
+      description: >
+        Bit [2]: Interrupt on PCIE_RST_RISE.
+      bit_offset: 2
+      bit_size: 1
+    - name: PCIE_RST_FALL_EN
+      description: >
+        Bit [3]: Interrupt on PCIE_RST_FALL.
+      bit_offset: 3
+      bit_size: 1
+    - name: LPC_RST_RISE_EN
+      description: >
+        Bit [4]: Interrupt on LPC_RST_RISE.
+      bit_offset: 4
+      bit_size: 1
+    - name: LPC_RST_FALL_EN
+      description: >
+        Bit [5]: Interrupt on LPC_RST_FALL.
+      bit_offset: 5
+      bit_size: 1
+    - name: MSI_EN
+      description: >
+        Bit [6]: 1 = send an MSI interrupt over PCIe.
+      bit_offset: 6
+      bit_size: 1
+    - name: VGA_CURSOR_CHANGE
+      description: >
+        Bit [16] (write 1 to clear): The VGA cursor changed.
+      bit_offset: 16
+      bit_size: 1
+    - name: VGA_SCRATCH_CHANGE
+      description: >
+        Bit [17] (write 1 to clear): A VGA scratch register changed.
+      bit_offset: 17
+      bit_size: 1
+    - name: PCIE_RST_RISE
+      description: >
+        Bit [18] (write 1 to clear): PCIe reset went from low to high.
+      bit_offset: 18
+      bit_size: 1
+    - name: PCIE_RST_FALL
+      description: >
+        Bit [19] (write 1 to clear): PCIe reset went from high to low.
       bit_offset: 19
       bit_size: 1
-    - name: BYPASS
-      description: "Bit [20]: Enable PLL bypass mode (output = CLKIN)."
+    - name: LPC_RST_RISE
+      description: >
+        Bit [20] (write 1 to clear): LPC reset went from low to high.
       bit_offset: 20
       bit_size: 1
-    - name: RESET
-      description: "Bit [21]: Enable PLL reset. 0 = normal; 1 = reset PLL."
+    - name: LPC_RST_FALL
+      description: >
+        Bit [21] (write 1 to clear): LPC reset went from high to low.
       bit_offset: 21
       bit_size: 1
-    - name: PARAM
-      description: "Bits [31:22]: PLL parameter bits [9:0]."
-      bit_offset: 22
-      bit_size: 10
 
 fieldset/SCU_MISC_CTRL:
   description: >
-    Misc. Control Register (SCU2C).
-    Bit 31, bits [27:26] and bit 9 are reserved.
+    Miscellaneous controls.
   fields:
     - name: LPC_SPI_DIS
       description: >
-        SCU2C[0]: Disable LPC to SPI flash interface.  Valid when strap
-        SCU70[13:12] = 10 or 01.
+        Bit [0]: 1 = switch off the LPC to SPI flash interface. Matters only
+        when the strap SPI mode is 1 or 2.
       bit_offset: 0
       bit_size: 1
     - name: OSC_OUT_EN
       description: >
-        SCU2C[1]: OSC clock output pin selection (test mode only).
-        1 = OSC clock output on GPIOQ6 (B10).
+        Bit [1]: 1 = the oscillator clock comes out of pin GPIOQ6, for tests.
       bit_offset: 1
       bit_size: 1
     - name: DPLL_DIS
-      description: "SCU2C[2]: Disable D-PLL (highest priority). Default 0."
+      description: >
+        Bit [2]: 1 = D-PLL off. Takes priority.
       bit_offset: 2
       bit_size: 1
     - name: DAC_DIS
-      description: "SCU2C[3]: Disable video DAC (highest priority). Default 0."
+      description: >
+        Bit [3]: 1 = video DAC off. Takes priority.
       bit_offset: 3
       bit_size: 1
     - name: D2PLL_DIS
-      description: "SCU2C[4]: Disable D2-PLL (highest priority). Default 1."
+      description: >
+        Bit [4]: 1 = D2-PLL off. Takes priority.
       bit_offset: 4
       bit_size: 1
     - name: VGA_REG_ACCESS_EN
       description: >
-        SCU2C[5]: Force enable VGA register access when not strapped in VGA
-        mode.
+        Bit [5]: 1 = VGA registers can be accessed even if the straps do not
+        choose VGA mode.
       bit_offset: 5
       bit_size: 1
     - name: VGA_CRT_DIS
       description: >
-        SCU2C[6]: Disable VGA CRT display when using Video Direct Fetch mode.
+        Bit [6]: 1 = switch off the VGA CRT display in direct fetch mode of
+        the video engine.
       bit_offset: 6
       bit_size: 1
     - name: CRT_MODE
-      description: "SCU2C[7]: Enable 2D CRT mode. 0 = VGA mode (default)."
+      description: >
+        Bit [7]: 0 = VGA mode, 1 = 2D CRT mode.
       bit_offset: 7
       bit_size: 1
     - name: P2A_DIS
       description: >
-        SCU2C[8]: Disable PCI bus to AHB bus bridge (function replaced by
-        SCU180[1]).
+        Bit [8]: 1 = switch off the PCI to AHB bridge. Replaced by PCIE_CTRL.
       bit_offset: 8
       bit_size: 1
     - name: DEBUG_UART_DIS
       description: >
-        SCU2C[10]: Disable UART port debug function (the hardware debug
-        console selected by SCU70[29]).
+        Bit [10]: 1 = switch off the debug function of the UART port.
       bit_offset: 10
       bit_size: 1
     - name: YCLK_INV
       description: >
-        SCU2C[11]: Enable inverting YCLK. 0 = YCLK from MCLK; 1 = from
-        inverted MCLK.
+        Bit [11]: 1 = YCLK comes from the inverted MCLK.
       bit_offset: 11
       bit_size: 1
     - name: UART_DIV13
       description: >
-        SCU2C[12]: Enable the reference clock divider (div13) for all UARTs
-        (1-5).  0 = baud = 24MHz / (16 * divisor) (default);
-        1 = baud = (24MHz / 13) / (16 * divisor).
+        Bit [12]: 1 = the clock of all UARTs is 24 MHz / 13 instead of 24 MHz.
       bit_offset: 12
       bit_size: 1
     - name: VUART_TIMEOUT
-      description: "SCU2C[13]: Timeout control bit for VUART (see VUART20/24)."
+      description: >
+        Bit [13]: Timeout setting of the virtual UART.
       bit_offset: 13
       bit_size: 1
     - name: JTAG_ROUTE
       description: >
-        SCU2C[15:14]: JTAG routing selection.
-        00 = normal; 01 = direct JTAG IO to PCIe PHY;
-        10 = direct JTAG master to PCIe PHY; 11 = JTAG master to ARM.
+        Bits [15:14]: JTAG routing: 0 = normal, 1 = JTAG pins to the PCIe PHY,
+        2 = JTAG master to the PCIe PHY, 3 = JTAG master to the ARM.
       bit_offset: 14
       bit_size: 2
     - name: DAC_SRC
       description: >
-        SCU2C[17:16]: DAC source for display output.
-        00 = VGA (default); 01 = Graphics CRT; 10 = video port-A
-        pass-through; 11 = video port-B pass-through.
+        Bits [17:16]: Source of the DAC: 0 = VGA, 1 = graphics CRT, 2 = video
+        input port A, 3 = video input port B.
       bit_offset: 16
       bit_size: 2
     - name: DVO_SRC
       description: >
-        SCU2C[18]: DVO source for display output.
-        0 = VGA (default); 1 = Graphics CRT.
+        Bit [18]: Display output on the DVO pins: 0 = VGA mode, 1 = graphics
+        CRT mode.
       bit_offset: 18
       bit_size: 1
     - name: VGA_PREFETCH
       description: >
-        SCU2C[19]: PCI VGA config space prefetch bit return value.
+        Bit [19]: Prefetch bit in the PCI config space of the VGA: 0 = reads
+        0, 1 = reads 1.
       bit_offset: 19
       bit_size: 1
     - name: DPLL_PARAM_SRC
       description: >
-        SCU2C[20]: Select D-PLL parameter source. 0 = VGA (default);
-        1 = SCU.
+        Bit [20]: D-PLL parameters come from: 0 = VGA, 1 = SCU.
       bit_offset: 20
       bit_size: 1
     - name: GCRT_CLK_SEL_HI
       description: >
-        SCU2C[21]: Graphics CRT port output clock selection, high bit
-        (low bit is SCU08[8]).
+        Bit [21]: High bit of the clock of the graphics CRT output, see
+        CLK_SEL.GCRT_CLK_SEL_LO.
       bit_offset: 21
       bit_size: 1
     - name: P2A_FLASH_WRITE_DIS
       description: >
-        SCU2C[22]: Disable flash address space write from P2A bridge
-        (0x0000_0000-0x0FFF_FFFF, 0x2000_0000-0x3FFF_FFFF).
+        Bit [22]: 1 = the PCIe to AHB bridge ignores writes to 0x00000000 to
+        0x0FFFFFFF and 0x20000000 to 0x3FFFFFFF.
       bit_offset: 22
       bit_size: 1
     - name: P2A_SOC_WRITE_DIS
       description: >
-        SCU2C[23]: Disable SOC address space write from P2A bridge
-        (0x1000_0000-0x1FFF_FFFF, 0x4000_0000-0x5FFF_FFFF).
+        Bit [23]: 1 = the PCIe to AHB bridge ignores writes to 0x10000000 to
+        0x1FFFFFFF and 0x40000000 to 0x5FFFFFFF.
       bit_offset: 23
       bit_size: 1
     - name: P2A_LPC_WRITE_DIS
       description: >
-        SCU2C[24]: Disable LPC Host/Plus address space write from P2A bridge
-        (0x6000_0000-0x7FFF_FFFF).
+        Bit [24]: 1 = the PCIe to AHB bridge ignores writes to 0x60000000 to
+        0x7FFFFFFF.
       bit_offset: 24
       bit_size: 1
     - name: P2A_DRAM_WRITE_DIS
       description: >
-        SCU2C[25]: Disable DRAM address space write from P2A bridge
-        (0x8000_0000-0xFFFF_FFFF).
+        Bit [25]: 1 = the PCIe to AHB bridge ignores writes to 0x80000000 to
+        0xFFFFFFFF.
       bit_offset: 25
       bit_size: 1
     - name: BCLK_24M
       description: >
-        SCU2C[28]: Select 24MHz BCLK. 0 = divided by SCUD8[2:0]; 1 = 24MHz.
+        Bit [28]: 1 = BCLK is 24 MHz, 0 = BCLK is divided from H-PLL by
+        CLK_SEL2.BCLK_DIV.
       bit_offset: 28
       bit_size: 1
     - name: PEWAKE_EN
-      description: "SCU2C[29]: Enable PCIe PEWAKE# function pin."
+      description: >
+        Bit [29]: 1 = the PCIe PEWAKE# pin is used.
       bit_offset: 29
       bit_size: 1
     - name: PEWAKE_OUT_LOW
       description: >
-        SCU2C[30]: Enable PCIe PEWAKE# output low.
-        0 = tri-stated; 1 = drive low.
+        Bit [30]: 1 = PCIe PEWAKE# is driven low, 0 = tri-state.
       bit_offset: 30
       bit_size: 1
 
+fieldset/SCU_PCI_CFG1:
+  description: >
+    PCI device and vendor ID of the VGA and BMC devices.
+  fields:
+    - name: VENDOR_ID
+      description: >
+        Bits [15:0]: PCI vendor ID. Better not to change it.
+      bit_offset: 0
+      bit_size: 16
+    - name: DEVICE_ID
+      description: >
+        Bits [31:16]: PCI device ID. Better not to change it.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SCU_PCI_CFG2:
+  description: >
+    PCI subsystem IDs.
+  fields:
+    - name: SUBVENDOR_ID
+      description: >
+        Bits [15:0]: PCI subsystem vendor ID. Set by the customer.
+      bit_offset: 0
+      bit_size: 16
+    - name: SUBSYS_ID
+      description: >
+        Bits [31:16]: PCI subsystem ID. Set by the customer.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SCU_PCI_CFG3:
+  description: >
+    PCI class code and revision.
+  fields:
+    - name: REVISION_ID
+      description: >
+        Bits [7:0]: PCI revision ID. Better not to change it.
+      bit_offset: 0
+      bit_size: 8
+    - name: CLASS_CODE
+      description: >
+        Bits [31:8]: PCI class code. Better not to change it.
+      bit_offset: 8
+      bit_size: 24
+
 fieldset/SCU_SYSRST_STATUS:
   description: >
-    System Reset Control/Status Register (SCU3C).
-    Flags are cleared by SRST# (except POWER_ON, which SRST# sets) and can
-    be cleared by software after checking them.
+    Cause of the last reset. Each flag is set by the event and cleared by
+    software or SRST#.
   fields:
     - name: POWER_ON
-      description: "SCU3C[0]: Power on reset flag (set by SRST#)."
+      description: >
+        Bit [0]: Power on reset.
       bit_offset: 0
       bit_size: 1
     - name: EXTRST
-      description: "SCU3C[1]: External reset flag (set by EXTRST#)."
+      description: >
+        Bit [1]: The EXTRST# pin reset.
       bit_offset: 1
       bit_size: 1
     - name: WDT1
-      description: "SCU3C[2]: Watchdog #1 event flag (WDT1 timeout)."
+      description: >
+        Bit [2]: Watchdog 1 timed out.
       bit_offset: 2
       bit_size: 1
     - name: WDT2
-      description: "SCU3C[3]: Watchdog #2 event flag (WDT2 timeout)."
+      description: >
+        Bit [3]: Watchdog 2 timed out.
       bit_offset: 3
       bit_size: 1
     - name: WDT3
-      description: "SCU3C[4]: Watchdog #3 event flag (WDT3 timeout)."
+      description: >
+        Bit [4]: Watchdog 3 timed out.
       bit_offset: 4
       bit_size: 1
 
 fieldset/SCU_VGA_HANDSHAKE0:
   description: >
-    ASPEED Defined for VGA Function Handshake (SCU40).
-    DRAM init protocol: if bit 7 = 0 the VBIOS initialises DRAM; otherwise
-    SoC firmware does and sets bit 6 when DRAM is ready (VBIOS POST waits
-    for it).  Bits 5, 3 and 2 are reserved (AST2000 use only).
+    Bytes that the host and firmware agree on for VGA start-up.
   fields:
     - name: IKVM_WIDE_SCREEN
-      description: "SCU40[0]: iKVM supports wide screen resolution."
+      description: >
+        Bit [0]: 1 = the iKVM supports wide screen resolutions.
       bit_offset: 0
       bit_size: 1
     - name: FW_PROTECT
       description: >
-        SCU40[1]: BMC firmware protection. 1 = forbid SOCFlash to update
-        flash.
+        Bit [1]: 1 = forbid flash tools to update the flash.
       bit_offset: 1
       bit_size: 1
     - name: VIRTUAL_EDID_EN
-      description: "SCU40[4]: KVM virtual EDID function selection."
+      description: >
+        Bit [4]: 0 = the VGA BIOS reads the EDID from the monitor, 1 = it uses
+        a virtual EDID if no monitor is attached.
       bit_offset: 4
       bit_size: 1
     - name: DRAM_INIT_READY
       description: >
-        SCU40[6]: SOC firmware initial DRAM status.
-        0 = DRAM init not ready; 1 = DRAM init ready.
+        Bit [6]: 1 = the SoC firmware has set up the DRAM. The VGA BIOS waits
+        for it.
       bit_offset: 6
       bit_size: 1
     - name: DRAM_INIT_BY_SOC
       description: >
-        SCU40[7]: DRAM initial selection.
-        0 = VBIOS initialises DRAM; 1 = SOC firmware initialises DRAM.
+        Bit [7]: Who sets up the DRAM: 0 = the VGA BIOS, 1 = the SoC firmware.
       bit_offset: 7
       bit_size: 1
     - name: ASPEED_DEF
-      description: "SCU40[15:8]: Reserved for ASPEED definition."
+      description: >
+        Bits [15:8]: Free for the chip vendor.
       bit_offset: 8
       bit_size: 8
     - name: CUSTOMER_DEF
-      description: "SCU40[23:16]: Reserved for customer definition."
+      description: >
+        Bits [23:16]: Free for the customer.
       bit_offset: 16
       bit_size: 8
     - name: FW_HANDSHAKE
       description: >
-        SCU40[31:24]: Firmware / SLT handshake.
-        0x5A = the operating system has started.
+        Bits [31:24]: Handshake between firmware and test programs. 0x5A =
+        embedded Linux has booted properly.
       bit_offset: 24
       bit_size: 8
-
-fieldset/SCU_MISC2_CTRL:
-  description: >
-    Misc. 2 Control Register (SCU4C).
-    Bits 31, 29 and [14:9] are reserved.
-  fields:
-    - name: DAC_FS
-      description: >
-        SCU4C[2:0]: DAC driver full swing (FS) setting.
-        Iout = (1 + FS/10) * 250 / DACRSET.
-      bit_offset: 0
-      bit_size: 3
-    - name: DAC_MODE
-      description: "SCU4C[5:3]: DAC mode selection. 000 = normal; others = test."
-      bit_offset: 3
-      bit_size: 3
-    - name: PCI_BM_EN
-      description: "SCU4C[6]: PCI BM enable."
-      bit_offset: 6
-      bit_size: 1
-    - name: MALI_RC
-      description: "SCU4C[7]: MALI RC mode."
-      bit_offset: 7
-      bit_size: 1
-    - name: MALI_DTY
-      description: "SCU4C[8]: MALI DTY mode."
-      bit_offset: 8
-      bit_size: 1
-    - name: PCIE_MEM_MAP_HI
-      description: >
-        SCU4C[15]: PCIe memory mapping address high (bit 2 of
-        SCU70[3:2]).
-      bit_offset: 15
-      bit_size: 1
-    - name: RMII_CLK_DIV
-      description: >
-        SCU4C[18:16]: RMII 50MHz clock divider ratio.
-        000 = div2; 001 = div2; 010 = div3 ... 111 = div8.
-      bit_offset: 16
-      bit_size: 3
-    - name: RMII_CLK_DIV_SRC
-      description: >
-        SCU4C[19]: RMII 50MHz clock divider source. 0 = D2-PLL; 1 = M-PLL.
-      bit_offset: 19
-      bit_size: 1
-    - name: RGMII_CLK_DIV
-      description: >
-        SCU4C[22:20]: RGMII 125MHz clock divider ratio.
-        000 = div2; 001 = div2; 010 = div3 ... 111 = div8.
-      bit_offset: 20
-      bit_size: 3
-    - name: RGMII_CLK_DIV_SRC
-      description: >
-        SCU4C[23]: RGMII 125MHz clock divider source. 0 = D2-PLL; 1 = H-PLL.
-      bit_offset: 23
-      bit_size: 1
-    - name: UART1_CLK_SRC
-      description: >
-        SCU4C[24]: Select UART1 clock source.
-        0 = 24MHz; 1 = 192MHz from USB2.0 port1 PHY.
-      bit_offset: 24
-      bit_size: 1
-    - name: UART2_CLK_SRC
-      description: "SCU4C[25]: Select UART2 clock source (encoding as UART1)."
-      bit_offset: 25
-      bit_size: 1
-    - name: UART3_CLK_SRC
-      description: "SCU4C[26]: Select UART3 clock source (encoding as UART1)."
-      bit_offset: 26
-      bit_size: 1
-    - name: UART4_CLK_SRC
-      description: "SCU4C[27]: Select UART4 clock source (encoding as UART1)."
-      bit_offset: 27
-      bit_size: 1
-    - name: UART5_CLK_SRC
-      description: "SCU4C[28]: Select UART5 clock source (encoding as UART1)."
-      bit_offset: 28
-      bit_size: 1
-    - name: DEBUG_UART_921600
-      description: >
-        SCU4C[30]: Select UART debug port baud rate.
-        0 = 115200 bps; 1 = 921600 bps.
-      bit_offset: 30
-      bit_size: 1
-
-fieldset/SCU_HWSTRAP:
-  description: >
-    Hardware Strap Register (SCU70) / strap clear (SCU7C write).
-    SCU70 writes can only set bits; write 1 to SCU7C to clear.
-    Reserved: bit 28 (reads 1), bit 8 (0), bit 4 (0), bit 1 (reads 1).
-  fields:
-    - name: CPU_BOOT_DIS
-      description: >
-        SCU70[0]: Disable CPU boot.
-        0 = enable boot; 1 = disable CPU operation (no firmware).
-      bit_offset: 0
-      bit_size: 1
-    - name: VGA_MEM_SIZE
-      description: >
-        SCU70[3:2]: VGA memory size selection (shared with SOC memory).
-        00 = 8 MB; 01 = 16 MB (default); 10 = 32 MB; 11 = 64 MB.
-      bit_offset: 2
-      bit_size: 2
-    - name: VGA_BIOS_ROM_EN
-      description: "SCU70[5]: Enable dedicated VGA BIOS ROM."
-      bit_offset: 5
-      bit_size: 1
-    - name: MAC1_RGMII
-      description: "SCU70[6]: Define MAC#1 interface. 0 = RMII/NCSI; 1 = RGMII."
-      bit_offset: 6
-      bit_size: 1
-    - name: MAC2_RGMII
-      description: "SCU70[7]: Define MAC#2 interface. 0 = RMII/NCSI; 1 = RGMII."
-      bit_offset: 7
-      bit_size: 1
-    - name: AXI_AHB_RATIO
-      description: >
-        SCU70[11:9]: AXI/AHB clock frequency ratio selection.
-        000 = undefined; 001 = 2:1 (default) ... 111 = 8:1 (ratio =
-        value + 1).  HCLK = H-PLL / 2 / ratio.
-      bit_offset: 9
-      bit_size: 3
-    - name: SPI_MODE
-      description: >
-        SCU70[13:12]: SPI mode selection.
-        00 = SPI disabled; 01 = SPI master; 10 = SPI master + SPI slave to
-        AHB bridge (debug); 11 = SPI pass-through.
-      bit_offset: 12
-      bit_size: 2
-    - name: LPC_DEDICATED_RESET
-      description: >
-        SCU70[14]: Select dedicated LPC reset input.
-        0 = shared with PCIe reset; 1 = pin G22 / GPIOAC7 (default).
-      bit_offset: 14
-      bit_size: 1
-    - name: VGA_CLASS_CODE
-      description: >
-        SCU70[15]: VGA class code selection.
-        0 = video device; 1 = VGA device (default).
-      bit_offset: 15
-      bit_size: 1
-    - name: SIO_ADDR_4E
-      description: >
-        SCU70[16]: SuperIO configuration address. 0 = 0x2E; 1 = 0x4E.
-      bit_offset: 16
-      bit_size: 1
-    - name: BOOT_2ND_WDT_EN
-      description: >
-        SCU70[17]: Enable BMC 2nd boot watchdog timer (WDT2 starts counting
-        at power up; on timeout the BMC resets and boots from CS1#).
-      bit_offset: 17
-      bit_size: 1
-    - name: USBCKI_48MHZ
-      description: "SCU70[18]: USBCKI input frequency. 0 = 24 MHz; 1 = 48 MHz."
-      bit_offset: 18
-      bit_size: 1
-    - name: ACPI_EN
-      description: "SCU70[19]: Enable ACPI function."
-      bit_offset: 19
-      bit_size: 1
-    - name: SIO_DECODE_DIS
-      description: >
-        SCU70[20]: Disable LPC decoding of SuperIO 0x2E/0x4E address.
-      bit_offset: 20
-      bit_size: 1
-    - name: GPIOD_PASSTHRU
-      description: "SCU70[21]: Enable GPIOD pass-through mode at power on."
-      bit_offset: 21
-      bit_size: 1
-    - name: GPIOE_PASSTHRU
-      description: "SCU70[22]: Enable GPIOE pass-through mode at power on."
-      bit_offset: 22
-      bit_size: 1
-    - name: CLKIN_25MHZ
-      description: >
-        SCU70[23]: Select 25 MHz reference clock input mode.
-        0 = CLKIN is 24 MHz (USBCKI unused);
-        1 = CLKIN is 25 MHz (USBCKI = 24/48 MHz per bit 18).
-      bit_offset: 23
-      bit_size: 1
-    - name: DDR4
-      description: "SCU70[24]: Select DDR4 SDRAM. 0 = DDR3; 1 = DDR4."
-      bit_offset: 24
-      bit_size: 1
-    - name: ESPI_MODE
-      description: "SCU70[25]: Enable eSPI mode. 0 = LPC; 1 = eSPI."
-      bit_offset: 25
-      bit_size: 1
-    - name: ESPI_FLASH_MODE
-      description: >
-        SCU70[26]: Enable eSPI flash mode (respond with flash attached).
-        Valid only when eSPI is enabled.
-      bit_offset: 26
-      bit_size: 1
-    - name: ICE_FAST_RESET
-      description: >
-        SCU70[27]: Enable fast reset mode for ARM ICE debugger.
-        0 = long reset (default); 1 = fast reset.
-      bit_offset: 27
-      bit_size: 1
-    - name: DEBUG_UART5
-      description: >
-        SCU70[29]: Select UART debug port (hardware debug interface, not
-        the BMC console).  0 = UART1; 1 = UART5.
-      bit_offset: 29
-      bit_size: 1
-    - name: GPIO_STRAP_MODE
-      description: "SCU70[30]: Enable GPIO strap mode."
-      bit_offset: 30
-      bit_size: 1
-    - name: SPI_STRAP_AUTOFETCH
-      description: "SCU70[31]: Enable SPI flash strap auto fetch mode."
-      bit_offset: 31
-      bit_size: 1
-
-fieldset/SCU_SILICON_REV:
-  description: Silicon Revision ID Register (SCU7C, read).
-  fields:
-    - name: COMPAT
-      description: "SCU7C[7:0]: Reserved for backward compatibility."
-      bit_offset: 0
-      bit_size: 8
-    - name: BOND
-      description: >
-        SCU7C[15:8]: Chip bonding option (product differentiation:
-        0x03 = AST2500, 0x01 = AST2510, 0x02 = AST2520, 0x04 = AST2530).
-      bit_offset: 8
-      bit_size: 8
-    - name: HW_REV
-      description: >
-        SCU7C[23:16]: Hardware revision ID.
-        0 = A0; 1 = A1; 3 = A2.
-      bit_offset: 16
-      bit_size: 8
-    - name: GEN
-      description: "SCU7C[31:24]: Reserved (0x04 for the AST2500 family)."
-      bit_offset: 24
-      bit_size: 8
-
-fieldset/SCU_MHPLL_EXT:
-  description: Extended Parameter of M/H-PLL Register (SCU148).
-  fields:
-    - name: MPLL_PARAM_HI
-      description: "SCU148[5:0]: M-PLL parameter bits [15:10]."
-      bit_offset: 0
-      bit_size: 6
-    - name: MPLL_LOCK
-      description: "SCU148[6]: M-PLL lock status (read-only)."
-      bit_offset: 6
-      bit_size: 1
-    - name: HPLL_PARAM_HI
-      description: "SCU148[21:16]: H-PLL parameter bits [15:10]."
-      bit_offset: 16
-      bit_size: 6
-    - name: HPLL_LOCK
-      description: "SCU148[22]: H-PLL lock status (read-only)."
-      bit_offset: 22
-      bit_size: 1
-
-fieldset/SCU_UNIQUE_ID_H:
-  description: Chip Unique ID H (SCU154), i.e. bits [63:32] of the 64-bit ID.
-  fields:
-    - name: ID
-      description: Chip unique ID bits [59:32].
-      bit_offset: 0
-      bit_size: 28
-    - name: ADC_COMP
-      description: "ID bits [63:60]: ADC compensation."
-      bit_offset: 28
-      bit_size: 4
-
-fieldset/SCU_UART_24M_REF:
-  description: >
-    UART 24 MHz reference from H-PLL (SCU160).
-    CLK24M = H-PLL * R / (N * 4).
-  fields:
-    - name: R
-      description: "SCU160[7:0]: R-Value."
-      bit_offset: 0
-      bit_size: 8
-    - name: N
-      description: "SCU160[17:8]: N-Value."
-      bit_offset: 8
-      bit_size: 10
-
-fieldset/SCU_D2PLL:
-  description: D2-PLL Parameter Register (SCU1C).
-  fields:
-    - name: M
-      description: "SCU1C[7:0]: D2-PLL numerator (M)."
-      bit_offset: 0
-      bit_size: 8
-    - name: N
-      description: "SCU1C[12:8]: D2-PLL denumerator (N)."
-      bit_offset: 8
-      bit_size: 5
-    - name: P
-      description: "SCU1C[18:13]: D2-PLL post divider (P)."
-      bit_offset: 13
-      bit_size: 6
-    - name: OD
-      description: "SCU1C[21:19]: D2-PLL output divider (OD)."
-      bit_offset: 19
-      bit_size: 3
-    - name: SIC
-      description: "SCU1C[26:22]: D2-PLL SIC, chosen by the range of M."
-      bit_offset: 22
-      bit_size: 5
-    - name: SIP
-      description: "SCU1C[31:27]: D2-PLL SIP, chosen by the range of M."
-      bit_offset: 27
-      bit_size: 5
 
 fieldset/SCU_MAC_CLK_DELAY:
-  description: MAC Interface Clock Delay Setting (SCU48).
+  description: >
+    Clock delays and modes of the two Ethernet MACs. Change only while the
+    MACs are in reset. One step is 0.12 ns.
   fields:
     - name: MAC1_TX_DELAY
-      description: "SCU48[5:0]: MAC#1 RGMII TXCLK (1G) clock output delay."
+      description: >
+        Bits [5:0]: Output delay of the RGMII TXCLK (1 Gb/s) of MAC1.
       bit_offset: 0
       bit_size: 6
     - name: MAC2_TX_DELAY
-      description: "SCU48[11:6]: MAC#2 RGMII TXCLK (1G) clock output delay."
+      description: >
+        Bits [11:6]: Output delay of the RGMII TXCLK (1 Gb/s) of MAC2.
       bit_offset: 6
       bit_size: 6
     - name: MAC1_RX_DELAY
       description: >
-        SCU48[17:12]: MAC#1 RMII RCLK / RGMII RXCLK (1G) clock input delay.
+        Bits [17:12]: Input delay of the RMII RCLK or RGMII RXCLK (1 Gb/s) of
+        MAC1.
       bit_offset: 12
       bit_size: 6
     - name: MAC2_RX_DELAY
       description: >
-        SCU48[23:18]: MAC#2 RMII RCLK / RGMII RXCLK (1G) clock input delay.
+        Bits [23:18]: Input delay of the RMII RCLK or RGMII RXCLK (1 Gb/s) of
+        MAC2.
       bit_offset: 18
       bit_size: 6
     - name: MAC1_RMII_TX_FALLING
-      description: "SCU48[24]: MAC#1 RMII transmits data at the clock falling edge."
+      description: >
+        Bit [24]: 1 = MAC1 sends RMII data on the falling edge.
       bit_offset: 24
       bit_size: 1
     - name: MAC2_RMII_TX_FALLING
-      description: "SCU48[25]: MAC#2 RMII transmits data at the clock falling edge."
+      description: >
+        Bit [25]: 1 = MAC2 sends RMII data on the falling edge.
       bit_offset: 25
       bit_size: 1
     - name: RMII1_RCLK_OUT_EN
-      description: "SCU48[29]: Enable the RMII1 50 MHz RCLK output (RMII1RCLKO)."
+      description: >
+        Bit [29]: 1 = output the 50 MHz clock of RMII1.
       bit_offset: 29
       bit_size: 1
     - name: RMII2_RCLK_OUT_EN
-      description: "SCU48[30]: Enable the RMII2 50 MHz RCLK output (RMII2RCLKO)."
+      description: >
+        Bit [30]: 1 = output the 50 MHz clock of RMII2.
       bit_offset: 30
       bit_size: 1
     - name: RGMII_CLK_INTERNAL
       description: >
-        SCU48[31]: RGMII 125 MHz clock source. 0 = RGMIICK pad; 1 =
-        internal PLL (the SCU4C RGMII divider).
+        Bit [31]: RGMII 125 MHz clock source: 0 = pin RGMIICK, 1 = internal
+        PLL.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/SCU_MISC2_CTRL:
+  description: >
+    More miscellaneous controls.
+  fields:
+    - name: DAC_FS
+      description: >
+        Bits [2:0]: DAC full swing setting. Output current = (1 + FS / 10) *
+        250 / DACRSET.
+      bit_offset: 0
+      bit_size: 3
+    - name: DAC_MODE
+      description: >
+        Bits [5:3]: DAC mode: 0 = normal, others are test modes.
+      bit_offset: 3
+      bit_size: 3
+    - name: PCI_BM_EN
+      description: >
+        Bit [6]: 1 = PCI bus master enable.
+      bit_offset: 6
+      bit_size: 1
+    - name: MALI_RC
+      description: >
+        Bit [7]: MALI RC mode.
+      bit_offset: 7
+      bit_size: 1
+    - name: MALI_DTY
+      description: >
+        Bit [8]: MALI DTY mode.
+      bit_offset: 8
+      bit_size: 1
+    - name: PCIE_MEM_MAP_HI
+      description: >
+        Bit [15]: Copy of bit 2 of the VGA memory size strap, for the PCIe
+        memory map.
+      bit_offset: 15
+      bit_size: 1
+    - name: RMII_CLK_DIV
+      description: >
+        Bits [18:16]: Divider of the RMII 50 MHz clock: 0 and 1 = 2, 2 = 3,
+        ..., 7 = 8.
+      bit_offset: 16
+      bit_size: 3
+    - name: RMII_CLK_DIV_SRC
+      description: >
+        Bit [19]: Source of the RMII 50 MHz clock divider: 0 = D2-PLL, 1 =
+        M-PLL.
+      bit_offset: 19
+      bit_size: 1
+    - name: RGMII_CLK_DIV
+      description: >
+        Bits [22:20]: Divider of the RGMII 125 MHz clock: 0 and 1 = 2, 2 = 3,
+        ..., 7 = 8.
+      bit_offset: 20
+      bit_size: 3
+    - name: RGMII_CLK_DIV_SRC
+      description: >
+        Bit [23]: Source of the RGMII 125 MHz clock divider: 0 = D2-PLL, 1 =
+        H-PLL.
+      bit_offset: 23
+      bit_size: 1
+    - name: UART1_CLK_SRC
+      description: >
+        Bit [24]: UART1 clock: 0 = 24 MHz, 1 = 192 MHz from the USB 2.0 port 1
+        PHY.
+      bit_offset: 24
+      bit_size: 1
+    - name: UART2_CLK_SRC
+      description: >
+        Bit [25]: UART2 clock: 0 = 24 MHz, 1 = 192 MHz from the USB 2.0 port 1
+        PHY.
+      bit_offset: 25
+      bit_size: 1
+    - name: UART3_CLK_SRC
+      description: >
+        Bit [26]: UART3 clock: 0 = 24 MHz, 1 = 192 MHz from the USB 2.0 port 1
+        PHY.
+      bit_offset: 26
+      bit_size: 1
+    - name: UART4_CLK_SRC
+      description: >
+        Bit [27]: UART4 clock: 0 = 24 MHz, 1 = 192 MHz from the USB 2.0 port 1
+        PHY.
+      bit_offset: 27
+      bit_size: 1
+    - name: UART5_CLK_SRC
+      description: >
+        Bit [28]: UART5 clock: 0 = 24 MHz, 1 = 192 MHz from the USB 2.0 port 1
+        PHY.
+      bit_offset: 28
+      bit_size: 1
+    - name: DEBUG_UART_921600
+      description: >
+        Bit [30]: Baud rate of the debug UART: 0 = 115200, 1 = 921600.
+      bit_offset: 30
+      bit_size: 1
+
+fieldset/SCU_RNG_CTRL:
+  description: >
+    Random number generator control.
+  fields:
+    - name: DIS
+      description: >
+        Bit [0]: 0 = enabled, 1 = disabled.
+      bit_offset: 0
+      bit_size: 1
+    - name: MODE
+      description: >
+        Bits [3:1]: Generation method, 0 to 7.
+      bit_offset: 1
+      bit_size: 3
+
+fieldset/SCU_SILICON_REV:
+  description: >
+    Silicon revision and bonding option. Writes to this offset go to
+    HWSTRAP_CLR.
+  fields:
+    - name: COMPAT
+      description: >
+        Bits [7:0] (read-only): Kept for software compatibility.
+      bit_offset: 0
+      bit_size: 8
+    - name: BOND
+      description: >
+        Bits [15:8] (read-only): Bonding option, which tells the product
+        variant.
+      bit_offset: 8
+      bit_size: 8
+    - name: HW_REV
+      description: >
+        Bits [23:16] (read-only): Hardware revision: 0 = A0, 1 = A1, 3 = A2.
+      bit_offset: 16
+      bit_size: 8
+    - name: GEN
+      description: >
+        Bits [31:24] (read-only): Chip generation: 4 for this chip.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SCU_PIN_CTRL1:
+  description: >
+    Pin function selection 1. 1 = the pin has the function listed, 0 = it
+    keeps its other function.
+  fields:
+    - name: MAC1LINK_EN
+      description: >
+        Bit [0]: MAC1 PHY link interrupt input pin MAC1LINK.
+      bit_offset: 0
+      bit_size: 1
+    - name: MAC2LINK_EN
+      description: >
+        Bit [1]: MAC2 PHY link interrupt input pin MAC2LINK.
+      bit_offset: 1
+      bit_size: 1
+    - name: TIMER3_PULSE_EN
+      description: >
+        Bit [2]: Timer 3 pulse output pin.
+      bit_offset: 2
+      bit_size: 1
+    - name: TIMER4_PULSE_EN
+      description: >
+        Bit [3]: Timer 4 pulse output pin.
+      bit_offset: 3
+      bit_size: 1
+    - name: TIMER5_PULSE_EN
+      description: >
+        Bit [4]: Timer 5 pulse output pin.
+      bit_offset: 4
+      bit_size: 1
+    - name: TIMER6_PULSE_EN
+      description: >
+        Bit [5]: Timer 6 pulse output pin.
+      bit_offset: 5
+      bit_size: 1
+    - name: TIMER7_PULSE_EN
+      description: >
+        Bit [6]: Timer 7 pulse output pin.
+      bit_offset: 6
+      bit_size: 1
+    - name: TIMER8_PULSE_EN
+      description: >
+        Bit [7]: Timer 8 pulse output pin.
+      bit_offset: 7
+      bit_size: 1
+    - name: LPCPD_SMI_EN
+      description: >
+        Bit [13]: LPC LPCPD# and LPCSMI# pin.
+      bit_offset: 13
+      bit_size: 1
+    - name: LPCPME_EN
+      description: >
+        Bit [14]: LPC LPCPME# pin.
+      bit_offset: 14
+      bit_size: 1
+    - name: UART3_NCTS_EN
+      description: >
+        Bit [16]: UART3 NCTS3 pin.
+      bit_offset: 16
+      bit_size: 1
+    - name: UART3_NDCD_EN
+      description: >
+        Bit [17]: UART3 NDCD3 pin.
+      bit_offset: 17
+      bit_size: 1
+    - name: UART3_NDSR_EN
+      description: >
+        Bit [18]: UART3 NDSR3 pin.
+      bit_offset: 18
+      bit_size: 1
+    - name: UART3_NRI_EN
+      description: >
+        Bit [19]: UART3 NRI3 pin.
+      bit_offset: 19
+      bit_size: 1
+    - name: UART3_NDTR_EN
+      description: >
+        Bit [20]: UART3 NDTR3 pin.
+      bit_offset: 20
+      bit_size: 1
+    - name: UART3_NRTS_EN
+      description: >
+        Bit [21]: UART3 NRTS3 pin.
+      bit_offset: 21
+      bit_size: 1
+    - name: UART3_TXD_EN
+      description: >
+        Bit [22]: UART3 TXD3 pin.
+      bit_offset: 22
+      bit_size: 1
+    - name: UART3_RXD_EN
+      description: >
+        Bit [23]: UART3 RXD3 pin.
+      bit_offset: 23
+      bit_size: 1
+    - name: UART4_NCTS_EN
+      description: >
+        Bit [24]: UART4 NCTS4 pin.
+      bit_offset: 24
+      bit_size: 1
+    - name: UART4_NDCD_EN
+      description: >
+        Bit [25]: UART4 NDCD4 pin.
+      bit_offset: 25
+      bit_size: 1
+    - name: UART4_NDSR_EN
+      description: >
+        Bit [26]: UART4 NDSR4 pin.
+      bit_offset: 26
+      bit_size: 1
+    - name: UART4_NRI_EN
+      description: >
+        Bit [27]: UART4 NRI4 pin.
+      bit_offset: 27
+      bit_size: 1
+    - name: UART4_NDTR_EN
+      description: >
+        Bit [28]: UART4 NDTR4 pin.
+      bit_offset: 28
+      bit_size: 1
+    - name: UART4_NRTS_EN
+      description: >
+        Bit [29]: UART4 NRTS4 pin.
+      bit_offset: 29
+      bit_size: 1
+    - name: UART4_TXD_EN
+      description: >
+        Bit [30]: UART4 TXD4 pin.
+      bit_offset: 30
+      bit_size: 1
+    - name: UART4_RXD_EN
+      description: >
+        Bit [31]: UART4 RXD4 pin.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/SCU_PIN_CTRL2:
+  description: >
+    Pin function selection 2. 1 = the pin has the function listed, 0 = it
+    keeps its other function. Pins marked video are video input pins instead
+    when PIN_CTRL5.VIDEO_IN is 2.
+  fields:
+    - name: SGPS1CK_EN
+      description: >
+        Bit [0]: Slave SGPIO SGPS1CK input pin.
+      bit_offset: 0
+      bit_size: 1
+    - name: SGPS1LD_EN
+      description: >
+        Bit [1]: Slave SGPIO SGPS1LD input pin.
+      bit_offset: 1
+      bit_size: 1
+    - name: SGPS1I0_EN
+      description: >
+        Bit [2]: Slave SGPIO SGPS1I0 input pin.
+      bit_offset: 2
+      bit_size: 1
+    - name: SGPS1I1_EN
+      description: >
+        Bit [3]: Slave SGPIO SGPS1I1 input pin.
+      bit_offset: 3
+      bit_size: 1
+    - name: SALT1_EN
+      description: >
+        Bit [4]: I2C1 dedicated alert pin SALT1.
+      bit_offset: 4
+      bit_size: 1
+    - name: SALT2_EN
+      description: >
+        Bit [5]: I2C2 dedicated alert pin SALT2.
+      bit_offset: 5
+      bit_size: 1
+    - name: SALT3_EN
+      description: >
+        Bit [6]: I2C3 dedicated alert pin SALT3.
+      bit_offset: 6
+      bit_size: 1
+    - name: SALT4_EN
+      description: >
+        Bit [7]: I2C4 dedicated alert pin SALT4.
+      bit_offset: 7
+      bit_size: 1
+    - name: SGPMCK_EN
+      description: >
+        Bit [8]: Master SGPIO SGPMCK output pin.
+      bit_offset: 8
+      bit_size: 1
+    - name: SGPMLD_EN
+      description: >
+        Bit [9]: Master SGPIO SGPMLD output pin.
+      bit_offset: 9
+      bit_size: 1
+    - name: SGPMO_EN
+      description: >
+        Bit [10]: Master SGPIO SGPMO output pin.
+      bit_offset: 10
+      bit_size: 1
+    - name: SGPMI_EN
+      description: >
+        Bit [11]: Master SGPIO SGPMI input pin.
+      bit_offset: 11
+      bit_size: 1
+    - name: VGAHS_EN
+      description: >
+        Bit [12]: VGA and CRT horizontal sync output pin.
+      bit_offset: 12
+      bit_size: 1
+    - name: VGAVS_EN
+      description: >
+        Bit [13]: VGA and CRT vertical sync output pin.
+      bit_offset: 13
+      bit_size: 1
+    - name: DDCCLK_EN
+      description: >
+        Bit [14]: VGA and CRT DDCCLK output pin.
+      bit_offset: 14
+      bit_size: 1
+    - name: DDCDAT_EN
+      description: >
+        Bit [15]: VGA and CRT DDCDAT output pin.
+      bit_offset: 15
+      bit_size: 1
+    - name: UART1_NCTS_EN
+      description: >
+        Bit [16]: UART1 NCTS pin.
+      bit_offset: 16
+      bit_size: 1
+    - name: UART1_NDCD_EN
+      description: >
+        Bit [17]: UART1 NDCD pin, or video input VPIDE.
+      bit_offset: 17
+      bit_size: 1
+    - name: UART1_NDSR_EN
+      description: >
+        Bit [18]: UART1 NDSR pin.
+      bit_offset: 18
+      bit_size: 1
+    - name: UART1_NRI_EN
+      description: >
+        Bit [19]: UART1 NRI pin, or video input VPIHS.
+      bit_offset: 19
+      bit_size: 1
+    - name: UART1_NDTR_EN
+      description: >
+        Bit [20]: UART1 NDTR pin, or video input VPIVS.
+      bit_offset: 20
+      bit_size: 1
+    - name: UART1_NRTS_EN
+      description: >
+        Bit [21]: UART1 NRTS pin, or video input clock VPICLK.
+      bit_offset: 21
+      bit_size: 1
+    - name: UART1_TXD_EN
+      description: >
+        Bit [22]: UART1 TXD pin.
+      bit_offset: 22
+      bit_size: 1
+    - name: UART1_RXD_EN
+      description: >
+        Bit [23]: UART1 RXD pin.
+      bit_offset: 23
+      bit_size: 1
+    - name: UART2_NCTS_EN
+      description: >
+        Bit [24]: UART2 NCTS pin, or video input VPIB2.
+      bit_offset: 24
+      bit_size: 1
+    - name: UART2_NDCD_EN
+      description: >
+        Bit [25]: UART2 NDCD pin, or video input VPIB3.
+      bit_offset: 25
+      bit_size: 1
+    - name: UART2_NDSR_EN
+      description: >
+        Bit [26]: UART2 NDSR pin, or video input VPIB4.
+      bit_offset: 26
+      bit_size: 1
+    - name: UART2_NRI_EN
+      description: >
+        Bit [27]: UART2 NRI pin, or video input VPIB5.
+      bit_offset: 27
+      bit_size: 1
+    - name: UART2_NDTR_EN
+      description: >
+        Bit [28]: UART2 NDTR pin, or video input VPIB6.
+      bit_offset: 28
+      bit_size: 1
+    - name: UART2_NRTS_EN
+      description: >
+        Bit [29]: UART2 NRTS pin, or video input VPIB7.
+      bit_offset: 29
+      bit_size: 1
+    - name: UART2_TXD_EN
+      description: >
+        Bit [30]: UART2 TXD pin, or video input VPIB8.
+      bit_offset: 30
+      bit_size: 1
+    - name: UART2_RXD_EN
+      description: >
+        Bit [31]: UART2 RXD pin, or video input VPIB9.
       bit_offset: 31
       bit_size: 1
 
 fieldset/SCU_PIN_CTRL3:
-  description: Multi-function Pin Control #3 (SCU88), MAC#1 management pins.
+  description: >
+    Pin function selection 3. 1 = the pin has the function listed, 0 = it
+    keeps its other function. Pins marked video are video input pins instead
+    when PIN_CTRL5.VIDEO_IN is 2.
   fields:
+    - name: PWM0_EN
+      description: >
+        Bit [0]: PWM0 pin.
+      bit_offset: 0
+      bit_size: 1
+    - name: PWM1_EN
+      description: >
+        Bit [1]: PWM1 pin.
+      bit_offset: 1
+      bit_size: 1
+    - name: PWM2_EN
+      description: >
+        Bit [2]: PWM2 pin, or video input VPIG2.
+      bit_offset: 2
+      bit_size: 1
+    - name: PWM3_EN
+      description: >
+        Bit [3]: PWM3 pin, or video input VPIG3.
+      bit_offset: 3
+      bit_size: 1
+    - name: PWM4_EN
+      description: >
+        Bit [4]: PWM4 pin, or video input VPIG4.
+      bit_offset: 4
+      bit_size: 1
+    - name: PWM5_EN
+      description: >
+        Bit [5]: PWM5 pin, or video input VPIG5.
+      bit_offset: 5
+      bit_size: 1
+    - name: PWM6_EN
+      description: >
+        Bit [6]: PWM6 pin, or video input VPIG6.
+      bit_offset: 6
+      bit_size: 1
+    - name: PWM7_EN
+      description: >
+        Bit [7]: PWM7 pin, or video input VPIG7.
+      bit_offset: 7
+      bit_size: 1
+    - name: VPIG8_EN
+      description: >
+        Bit [8]: Video input VPIG8 pin.
+      bit_offset: 8
+      bit_size: 1
+    - name: VPIG9_EN
+      description: >
+        Bit [9]: Video input VPIG9 pin.
+      bit_offset: 9
+      bit_size: 1
+    - name: VPIR2_EN
+      description: >
+        Bit [12]: Video input VPIR2 pin.
+      bit_offset: 12
+      bit_size: 1
+    - name: VPIR3_EN
+      description: >
+        Bit [13]: Video input VPIR3 pin.
+      bit_offset: 13
+      bit_size: 1
+    - name: VPIR4_EN
+      description: >
+        Bit [14]: Video input VPIR4 pin.
+      bit_offset: 14
+      bit_size: 1
+    - name: VPIR5_EN
+      description: >
+        Bit [15]: Video input VPIR5 pin.
+      bit_offset: 15
+      bit_size: 1
+    - name: VPIR6_EN
+      description: >
+        Bit [16]: Video input VPIR6 pin.
+      bit_offset: 16
+      bit_size: 1
+    - name: VPIR7_EN
+      description: >
+        Bit [17]: Video input VPIR7 pin.
+      bit_offset: 17
+      bit_size: 1
+    - name: VPIR8_EN
+      description: >
+        Bit [18]: Video input VPIR8 pin.
+      bit_offset: 18
+      bit_size: 1
+    - name: VPIR9_EN
+      description: >
+        Bit [19]: Video input VPIR9 pin.
+      bit_offset: 19
+      bit_size: 1
+    - name: FWSPICS1_EN
+      description: >
+        Bit [24]: Flash FWSPICS1# pin.
+      bit_offset: 24
+      bit_size: 1
+    - name: FWSPICS2_EN
+      description: >
+        Bit [25]: Flash FWSPICS2# pin.
+      bit_offset: 25
+      bit_size: 1
+    - name: SPI2CS0_EN
+      description: >
+        Bit [26]: Flash SPI2CS0# pin.
+      bit_offset: 26
+      bit_size: 1
+    - name: SPI2CK_EN
+      description: >
+        Bit [27]: Flash SPI2CK pin.
+      bit_offset: 27
+      bit_size: 1
+    - name: SPI2MOSI_EN
+      description: >
+        Bit [28]: Flash SPI2MOSI pin.
+      bit_offset: 28
+      bit_size: 1
+    - name: SPI2MISO_EN
+      description: >
+        Bit [29]: Flash SPI2MISO pin.
+      bit_offset: 29
+      bit_size: 1
     - name: MDC1_EN
-      description: "SCU88[30]: Enable the MAC#1 MDC1 function pin (D8, else GPIOR6)."
+      description: >
+        Bit [30]: MAC1 MDC1 pin.
       bit_offset: 30
       bit_size: 1
     - name: MDIO1_EN
-      description: "SCU88[31]: Enable the MAC#1 MDIO1 function pin (E10, else GPIOR7)."
+      description: >
+        Bit [31]: MAC1 MDIO1 pin.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/SCU_PIN_CTRL4:
+  description: >
+    Pull-downs of the GPIO groups, GPIO pass-through and video output pins.
+  fields:
+    - name: VPOB2_EN
+      description: >
+        Bit [0]: Video output VPOB2 pin, or the flash SPI2CS1# pin.
+      bit_offset: 0
+      bit_size: 1
+    - name: VPOB3_EN
+      description: >
+        Bit [1]: Video output VPOB3 pin, or the BMCINT output pin.
+      bit_offset: 1
+      bit_size: 1
+    - name: VPOB4_EN
+      description: >
+        Bit [2]: Video output VPOB4 pin, or I2C5 dedicated alert pin SALT5.
+      bit_offset: 2
+      bit_size: 1
+    - name: VPOB5_EN
+      description: >
+        Bit [3]: Video output VPOB5 pin, or I2C6 dedicated alert pin SALT6.
+      bit_offset: 3
+      bit_size: 1
+    - name: VPOB6_EN
+      description: >
+        Bit [4]: Video output VPOB6 pin, when PIN_CTRL6.VIDEO_OUT is not 0.
+        Otherwise it sets the level of the BMCINT output: 0 = active low, 1 =
+        active high.
+      bit_offset: 4
+      bit_size: 1
+    - name: VPOB7_EN
+      description: >
+        Bit [5]: Video output VPOB7 pin, when PIN_CTRL6.VIDEO_OUT is not 0.
+      bit_offset: 5
+      bit_size: 1
+    - name: VPOB8_EN
+      description: >
+        Bit [6]: Video output VPOB8 pin, when PIN_CTRL6.VIDEO_OUT is not 0.
+      bit_offset: 6
+      bit_size: 1
+    - name: VPOB9_EN
+      description: >
+        Bit [7]: Video output VPOB9 pin, when PIN_CTRL6.VIDEO_OUT is not 0.
+      bit_offset: 7
+      bit_size: 1
+    - name: GPIOD0_PASSTHRU
+      description: >
+        Bit [8]: 1 = pass GPIOD0 through to GPIOD1.
+      bit_offset: 8
+      bit_size: 1
+    - name: GPIOD2_PASSTHRU
+      description: >
+        Bit [9]: 1 = pass GPIOD2 through to GPIOD3.
+      bit_offset: 9
+      bit_size: 1
+    - name: GPIOD4_PASSTHRU
+      description: >
+        Bit [10]: 1 = pass GPIOD4 through to GPIOD5.
+      bit_offset: 10
+      bit_size: 1
+    - name: GPIOD6_PASSTHRU
+      description: >
+        Bit [11]: 1 = pass GPIOD6 through to GPIOD7. The strap can also switch
+        all GPIOD pairs on. To go from the strap to per-pair control, enable
+        the pair here, then clear the strap bit.
+      bit_offset: 11
+      bit_size: 1
+    - name: GPIOE0_PASSTHRU
+      description: >
+        Bit [12]: 1 = pass GPIOE0 through to GPIOE1.
+      bit_offset: 12
+      bit_size: 1
+    - name: GPIOE2_PASSTHRU
+      description: >
+        Bit [13]: 1 = pass GPIOE2 through to GPIOE3.
+      bit_offset: 13
+      bit_size: 1
+    - name: GPIOE4_PASSTHRU
+      description: >
+        Bit [14]: 1 = pass GPIOE4 through to GPIOE5.
+      bit_offset: 14
+      bit_size: 1
+    - name: GPIOE6_PASSTHRU
+      description: >
+        Bit [15]: 1 = pass GPIOE6 through to GPIOE7. The strap can also switch
+        all GPIOE pairs on. To go from the strap to per-pair control, enable
+        the pair here, then clear the strap bit.
+      bit_offset: 15
+      bit_size: 1
+    - name: GPIOA_PD_DIS
+      description: >
+        Bit [16]: 1 = disable the internal pull-down of GPIOA and GPIOQ.
+      bit_offset: 16
+      bit_size: 1
+    - name: GPIOB_PD_DIS
+      description: >
+        Bit [17]: 1 = disable the internal pull-down of GPIOB and GPIOR.
+      bit_offset: 17
+      bit_size: 1
+    - name: GPIOC_PD_DIS
+      description: >
+        Bit [18]: 1 = disable the internal pull-down of GPIOC and GPIOS.
+      bit_offset: 18
+      bit_size: 1
+    - name: GPIOD_PD_DIS
+      description: >
+        Bit [19]: 1 = disable the internal pull-down of GPIOD and GPIOY.
+      bit_offset: 19
+      bit_size: 1
+    - name: GPIOE_PD_DIS
+      description: >
+        Bit [20]: 1 = disable the internal pull-down of GPIOE and GPIOZ.
+      bit_offset: 20
+      bit_size: 1
+    - name: GPIOF_PD_DIS
+      description: >
+        Bit [21]: 1 = disable the internal pull-down of GPIOF and GPIOAA.
+      bit_offset: 21
+      bit_size: 1
+    - name: GPIOG_PD_DIS
+      description: >
+        Bit [22]: 1 = disable the internal pull-down of GPIOG and GPIOAB.
+      bit_offset: 22
+      bit_size: 1
+    - name: GPIOH_PD_DIS
+      description: >
+        Bit [23]: 1 = disable the internal pull-down of GPIOH and GPIOAC.
+      bit_offset: 23
+      bit_size: 1
+    - name: GPIOI_PD_DIS
+      description: >
+        Bit [24]: 1 = disable the internal pull-down of GPIOI.
+      bit_offset: 24
+      bit_size: 1
+    - name: GPIOJ_PD_DIS
+      description: >
+        Bit [25]: 1 = disable the internal pull-down of GPIOJ.
+      bit_offset: 25
+      bit_size: 1
+    - name: GPIOK_PD_DIS
+      description: >
+        Bit [26]: 1 = disable the internal pull-down of GPIOK.
+      bit_offset: 26
+      bit_size: 1
+    - name: GPIOL_PD_DIS
+      description: >
+        Bit [27]: 1 = disable the internal pull-down of GPIOL.
+      bit_offset: 27
+      bit_size: 1
+    - name: GPIOM_PD_DIS
+      description: >
+        Bit [28]: 1 = disable the internal pull-down of GPIOM.
+      bit_offset: 28
+      bit_size: 1
+    - name: GPION_PD_DIS
+      description: >
+        Bit [29]: 1 = disable the internal pull-down of GPION.
+      bit_offset: 29
+      bit_size: 1
+    - name: GPIOO_PD_DIS
+      description: >
+        Bit [30]: 1 = disable the internal pull-down of GPIOO.
+      bit_offset: 30
+      bit_size: 1
+    - name: GPIOP_PD_DIS
+      description: >
+        Bit [31]: 1 = disable the internal pull-down of GPIOP.
       bit_offset: 31
       bit_size: 1
 
 fieldset/SCU_PIN_CTRL5:
   description: >
-    Multi-function Pin Control #5 (SCU90), MAC#2 management pins and MAC
-    pin pull-downs.
+    Pin function selection 5: interfaces, MDIO, SD, video input, drive
+    strength.
   fields:
+    - name: SD1_EN
+      description: >
+        Bit [0]: 1 = use the SD1 pins.
+      bit_offset: 0
+      bit_size: 1
+    - name: SD2_EN
+      description: >
+        Bit [1]: 1 = use the SD2 pins.
+      bit_offset: 1
+      bit_size: 1
     - name: MDIO2_EN
       description: >
-        SCU90[2]: Enable the MAC#2 MDC2/MDIO2 function pins (C13, B13;
-        requires SCU90[6] = 0).
+        Bit [2]: 1 = use the MAC2 MDC2 and MDIO2 pins.
       bit_offset: 2
       bit_size: 1
+    - name: SD1_8BIT
+      description: >
+        Bit [3]: 1 = SD1 uses 8 data pins, taking the upper 4 from SD2. SD2
+        must be off then.
+      bit_offset: 3
+      bit_size: 1
+    - name: VIDEO_IN
+      description: >
+        Bits [5:4]: Digital video input pins: 0 or 1 = off, 2 = 24-bit mode
+        (R8, G8, B8), 3 = reserved.
+      bit_offset: 4
+      bit_size: 2
+    - name: UART6_EN
+      description: >
+        Bit [7]: 1 = use the UART6 pins, which are shared with GPIOH.
+      bit_offset: 7
+      bit_size: 1
+    - name: MAC1_TX_DRIVE
+      description: >
+        Bits [9:8]: Drive strength of the MAC1 transmit pins. Bit 8: 0 =
+        normal, 1 = high for RGMII1TXCK and RMII1RCLKO. Bit 9: 0 = normal, 1 =
+        high for RMII1TXEN and RMII1TXD.
+      bit_offset: 8
+      bit_size: 2
+    - name: MAC2_TX_DRIVE
+      description: >
+        Bits [11:10]: Drive strength of the MAC2 transmit pins. Bit 10: 0 =
+        normal, 1 = high for RGMII2TXCK and RMII2RCLKO. Bit 11: 0 = normal, 1
+        = high for RMII2TXEN and RMII2TXD.
+      bit_offset: 10
+      bit_size: 2
     - name: RGMII1_TX_PD_DIS
       description: >
-        SCU90[12]: Disable the RGMII1/RMII1 TX pins' internal pull-downs.
-        Default 0 (enabled).
+        Bit [12]: 1 = disable the internal pull-down of the RGMII1 and RMII1
+        transmit pins.
       bit_offset: 12
       bit_size: 1
     - name: RGMII1_RX_PD_DIS
       description: >
-        SCU90[13]: Disable the RGMII1/RMII1 RX pins' internal pull-downs.
-        Default 1 (disabled).
+        Bit [13]: 1 = disable the internal pull-down of the RGMII1 and RMII1
+        receive pins (the default). In RMII mode RGMII1RXCTL follows bit 12.
       bit_offset: 13
       bit_size: 1
     - name: RGMII2_TX_PD_DIS
       description: >
-        SCU90[14]: Disable the RGMII2/RMII2 TX pins' internal pull-downs,
-        including RGMIICK.  Default 0 (enabled).
+        Bit [14]: 1 = disable the internal pull-down of the RGMII2 and RMII2
+        transmit pins and of RGMIICK.
       bit_offset: 14
       bit_size: 1
     - name: RGMII2_RX_PD_DIS
       description: >
-        SCU90[15]: Disable the RGMII2/RMII2 RX pins' internal pull-downs.
-        Default 1 (disabled).
+        Bit [15]: 1 = disable the internal pull-down of the RGMII2 and RMII2
+        receive pins (the default). In RMII mode RGMII2RXCTL follows bit 14.
       bit_offset: 15
       bit_size: 1
+    - name: I2C3_EN
+      description: >
+        Bit [16]: 1 = use the I2C3 pins.
+      bit_offset: 16
+      bit_size: 1
+    - name: I2C4_EN
+      description: >
+        Bit [17]: 1 = use the I2C4 pins.
+      bit_offset: 17
+      bit_size: 1
+    - name: I2C5_EN
+      description: >
+        Bit [18]: 1 = use the I2C5 pins.
+      bit_offset: 18
+      bit_size: 1
+    - name: I2C6_EN
+      description: >
+        Bit [19]: 1 = use the I2C6 pins.
+      bit_offset: 19
+      bit_size: 1
+    - name: I2C7_EN
+      description: >
+        Bit [20]: 1 = use the I2C7 pins.
+      bit_offset: 20
+      bit_size: 1
+    - name: I2C8_EN
+      description: >
+        Bit [21]: 1 = use the I2C8 pins.
+      bit_offset: 21
+      bit_size: 1
+    - name: I2C9_EN
+      description: >
+        Bit [22]: 1 = use the I2C9 pins.
+      bit_offset: 22
+      bit_size: 1
+    - name: I2C10_EN
+      description: >
+        Bit [23]: 1 = use the I2C10 pins.
+      bit_offset: 23
+      bit_size: 1
+    - name: I2C11_EN
+      description: >
+        Bit [24]: 1 = use the I2C11 pins.
+      bit_offset: 24
+      bit_size: 1
+    - name: I2C12_EN
+      description: >
+        Bit [25]: 1 = use the I2C12 pins.
+      bit_offset: 25
+      bit_size: 1
+    - name: I2C13_EN
+      description: >
+        Bit [26]: 1 = use the I2C13 pins.
+      bit_offset: 26
+      bit_size: 1
+    - name: I2C14_EN
+      description: >
+        Bit [27]: 1 = use the I2C14 pins.
+      bit_offset: 27
+      bit_size: 1
+    - name: USB20_HOST_EN
+      description: >
+        Bit [29]: Port 1 of USB 2.0: 0 = hub, 1 = host. They share the port,
+        only the chosen one works.
+      bit_offset: 29
+      bit_size: 1
+    - name: LPC_PLUS_EN
+      description: >
+        Bit [30]: 1 = enable the LPC plus interface, for connecting a
+        companion chip.
+      bit_offset: 30
+      bit_size: 1
+    - name: NOR_EN
+      description: >
+        Bit [31]: 1 = use the pins for parallel NOR flash.
+      bit_offset: 31
+      bit_size: 1
 
-fieldset/SCU_D2PLL_EXT:
-  description: D2-PLL Extended Parameter Register (SCU13C).
+fieldset/SCU_PIN_CTRL6:
+  description: >
+    Pin function selection 6: USB port 2, SGPIO and video output.
   fields:
-    - name: POWER_DOWN
-      description: "SCU13C[0]: Turn the D2-PLL off (power down, output 0)."
+    - name: VIDEO_OUT
+      description: >
+        Bits [1:0]: Digital video output pins: 0 or 2 or 3 = off, 1 = one
+        24-bit port on a single clock edge, or a 12-bit port on both edges
+        (R8, G8, B8).
+      bit_offset: 0
+      bit_size: 2
+    - name: SGPIO_SLAVE2_EN
+      description: >
+        Bit [12]: 1 = use the pins of slave SGPIO port 2.
+      bit_offset: 12
+      bit_size: 1
+    - name: USB_PORT2_MODE
+      description: >
+        Bits [14:13]: Function of USB 2.0 port 2: 0 = USB 1.1 HID controller,
+        1 = USB 2.0 device, 2 or 3 = USB 2.0 host 2.
+      bit_offset: 13
+      bit_size: 2
+
+fieldset/SCU_PIN_CTRL7:
+  description: >
+    Pin function selection 7: GPIO or MAC function of ports T, U and V, and
+    GPIW inputs.
+  fields:
+    - name: GPIOT_EN
+      description: >
+        Bits [7:0]: Bit n = 1 selects the GPIO function of pin GPIOTn, 0 = MAC
+        function.
+      bit_offset: 0
+      bit_size: 8
+    - name: GPIOU_EN
+      description: >
+        Bits [15:8]: Bit n = 1 selects the GPIO function of pin GPIOUn, 0 =
+        MAC function.
+      bit_offset: 8
+      bit_size: 8
+    - name: GPIOV_EN
+      description: >
+        Bits [23:16]: Bit n = 1 selects the GPIO function of pin GPIOVn, 0 =
+        MAC function.
+      bit_offset: 16
+      bit_size: 8
+    - name: GPIW_IN_EN
+      description: >
+        Bits [31:24]: Bit n = 1 enables the input of pin GPIWn.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SCU_PIN_CTRL8:
+  description: >
+    Pin function selection 8. 1 = the pin has the function listed, 0 = it
+    keeps its other function. Pins marked video are video output pins instead
+    when PIN_CTRL6.VIDEO_OUT is not 0.
+  fields:
+    - name: GPIX_IN_EN
+      description: >
+        Bits [7:0]: Bit n = 1 enables the input of pin GPIXn.
+      bit_offset: 0
+      bit_size: 8
+    - name: SIOS3_EN
+      description: >
+        Bit [8]: Super I/O SIOS3# pin. The ACPI strap also enables it.
+      bit_offset: 8
+      bit_size: 1
+    - name: SIOS5_EN
+      description: >
+        Bit [9]: Super I/O SIOS5# pin. The ACPI strap also enables it.
+      bit_offset: 9
+      bit_size: 1
+    - name: SIOPWREQ_EN
+      description: >
+        Bit [10]: Super I/O SIOPWREQ# pin. The ACPI strap also enables it.
+      bit_offset: 10
+      bit_size: 1
+    - name: SIOONCTRL_EN
+      description: >
+        Bit [11]: Super I/O SIOONCTRL# pin. The ACPI strap also enables it.
+      bit_offset: 11
+      bit_size: 1
+    - name: SCL1_EN
+      description: >
+        Bit [12]: SCL1 pin.
+      bit_offset: 12
+      bit_size: 1
+    - name: SDA1_EN
+      description: >
+        Bit [13]: SDA1 pin.
+      bit_offset: 13
+      bit_size: 1
+    - name: SCL2_EN
+      description: >
+        Bit [14]: SCL2 pin.
+      bit_offset: 14
+      bit_size: 1
+    - name: SDA2_EN
+      description: >
+        Bit [15]: SDA2 pin.
+      bit_offset: 15
+      bit_size: 1
+    - name: SIOPBI_EN
+      description: >
+        Bit [16]: Super I/O SIOPBI# pin, or video output VPOG2. The ACPI strap
+        also enables it.
+      bit_offset: 16
+      bit_size: 1
+    - name: SIOPWRGD_EN
+      description: >
+        Bit [17]: Super I/O SIOPWRGD pin, or video output VPOG3. The ACPI
+        strap also enables it.
+      bit_offset: 17
+      bit_size: 1
+    - name: SIOPBO_EN
+      description: >
+        Bit [18]: Super I/O SIOPBO# pin, or video output VPOG4. The ACPI strap
+        also enables it.
+      bit_offset: 18
+      bit_size: 1
+    - name: SIOSCI_EN
+      description: >
+        Bit [19]: Super I/O SIOSCI# pin, or video output VPOG5. The ACPI strap
+        also enables it.
+      bit_offset: 19
+      bit_size: 1
+    - name: VPOG6_EN
+      description: >
+        Bit [20]: Video output VPOG6 pin.
+      bit_offset: 20
+      bit_size: 1
+    - name: VPOG7_EN
+      description: >
+        Bit [21]: Video output VPOG7 pin.
+      bit_offset: 21
+      bit_size: 1
+    - name: VPOG8_EN
+      description: >
+        Bit [22]: Video output VPOG8 pin.
+      bit_offset: 22
+      bit_size: 1
+    - name: VPOG9_EN
+      description: >
+        Bit [23]: Video output VPOG9 pin.
+      bit_offset: 23
+      bit_size: 1
+    - name: SALT7_EN
+      description: >
+        Bit [24]: I2C7 dedicated alert pin SALT7, or video output VPOR2.
+      bit_offset: 24
+      bit_size: 1
+    - name: SALT8_EN
+      description: >
+        Bit [25]: I2C8 dedicated alert pin SALT8, or video output VPOR3.
+      bit_offset: 25
+      bit_size: 1
+    - name: SALT9_EN
+      description: >
+        Bit [26]: I2C9 dedicated alert pin SALT9, or video output VPOR4.
+      bit_offset: 26
+      bit_size: 1
+    - name: SALT10_EN
+      description: >
+        Bit [27]: I2C10 dedicated alert pin SALT10, or video output VPOR5.
+      bit_offset: 27
+      bit_size: 1
+    - name: SALT11_EN
+      description: >
+        Bit [28]: I2C11 dedicated alert pin SALT11, or video output VPOR6.
+      bit_offset: 28
+      bit_size: 1
+    - name: SALT12_EN
+      description: >
+        Bit [29]: I2C12 dedicated alert pin SALT12, or video output VPOR7.
+      bit_offset: 29
+      bit_size: 1
+    - name: SALT13_EN
+      description: >
+        Bit [30]: I2C13 dedicated alert pin SALT13, or video output VPOR8.
+      bit_offset: 30
+      bit_size: 1
+    - name: SALT14_EN
+      description: >
+        Bit [31]: I2C14 dedicated alert pin SALT14, or video output VPOR9.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/SCU_PIN_CTRL9:
+  description: >
+    Pull-downs of the ADC pins, GPIO pass-through debounce and video output
+    control pins.
+  fields:
+    - name: VPODE_EN
+      description: >
+        Bit [0]: Video output VPODE pin.
       bit_offset: 0
       bit_size: 1
-    - name: BYPASS
-      description: "SCU13C[1]: D2-PLL bypass mode: the output is CLKIN."
+    - name: VPOHS_EN
+      description: >
+        Bit [1]: Video output VPOHS pin.
       bit_offset: 1
       bit_size: 1
-    - name: RESET
-      description: "SCU13C[2]: Hold the D2-PLL in reset."
+    - name: WDTRST1_EN
+      description: >
+        Bit [2]: 1 = use the pin for the output of watchdog 1 WDTRST1, or
+        video output VPOVS.
       bit_offset: 2
       bit_size: 1
-    - name: MODE
-      description: "SCU13C[4:3]: D2-PLL mode selection."
+    - name: WDTRST2_EN
+      description: >
+        Bit [3]: 1 = use the pin for the output of watchdog 2 WDTRST2, or
+        video output clock VPOCLK.
       bit_offset: 3
-      bit_size: 2
-    - name: PARAM
-      description: "SCU13C[13:5]: D2-PLL parameter bits [36:28]; 0x2C for integer M/N/P settings."
+      bit_size: 1
+    - name: ADC0_PD_DIS
+      description: >
+        Bit [4]: 1 = disable the internal pull-down of ADC0.
+      bit_offset: 4
+      bit_size: 1
+    - name: ADC1_PD_DIS
+      description: >
+        Bit [5]: 1 = disable the internal pull-down of ADC1.
       bit_offset: 5
-      bit_size: 9
+      bit_size: 1
+    - name: ADC2_PD_DIS
+      description: >
+        Bit [6]: 1 = disable the internal pull-down of ADC2.
+      bit_offset: 6
+      bit_size: 1
+    - name: ADC3_PD_DIS
+      description: >
+        Bit [7]: 1 = disable the internal pull-down of ADC3.
+      bit_offset: 7
+      bit_size: 1
+    - name: ADC4_PD_DIS
+      description: >
+        Bit [8]: 1 = disable the internal pull-down of ADC4.
+      bit_offset: 8
+      bit_size: 1
+    - name: ADC5_PD_DIS
+      description: >
+        Bit [9]: 1 = disable the internal pull-down of ADC5.
+      bit_offset: 9
+      bit_size: 1
+    - name: ADC6_PD_DIS
+      description: >
+        Bit [10]: 1 = disable the internal pull-down of ADC6.
+      bit_offset: 10
+      bit_size: 1
+    - name: ADC7_PD_DIS
+      description: >
+        Bit [11]: 1 = disable the internal pull-down of ADC7.
+      bit_offset: 11
+      bit_size: 1
+    - name: ADC8_PD_DIS
+      description: >
+        Bit [12]: 1 = disable the internal pull-down of ADC8.
+      bit_offset: 12
+      bit_size: 1
+    - name: ADC9_PD_DIS
+      description: >
+        Bit [13]: 1 = disable the internal pull-down of ADC9.
+      bit_offset: 13
+      bit_size: 1
+    - name: ADC10_PD_DIS
+      description: >
+        Bit [14]: 1 = disable the internal pull-down of ADC10.
+      bit_offset: 14
+      bit_size: 1
+    - name: ADC11_PD_DIS
+      description: >
+        Bit [15]: 1 = disable the internal pull-down of ADC11.
+      bit_offset: 15
+      bit_size: 1
+    - name: ADC12_PD_DIS
+      description: >
+        Bit [16]: 1 = disable the internal pull-down of ADC12.
+      bit_offset: 16
+      bit_size: 1
+    - name: ADC13_PD_DIS
+      description: >
+        Bit [17]: 1 = disable the internal pull-down of ADC13.
+      bit_offset: 17
+      bit_size: 1
+    - name: ADC14_PD_DIS
+      description: >
+        Bit [18]: 1 = disable the internal pull-down of ADC14.
+      bit_offset: 18
+      bit_size: 1
+    - name: ADC15_PD_DIS
+      description: >
+        Bit [19]: 1 = disable the internal pull-down of ADC15.
+      bit_offset: 19
+      bit_size: 1
+    - name: GPIOD10_DEBOUNCE
+      description: >
+        Bit [20]: 1 = debounce the pass-through of GPIOD0 to GPIOD1.
+      bit_offset: 20
+      bit_size: 1
+    - name: GPIOD32_DEBOUNCE
+      description: >
+        Bit [21]: 1 = debounce the pass-through of GPIOD2 to GPIOD3.
+      bit_offset: 21
+      bit_size: 1
+    - name: GPIOD54_DEBOUNCE
+      description: >
+        Bit [22]: 1 = debounce the pass-through of GPIOD4 to GPIOD5.
+      bit_offset: 22
+      bit_size: 1
+    - name: GPIOD76_DEBOUNCE
+      description: >
+        Bit [23]: 1 = debounce the pass-through of GPIOD6 to GPIOD7.
+      bit_offset: 23
+      bit_size: 1
+    - name: GPIOE10_DEBOUNCE
+      description: >
+        Bit [24]: 1 = debounce the pass-through of GPIOE0 to GPIOE1.
+      bit_offset: 24
+      bit_size: 1
+    - name: GPIOE32_DEBOUNCE
+      description: >
+        Bit [25]: 1 = debounce the pass-through of GPIOE2 to GPIOE3.
+      bit_offset: 25
+      bit_size: 1
+    - name: GPIOE54_DEBOUNCE
+      description: >
+        Bit [26]: 1 = debounce the pass-through of GPIOE4 to GPIOE5.
+      bit_offset: 26
+      bit_size: 1
+    - name: GPIOE76_DEBOUNCE
+      description: >
+        Bit [27]: 1 = debounce the pass-through of GPIOE6 to GPIOE7.
+      bit_offset: 27
+      bit_size: 1
+
+fieldset/SCU_PIN_CTRL10:
+  description: >
+    Pin function selection 10: LPC pins.
+  fields:
+    - name: LAD0_EN
+      description: >
+        Bit [0]: LPC LAD0 pin.
+      bit_offset: 0
+      bit_size: 1
+    - name: LAD1_EN
+      description: >
+        Bit [1]: LPC LAD1 pin.
+      bit_offset: 1
+      bit_size: 1
+    - name: LAD2_EN
+      description: >
+        Bit [2]: LPC LAD2 pin.
+      bit_offset: 2
+      bit_size: 1
+    - name: LAD3_EN
+      description: >
+        Bit [3]: LPC LAD3 pin.
+      bit_offset: 3
+      bit_size: 1
+    - name: LCLK_EN
+      description: >
+        Bit [4]: LPC LCLK pin.
+      bit_offset: 4
+      bit_size: 1
+    - name: LFRAME_EN
+      description: >
+        Bit [5]: LPC LFRAME# pin.
+      bit_offset: 5
+      bit_size: 1
+    - name: LSIRQ_EN
+      description: >
+        Bit [6]: LPC LSIRQ# pin.
+      bit_offset: 6
+      bit_size: 1
+    - name: LPCRST_EN
+      description: >
+        Bit [7]: LPC LPCRST# pin.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/SCU_WAKEUP_EN:
+  description: >
+    Power saving wakeup switch.
+  fields:
+    - name: KEY
+      description: >
+        Bits [31:0] (write-only): Writing 0xFEEDA5A5 turns the power saving
+        wakeup mode on.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SCU_WAKEUP_CTRL:
+  description: >
+    Wakeup sources of the power saving mode.
+  fields:
+    - name: GPIOF0_EN
+      description: >
+        Bit [0]: 1 = GPIOF0 can wake up the chip.
+      bit_offset: 0
+      bit_size: 1
+    - name: GPIOF4_EN
+      description: >
+        Bit [1]: 1 = GPIOF4 can wake up the chip.
+      bit_offset: 1
+      bit_size: 1
+    - name: GPIOF5_EN
+      description: >
+        Bit [2]: 1 = GPIOF5 can wake up the chip.
+      bit_offset: 2
+      bit_size: 1
+    - name: USB_HOST_EN
+      description: >
+        Bit [3]: 1 = the USB host controller can wake up the chip.
+      bit_offset: 3
+      bit_size: 1
+    - name: GPIOF0_POL
+      description: >
+        Bit [4]: Polarity of the GPIOF0 wakeup input: 0 = low wakes, 1 = high
+        wakes.
+      bit_offset: 4
+      bit_size: 1
+    - name: GPIOF4_POL
+      description: >
+        Bit [5]: Wakeup polarity of GPIOF4: 0 = active low, 1 = active high.
+      bit_offset: 5
+      bit_size: 1
+    - name: GPIOF5_POL
+      description: >
+        Bit [6]: Wakeup polarity of GPIOF5: 0 = active low, 1 = active high.
+      bit_offset: 6
+      bit_size: 1
+    - name: USB_HOST_POL
+      description: >
+        Bit [7]: Wakeup polarity of the USB host. Must be 1.
+      bit_offset: 7
+      bit_size: 1
+    - name: TIMER_TEST
+      description: >
+        Bit [8]: 0 = wakeup delay of 1.3 ms, 1 = 5 us, for tests.
+      bit_offset: 8
+      bit_size: 1
+
+fieldset/SCU_SYSRST_CTRL2:
+  description: >
+    Reset of more controllers. 1 = in reset. Bits 8:6 and 4:0 are reserved and
+    must be kept at 1.
+  fields:
+    - name: CRT
+      description: >
+        Bit [5]: 1 = reset the CRT controller.
+      bit_offset: 5
+      bit_size: 1
+
+fieldset/SCU_CLK_SEL2:
+  description: >
+    More clock selections.
+  fields:
+    - name: BCLK_DIV
+      description: >
+        Bits [2:0]: P-bus clock BCLK = H-PLL / (4 + 4n).
+      bit_offset: 0
+      bit_size: 3
+    - name: VIDEO_OUT_DELAY
+      description: >
+        Bits [11:6]: Video port output clock delay: bit 11 inverts the output,
+        bits 10:6 are the delay line stage.
+      bit_offset: 6
+      bit_size: 6
+    - name: VIDEO_IN_DELAY
+      description: >
+        Bits [29:24]: Video input port clock delay: bit 29 inverts the output,
+        bits 28:24 are the delay line stage.
+      bit_offset: 24
+      bit_size: 6
+    - name: VIDEO_IN_DELAY_SRC
+      description: >
+        Bit [30]: Video input port clock delay: 0 = set by the video engine
+        register and bits 26:24, 1 = set by VIDEO_IN_DELAY.
+      bit_offset: 30
+      bit_size: 1
+
+fieldset/SCU_FREE_RUN_CNT_H:
+  description: >
+    Free-running counter, upper bits.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [15:0] (read-only): Bits 47:32 of the counter.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/SCU_DUTY_CTRL:
+  description: >
+    Measurement of the duty of output clocks. Sequence per measurement: choose
+    the stage in CLK_DUTY and the ring clock in RING_CLK_SEL, set RING_EN,
+    wait 1 us, set START, wait for the done flag, clear START. Repeat at least
+    twice and average, then repeat for all stages and use the stage with the
+    highest value. Output clock delays must not change afterwards.
+  fields:
+    - name: RING_EN
+      description: >
+        Bit [0]: 1 = the duty counting ring clock runs.
+      bit_offset: 0
+      bit_size: 1
+    - name: RING_CLK_SEL
+      description: >
+        Bits [2:1]: Ring clock selection.
+      bit_offset: 1
+      bit_size: 2
+    - name: START
+      description: >
+        Bit [3]: 1 = count the duty.
+      bit_offset: 3
+      bit_size: 1
+    - name: RESULT_SEL
+      description: >
+        Bits [6:4]: Clock whose result DUTY_RESULT shows: 0 = RGMII1TXCK, 1 =
+        RGMII2TXCK, 2 = VPOACLK, 3 = VPOBCLK, 4 = VPOCCLK, 5 = VPODCLK.
+      bit_offset: 4
+      bit_size: 3
+    - name: RGMII1TXCK_DONE
+      description: >
+        Bit [16] (read-only): Duty count of RGMII1TXCK is done.
+      bit_offset: 16
+      bit_size: 1
+    - name: RGMII2TXCK_DONE
+      description: >
+        Bit [17] (read-only): Duty count of RGMII2TXCK is done.
+      bit_offset: 17
+      bit_size: 1
+    - name: VPOACLK_DONE
+      description: >
+        Bit [18] (read-only): Duty count of VPOACLK is done.
+      bit_offset: 18
+      bit_size: 1
+    - name: VPOBCLK_DONE
+      description: >
+        Bit [19] (read-only): Duty count of VPOBCLK is done.
+      bit_offset: 19
+      bit_size: 1
+    - name: VPOCCLK_DONE
+      description: >
+        Bit [20] (read-only): Duty count of VPOCCLK is done.
+      bit_offset: 20
+      bit_size: 1
+    - name: VPODCLK_DONE
+      description: >
+        Bit [21] (read-only): Duty count of VPODCLK is done.
+      bit_offset: 21
+      bit_size: 1
+
+fieldset/SCU_DUTY_RESULT:
+  description: >
+    Result of the duty measurement.
+  fields:
+    - name: P_PHASE
+      description: >
+        Bits [13:0]: Count of the high phase.
+      bit_offset: 0
+      bit_size: 14
+    - name: N_PHASE
+      description: >
+        Bits [29:16]: Count of the low phase.
+      bit_offset: 16
+      bit_size: 14
+
+fieldset/SCU_MHPLL_EXT:
+  description: >
+    Extra parameters and lock state of M-PLL and H-PLL.
+  fields:
+    - name: MPLL_PARAM_HI
+      description: >
+        Bits [5:0]: Bits 15:10 of the M-PLL parameter.
+      bit_offset: 0
+      bit_size: 6
+    - name: MPLL_LOCK
+      description: >
+        Bit [6] (read-only): 1 = M-PLL has locked.
+      bit_offset: 6
+      bit_size: 1
+    - name: HPLL_PARAM_HI
+      description: >
+        Bits [21:16]: Bits 15:10 of the H-PLL parameter.
+      bit_offset: 16
+      bit_size: 6
+    - name: HPLL_LOCK
+      description: >
+        Bit [22] (read-only): 1 = H-PLL has locked.
+      bit_offset: 22
+      bit_size: 1
+
+fieldset/SCU_UNIQUE_ID_H:
+  description: >
+    Chip unique ID, upper bits, and the ADC compensation value.
+  fields:
+    - name: ID
+      description: >
+        Bits [27:0] (read-only): Bits 59:32 of the unique ID.
+      bit_offset: 0
+      bit_size: 28
+    - name: ADC_COMP
+      description: >
+        Bits [31:28] (read-only): ADC compensation value.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/SCU_UART_24M_REF:
+  description: >
+    Makes a 24 MHz UART reference from H-PLL for boards with a 25 MHz CLKIN.
+    Result = H-PLL * R / (N * 4).
+  fields:
+    - name: R
+      description: >
+        Bits [7:0]: Multiplier R.
+      bit_offset: 0
+      bit_size: 8
+    - name: N
+      description: >
+        Bits [17:8]: Divisor N.
+      bit_offset: 8
+      bit_size: 10
+
+fieldset/SCU_PCIE_CTRL:
+  description: >
+    PCIe device settings of the VGA device (device 0) and the BMC device
+    (device 1).
+  fields:
+    - name: VGA_EN
+      description: >
+        Bit [0]: 1 = the VGA device (device 0) exists.
+      bit_offset: 0
+      bit_size: 1
+    - name: VGA_MMIO_EN
+      description: >
+        Bit [1]: 1 = BMC MMIO decode on the VGA device.
+      bit_offset: 1
+      bit_size: 1
+    - name: VGA_LPC_RELOC_EN
+      description: >
+        Bit [2]: 1 = relocate the LPC I/O decode on the VGA device.
+      bit_offset: 2
+      bit_size: 1
+    - name: VGA_MSI_EN
+      description: >
+        Bit [3]: 1 = MSI on the VGA device.
+      bit_offset: 3
+      bit_size: 1
+    - name: VGA_MCTP_EN
+      description: >
+        Bit [4]: 1 = MCTP on the VGA device.
+      bit_offset: 4
+      bit_size: 1
+    - name: VGA_INT_EN
+      description: >
+        Bit [5]: 1 = interrupt on the VGA device.
+      bit_offset: 5
+      bit_size: 1
+    - name: VGA_DMA_EN
+      description: >
+        Bit [6]: 1 = PCIe DMA on the VGA device.
+      bit_offset: 6
+      bit_size: 1
+    - name: MSI_DIS
+      description: >
+        Bit [7]: 1 = switch off MSI on the VGA device and the BMC device.
+      bit_offset: 7
+      bit_size: 1
+    - name: BMC_EN
+      description: >
+        Bit [8]: 1 = the BMC device (device 1) exists.
+      bit_offset: 8
+      bit_size: 1
+    - name: BMC_MMIO_EN
+      description: >
+        Bit [9]: 1 = BMC MMIO on the BMC device.
+      bit_offset: 9
+      bit_size: 1
+    - name: BMC_LPC_RELOC_EN
+      description: >
+        Bit [10]: 1 = relocate the LPC I/O on the BMC device.
+      bit_offset: 10
+      bit_size: 1
+    - name: BMC_MSI_EN
+      description: >
+        Bit [11]: 1 = MSI on the BMC device.
+      bit_offset: 11
+      bit_size: 1
+    - name: BMC_MCTP_EN
+      description: >
+        Bit [12]: 1 = MCTP on the BMC device.
+      bit_offset: 12
+      bit_size: 1
+    - name: BMC_INT_EN
+      description: >
+        Bit [13]: 1 = interrupt on the BMC device.
+      bit_offset: 13
+      bit_size: 1
+    - name: BMC_DMA_EN
+      description: >
+        Bit [14]: 1 = PCIe DMA on the BMC device.
+      bit_offset: 14
+      bit_size: 1
+    - name: E2L_EN
+      description: >
+        Bit [15]: 1 = E2L on.
+      bit_offset: 15
+      bit_size: 1
+    - name: VGA_LPC_MMIO_EN
+      description: >
+        Bit [20]: 1 = memory mapped LPC decode on the VGA device.
+      bit_offset: 20
+      bit_size: 1
+    - name: BMC_LPC_MMIO_EN
+      description: >
+        Bit [21]: 1 = memory mapped LPC decode on the BMC device.
+      bit_offset: 21
+      bit_size: 1
+
+fieldset/SCU_MMIO_DECODE:
+  description: >
+    Which controllers answer in the BMC MMIO window of the PCIe BMC device.
+    The offsets are inside that window.
+  fields:
+    - name: ADC_EN
+      description: >
+        Bit [0]: 1 = offset 0x2000 decodes the ADC.
+      bit_offset: 0
+      bit_size: 1
+    - name: PWM_TACH_EN
+      description: >
+        Bit [1]: 1 = offset 0x3000 decodes the PWM and tachometer controller.
+      bit_offset: 1
+      bit_size: 1
+    - name: GPIO_EN
+      description: >
+        Bit [2]: 1 = offset 0x4000 decodes the GPIO controller.
+      bit_offset: 2
+      bit_size: 1
+    - name: I2C_EN
+      description: >
+        Bit [3]: 1 = offset 0x5000 decodes the I2C controllers.
+      bit_offset: 3
+      bit_size: 1
+    - name: PECI_RELOC_EN
+      description: >
+        Bit [4]: 1 = offset 0x6000 decodes the PECI or a relocated controller.
+      bit_offset: 4
+      bit_size: 1
+    - name: LPC_RELOC_EN
+      description: >
+        Bit [5]: 1 = offset 0x7000 decodes the LPC or a relocated controller.
+      bit_offset: 5
+      bit_size: 1
+    - name: MAILBOX_EN
+      description: >
+        Bit [6]: 1 = offset 0xC000 decodes the mailbox.
+      bit_offset: 6
+      bit_size: 1
+    - name: SRAM_EN
+      description: >
+        Bit [7]: 1 = offset 0xD000 decodes the shared SRAM area.
+      bit_offset: 7
+      bit_size: 1
+    - name: DRAM_EN
+      description: >
+        Bit [8]: 1 = offset 0xE000 decodes the shared DRAM area.
+      bit_offset: 8
+      bit_size: 1
+    - name: MSI_32BIT
+      description: >
+        Bit [12]: 1 = MSI uses 32-bit addresses.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/SCU_MMIO_RELOC1_BASE:
+  description: >
+    Location of the first relocated controller area in the MMIO window.
+  fields:
+    - name: BASE
+      description: >
+        Bits [31:12]: Base address bits 31:12.
+      bit_offset: 12
+      bit_size: 20
+
+fieldset/SCU_MMIO_RELOC2_BASE:
+  description: >
+    Location of the second relocated controller area in the MMIO window.
+  fields:
+    - name: BASE
+      description: >
+        Bits [31:12]: Base address bits 31:12.
+      bit_offset: 12
+      bit_size: 20
+
+fieldset/SCU_MMIO_MAILBOX_BASE:
+  description: >
+    Location of the mailbox area in the MMIO window.
+  fields:
+    - name: BASE
+      description: >
+        Bits [31:12]: Base address bits 31:12.
+      bit_offset: 12
+      bit_size: 20
+
+fieldset/SCU_MMIO_SRAM_BASE:
+  description: >
+    Location of the shared SRAM area. Address is 0x1E720000 plus BASE in steps
+    of 4 KB.
+  fields:
+    - name: BASE
+      description: >
+        Bits [14:12]: Address bits 14:12.
+      bit_offset: 12
+      bit_size: 3
+
+fieldset/SCU_MMIO_DRAM_BASE:
+  description: >
+    Location of the shared memory area at MMIO offset 0xE000. Bits 31:29 of
+    the address are 2.
+  fields:
+    - name: BASE
+      description: >
+        Bits [28:12]: Address bits 28:12.
+      bit_offset: 12
+      bit_size: 17
+
+fieldset/SCU_BMC_DEVICE_ID:
+  description: >
+    Device ID of the BMC PCIe device.
+  fields:
+    - name: ID
+      description: >
+        Bits [15:0]: Device ID.
+      bit_offset: 0
+      bit_size: 16
 
 fieldset/SCU_CLK_DUTY:
   description: >
-    Clock Duty Selection (SCU1DC).  Each field: bit 6 enables duty
-    calibration, bit 5 inverts the source clock, bits [4:0] select the
-    calibration stage.
+    Duty calibration of output clocks. Each field: bit 6 enables the
+    calibration, bit 5 inverts the source clock, bits 4:0 choose the stage.
   fields:
     - name: DCLK
-      description: "SCU1DC[6:0]: DCLK duty calibration."
+      description: >
+        Bits [6:0]: Setting for DCLK.
       bit_offset: 0
       bit_size: 7
     - name: RGMII1_TXCK
-      description: "SCU1DC[14:8]: RGMII1 TXCK duty calibration."
+      description: >
+        Bits [14:8]: Setting for RGMII1TXCK.
       bit_offset: 8
       bit_size: 7
     - name: RGMII2_TXCK
-      description: "SCU1DC[22:16]: RGMII2 TXCK duty calibration."
+      description: >
+        Bits [22:16]: Setting for RGMII2TXCK.
       bit_offset: 16
       bit_size: 7

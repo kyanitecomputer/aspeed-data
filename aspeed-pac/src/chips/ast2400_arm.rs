@@ -34380,7 +34380,7 @@ pub mod rtc_ast2400_v1 {
     }
 }
 pub mod scu_ast2400_v1 {
-    ///AST2400 System Control Unit (SCU). Base address: 0x1E6E_2000. Chip-level clock, strap and identification registers.
+    ///System control unit.
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SCU {
         ptr: *mut u8,
@@ -34396,28 +34396,143 @@ pub mod scu_ast2400_v1 {
         pub const fn as_ptr(&self) -> *mut () {
             self.ptr as _
         }
-        ///Protection Key Register (SCU00). Write 0x1688_A8A8 to unlock the SCU; write any other value to lock. Reads back 0x0000_0001 when unlocked and 0x0000_0000 when locked.
+        ///Lock for the SCU registers. Reset 0.
         #[inline(always)]
         pub const fn PROTECT(
             self,
         ) -> crate::common::Reg<SCU_PROTECT, crate::common::RW> {
             unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
         }
-        ///M-PLL Parameter Register (SCU20). Init = 0x0003_0291: off and bypassed. M-PLL clocks the SDRAM controller. Output = CLKIN * (2 - OD) * (NUM + 2) / (DENUM + 1).
+        ///Reset of the controllers. 1 = in reset, which most of them are after power on. Bits 31:26 and 17 are reserved and must be kept at 1. Reset 0xFFCFFEDC.
+        #[inline(always)]
+        pub const fn SYSRST_CTRL(
+            self,
+        ) -> crate::common::Reg<SCU_SYSRST_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Clock sources and dividers. Reset 0xF3F40000.
+        #[inline(always)]
+        pub const fn CLK_SEL(
+            self,
+        ) -> crate::common::Reg<SCU_CLK_SEL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Clock gates. 1 = clock stopped. Bits 23:22, 19:18 and 12:11 are reserved and must be kept at 1. Reset 0x19FC3E8B.
+        #[inline(always)]
+        pub const fn CLK_STOP_CTRL(
+            self,
+        ) -> crate::common::Reg<SCU_CLK_STOP_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Frequency counter control. Works without the key. Measures a clock by counting it while 512 cycles of 24 MHz pass: frequency = 24 MHz / 512 * (FREQ_COUNT + 1). Sequence: write 0x30, wait until FREQ_COUNT is 0, set RING_EN and CLK_SEL, wait 1 ms, set CNT_EN, wait for DONE, read FREQ_COUNT. Reset 0.
+        #[inline(always)]
+        pub const fn FREQ_CTRL(
+            self,
+        ) -> crate::common::Reg<SCU_FREQ_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Result of the frequency counter. Works without the key. Reset 0.
+        #[inline(always)]
+        pub const fn FREQ_COUNT(
+            self,
+        ) -> crate::common::Reg<SCU_FREQ_COUNT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Interrupts of reset pins and VGA events. Works without the key. Reset 0.
+        #[inline(always)]
+        pub const fn INT_CTRL(
+            self,
+        ) -> crate::common::Reg<SCU_INT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///D2-PLL parameters. Off after reset. Reset 0x00026108.
+        #[inline(always)]
+        pub const fn D2PLL(self) -> crate::common::Reg<SCU_D2PLL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///M-PLL parameters, it makes the memory clock. Off and bypassed after reset. Reset 0x00030291.
         #[inline(always)]
         pub const fn MPLL(self) -> crate::common::Reg<SCU_MPLL, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
             }
         }
-        ///H-PLL Parameter Register (SCU24). Init = 0x0000_0291. H-PLL clocks the ARM CPU; unless PARAM_SEL is set its frequency comes from strap SCU70\[9:8\]. Output = CLKIN * (2 - OD) * (NUM + 2) / (DENUM + 1).
+        ///H-PLL parameters, it makes the CPU clock. After reset the frequency comes from the straps, 384, 360, 336 or 408 MHz. Reset 0x00000291.
         #[inline(always)]
         pub const fn HPLL(self) -> crate::common::Reg<SCU_HPLL, crate::common::RW> {
             unsafe {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
             }
         }
-        ///ASPEED Defined for VGA Function Handshake (SCU40). Init = 0. Firmware/VBIOS handshake, including the DRAM initialisation ownership and ready flags (bits 7:6) and the MAC PHY modes.
+        ///Pass range of the frequency counter. Works without the key. Reset 0.
+        #[inline(always)]
+        pub const fn FREQ_RANGE(
+            self,
+        ) -> crate::common::Reg<SCU_FREQ_RANGE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Miscellaneous controls. Reset 0x00000010.
+        #[inline(always)]
+        pub const fn MISC_CTRL(
+            self,
+        ) -> crate::common::Reg<SCU_MISC_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///PCI device and vendor ID of the VGA and BMC devices. Reset 0x20001A03.
+        #[inline(always)]
+        pub const fn PCI_CFG1(
+            self,
+        ) -> crate::common::Reg<SCU_PCI_CFG1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///PCI subsystem IDs. Reset 0x20001A03.
+        #[inline(always)]
+        pub const fn PCI_CFG2(
+            self,
+        ) -> crate::common::Reg<SCU_PCI_CFG2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///PCI class code and revision. Reset 0x04000030.
+        #[inline(always)]
+        pub const fn PCI_CFG3(
+            self,
+        ) -> crate::common::Reg<SCU_PCI_CFG3, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Cause of the last reset. Flags are set by the event and cleared by software or SRST#. Reset 0x00000001.
+        #[inline(always)]
+        pub const fn SYSRST_STATUS(
+            self,
+        ) -> crate::common::Reg<SCU_SYSRST_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Bytes that the host and firmware agree on for VGA start-up. Reset 0.
         #[inline(always)]
         pub const fn VGA_HANDSHAKE0(
             self,
@@ -34426,7 +34541,47 @@ pub mod scu_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
             }
         }
-        ///Hardware Strapping Register (SCU70). Latched from the strap pins while SRST# is low; writable after.
+        ///The number of the interrupt that was served last. Reset 0.
+        #[inline(always)]
+        pub const fn VGA_HANDSHAKE1(
+            self,
+        ) -> crate::common::Reg<SCU_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Clock delays and modes of the two Ethernet MACs. Change only while the MACs are in reset. One step is 0.35 ns. Reset 0.
+        #[inline(always)]
+        pub const fn MAC_CLK_DELAY(
+            self,
+        ) -> crate::common::Reg<SCU_MAC_CLK_DELAY, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///More miscellaneous controls. Reset 0x23.
+        #[inline(always)]
+        pub const fn MISC2_CTRL(
+            self,
+        ) -> crate::common::Reg<SCU_MISC2_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///The 256-bit scratch area that the host fills for the firmware. Register n holds bits 32n+31 down to 32n. Their meaning is up to the software. Reset 0.
+        #[inline(always)]
+        pub const fn VGA_SCRATCH(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SCU_VALUE32, crate::common::R> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x50usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Hardware straps, sampled at power on. Reset 0.
         #[inline(always)]
         pub const fn HWSTRAP(
             self,
@@ -34435,7 +34590,25 @@ pub mod scu_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
             }
         }
-        ///Silicon Revision ID Register (SCU7C). Read-only. 0x0201_0303 on AST2400-A1 and AST1250-A1.
+        ///Random number generator control. Reset 0xE.
+        #[inline(always)]
+        pub const fn RNG_CTRL(
+            self,
+        ) -> crate::common::Reg<SCU_RNG_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///Random number. New every 1 us, so read at 1 us intervals or every 32nd read for a new one. Reset 0.
+        #[inline(always)]
+        pub const fn RNG_DATA(
+            self,
+        ) -> crate::common::Reg<SCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
+            }
+        }
+        ///Silicon revision and bonding option. Reset 0x02000303.
         #[inline(always)]
         pub const fn SILICON_REV(
             self,
@@ -34444,80 +34617,1254 @@ pub mod scu_ast2400_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
             }
         }
+        ///Pin function selection 1. 1 = the pin has the function listed, 0 = it keeps its other function. Reset 0.
+        #[inline(always)]
+        pub const fn PIN_CTRL1(
+            self,
+        ) -> crate::common::Reg<SCU_PIN_CTRL1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Pin function selection 2. 1 = the pin has the function listed, 0 = it keeps its other function. Pins marked video are video input pins instead when PIN_CTRL5.VIDEO_IN is not 0 (for bits 23 and 22 only when it is 3). Reset 0x0000F000.
+        #[inline(always)]
+        pub const fn PIN_CTRL2(
+            self,
+        ) -> crate::common::Reg<SCU_PIN_CTRL2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Pin function selection 3. 1 = the pin has the function listed, 0 = it keeps its other function. Pins marked video are video input pins instead when PIN_CTRL5.VIDEO_IN is not 0 (for the lower PWM pins only some values, see the pin table). Reset 0x01000000.
+        #[inline(always)]
+        pub const fn PIN_CTRL3(
+            self,
+        ) -> crate::common::Reg<SCU_PIN_CTRL3, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Pull-downs of the GPIO groups, GPIO pass-through and flash pins shared with video output. Reset 0x00FF.
+        #[inline(always)]
+        pub const fn PIN_CTRL4(
+            self,
+        ) -> crate::common::Reg<SCU_PIN_CTRL4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+        ///Pin function selection 5: interfaces, MDIO, SD, video input, drive strength. Reset 0x0000A000.
+        #[inline(always)]
+        pub const fn PIN_CTRL5(
+            self,
+        ) -> crate::common::Reg<SCU_PIN_CTRL5, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///Pin function selection 6: video output. Reset 0.
+        #[inline(always)]
+        pub const fn PIN_CTRL6(
+            self,
+        ) -> crate::common::Reg<SCU_PIN_CTRL6, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
+            }
+        }
+        ///Parts of the chip that a watchdog reset or the EXTRST# pin resets. 1 = reset it. Reset 0x003FFFF3.
+        #[inline(always)]
+        pub const fn WDT_RESET_MASK(
+            self,
+        ) -> crate::common::Reg<SCU_WDT_RESET_MASK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x9cusize) as _)
+            }
+        }
+        ///Pin function selection 7: GPIO or MAC function of ports T, U and V, and GPIW inputs. Reset 0.
+        #[inline(always)]
+        pub const fn PIN_CTRL7(
+            self,
+        ) -> crate::common::Reg<SCU_PIN_CTRL7, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa0usize) as _)
+            }
+        }
+        ///Pin function selection 8. 1 = the pin has the function listed, 0 = it keeps its other function. Pins marked video are video output pins instead when PIN_CTRL6.VIDEO_OUT is not 0 (bits 31 to 28 only when it is 2). Reset 0xFFFF0000.
+        #[inline(always)]
+        pub const fn PIN_CTRL8(
+            self,
+        ) -> crate::common::Reg<SCU_PIN_CTRL8, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa4usize) as _)
+            }
+        }
+        ///Pull-downs of the ADC pins, GPIO pass-through debounce and flash address pins shared with video output. Reset 0x000FFFFF.
+        #[inline(always)]
+        pub const fn PIN_CTRL9(
+            self,
+        ) -> crate::common::Reg<SCU_PIN_CTRL9, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa8usize) as _)
+            }
+        }
+        ///Power saving wakeup switch. Reset 0.
+        #[inline(always)]
+        pub const fn WAKEUP_EN(
+            self,
+        ) -> crate::common::Reg<SCU_WAKEUP_EN, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc0usize) as _)
+            }
+        }
+        ///Wakeup sources of the power saving mode. Reset 0.
+        #[inline(always)]
+        pub const fn WAKEUP_CTRL(
+            self,
+        ) -> crate::common::Reg<SCU_WAKEUP_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc4usize) as _)
+            }
+        }
+        ///More strap bits. Reset 0.
+        #[inline(always)]
+        pub const fn HWSTRAP2(
+            self,
+        ) -> crate::common::Reg<SCU_HWSTRAP2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize) as _)
+            }
+        }
+        ///Free-running counter of 48 bits, low 32 bits. It counts at 24 MHz but this copy updates once per microsecond. Reset by the power reset pin. Undefined after reset.
+        #[inline(always)]
+        pub const fn FREE_RUN_CNT_L(
+            self,
+        ) -> crate::common::Reg<SCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe0usize) as _)
+            }
+        }
+        ///Free-running counter, upper bits. Undefined after reset.
+        #[inline(always)]
+        pub const fn FREE_RUN_CNT_H(
+            self,
+        ) -> crate::common::Reg<SCU_FREE_RUN_CNT_H, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xe4usize) as _)
+            }
+        }
+        ///Makes a 24 MHz UART reference from H-PLL for boards with a 25 MHz CLKIN. Result = H-PLL * R / (N * 2). Reset 0x00001903.
+        #[inline(always)]
+        pub const fn UART_24M_REF(
+            self,
+        ) -> crate::common::Reg<SCU_UART_24M_REF, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0160usize) as _)
+            }
+        }
+        ///PCIe device settings of the VGA device (device 0) and the BMC device (device 1). Reset 0x0000007B.
+        #[inline(always)]
+        pub const fn PCIE_CTRL(
+            self,
+        ) -> crate::common::Reg<SCU_PCIE_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0180usize) as _)
+            }
+        }
+        ///Which controllers answer in the BMC MMIO window of the PCIe BMC device. The offsets are inside that window. Reset 0.
+        #[inline(always)]
+        pub const fn MMIO_DECODE(
+            self,
+        ) -> crate::common::Reg<SCU_MMIO_DECODE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0184usize) as _)
+            }
+        }
+        ///Location of the first relocated controller area in the MMIO window. Reset 0.
+        #[inline(always)]
+        pub const fn MMIO_RELOC1_BASE(
+            self,
+        ) -> crate::common::Reg<SCU_MMIO_RELOC1_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0188usize) as _)
+            }
+        }
+        ///Location of the second relocated controller area in the MMIO window. Reset 0.
+        #[inline(always)]
+        pub const fn MMIO_RELOC2_BASE(
+            self,
+        ) -> crate::common::Reg<SCU_MMIO_RELOC2_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x018cusize) as _)
+            }
+        }
+        ///Location of the mailbox area in the MMIO window. Reset 0.
+        #[inline(always)]
+        pub const fn MMIO_MAILBOX_BASE(
+            self,
+        ) -> crate::common::Reg<SCU_MMIO_MAILBOX_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0190usize) as _)
+            }
+        }
+        ///Location of the shared SRAM area. Address is 0x1E720000 plus BASE in steps of 4 KB. Reset 0.
+        #[inline(always)]
+        pub const fn MMIO_SRAM_BASE(
+            self,
+        ) -> crate::common::Reg<SCU_MMIO_SRAM_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0194usize) as _)
+            }
+        }
+        ///Location of the shared memory area at MMIO offset 0xE000. Bits 31:29 of the address are 2. Reset 0.
+        #[inline(always)]
+        pub const fn MMIO_DRAM_BASE(
+            self,
+        ) -> crate::common::Reg<SCU_MMIO_DRAM_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0198usize) as _)
+            }
+        }
+        ///Class code and revision ID of the BMC PCIe device. Reset 0.
+        #[inline(always)]
+        pub const fn BMC_CLASS_REV(
+            self,
+        ) -> crate::common::Reg<SCU_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x019cusize) as _)
+            }
+        }
+        ///Device ID of the BMC PCIe device. Reset 0x00002402.
+        #[inline(always)]
+        pub const fn BMC_DEVICE_ID(
+            self,
+        ) -> crate::common::Reg<SCU_BMC_DEVICE_ID, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x01a4usize) as _)
+            }
+        }
     }
-    ///H-PLL Parameter Register (SCU24). Bits \[15:11\], \[31:19\] reserved.
+    ///Device ID of the BMC PCIe device.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_BMC_DEVICE_ID(pub u32);
+    impl SCU_BMC_DEVICE_ID {
+        ///Bits \[15:0\]: Device ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ID(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Device ID.
+        #[inline(always)]
+        pub const fn set_ID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for SCU_BMC_DEVICE_ID {
+        #[inline(always)]
+        fn default() -> SCU_BMC_DEVICE_ID {
+            SCU_BMC_DEVICE_ID(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_BMC_DEVICE_ID {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_BMC_DEVICE_ID").field("ID", &self.ID()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_BMC_DEVICE_ID {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SCU_BMC_DEVICE_ID {{ ID: {=u16:?} }}", self.ID())
+        }
+    }
+    ///Clock sources and dividers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_CLK_SEL(pub u32);
+    impl SCU_CLK_SEL {
+        ///Bit \[0\]: 1 = slow the CPU and AHB clock down by CPU_SLOWDOWN_DIV when idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CPU_DYN_SLOWDOWN_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = slow the CPU and AHB clock down by CPU_SLOWDOWN_DIV when idle.
+        #[inline(always)]
+        pub const fn set_CPU_DYN_SLOWDOWN_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Idle time before the dynamic slow down: 0 = 128 HCLK, 1 = 256 HCLK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CPU_DYN_SLOWDOWN_IDLE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Idle time before the dynamic slow down: 0 = 128 HCLK, 1 = 256 HCLK.
+        #[inline(always)]
+        pub const fn set_CPU_DYN_SLOWDOWN_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[3:2\]: Video engine clock source: 0 = M-PLL / 2, 1 = H-PLL, 2 = inverted M-PLL / 2, 3 = inverted H-PLL. Stop ECLK and reset the video engine before changing it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECLK_SRC(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[3:2\]: Video engine clock source: 0 = M-PLL / 2, 1 = H-PLL, 2 = inverted M-PLL / 2, 3 = inverted H-PLL. Stop ECLK and reset the video engine before changing it.
+        #[inline(always)]
+        pub const fn set_ECLK_SRC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[6:4\]: CPU clock when slowed down = H-PLL / (2 + 2n).
+        #[must_use]
+        #[inline(always)]
+        pub const fn CPU_SLOWDOWN_DIV(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[6:4\]: CPU clock when slowed down = H-PLL / (2 + 2n).
+        #[inline(always)]
+        pub const fn set_CPU_SLOWDOWN_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 4usize)) | (((val as u32) & 0x07) << 4usize);
+        }
+        ///Bit \[7\]: 1 = slow the CPU and AHB clock down by CPU_SLOWDOWN_DIV.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CPU_STATIC_SLOWDOWN_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = slow the CPU and AHB clock down by CPU_SLOWDOWN_DIV.
+        #[inline(always)]
+        pub const fn set_CPU_STATIC_SLOWDOWN_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[10:8\]: Bits 3:1 of the video port output clock delay, bit 0 is in MISC_CTRL. Steps of about 0.5 ns from 0 to 3.5 ns. Bit 3 inverts the clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VIDEO_OUT_DELAY_HI(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[10:8\]: Bits 3:1 of the video port output clock delay, bit 0 is in MISC_CTRL. Steps of about 0.5 ns from 0 to 3.5 ns. Bit 3 inverts the clock.
+        #[inline(always)]
+        pub const fn set_VIDEO_OUT_DELAY_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
+        }
+        ///Bits \[14:12\]: SD/SDIO clock = H-PLL / (2 + 2n).
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDCLK_DIV(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[14:12\]: SD/SDIO clock = H-PLL / (2 + 2n).
+        #[inline(always)]
+        pub const fn set_SDCLK_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 12usize)) | (((val as u32) & 0x07) << 12usize);
+        }
+        ///Bit \[15\]: 1 = SD/SDIO clock runs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDCLK_EN(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = SD/SDIO clock runs.
+        #[inline(always)]
+        pub const fn set_SDCLK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[18:16\]: Clock of the MAC bridge = H-PLL / (2 + 2n). At least 25 MHz when all ports run at 10/100 Mb/s, at least 100 MHz when one runs at 1 Gb/s.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC_AHB_DIV(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[18:16\]: Clock of the MAC bridge = H-PLL / (2 + 2n). At least 25 MHz when all ports run at 10/100 Mb/s, at least 100 MHz when one runs at 1 Gb/s.
+        #[inline(always)]
+        pub const fn set_MAC_AHB_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 16usize)) | (((val as u32) & 0x07) << 16usize);
+        }
+        ///Bit \[19\]: 1 = the LPC host clock is generated here, 0 = it comes from outside.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LHCLK_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: 1 = the LPC host clock is generated here, 0 = it comes from outside.
+        #[inline(always)]
+        pub const fn set_LHCLK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bits \[22:20\]: LPC host clock = H-PLL / (2 + 2n).
+        #[must_use]
+        #[inline(always)]
+        pub const fn LHCLK_DIV(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[22:20\]: LPC host clock = H-PLL / (2 + 2n).
+        #[inline(always)]
+        pub const fn set_LHCLK_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 20usize)) | (((val as u32) & 0x07) << 20usize);
+        }
+        ///Bits \[25:23\]: APB clock = H-PLL / (2 + 2n). PCLK must stay above half of LCLK, 33 MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCLK_DIV(&self) -> u8 {
+            let val = (self.0 >> 23usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[25:23\]: APB clock = H-PLL / (2 + 2n). PCLK must stay above half of LCLK, 33 MHz.
+        #[inline(always)]
+        pub const fn set_PCLK_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 23usize)) | (((val as u32) & 0x07) << 23usize);
+        }
+        ///Bit \[26\]: 1 = throttle the 2D engine clock. Only in CRT mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GCLK_THROTTLE_EN(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: 1 = throttle the 2D engine clock. Only in CRT mode.
+        #[inline(always)]
+        pub const fn set_GCLK_THROTTLE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: 2D engine clock: 0 = MCLK, 1 = inverted MCLK. Only in CRT mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GCLK_INV_MCLK(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: 2D engine clock: 0 = MCLK, 1 = inverted MCLK. Only in CRT mode.
+        #[inline(always)]
+        pub const fn set_GCLK_INV_MCLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bits \[30:28\]: Video engine clock when slowed down = ECLK / (2 + 2n).
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECLK_DIV(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[30:28\]: Video engine clock when slowed down = ECLK / (2 + 2n).
+        #[inline(always)]
+        pub const fn set_ECLK_DIV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 28usize)) | (((val as u32) & 0x07) << 28usize);
+        }
+        ///Bit \[31\]: 1 = slow the video engine clock down when idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECLK_DYN_SLOWDOWN_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = slow the video engine clock down when idle.
+        #[inline(always)]
+        pub const fn set_ECLK_DYN_SLOWDOWN_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for SCU_CLK_SEL {
+        #[inline(always)]
+        fn default() -> SCU_CLK_SEL {
+            SCU_CLK_SEL(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_CLK_SEL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_CLK_SEL")
+                .field("CPU_DYN_SLOWDOWN_EN", &self.CPU_DYN_SLOWDOWN_EN())
+                .field("CPU_DYN_SLOWDOWN_IDLE", &self.CPU_DYN_SLOWDOWN_IDLE())
+                .field("ECLK_SRC", &self.ECLK_SRC())
+                .field("CPU_SLOWDOWN_DIV", &self.CPU_SLOWDOWN_DIV())
+                .field("CPU_STATIC_SLOWDOWN_EN", &self.CPU_STATIC_SLOWDOWN_EN())
+                .field("VIDEO_OUT_DELAY_HI", &self.VIDEO_OUT_DELAY_HI())
+                .field("SDCLK_DIV", &self.SDCLK_DIV())
+                .field("SDCLK_EN", &self.SDCLK_EN())
+                .field("MAC_AHB_DIV", &self.MAC_AHB_DIV())
+                .field("LHCLK_EN", &self.LHCLK_EN())
+                .field("LHCLK_DIV", &self.LHCLK_DIV())
+                .field("PCLK_DIV", &self.PCLK_DIV())
+                .field("GCLK_THROTTLE_EN", &self.GCLK_THROTTLE_EN())
+                .field("GCLK_INV_MCLK", &self.GCLK_INV_MCLK())
+                .field("ECLK_DIV", &self.ECLK_DIV())
+                .field("ECLK_DYN_SLOWDOWN_EN", &self.ECLK_DYN_SLOWDOWN_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_CLK_SEL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_CLK_SEL {{ CPU_DYN_SLOWDOWN_EN: {=bool:?}, CPU_DYN_SLOWDOWN_IDLE: {=bool:?}, ECLK_SRC: {=u8:?}, CPU_SLOWDOWN_DIV: {=u8:?}, CPU_STATIC_SLOWDOWN_EN: {=bool:?}, VIDEO_OUT_DELAY_HI: {=u8:?}, SDCLK_DIV: {=u8:?}, SDCLK_EN: {=bool:?}, MAC_AHB_DIV: {=u8:?}, LHCLK_EN: {=bool:?}, LHCLK_DIV: {=u8:?}, PCLK_DIV: {=u8:?}, GCLK_THROTTLE_EN: {=bool:?}, GCLK_INV_MCLK: {=bool:?}, ECLK_DIV: {=u8:?}, ECLK_DYN_SLOWDOWN_EN: {=bool:?} }}",
+                self.CPU_DYN_SLOWDOWN_EN(), self.CPU_DYN_SLOWDOWN_IDLE(), self
+                .ECLK_SRC(), self.CPU_SLOWDOWN_DIV(), self.CPU_STATIC_SLOWDOWN_EN(), self
+                .VIDEO_OUT_DELAY_HI(), self.SDCLK_DIV(), self.SDCLK_EN(), self
+                .MAC_AHB_DIV(), self.LHCLK_EN(), self.LHCLK_DIV(), self.PCLK_DIV(), self
+                .GCLK_THROTTLE_EN(), self.GCLK_INV_MCLK(), self.ECLK_DIV(), self
+                .ECLK_DYN_SLOWDOWN_EN()
+            )
+        }
+    }
+    ///Clock gates. 1 = clock stopped. Bits 23:22, 19:18 and 12:11 are reserved and must be kept at 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_CLK_STOP_CTRL(pub u32);
+    impl SCU_CLK_STOP_CTRL {
+        ///Bit \[0\]: 1 = stop the video engine clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ECLK(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = stop the video engine clock.
+        #[inline(always)]
+        pub const fn set_ECLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = stop the 2D engine clock. Only in CRT mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GCLK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = stop the 2D engine clock. Only in CRT mode.
+        #[inline(always)]
+        pub const fn set_GCLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = stop the SDRAM controller clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MCLK(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = stop the SDRAM controller clock.
+        #[inline(always)]
+        pub const fn set_MCLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = stop the video capture clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VCLK(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = stop the video capture clock.
+        #[inline(always)]
+        pub const fn set_VCLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = stop the PCIe and PCI bus clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BCLK(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = stop the PCIe and PCI bus clock.
+        #[inline(always)]
+        pub const fn set_BCLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = stop the VGA clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCLK(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = stop the VGA clock.
+        #[inline(always)]
+        pub const fn set_DCLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = stop the 24 MHz reference clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REFCLK(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = stop the 24 MHz reference clock.
+        #[inline(always)]
+        pub const fn set_REFCLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = stop the USB 1.1 clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UCLK(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = stop the USB 1.1 clock.
+        #[inline(always)]
+        pub const fn set_UCLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = stop the LPC clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LCLK(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = stop the LPC clock.
+        #[inline(always)]
+        pub const fn set_LCLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = stop the USB 1.1 host clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB11_HOST(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = stop the USB 1.1 host clock.
+        #[inline(always)]
+        pub const fn set_USB11_HOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = stop the graphics CRT clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn D2CLK(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = stop the graphics CRT clock.
+        #[inline(always)]
+        pub const fn set_D2CLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[13\]: 1 = stop the clock of the hash and crypto engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn YCLK(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = stop the clock of the hash and crypto engine.
+        #[inline(always)]
+        pub const fn set_YCLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 0 = stop the USB 2.0 host or hub clock and power the PHY down, 1 = run it. Note the inverted meaning. Applies to the one chosen in PIN_CTRL5.USB20_HOST_EN.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB20_HOST_EN(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 0 = stop the USB 2.0 host or hub clock and power the PHY down, 1 = run it. Note the inverted meaning. Applies to the one chosen in PIN_CTRL5.USB20_HOST_EN.
+        #[inline(always)]
+        pub const fn set_USB20_HOST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = stop the UART1 clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART1(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = stop the UART1 clock.
+        #[inline(always)]
+        pub const fn set_UART1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: 1 = stop the UART2 clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART2(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 1 = stop the UART2 clock.
+        #[inline(always)]
+        pub const fn set_UART2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: 1 = stop the UART5 clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART5(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 1 = stop the UART5 clock.
+        #[inline(always)]
+        pub const fn set_UART5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[20\]: 1 = stop the MAC1 clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC1(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = stop the MAC1 clock.
+        #[inline(always)]
+        pub const fn set_MAC1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: 1 = stop the MAC2 clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC2(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: 1 = stop the MAC2 clock.
+        #[inline(always)]
+        pub const fn set_MAC2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[24\]: 1 = stop the RSA engine clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RSA(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 1 = stop the RSA engine clock.
+        #[inline(always)]
+        pub const fn set_RSA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: 1 = stop the UART3 clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART3(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: 1 = stop the UART3 clock.
+        #[inline(always)]
+        pub const fn set_UART3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: 1 = stop the UART4 clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART4(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: 1 = stop the UART4 clock.
+        #[inline(always)]
+        pub const fn set_UART4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: 1 = stop the SD/SDIO clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDCLK(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: 1 = stop the SD/SDIO clock.
+        #[inline(always)]
+        pub const fn set_SDCLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: 1 = stop the LPC host clock (LPC master).
+        #[must_use]
+        #[inline(always)]
+        pub const fn LHCLK(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: 1 = stop the LPC host clock (LPC master).
+        #[inline(always)]
+        pub const fn set_LHCLK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for SCU_CLK_STOP_CTRL {
+        #[inline(always)]
+        fn default() -> SCU_CLK_STOP_CTRL {
+            SCU_CLK_STOP_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_CLK_STOP_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_CLK_STOP_CTRL")
+                .field("ECLK", &self.ECLK())
+                .field("GCLK", &self.GCLK())
+                .field("MCLK", &self.MCLK())
+                .field("VCLK", &self.VCLK())
+                .field("BCLK", &self.BCLK())
+                .field("DCLK", &self.DCLK())
+                .field("REFCLK", &self.REFCLK())
+                .field("UCLK", &self.UCLK())
+                .field("LCLK", &self.LCLK())
+                .field("USB11_HOST", &self.USB11_HOST())
+                .field("D2CLK", &self.D2CLK())
+                .field("YCLK", &self.YCLK())
+                .field("USB20_HOST_EN", &self.USB20_HOST_EN())
+                .field("UART1", &self.UART1())
+                .field("UART2", &self.UART2())
+                .field("UART5", &self.UART5())
+                .field("MAC1", &self.MAC1())
+                .field("MAC2", &self.MAC2())
+                .field("RSA", &self.RSA())
+                .field("UART3", &self.UART3())
+                .field("UART4", &self.UART4())
+                .field("SDCLK", &self.SDCLK())
+                .field("LHCLK", &self.LHCLK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_CLK_STOP_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_CLK_STOP_CTRL {{ ECLK: {=bool:?}, GCLK: {=bool:?}, MCLK: {=bool:?}, VCLK: {=bool:?}, BCLK: {=bool:?}, DCLK: {=bool:?}, REFCLK: {=bool:?}, UCLK: {=bool:?}, LCLK: {=bool:?}, USB11_HOST: {=bool:?}, D2CLK: {=bool:?}, YCLK: {=bool:?}, USB20_HOST_EN: {=bool:?}, UART1: {=bool:?}, UART2: {=bool:?}, UART5: {=bool:?}, MAC1: {=bool:?}, MAC2: {=bool:?}, RSA: {=bool:?}, UART3: {=bool:?}, UART4: {=bool:?}, SDCLK: {=bool:?}, LHCLK: {=bool:?} }}",
+                self.ECLK(), self.GCLK(), self.MCLK(), self.VCLK(), self.BCLK(), self
+                .DCLK(), self.REFCLK(), self.UCLK(), self.LCLK(), self.USB11_HOST(), self
+                .D2CLK(), self.YCLK(), self.USB20_HOST_EN(), self.UART1(), self.UART2(),
+                self.UART5(), self.MAC1(), self.MAC2(), self.RSA(), self.UART3(), self
+                .UART4(), self.SDCLK(), self.LHCLK()
+            )
+        }
+    }
+    ///D2-PLL parameters. Off after reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_D2PLL(pub u32);
+    impl SCU_D2PLL {
+        ///Bits \[7:0\]: Numerator, must not be 0. The VCO frequency 24 MHz * 2 * NUM / DENUM must be 200 to 400 MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NUM(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Numerator, must not be 0. The VCO frequency 24 MHz * 2 * NUM / DENUM must be 200 to 400 MHz.
+        #[inline(always)]
+        pub const fn set_NUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[12:8\]: Denominator, must not be 0. CLKIN / DENUM must be 2 to 8 MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DENUM(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[12:8\]: Denominator, must not be 0. CLKIN / DENUM must be 2 to 8 MHz.
+        #[inline(always)]
+        pub const fn set_DENUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 8usize)) | (((val as u32) & 0x1f) << 8usize);
+        }
+        ///Bits \[14:13\]: Output divider. Values 1 to 3 divide by 1, 2 and 4, value 0 is invalid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OD(&self) -> u8 {
+            let val = (self.0 >> 13usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[14:13\]: Output divider. Values 1 to 3 divide by 1, 2 and 4, value 0 is invalid.
+        #[inline(always)]
+        pub const fn set_OD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 13usize)) | (((val as u32) & 0x03) << 13usize);
+        }
+        ///Bits \[16:15\]: Post divider. Values 0 to 3 divide by 1, 2, 2 and 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PD(&self) -> u8 {
+            let val = (self.0 >> 15usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[16:15\]: Post divider. Values 0 to 3 divide by 1, 2, 2 and 4.
+        #[inline(always)]
+        pub const fn set_PD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 15usize)) | (((val as u32) & 0x03) << 15usize);
+        }
+        ///Bit \[17\]: 1 = the PLL is off and outputs 0. It is off after reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POWER_DOWN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 1 = the PLL is off and outputs 0. It is off after reset.
+        #[inline(always)]
+        pub const fn set_POWER_DOWN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: 1 = the PLL output is the CLKIN input.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYPASS(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: 1 = the PLL output is the CLKIN input.
+        #[inline(always)]
+        pub const fn set_BYPASS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bits \[21:19\]: Second post divider, divides by PD2 + 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PD2(&self) -> u8 {
+            let val = (self.0 >> 19usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[21:19\]: Second post divider, divides by PD2 + 1.
+        #[inline(always)]
+        pub const fn set_PD2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 19usize)) | (((val as u32) & 0x07) << 19usize);
+        }
+    }
+    impl Default for SCU_D2PLL {
+        #[inline(always)]
+        fn default() -> SCU_D2PLL {
+            SCU_D2PLL(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_D2PLL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_D2PLL")
+                .field("NUM", &self.NUM())
+                .field("DENUM", &self.DENUM())
+                .field("OD", &self.OD())
+                .field("PD", &self.PD())
+                .field("POWER_DOWN", &self.POWER_DOWN())
+                .field("BYPASS", &self.BYPASS())
+                .field("PD2", &self.PD2())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_D2PLL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_D2PLL {{ NUM: {=u8:?}, DENUM: {=u8:?}, OD: {=u8:?}, PD: {=u8:?}, POWER_DOWN: {=bool:?}, BYPASS: {=bool:?}, PD2: {=u8:?} }}",
+                self.NUM(), self.DENUM(), self.OD(), self.PD(), self.POWER_DOWN(), self
+                .BYPASS(), self.PD2()
+            )
+        }
+    }
+    ///Free-running counter, upper bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_FREE_RUN_CNT_H(pub u32);
+    impl SCU_FREE_RUN_CNT_H {
+        ///Bits \[15:0\] (read-only): Bits 47:32 of the counter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Bits 47:32 of the counter.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for SCU_FREE_RUN_CNT_H {
+        #[inline(always)]
+        fn default() -> SCU_FREE_RUN_CNT_H {
+            SCU_FREE_RUN_CNT_H(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_FREE_RUN_CNT_H {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_FREE_RUN_CNT_H").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_FREE_RUN_CNT_H {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SCU_FREE_RUN_CNT_H {{ VALUE: {=u16:?} }}", self.VALUE())
+        }
+    }
+    ///Result of the frequency counter. Works without the key.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_FREQ_COUNT(pub u32);
+    impl SCU_FREQ_COUNT {
+        ///Bits \[13:0\] (read-only): Counter value, cleared when counting starts.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[13:0\] (read-only): Counter value, cleared when counting starts.
+        #[inline(always)]
+        pub const fn set_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 0usize))
+                | (((val as u32) & 0x3fff) << 0usize);
+        }
+    }
+    impl Default for SCU_FREQ_COUNT {
+        #[inline(always)]
+        fn default() -> SCU_FREQ_COUNT {
+            SCU_FREQ_COUNT(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_FREQ_COUNT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_FREQ_COUNT").field("COUNT", &self.COUNT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_FREQ_COUNT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SCU_FREQ_COUNT {{ COUNT: {=u16:?} }}", self.COUNT())
+        }
+    }
+    ///Frequency counter control. Works without the key. Measures a clock by counting it while 512 cycles of 24 MHz pass: frequency = 24 MHz / 512 * (FREQ_COUNT + 1). Sequence: write 0x30, wait until FREQ_COUNT is 0, set RING_EN and CLK_SEL, wait 1 ms, set CNT_EN, wait for DONE, read FREQ_COUNT.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_FREQ_CTRL(pub u32);
+    impl SCU_FREQ_CTRL {
+        ///Bit \[0\]: 1 = ring oscillators on. Switch off after use to save power.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RING_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = ring oscillators on. Switch off after use to save power.
+        #[inline(always)]
+        pub const fn set_RING_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = counter runs, 0 = it is cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CNT_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = counter runs, 0 = it is cleared.
+        #[inline(always)]
+        pub const fn set_CNT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[5:2\]: Clock to measure: 0 = delay cell ring oscillator, 1 = NAND ring oscillator, 2 = D-PLL, 3 = XPCLK, 4 = MCLK, 5 = jittered 24 MHz, 6 = LPC bus clock, 7 = video input clock, 10 = D2-PLL, 11 = BCLK, 12 = HCLK, 14 = 12 MHz, 15 = 6 MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_SEL(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[5:2\]: Clock to measure: 0 = delay cell ring oscillator, 1 = NAND ring oscillator, 2 = D-PLL, 3 = XPCLK, 4 = MCLK, 5 = jittered 24 MHz, 6 = LPC bus clock, 7 = video input clock, 10 = D2-PLL, 11 = BCLK, 12 = HCLK, 14 = 12 MHz, 15 = 6 MHz.
+        #[inline(always)]
+        pub const fn set_CLK_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 2usize)) | (((val as u32) & 0x0f) << 2usize);
+        }
+        ///Bit \[6\] (read-only): 1 = counting is finished. Cleared by CNT_EN = 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DONE(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): 1 = counting is finished. Cleared by CNT_EN = 0.
+        #[inline(always)]
+        pub const fn set_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): 1 = the counter is between the limits in FREQ_RANGE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMP_PASS(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): 1 = the counter is between the limits in FREQ_RANGE.
+        #[inline(always)]
+        pub const fn set_CMP_PASS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for SCU_FREQ_CTRL {
+        #[inline(always)]
+        fn default() -> SCU_FREQ_CTRL {
+            SCU_FREQ_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_FREQ_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_FREQ_CTRL")
+                .field("RING_EN", &self.RING_EN())
+                .field("CNT_EN", &self.CNT_EN())
+                .field("CLK_SEL", &self.CLK_SEL())
+                .field("DONE", &self.DONE())
+                .field("CMP_PASS", &self.CMP_PASS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_FREQ_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_FREQ_CTRL {{ RING_EN: {=bool:?}, CNT_EN: {=bool:?}, CLK_SEL: {=u8:?}, DONE: {=bool:?}, CMP_PASS: {=bool:?} }}",
+                self.RING_EN(), self.CNT_EN(), self.CLK_SEL(), self.DONE(), self
+                .CMP_PASS()
+            )
+        }
+    }
+    ///Pass range of the frequency counter. Works without the key.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_FREQ_RANGE(pub u32);
+    impl SCU_FREQ_RANGE {
+        ///Bits \[13:0\]: Lowest passing counter value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOWER(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[13:0\]: Lowest passing counter value.
+        #[inline(always)]
+        pub const fn set_LOWER(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 0usize))
+                | (((val as u32) & 0x3fff) << 0usize);
+        }
+        ///Bits \[29:16\]: Highest passing counter value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UPPER(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x3fff;
+            val as u16
+        }
+        ///Bits \[29:16\]: Highest passing counter value.
+        #[inline(always)]
+        pub const fn set_UPPER(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x3fff << 16usize))
+                | (((val as u32) & 0x3fff) << 16usize);
+        }
+    }
+    impl Default for SCU_FREQ_RANGE {
+        #[inline(always)]
+        fn default() -> SCU_FREQ_RANGE {
+            SCU_FREQ_RANGE(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_FREQ_RANGE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_FREQ_RANGE")
+                .field("LOWER", &self.LOWER())
+                .field("UPPER", &self.UPPER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_FREQ_RANGE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SCU_FREQ_RANGE {{ LOWER: {=u16:?}, UPPER: {=u16:?} }}", self.LOWER(),
+                self.UPPER()
+            )
+        }
+    }
+    ///H-PLL parameters, it makes the CPU clock. After reset the frequency comes from the straps, 384, 360, 336 or 408 MHz.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SCU_HPLL(pub u32);
     impl SCU_HPLL {
-        ///SCU24\[3:0\]: H-PLL denumerator.
+        ///Bits \[3:0\]: Denominator, divides by DENUM + 1.
         #[must_use]
         #[inline(always)]
         pub const fn DENUM(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x0f;
             val as u8
         }
-        ///SCU24\[3:0\]: H-PLL denumerator.
+        ///Bits \[3:0\]: Denominator, divides by DENUM + 1.
         #[inline(always)]
         pub const fn set_DENUM(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
         }
-        ///SCU24\[4\]: H-PLL output divider. Output scales by (2 - OD).
+        ///Bit \[4\]: Output divider: output is multiplied by 2 - OD.
         #[must_use]
         #[inline(always)]
         pub const fn OD(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
-        ///SCU24\[4\]: H-PLL output divider. Output scales by (2 - OD).
+        ///Bit \[4\]: Output divider: output is multiplied by 2 - OD.
         #[inline(always)]
         pub const fn set_OD(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
-        ///SCU24\[10:5\]: H-PLL numerator.
+        ///Bits \[10:5\]: Numerator, multiplies by NUM + 2.
         #[must_use]
         #[inline(always)]
         pub const fn NUM(&self) -> u8 {
             let val = (self.0 >> 5usize) & 0x3f;
             val as u8
         }
-        ///SCU24\[10:5\]: H-PLL numerator.
+        ///Bits \[10:5\]: Numerator, multiplies by NUM + 2.
         #[inline(always)]
         pub const fn set_NUM(&mut self, val: u8) {
             self.0 = (self.0 & !(0x3f << 5usize)) | (((val as u32) & 0x3f) << 5usize);
         }
-        ///SCU24\[16\]: Turn off the H-PLL (power down, output 0).
+        ///Bit \[16\]: 1 = the PLL is off and outputs 0.
         #[must_use]
         #[inline(always)]
         pub const fn POWER_DOWN(&self) -> bool {
             let val = (self.0 >> 16usize) & 0x01;
             val != 0
         }
-        ///SCU24\[16\]: Turn off the H-PLL (power down, output 0).
+        ///Bit \[16\]: 1 = the PLL is off and outputs 0.
         #[inline(always)]
         pub const fn set_POWER_DOWN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
         }
-        ///SCU24\[17\]: H-PLL bypass mode: the output is CLKIN.
+        ///Bit \[17\]: 1 = the PLL output is the CLKIN input.
         #[must_use]
         #[inline(always)]
         pub const fn BYPASS(&self) -> bool {
             let val = (self.0 >> 17usize) & 0x01;
             val != 0
         }
-        ///SCU24\[17\]: H-PLL bypass mode: the output is CLKIN.
+        ///Bit \[17\]: 1 = the PLL output is the CLKIN input.
         #[inline(always)]
         pub const fn set_BYPASS(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
         }
-        ///SCU24\[18\]: H-PLL parameter selection. 0 = from the strap (SCU70\[9:8\]); 1 = from SCU24\[17:0\].
+        ///Bit \[18\]: Where the parameters come from: 0 = the straps, 1 = this register.
         #[must_use]
         #[inline(always)]
         pub const fn PARAM_SEL(&self) -> bool {
             let val = (self.0 >> 18usize) & 0x01;
             val != 0
         }
-        ///SCU24\[18\]: H-PLL parameter selection. 0 = from the strap (SCU70\[9:8\]); 1 = from SCU24\[17:0\].
+        ///Bit \[18\]: Where the parameters come from: 0 = the straps, 1 = this register.
         #[inline(always)]
         pub const fn set_PARAM_SEL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
@@ -34552,271 +35899,271 @@ pub mod scu_ast2400_v1 {
             )
         }
     }
-    ///Hardware Strapping Register (SCU70).
+    ///Hardware straps, sampled at power on.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SCU_HWSTRAP(pub u32);
     impl SCU_HWSTRAP {
-        ///SCU70\[1:0\]: BMC CPU boot code selection. 00 = NOR flash; 01 = NAND flash; 10 = SPI flash; 11 = disable CPU.
+        ///Bits \[1:0\]: Where the CPU boots from: 0 = NOR flash, 1 = NAND flash, 2 = SPI flash, 3 = no boot, for when no firmware exists.
         #[must_use]
         #[inline(always)]
         pub const fn BOOT_MODE(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x03;
             val as u8
         }
-        ///SCU70\[1:0\]: BMC CPU boot code selection. 00 = NOR flash; 01 = NAND flash; 10 = SPI flash; 11 = disable CPU.
+        ///Bits \[1:0\]: Where the CPU boots from: 0 = NOR flash, 1 = NAND flash, 2 = SPI flash, 3 = no boot, for when no firmware exists.
         #[inline(always)]
         pub const fn set_BOOT_MODE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
         }
-        ///SCU70\[3:2\]: VGA memory size selection (shared with SOC memory). 00 = 8 MB; 01 = 16 MB; 10 = 32 MB; 11 = 64 MB.
+        ///Bits \[3:2\]: Memory shared with the VGA: 0 = 8 MB, 1 = 16 MB, 2 = 32 MB, 3 = 64 MB.
         #[must_use]
         #[inline(always)]
         pub const fn VGA_MEM_SIZE(&self) -> u8 {
             let val = (self.0 >> 2usize) & 0x03;
             val as u8
         }
-        ///SCU70\[3:2\]: VGA memory size selection (shared with SOC memory). 00 = 8 MB; 01 = 16 MB; 10 = 32 MB; 11 = 64 MB.
+        ///Bits \[3:2\]: Memory shared with the VGA: 0 = 8 MB, 1 = 16 MB, 2 = 32 MB, 3 = 64 MB.
         #[inline(always)]
         pub const fn set_VGA_MEM_SIZE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
         }
-        ///SCU70\[4\]: Boot flash extended option. SPI: 0 = 3-byte, 1 = 4-byte boot address mode; NOR: 0 = 8-bit, 1 = 16-bit data bus.
+        ///Bit \[4\]: Extra boot flash option, for both chip selects. NOR flash: 0 = 8-bit bus, 1 = 16-bit bus. SPI flash: 0 = boot in 24-bit address mode, 1 = 32-bit address mode.
         #[must_use]
         #[inline(always)]
         pub const fn BOOT_EXT(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
-        ///SCU70\[4\]: Boot flash extended option. SPI: 0 = 3-byte, 1 = 4-byte boot address mode; NOR: 0 = 8-bit, 1 = 16-bit data bus.
+        ///Bit \[4\]: Extra boot flash option, for both chip selects. NOR flash: 0 = 8-bit bus, 1 = 16-bit bus. SPI flash: 0 = boot in 24-bit address mode, 1 = 32-bit address mode.
         #[inline(always)]
         pub const fn set_BOOT_EXT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
-        ///SCU70\[5\]: Enable VGA BIOS ROM.
+        ///Bit \[5\]: 1 = a dedicated VGA BIOS ROM exists, 0 = the VGA BIOS is in the system BIOS.
         #[must_use]
         #[inline(always)]
         pub const fn VGA_BIOS_ROM_EN(&self) -> bool {
             let val = (self.0 >> 5usize) & 0x01;
             val != 0
         }
-        ///SCU70\[5\]: Enable VGA BIOS ROM.
+        ///Bit \[5\]: 1 = a dedicated VGA BIOS ROM exists, 0 = the VGA BIOS is in the system BIOS.
         #[inline(always)]
         pub const fn set_VGA_BIOS_ROM_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
         }
-        ///SCU70\[6\]: Define MAC#1 interface. 0 = RMII/NCSI; 1 = RGMII.
+        ///Bit \[6\]: MAC1 interface: 0 = RMII or NC-SI, 1 = RGMII.
         #[must_use]
         #[inline(always)]
         pub const fn MAC1_RGMII(&self) -> bool {
             let val = (self.0 >> 6usize) & 0x01;
             val != 0
         }
-        ///SCU70\[6\]: Define MAC#1 interface. 0 = RMII/NCSI; 1 = RGMII.
+        ///Bit \[6\]: MAC1 interface: 0 = RMII or NC-SI, 1 = RGMII.
         #[inline(always)]
         pub const fn set_MAC1_RGMII(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
         }
-        ///SCU70\[7\]: Define MAC#2 interface. 0 = RMII/NCSI; 1 = RGMII.
+        ///Bit \[7\]: MAC2 interface: 0 = RMII or NC-SI, 1 = RGMII.
         #[must_use]
         #[inline(always)]
         pub const fn MAC2_RGMII(&self) -> bool {
             let val = (self.0 >> 7usize) & 0x01;
             val != 0
         }
-        ///SCU70\[7\]: Define MAC#2 interface. 0 = RMII/NCSI; 1 = RGMII.
+        ///Bit \[7\]: MAC2 interface: 0 = RMII or NC-SI, 1 = RGMII.
         #[inline(always)]
         pub const fn set_MAC2_RGMII(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
         }
-        ///SCU70\[9:8\]: H-PLL default frequency. With a 24/48 MHz CLKIN: 00 = 384 MHz; 01 = 360 MHz; 10 = 336 MHz; 11 = 408 MHz. With a 25 MHz CLKIN: 400, 375, 350 and 425 MHz.
+        ///Bits \[9:8\]: H-PLL frequency at start: 0 = 384 MHz (400 MHz with a 25 MHz CLKIN), 1 = 360 (375), 2 = 336 (350), 3 = 408 (425).
         #[must_use]
         #[inline(always)]
         pub const fn HPLL_DEFAULT(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0x03;
             val as u8
         }
-        ///SCU70\[9:8\]: H-PLL default frequency. With a 24/48 MHz CLKIN: 00 = 384 MHz; 01 = 360 MHz; 10 = 336 MHz; 11 = 408 MHz. With a 25 MHz CLKIN: 400, 375, 350 and 425 MHz.
+        ///Bits \[9:8\]: H-PLL frequency at start: 0 = 384 MHz (400 MHz with a 25 MHz CLKIN), 1 = 360 (375), 2 = 336 (350), 3 = 408 (425).
         #[inline(always)]
         pub const fn set_HPLL_DEFAULT(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
         }
-        ///SCU70\[11:10\]: CPU/AHB clock frequency ratio. 00 = 1:1; 01 = 2:1; 10 = 4:1; 11 = 3:1.
+        ///Bits \[11:10\]: CPU to AHB clock ratio: 0 = 1:1, 1 = 2:1, 2 = 4:1, 3 = 3:1.
         #[must_use]
         #[inline(always)]
         pub const fn CPU_AHB_RATIO(&self) -> u8 {
             let val = (self.0 >> 10usize) & 0x03;
             val as u8
         }
-        ///SCU70\[11:10\]: CPU/AHB clock frequency ratio. 00 = 1:1; 01 = 2:1; 10 = 4:1; 11 = 3:1.
+        ///Bits \[11:10\]: CPU to AHB clock ratio: 0 = 1:1, 1 = 2:1, 2 = 4:1, 3 = 3:1.
         #[inline(always)]
         pub const fn set_CPU_AHB_RATIO(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 10usize)) | (((val as u32) & 0x03) << 10usize);
         }
-        ///SCU70\[13:12\]: SPI mode selection. 00 = SPI disabled; 01 = SPI master; 10 = SPI master + SPI slave to AHB bridge; 11 = SPI pass-through.
+        ///Bits \[13:12\]: SPI interface: 0 = off, 1 = master, 2 = master and slave-to-AHB bridge, 3 = pass-through.
         #[must_use]
         #[inline(always)]
         pub const fn SPI_MODE(&self) -> u8 {
             let val = (self.0 >> 12usize) & 0x03;
             val as u8
         }
-        ///SCU70\[13:12\]: SPI mode selection. 00 = SPI disabled; 01 = SPI master; 10 = SPI master + SPI slave to AHB bridge; 11 = SPI pass-through.
+        ///Bits \[13:12\]: SPI interface: 0 = off, 1 = master, 2 = master and slave-to-AHB bridge, 3 = pass-through.
         #[inline(always)]
         pub const fn set_SPI_MODE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 12usize)) | (((val as u32) & 0x03) << 12usize);
         }
-        ///SCU70\[14\]: Select dedicated LPC reset input. 0 = shared with the PCI reset; 1 = pin E19 / GPIOB4.
+        ///Bit \[14\]: 0 = LPC reset comes from the PCIe reset pin, 1 = LPC reset has a pin of its own, shared with GPIOB4.
         #[must_use]
         #[inline(always)]
         pub const fn LPC_DEDICATED_RESET(&self) -> bool {
             let val = (self.0 >> 14usize) & 0x01;
             val != 0
         }
-        ///SCU70\[14\]: Select dedicated LPC reset input. 0 = shared with the PCI reset; 1 = pin E19 / GPIOB4.
+        ///Bit \[14\]: 0 = LPC reset comes from the PCIe reset pin, 1 = LPC reset has a pin of its own, shared with GPIOB4.
         #[inline(always)]
         pub const fn set_LPC_DEDICATED_RESET(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
         }
-        ///SCU70\[15\]: VGA class code selection. 0 = video device; 1 = VGA device.
+        ///Bit \[15\]: 0 = class code of a video device, 1 = of a VGA device.
         #[must_use]
         #[inline(always)]
         pub const fn VGA_CLASS_CODE(&self) -> bool {
             let val = (self.0 >> 15usize) & 0x01;
             val != 0
         }
-        ///SCU70\[15\]: VGA class code selection. 0 = video device; 1 = VGA device.
+        ///Bit \[15\]: 0 = class code of a video device, 1 = of a VGA device.
         #[inline(always)]
         pub const fn set_VGA_CLASS_CODE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
         }
-        ///SCU70\[16\]: SuperIO configuration address. 0 = 0x2E; 1 = 0x4E.
+        ///Bit \[16\]: Super I/O configuration address: 0 = 0x2E, 1 = 0x4E.
         #[must_use]
         #[inline(always)]
         pub const fn SIO_ADDR_4E(&self) -> bool {
             let val = (self.0 >> 16usize) & 0x01;
             val != 0
         }
-        ///SCU70\[16\]: SuperIO configuration address. 0 = 0x2E; 1 = 0x4E.
+        ///Bit \[16\]: Super I/O configuration address: 0 = 0x2E, 1 = 0x4E.
         #[inline(always)]
         pub const fn set_SIO_ADDR_4E(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
         }
-        ///SCU70\[17\]: Enable BMC 2nd boot watchdog timer (WDT2 starts counting at power up; on timeout the BMC resets and boots from CS1#).
+        ///Bit \[17\]: 1 = the watchdog for the second boot (WDT2) starts at power up. It resets the BMC and boots from the second flash on CS1# if firmware does not stop it.
         #[must_use]
         #[inline(always)]
         pub const fn BOOT_2ND_WDT_EN(&self) -> bool {
             let val = (self.0 >> 17usize) & 0x01;
             val != 0
         }
-        ///SCU70\[17\]: Enable BMC 2nd boot watchdog timer (WDT2 starts counting at power up; on timeout the BMC resets and boots from CS1#).
+        ///Bit \[17\]: 1 = the watchdog for the second boot (WDT2) starts at power up. It resets the BMC and boots from the second flash on CS1# if firmware does not stop it.
         #[inline(always)]
         pub const fn set_BOOT_2ND_WDT_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
         }
-        ///SCU70\[18\]: Clock source selection, low bit; see CLKIN_25MHZ.
+        ///Bit \[18\]: With CLKIN_25MHZ as the high bit: 0 = 24 MHz feeds CLKIN, 1 = 48 MHz feeds CLKIN (with 25 MHz on CLKIN the USB clock is 24 MHz when 0 and 48 MHz when 1).
         #[must_use]
         #[inline(always)]
         pub const fn CLKIN_SEL_LO(&self) -> bool {
             let val = (self.0 >> 18usize) & 0x01;
             val != 0
         }
-        ///SCU70\[18\]: Clock source selection, low bit; see CLKIN_25MHZ.
+        ///Bit \[18\]: With CLKIN_25MHZ as the high bit: 0 = 24 MHz feeds CLKIN, 1 = 48 MHz feeds CLKIN (with 25 MHz on CLKIN the USB clock is 24 MHz when 0 and 48 MHz when 1).
         #[inline(always)]
         pub const fn set_CLKIN_SEL_LO(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
         }
-        ///SCU70\[19\]: Disable ACPI function.
+        ///Bit \[19\]: 1 = ACPI off.
         #[must_use]
         #[inline(always)]
         pub const fn ACPI_DIS(&self) -> bool {
             let val = (self.0 >> 19usize) & 0x01;
             val != 0
         }
-        ///SCU70\[19\]: Disable ACPI function.
+        ///Bit \[19\]: 1 = ACPI off.
         #[inline(always)]
         pub const fn set_ACPI_DIS(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
         }
-        ///SCU70\[20\]: Disable LPC decoding of SuperIO 0x2E/0x4E address.
+        ///Bit \[20\]: 1 = the LPC does not decode the Super I/O address 0x2E or 0x4E.
         #[must_use]
         #[inline(always)]
         pub const fn SIO_DECODE_DIS(&self) -> bool {
             let val = (self.0 >> 20usize) & 0x01;
             val != 0
         }
-        ///SCU70\[20\]: Disable LPC decoding of SuperIO 0x2E/0x4E address.
+        ///Bit \[20\]: 1 = the LPC does not decode the Super I/O address 0x2E or 0x4E.
         #[inline(always)]
         pub const fn set_SIO_DECODE_DIS(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
         }
-        ///SCU70\[21\]: Enable GPIOD pass-through mode at power on.
+        ///Bit \[21\]: 1 = pass-through of GPIOD pairs is on from power up.
         #[must_use]
         #[inline(always)]
         pub const fn GPIOD_PASSTHRU(&self) -> bool {
             let val = (self.0 >> 21usize) & 0x01;
             val != 0
         }
-        ///SCU70\[21\]: Enable GPIOD pass-through mode at power on.
+        ///Bit \[21\]: 1 = pass-through of GPIOD pairs is on from power up.
         #[inline(always)]
         pub const fn set_GPIOD_PASSTHRU(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
         }
-        ///SCU70\[22\]: Enable GPIOE pass-through mode at power on.
+        ///Bit \[22\]: 1 = pass-through of GPIOE pairs is on from power up.
         #[must_use]
         #[inline(always)]
         pub const fn GPIOE_PASSTHRU(&self) -> bool {
             let val = (self.0 >> 22usize) & 0x01;
             val != 0
         }
-        ///SCU70\[22\]: Enable GPIOE pass-through mode at power on.
+        ///Bit \[22\]: 1 = pass-through of GPIOE pairs is on from power up.
         #[inline(always)]
         pub const fn set_GPIOE_PASSTHRU(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
         }
-        ///SCU70\[23\]: Clock source selection, high bit. {SCU70\[23\], SCU70\[18\]}: 00 = 24 MHz CLKIN; 01 = 48 MHz CLKIN; 10 = 25 MHz CLKIN with 24 MHz USBCKI; 11 = 25 MHz CLKIN with 48 MHz USBCKI.
+        ///Bit \[23\]: High bit of the clock input choice, low bit in CLKIN_SEL_LO. 0 = a 24 or 48 MHz input, 1 = a 25 MHz input.
         #[must_use]
         #[inline(always)]
         pub const fn CLKIN_25MHZ(&self) -> bool {
             let val = (self.0 >> 23usize) & 0x01;
             val != 0
         }
-        ///SCU70\[23\]: Clock source selection, high bit. {SCU70\[23\], SCU70\[18\]}: 00 = 24 MHz CLKIN; 01 = 48 MHz CLKIN; 10 = 25 MHz CLKIN with 24 MHz USBCKI; 11 = 25 MHz CLKIN with 48 MHz USBCKI.
+        ///Bit \[23\]: High bit of the clock input choice, low bit in CLKIN_SEL_LO. 0 = a 24 or 48 MHz input, 1 = a 25 MHz input.
         #[inline(always)]
         pub const fn set_CLKIN_25MHZ(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
         }
-        ///SCU70\[26:24\]: DRAM type and CAS latency. Even values are DDR3: 000 = CL5/CWL5; 010 = CL6/CWL5; 100 = CL7/CWL6; 110 = CL8/CWL6. Odd values are DDR2: 001 = CL4; 011 = CL5; 101 = CL6; 111 = CL7.
+        ///Bits \[26:24\]: DRAM type and timing the firmware assumes: 0 = DDR3 CL5 CWL5, 2 = DDR3 CL6 CWL5, 4 = DDR3 CL7 CWL6, 6 = DDR3 CL8 CWL6, 1 = DDR2 CL4, 3 = DDR2 CL5, 5 = DDR2 CL6, 7 = DDR2 CL7.
         #[must_use]
         #[inline(always)]
         pub const fn DRAM_CONFIG(&self) -> u8 {
             let val = (self.0 >> 24usize) & 0x07;
             val as u8
         }
-        ///SCU70\[26:24\]: DRAM type and CAS latency. Even values are DDR3: 000 = CL5/CWL5; 010 = CL6/CWL5; 100 = CL7/CWL6; 110 = CL8/CWL6. Odd values are DDR2: 001 = CL4; 011 = CL5; 101 = CL6; 111 = CL7.
+        ///Bits \[26:24\]: DRAM type and timing the firmware assumes: 0 = DDR3 CL5 CWL5, 2 = DDR3 CL6 CWL5, 4 = DDR3 CL7 CWL6, 6 = DDR3 CL8 CWL6, 1 = DDR2 CL4, 3 = DDR2 CL5, 5 = DDR2 CL6, 7 = DDR2 CL7.
         #[inline(always)]
         pub const fn set_DRAM_CONFIG(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 24usize)) | (((val as u32) & 0x07) << 24usize);
         }
-        ///SCU70\[28:27\]: DRAM size for the VGA driver. 00 = 64 MB; 01 = 128 MB; 10 = 256 MB; 11 = 512 MB.
+        ///Bits \[28:27\]: DRAM size for the VGA driver only: 0 = 64 MB, 1 = 128 MB, 2 = 256 MB, 3 = 512 MB. The firmware does not read it but must set it right.
         #[must_use]
         #[inline(always)]
         pub const fn DRAM_SIZE(&self) -> u8 {
             let val = (self.0 >> 27usize) & 0x03;
             val as u8
         }
-        ///SCU70\[28:27\]: DRAM size for the VGA driver. 00 = 64 MB; 01 = 128 MB; 10 = 256 MB; 11 = 512 MB.
+        ///Bits \[28:27\]: DRAM size for the VGA driver only: 0 = 64 MB, 1 = 128 MB, 2 = 256 MB, 3 = 512 MB. The firmware does not read it but must set it right.
         #[inline(always)]
         pub const fn set_DRAM_SIZE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 27usize)) | (((val as u32) & 0x03) << 27usize);
         }
-        ///SCU70\[31:29\]: Software defined strap bits.
+        ///Bits \[31:29\]: Free for the board or firmware designer to define options.
         #[must_use]
         #[inline(always)]
         pub const fn SW_DEFINED(&self) -> u8 {
             let val = (self.0 >> 29usize) & 0x07;
             val as u8
         }
-        ///SCU70\[31:29\]: Software defined strap bits.
+        ///Bits \[31:29\]: Free for the board or firmware designer to define options.
         #[inline(always)]
         pub const fn set_SW_DEFINED(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 29usize)) | (((val as u32) & 0x07) << 29usize);
@@ -34872,67 +36219,1180 @@ pub mod scu_ast2400_v1 {
             )
         }
     }
-    ///M-PLL Parameter Register (SCU20). Bits \[15:11\], \[31:18\] reserved.
+    ///More strap bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_HWSTRAP2(pub u32);
+    impl SCU_HWSTRAP2 {
+        ///Bit \[0\]: 0 = ICE reset mode on, so that an ICE debugger can connect, 1 = off, normal operation. Only the reset control of the ICE is switched off, with it off the debugger cannot stop the ARM at address 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ICE_RESET_DIS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = ICE reset mode on, so that an ICE debugger can connect, 1 = off, normal operation. Only the reset control of the ICE is switched off, with it off the debugger cannot stop the ARM at address 0.
+        #[inline(always)]
+        pub const fn set_ICE_RESET_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for SCU_HWSTRAP2 {
+        #[inline(always)]
+        fn default() -> SCU_HWSTRAP2 {
+            SCU_HWSTRAP2(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_HWSTRAP2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_HWSTRAP2")
+                .field("ICE_RESET_DIS", &self.ICE_RESET_DIS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_HWSTRAP2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SCU_HWSTRAP2 {{ ICE_RESET_DIS: {=bool:?} }}", self.ICE_RESET_DIS()
+            )
+        }
+    }
+    ///Interrupts of reset pins and VGA events. Works without the key.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_INT_CTRL(pub u32);
+    impl SCU_INT_CTRL {
+        ///Bit \[0\]: Interrupt on VGA_CURSOR_CHANGE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_CURSOR_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Interrupt on VGA_CURSOR_CHANGE.
+        #[inline(always)]
+        pub const fn set_VGA_CURSOR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Interrupt on VGA_SCRATCH_CHANGE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_SCRATCH_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Interrupt on VGA_SCRATCH_CHANGE.
+        #[inline(always)]
+        pub const fn set_VGA_SCRATCH_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Interrupt on PCIE_RST_RISE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCIE_RST_RISE_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Interrupt on PCIE_RST_RISE.
+        #[inline(always)]
+        pub const fn set_PCIE_RST_RISE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Interrupt on PCIE_RST_FALL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCIE_RST_FALL_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Interrupt on PCIE_RST_FALL.
+        #[inline(always)]
+        pub const fn set_PCIE_RST_FALL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Interrupt on LPC_RST_RISE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC_RST_RISE_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Interrupt on LPC_RST_RISE.
+        #[inline(always)]
+        pub const fn set_LPC_RST_RISE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Interrupt on LPC_RST_FALL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC_RST_FALL_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Interrupt on LPC_RST_FALL.
+        #[inline(always)]
+        pub const fn set_LPC_RST_FALL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = send an MSI interrupt over PCIe.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSI_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = send an MSI interrupt over PCIe.
+        #[inline(always)]
+        pub const fn set_MSI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[16\] (write 1 to clear): The VGA cursor changed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_CURSOR_CHANGE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): The VGA cursor changed.
+        #[inline(always)]
+        pub const fn set_VGA_CURSOR_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (write 1 to clear): A VGA scratch register changed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_SCRATCH_CHANGE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write 1 to clear): A VGA scratch register changed.
+        #[inline(always)]
+        pub const fn set_VGA_SCRATCH_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (write 1 to clear): PCIe reset went from low to high.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCIE_RST_RISE(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (write 1 to clear): PCIe reset went from low to high.
+        #[inline(always)]
+        pub const fn set_PCIE_RST_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (write 1 to clear): PCIe reset went from high to low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCIE_RST_FALL(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (write 1 to clear): PCIe reset went from high to low.
+        #[inline(always)]
+        pub const fn set_PCIE_RST_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\] (write 1 to clear): LPC reset went from low to high.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC_RST_RISE(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (write 1 to clear): LPC reset went from low to high.
+        #[inline(always)]
+        pub const fn set_LPC_RST_RISE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\] (write 1 to clear): LPC reset went from high to low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC_RST_FALL(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (write 1 to clear): LPC reset went from high to low.
+        #[inline(always)]
+        pub const fn set_LPC_RST_FALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+    }
+    impl Default for SCU_INT_CTRL {
+        #[inline(always)]
+        fn default() -> SCU_INT_CTRL {
+            SCU_INT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_INT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_INT_CTRL")
+                .field("VGA_CURSOR_EN", &self.VGA_CURSOR_EN())
+                .field("VGA_SCRATCH_EN", &self.VGA_SCRATCH_EN())
+                .field("PCIE_RST_RISE_EN", &self.PCIE_RST_RISE_EN())
+                .field("PCIE_RST_FALL_EN", &self.PCIE_RST_FALL_EN())
+                .field("LPC_RST_RISE_EN", &self.LPC_RST_RISE_EN())
+                .field("LPC_RST_FALL_EN", &self.LPC_RST_FALL_EN())
+                .field("MSI_EN", &self.MSI_EN())
+                .field("VGA_CURSOR_CHANGE", &self.VGA_CURSOR_CHANGE())
+                .field("VGA_SCRATCH_CHANGE", &self.VGA_SCRATCH_CHANGE())
+                .field("PCIE_RST_RISE", &self.PCIE_RST_RISE())
+                .field("PCIE_RST_FALL", &self.PCIE_RST_FALL())
+                .field("LPC_RST_RISE", &self.LPC_RST_RISE())
+                .field("LPC_RST_FALL", &self.LPC_RST_FALL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_INT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_INT_CTRL {{ VGA_CURSOR_EN: {=bool:?}, VGA_SCRATCH_EN: {=bool:?}, PCIE_RST_RISE_EN: {=bool:?}, PCIE_RST_FALL_EN: {=bool:?}, LPC_RST_RISE_EN: {=bool:?}, LPC_RST_FALL_EN: {=bool:?}, MSI_EN: {=bool:?}, VGA_CURSOR_CHANGE: {=bool:?}, VGA_SCRATCH_CHANGE: {=bool:?}, PCIE_RST_RISE: {=bool:?}, PCIE_RST_FALL: {=bool:?}, LPC_RST_RISE: {=bool:?}, LPC_RST_FALL: {=bool:?} }}",
+                self.VGA_CURSOR_EN(), self.VGA_SCRATCH_EN(), self.PCIE_RST_RISE_EN(),
+                self.PCIE_RST_FALL_EN(), self.LPC_RST_RISE_EN(), self.LPC_RST_FALL_EN(),
+                self.MSI_EN(), self.VGA_CURSOR_CHANGE(), self.VGA_SCRATCH_CHANGE(), self
+                .PCIE_RST_RISE(), self.PCIE_RST_FALL(), self.LPC_RST_RISE(), self
+                .LPC_RST_FALL()
+            )
+        }
+    }
+    ///Clock delays and modes of the two Ethernet MACs. Change only while the MACs are in reset. One step is 0.35 ns.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_MAC_CLK_DELAY(pub u32);
+    impl SCU_MAC_CLK_DELAY {
+        ///Bits \[3:0\]: Output delay of the RGMII TXCLK of MAC1. Bit 3 inverts the clock, bits 2:0 are the delay steps.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC1_TX_DELAY(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Output delay of the RGMII TXCLK of MAC1. Bit 3 inverts the clock, bits 2:0 are the delay steps.
+        #[inline(always)]
+        pub const fn set_MAC1_TX_DELAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: Output delay of the RGMII TXCLK of MAC2. Bit 7 inverts the clock, bits 6:4 are the delay steps.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC2_TX_DELAY(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Output delay of the RGMII TXCLK of MAC2. Bit 7 inverts the clock, bits 6:4 are the delay steps.
+        #[inline(always)]
+        pub const fn set_MAC2_TX_DELAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[11:8\]: Input delay of the RMII RCLK or RGMII RXCLK of MAC1. Bit 11 inverts the clock, bits 10:8 are the delay steps.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC1_RX_DELAY(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Input delay of the RMII RCLK or RGMII RXCLK of MAC1. Bit 11 inverts the clock, bits 10:8 are the delay steps.
+        #[inline(always)]
+        pub const fn set_MAC1_RX_DELAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\]: Input delay of the RMII RCLK or RGMII RXCLK of MAC2. Bit 15 inverts the clock, bits 14:12 are the delay steps.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC2_RX_DELAY(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\]: Input delay of the RMII RCLK or RGMII RXCLK of MAC2. Bit 15 inverts the clock, bits 14:12 are the delay steps.
+        #[inline(always)]
+        pub const fn set_MAC2_RX_DELAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bit \[24\]: 1 = MAC1 sends RMII data on the falling edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC1_RMII_TX_FALLING(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 1 = MAC1 sends RMII data on the falling edge.
+        #[inline(always)]
+        pub const fn set_MAC1_RMII_TX_FALLING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: 1 = MAC2 sends RMII data on the falling edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC2_RMII_TX_FALLING(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: 1 = MAC2 sends RMII data on the falling edge.
+        #[inline(always)]
+        pub const fn set_MAC2_RMII_TX_FALLING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+    }
+    impl Default for SCU_MAC_CLK_DELAY {
+        #[inline(always)]
+        fn default() -> SCU_MAC_CLK_DELAY {
+            SCU_MAC_CLK_DELAY(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_MAC_CLK_DELAY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_MAC_CLK_DELAY")
+                .field("MAC1_TX_DELAY", &self.MAC1_TX_DELAY())
+                .field("MAC2_TX_DELAY", &self.MAC2_TX_DELAY())
+                .field("MAC1_RX_DELAY", &self.MAC1_RX_DELAY())
+                .field("MAC2_RX_DELAY", &self.MAC2_RX_DELAY())
+                .field("MAC1_RMII_TX_FALLING", &self.MAC1_RMII_TX_FALLING())
+                .field("MAC2_RMII_TX_FALLING", &self.MAC2_RMII_TX_FALLING())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_MAC_CLK_DELAY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_MAC_CLK_DELAY {{ MAC1_TX_DELAY: {=u8:?}, MAC2_TX_DELAY: {=u8:?}, MAC1_RX_DELAY: {=u8:?}, MAC2_RX_DELAY: {=u8:?}, MAC1_RMII_TX_FALLING: {=bool:?}, MAC2_RMII_TX_FALLING: {=bool:?} }}",
+                self.MAC1_TX_DELAY(), self.MAC2_TX_DELAY(), self.MAC1_RX_DELAY(), self
+                .MAC2_RX_DELAY(), self.MAC1_RMII_TX_FALLING(), self
+                .MAC2_RMII_TX_FALLING()
+            )
+        }
+    }
+    ///More miscellaneous controls.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_MISC2_CTRL(pub u32);
+    impl SCU_MISC2_CTRL {
+        ///Bits \[2:0\]: DAC full swing setting. Output current = (FS + 1) * 12.8 / DACRSET.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAC_FS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: DAC full swing setting. Output current = (FS + 1) * 12.8 / DACRSET.
+        #[inline(always)]
+        pub const fn set_DAC_FS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[5:3\]: DAC gain: 0 = 0%, 1 = 2%, 2 = 4%, 3 = 6%, 4 = 0%, 5 = -2%, 6 = -4%, 7 = -6%.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAC_GC(&self) -> u8 {
+            let val = (self.0 >> 3usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[5:3\]: DAC gain: 0 = 0%, 1 = 2%, 2 = 4%, 3 = 6%, 4 = 0%, 5 = -2%, 6 = -4%, 7 = -6%.
+        #[inline(always)]
+        pub const fn set_DAC_GC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 3usize)) | (((val as u32) & 0x07) << 3usize);
+        }
+    }
+    impl Default for SCU_MISC2_CTRL {
+        #[inline(always)]
+        fn default() -> SCU_MISC2_CTRL {
+            SCU_MISC2_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_MISC2_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_MISC2_CTRL")
+                .field("DAC_FS", &self.DAC_FS())
+                .field("DAC_GC", &self.DAC_GC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_MISC2_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SCU_MISC2_CTRL {{ DAC_FS: {=u8:?}, DAC_GC: {=u8:?} }}", self
+                .DAC_FS(), self.DAC_GC()
+            )
+        }
+    }
+    ///Miscellaneous controls.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_MISC_CTRL(pub u32);
+    impl SCU_MISC_CTRL {
+        ///Bit \[0\]: 1 = switch off the LPC to SPI flash interface. Matters only when the strap SPI mode is 1 or 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC_SPI_DIS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = switch off the LPC to SPI flash interface. Matters only when the strap SPI mode is 1 or 2.
+        #[inline(always)]
+        pub const fn set_LPC_SPI_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = the oscillator clock comes out of pin GPIOG4, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OSC_OUT_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = the oscillator clock comes out of pin GPIOG4, for tests.
+        #[inline(always)]
+        pub const fn set_OSC_OUT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = D-PLL off. Takes priority.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DPLL_DIS(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = D-PLL off. Takes priority.
+        #[inline(always)]
+        pub const fn set_DPLL_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = video DAC off. Takes priority.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAC_DIS(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = video DAC off. Takes priority.
+        #[inline(always)]
+        pub const fn set_DAC_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = D2-PLL off. Takes priority.
+        #[must_use]
+        #[inline(always)]
+        pub const fn D2PLL_DIS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = D2-PLL off. Takes priority.
+        #[inline(always)]
+        pub const fn set_D2PLL_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = VGA registers can be accessed even if the straps do not choose VGA mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_REG_ACCESS_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = VGA registers can be accessed even if the straps do not choose VGA mode.
+        #[inline(always)]
+        pub const fn set_VGA_REG_ACCESS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = switch off the VGA CRT display in direct fetch mode of the video engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_CRT_DIS(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = switch off the VGA CRT display in direct fetch mode of the video engine.
+        #[inline(always)]
+        pub const fn set_VGA_CRT_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 0 = VGA mode, 1 = 2D CRT mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRT_MODE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 0 = VGA mode, 1 = 2D CRT mode.
+        #[inline(always)]
+        pub const fn set_CRT_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = switch off the PCI to AHB bridge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P2A_DIS(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = switch off the PCI to AHB bridge.
+        #[inline(always)]
+        pub const fn set_P2A_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Bit 0 of the video port output clock delay, bits 3:1 are in CLK_SEL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VIDEO_OUT_DELAY_LO(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Bit 0 of the video port output clock delay, bits 3:1 are in CLK_SEL.
+        #[inline(always)]
+        pub const fn set_VIDEO_OUT_DELAY_LO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[11\]: 1 = YCLK comes from the inverted MCLK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn YCLK_INV(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = YCLK comes from the inverted MCLK.
+        #[inline(always)]
+        pub const fn set_YCLK_INV(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: 1 = the baud rate of UART1 to UART5 comes from 24 MHz / 13 instead of 24 MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART_DIV13(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = the baud rate of UART1 to UART5 comes from 24 MHz / 13 instead of 24 MHz.
+        #[inline(always)]
+        pub const fn set_UART_DIV13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Timeout setting of the virtual UART.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VUART_TIMEOUT(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Timeout setting of the virtual UART.
+        #[inline(always)]
+        pub const fn set_VUART_TIMEOUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 1 = connect the JTAG master straight to the PCIe PHY.
+        #[must_use]
+        #[inline(always)]
+        pub const fn JTAG_MASTER_TO_PCIE_PHY(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = connect the JTAG master straight to the PCIe PHY.
+        #[inline(always)]
+        pub const fn set_JTAG_MASTER_TO_PCIE_PHY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = connect the JTAG pins straight to the PCIe PHY.
+        #[must_use]
+        #[inline(always)]
+        pub const fn JTAG_TO_PCIE_PHY(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = connect the JTAG pins straight to the PCIe PHY.
+        #[inline(always)]
+        pub const fn set_JTAG_TO_PCIE_PHY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[17:16\]: Source of the DAC: 0 = VGA, 1 = graphics CRT, 2 or 3 = DVO pass-through.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAC_SRC(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[17:16\]: Source of the DAC: 0 = VGA, 1 = graphics CRT, 2 or 3 = DVO pass-through.
+        #[inline(always)]
+        pub const fn set_DAC_SRC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 16usize)) | (((val as u32) & 0x03) << 16usize);
+        }
+        ///Bit \[18\]: Display output on the DVO pins: 0 = VGA mode, 1 = graphics CRT mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DVO_SRC(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Display output on the DVO pins: 0 = VGA mode, 1 = graphics CRT mode.
+        #[inline(always)]
+        pub const fn set_DVO_SRC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Prefetch bit in the PCI config space of the VGA: 0 = reads 0, 1 = reads 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_PREFETCH(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Prefetch bit in the PCI config space of the VGA: 0 = reads 0, 1 = reads 1.
+        #[inline(always)]
+        pub const fn set_VGA_PREFETCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bits \[21:20\]: Use of the display PLLs: 0 or 1 = D-PLL for the VGA and D2-PLL for the graphics CRT, 2 or 3 = reserved.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PLL_ASSIGN(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[21:20\]: Use of the display PLLs: 0 or 1 = D-PLL for the VGA and D2-PLL for the graphics CRT, 2 or 3 = reserved.
+        #[inline(always)]
+        pub const fn set_PLL_ASSIGN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 20usize)) | (((val as u32) & 0x03) << 20usize);
+        }
+        ///Bit \[22\]: 1 = the PCIe to AHB bridge ignores writes to 0x00000000 to 0x17FFFFFF and 0x20000000 to 0x2FFFFFFF.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P2A_FLASH_WRITE_DIS(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: 1 = the PCIe to AHB bridge ignores writes to 0x00000000 to 0x17FFFFFF and 0x20000000 to 0x2FFFFFFF.
+        #[inline(always)]
+        pub const fn set_P2A_FLASH_WRITE_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: 1 = the PCIe to AHB bridge ignores writes to 0x18000000 to 0x1FFFFFFF and 0x60000000 to 0xFFFFFFFF.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P2A_SOC_WRITE_DIS(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: 1 = the PCIe to AHB bridge ignores writes to 0x18000000 to 0x1FFFFFFF and 0x60000000 to 0xFFFFFFFF.
+        #[inline(always)]
+        pub const fn set_P2A_SOC_WRITE_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: 1 = the PCIe to AHB bridge ignores writes to 0x30000000 to 0x3FFFFFFF.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P2A_SPI_WRITE_DIS(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 1 = the PCIe to AHB bridge ignores writes to 0x30000000 to 0x3FFFFFFF.
+        #[inline(always)]
+        pub const fn set_P2A_SPI_WRITE_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: 1 = the PCIe to AHB bridge ignores writes to 0x40000000 to 0x5FFFFFFF.
+        #[must_use]
+        #[inline(always)]
+        pub const fn P2A_DRAM_WRITE_DIS(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: 1 = the PCIe to AHB bridge ignores writes to 0x40000000 to 0x5FFFFFFF.
+        #[inline(always)]
+        pub const fn set_P2A_DRAM_WRITE_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: 1 = switch the JTAG master off, so that an ICE debugger works. It overrides SYSRST_CTRL.JTAG_MASTER. Set it when the debugger first halts the CPU after each connection.
+        #[must_use]
+        #[inline(always)]
+        pub const fn JTAG_MASTER_DIS(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: 1 = switch the JTAG master off, so that an ICE debugger works. It overrides SYSRST_CTRL.JTAG_MASTER. Set it when the debugger first halts the CPU after each connection.
+        #[inline(always)]
+        pub const fn set_JTAG_MASTER_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+    }
+    impl Default for SCU_MISC_CTRL {
+        #[inline(always)]
+        fn default() -> SCU_MISC_CTRL {
+            SCU_MISC_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_MISC_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_MISC_CTRL")
+                .field("LPC_SPI_DIS", &self.LPC_SPI_DIS())
+                .field("OSC_OUT_EN", &self.OSC_OUT_EN())
+                .field("DPLL_DIS", &self.DPLL_DIS())
+                .field("DAC_DIS", &self.DAC_DIS())
+                .field("D2PLL_DIS", &self.D2PLL_DIS())
+                .field("VGA_REG_ACCESS_EN", &self.VGA_REG_ACCESS_EN())
+                .field("VGA_CRT_DIS", &self.VGA_CRT_DIS())
+                .field("CRT_MODE", &self.CRT_MODE())
+                .field("P2A_DIS", &self.P2A_DIS())
+                .field("VIDEO_OUT_DELAY_LO", &self.VIDEO_OUT_DELAY_LO())
+                .field("YCLK_INV", &self.YCLK_INV())
+                .field("UART_DIV13", &self.UART_DIV13())
+                .field("VUART_TIMEOUT", &self.VUART_TIMEOUT())
+                .field("JTAG_MASTER_TO_PCIE_PHY", &self.JTAG_MASTER_TO_PCIE_PHY())
+                .field("JTAG_TO_PCIE_PHY", &self.JTAG_TO_PCIE_PHY())
+                .field("DAC_SRC", &self.DAC_SRC())
+                .field("DVO_SRC", &self.DVO_SRC())
+                .field("VGA_PREFETCH", &self.VGA_PREFETCH())
+                .field("PLL_ASSIGN", &self.PLL_ASSIGN())
+                .field("P2A_FLASH_WRITE_DIS", &self.P2A_FLASH_WRITE_DIS())
+                .field("P2A_SOC_WRITE_DIS", &self.P2A_SOC_WRITE_DIS())
+                .field("P2A_SPI_WRITE_DIS", &self.P2A_SPI_WRITE_DIS())
+                .field("P2A_DRAM_WRITE_DIS", &self.P2A_DRAM_WRITE_DIS())
+                .field("JTAG_MASTER_DIS", &self.JTAG_MASTER_DIS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_MISC_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_MISC_CTRL {{ LPC_SPI_DIS: {=bool:?}, OSC_OUT_EN: {=bool:?}, DPLL_DIS: {=bool:?}, DAC_DIS: {=bool:?}, D2PLL_DIS: {=bool:?}, VGA_REG_ACCESS_EN: {=bool:?}, VGA_CRT_DIS: {=bool:?}, CRT_MODE: {=bool:?}, P2A_DIS: {=bool:?}, VIDEO_OUT_DELAY_LO: {=bool:?}, YCLK_INV: {=bool:?}, UART_DIV13: {=bool:?}, VUART_TIMEOUT: {=bool:?}, JTAG_MASTER_TO_PCIE_PHY: {=bool:?}, JTAG_TO_PCIE_PHY: {=bool:?}, DAC_SRC: {=u8:?}, DVO_SRC: {=bool:?}, VGA_PREFETCH: {=bool:?}, PLL_ASSIGN: {=u8:?}, P2A_FLASH_WRITE_DIS: {=bool:?}, P2A_SOC_WRITE_DIS: {=bool:?}, P2A_SPI_WRITE_DIS: {=bool:?}, P2A_DRAM_WRITE_DIS: {=bool:?}, JTAG_MASTER_DIS: {=bool:?} }}",
+                self.LPC_SPI_DIS(), self.OSC_OUT_EN(), self.DPLL_DIS(), self.DAC_DIS(),
+                self.D2PLL_DIS(), self.VGA_REG_ACCESS_EN(), self.VGA_CRT_DIS(), self
+                .CRT_MODE(), self.P2A_DIS(), self.VIDEO_OUT_DELAY_LO(), self.YCLK_INV(),
+                self.UART_DIV13(), self.VUART_TIMEOUT(), self.JTAG_MASTER_TO_PCIE_PHY(),
+                self.JTAG_TO_PCIE_PHY(), self.DAC_SRC(), self.DVO_SRC(), self
+                .VGA_PREFETCH(), self.PLL_ASSIGN(), self.P2A_FLASH_WRITE_DIS(), self
+                .P2A_SOC_WRITE_DIS(), self.P2A_SPI_WRITE_DIS(), self
+                .P2A_DRAM_WRITE_DIS(), self.JTAG_MASTER_DIS()
+            )
+        }
+    }
+    ///Which controllers answer in the BMC MMIO window of the PCIe BMC device. The offsets are inside that window.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_MMIO_DECODE(pub u32);
+    impl SCU_MMIO_DECODE {
+        ///Bit \[0\]: 1 = offset 0x2000 decodes the ADC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = offset 0x2000 decodes the ADC.
+        #[inline(always)]
+        pub const fn set_ADC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = offset 0x3000 decodes the PWM and tachometer controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWM_TACH_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = offset 0x3000 decodes the PWM and tachometer controller.
+        #[inline(always)]
+        pub const fn set_PWM_TACH_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = offset 0x4000 decodes the GPIO controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIO_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = offset 0x4000 decodes the GPIO controller.
+        #[inline(always)]
+        pub const fn set_GPIO_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = offset 0x5000 decodes the I2C controllers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = offset 0x5000 decodes the I2C controllers.
+        #[inline(always)]
+        pub const fn set_I2C_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = offset 0x6000 decodes the PECI or a relocated controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PECI_RELOC_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = offset 0x6000 decodes the PECI or a relocated controller.
+        #[inline(always)]
+        pub const fn set_PECI_RELOC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = offset 0x7000 decodes the LPC or a relocated controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC_RELOC_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = offset 0x7000 decodes the LPC or a relocated controller.
+        #[inline(always)]
+        pub const fn set_LPC_RELOC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = offset 0xC000 decodes the mailbox.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAILBOX_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = offset 0xC000 decodes the mailbox.
+        #[inline(always)]
+        pub const fn set_MAILBOX_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = offset 0xD000 decodes the shared SRAM area.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRAM_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = offset 0xD000 decodes the shared SRAM area.
+        #[inline(always)]
+        pub const fn set_SRAM_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = offset 0xE000 decodes the shared DRAM area.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DRAM_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = offset 0xE000 decodes the shared DRAM area.
+        #[inline(always)]
+        pub const fn set_DRAM_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[12\]: 1 = MSI uses 32-bit addresses.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSI_32BIT(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = MSI uses 32-bit addresses.
+        #[inline(always)]
+        pub const fn set_MSI_32BIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = the MMIO decode area is 256 MB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MMIO_256MB(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = the MMIO decode area is 256 MB.
+        #[inline(always)]
+        pub const fn set_MMIO_256MB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bits \[18:16\]: Size of the shared DRAM area: 0 = 4 KB, 1 = 8 KB, 2 = 16 KB, 3 = 32 KB, 4 = 64 KB, 5 = 128 KB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DRAM_SIZE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[18:16\]: Size of the shared DRAM area: 0 = 4 KB, 1 = 8 KB, 2 = 16 KB, 3 = 32 KB, 4 = 64 KB, 5 = 128 KB.
+        #[inline(always)]
+        pub const fn set_DRAM_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 16usize)) | (((val as u32) & 0x07) << 16usize);
+        }
+    }
+    impl Default for SCU_MMIO_DECODE {
+        #[inline(always)]
+        fn default() -> SCU_MMIO_DECODE {
+            SCU_MMIO_DECODE(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_MMIO_DECODE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_MMIO_DECODE")
+                .field("ADC_EN", &self.ADC_EN())
+                .field("PWM_TACH_EN", &self.PWM_TACH_EN())
+                .field("GPIO_EN", &self.GPIO_EN())
+                .field("I2C_EN", &self.I2C_EN())
+                .field("PECI_RELOC_EN", &self.PECI_RELOC_EN())
+                .field("LPC_RELOC_EN", &self.LPC_RELOC_EN())
+                .field("MAILBOX_EN", &self.MAILBOX_EN())
+                .field("SRAM_EN", &self.SRAM_EN())
+                .field("DRAM_EN", &self.DRAM_EN())
+                .field("MSI_32BIT", &self.MSI_32BIT())
+                .field("MMIO_256MB", &self.MMIO_256MB())
+                .field("DRAM_SIZE", &self.DRAM_SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_MMIO_DECODE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_MMIO_DECODE {{ ADC_EN: {=bool:?}, PWM_TACH_EN: {=bool:?}, GPIO_EN: {=bool:?}, I2C_EN: {=bool:?}, PECI_RELOC_EN: {=bool:?}, LPC_RELOC_EN: {=bool:?}, MAILBOX_EN: {=bool:?}, SRAM_EN: {=bool:?}, DRAM_EN: {=bool:?}, MSI_32BIT: {=bool:?}, MMIO_256MB: {=bool:?}, DRAM_SIZE: {=u8:?} }}",
+                self.ADC_EN(), self.PWM_TACH_EN(), self.GPIO_EN(), self.I2C_EN(), self
+                .PECI_RELOC_EN(), self.LPC_RELOC_EN(), self.MAILBOX_EN(), self.SRAM_EN(),
+                self.DRAM_EN(), self.MSI_32BIT(), self.MMIO_256MB(), self.DRAM_SIZE()
+            )
+        }
+    }
+    ///Location of the shared memory area at MMIO offset 0xE000. Bits 31:29 of the address are 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_MMIO_DRAM_BASE(pub u32);
+    impl SCU_MMIO_DRAM_BASE {
+        ///Bits \[28:12\]: Address bits 28:12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE(&self) -> u32 {
+            let val = (self.0 >> 12usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[28:12\]: Address bits 28:12.
+        #[inline(always)]
+        pub const fn set_BASE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 12usize))
+                | (((val as u32) & 0x0001_ffff) << 12usize);
+        }
+    }
+    impl Default for SCU_MMIO_DRAM_BASE {
+        #[inline(always)]
+        fn default() -> SCU_MMIO_DRAM_BASE {
+            SCU_MMIO_DRAM_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_MMIO_DRAM_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_MMIO_DRAM_BASE").field("BASE", &self.BASE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_MMIO_DRAM_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SCU_MMIO_DRAM_BASE {{ BASE: {=u32:?} }}", self.BASE())
+        }
+    }
+    ///Location of the mailbox area in the MMIO window.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_MMIO_MAILBOX_BASE(pub u32);
+    impl SCU_MMIO_MAILBOX_BASE {
+        ///Bits \[31:12\]: Base address bits 31:12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE(&self) -> u32 {
+            let val = (self.0 >> 12usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[31:12\]: Base address bits 31:12.
+        #[inline(always)]
+        pub const fn set_BASE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 12usize))
+                | (((val as u32) & 0x000f_ffff) << 12usize);
+        }
+    }
+    impl Default for SCU_MMIO_MAILBOX_BASE {
+        #[inline(always)]
+        fn default() -> SCU_MMIO_MAILBOX_BASE {
+            SCU_MMIO_MAILBOX_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_MMIO_MAILBOX_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_MMIO_MAILBOX_BASE").field("BASE", &self.BASE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_MMIO_MAILBOX_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SCU_MMIO_MAILBOX_BASE {{ BASE: {=u32:?} }}", self.BASE())
+        }
+    }
+    ///Location of the first relocated controller area in the MMIO window.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_MMIO_RELOC1_BASE(pub u32);
+    impl SCU_MMIO_RELOC1_BASE {
+        ///Bits \[31:12\]: Base address bits 31:12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE(&self) -> u32 {
+            let val = (self.0 >> 12usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[31:12\]: Base address bits 31:12.
+        #[inline(always)]
+        pub const fn set_BASE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 12usize))
+                | (((val as u32) & 0x000f_ffff) << 12usize);
+        }
+    }
+    impl Default for SCU_MMIO_RELOC1_BASE {
+        #[inline(always)]
+        fn default() -> SCU_MMIO_RELOC1_BASE {
+            SCU_MMIO_RELOC1_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_MMIO_RELOC1_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_MMIO_RELOC1_BASE").field("BASE", &self.BASE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_MMIO_RELOC1_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SCU_MMIO_RELOC1_BASE {{ BASE: {=u32:?} }}", self.BASE())
+        }
+    }
+    ///Location of the second relocated controller area in the MMIO window.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_MMIO_RELOC2_BASE(pub u32);
+    impl SCU_MMIO_RELOC2_BASE {
+        ///Bits \[31:12\]: Base address bits 31:12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE(&self) -> u32 {
+            let val = (self.0 >> 12usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[31:12\]: Base address bits 31:12.
+        #[inline(always)]
+        pub const fn set_BASE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 12usize))
+                | (((val as u32) & 0x000f_ffff) << 12usize);
+        }
+    }
+    impl Default for SCU_MMIO_RELOC2_BASE {
+        #[inline(always)]
+        fn default() -> SCU_MMIO_RELOC2_BASE {
+            SCU_MMIO_RELOC2_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_MMIO_RELOC2_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_MMIO_RELOC2_BASE").field("BASE", &self.BASE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_MMIO_RELOC2_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SCU_MMIO_RELOC2_BASE {{ BASE: {=u32:?} }}", self.BASE())
+        }
+    }
+    ///Location of the shared SRAM area. Address is 0x1E720000 plus BASE in steps of 4 KB.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_MMIO_SRAM_BASE(pub u32);
+    impl SCU_MMIO_SRAM_BASE {
+        ///Bits \[14:12\]: Address bits 14:12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[14:12\]: Address bits 14:12.
+        #[inline(always)]
+        pub const fn set_BASE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 12usize)) | (((val as u32) & 0x07) << 12usize);
+        }
+    }
+    impl Default for SCU_MMIO_SRAM_BASE {
+        #[inline(always)]
+        fn default() -> SCU_MMIO_SRAM_BASE {
+            SCU_MMIO_SRAM_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_MMIO_SRAM_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_MMIO_SRAM_BASE").field("BASE", &self.BASE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_MMIO_SRAM_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SCU_MMIO_SRAM_BASE {{ BASE: {=u8:?} }}", self.BASE())
+        }
+    }
+    ///M-PLL parameters, it makes the memory clock. Off and bypassed after reset.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SCU_MPLL(pub u32);
     impl SCU_MPLL {
-        ///SCU20\[3:0\]: M-PLL denumerator.
+        ///Bits \[3:0\]: Denominator, divides by DENUM + 1.
         #[must_use]
         #[inline(always)]
         pub const fn DENUM(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x0f;
             val as u8
         }
-        ///SCU20\[3:0\]: M-PLL denumerator.
+        ///Bits \[3:0\]: Denominator, divides by DENUM + 1.
         #[inline(always)]
         pub const fn set_DENUM(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
         }
-        ///SCU20\[4\]: M-PLL output divider. Output scales by (2 - OD).
+        ///Bit \[4\]: Output divider: output is multiplied by 2 - OD.
         #[must_use]
         #[inline(always)]
         pub const fn OD(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
-        ///SCU20\[4\]: M-PLL output divider. Output scales by (2 - OD).
+        ///Bit \[4\]: Output divider: output is multiplied by 2 - OD.
         #[inline(always)]
         pub const fn set_OD(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
-        ///SCU20\[10:5\]: M-PLL numerator.
+        ///Bits \[10:5\]: Numerator, multiplies by NUM + 2.
         #[must_use]
         #[inline(always)]
         pub const fn NUM(&self) -> u8 {
             let val = (self.0 >> 5usize) & 0x3f;
             val as u8
         }
-        ///SCU20\[10:5\]: M-PLL numerator.
+        ///Bits \[10:5\]: Numerator, multiplies by NUM + 2.
         #[inline(always)]
         pub const fn set_NUM(&mut self, val: u8) {
             self.0 = (self.0 & !(0x3f << 5usize)) | (((val as u32) & 0x3f) << 5usize);
         }
-        ///SCU20\[16\]: Turn off the M-PLL (power down, output 0).
+        ///Bit \[16\]: 1 = the PLL is off and outputs 0.
         #[must_use]
         #[inline(always)]
         pub const fn POWER_DOWN(&self) -> bool {
             let val = (self.0 >> 16usize) & 0x01;
             val != 0
         }
-        ///SCU20\[16\]: Turn off the M-PLL (power down, output 0).
+        ///Bit \[16\]: 1 = the PLL is off and outputs 0.
         #[inline(always)]
         pub const fn set_POWER_DOWN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
         }
-        ///SCU20\[17\]: M-PLL bypass mode: the output is CLKIN. Set together with POWER_DOWN after reset; do not rely on the output then.
+        ///Bit \[17\]: 1 = the PLL output is the CLKIN input.
         #[must_use]
         #[inline(always)]
         pub const fn BYPASS(&self) -> bool {
             let val = (self.0 >> 17usize) & 0x01;
             val != 0
         }
-        ///SCU20\[17\]: M-PLL bypass mode: the output is CLKIN. Set together with POWER_DOWN after reset; do not rely on the output then.
+        ///Bit \[17\]: 1 = the PLL output is the CLKIN input.
         #[inline(always)]
         pub const fn set_BYPASS(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
@@ -34965,19 +37425,3497 @@ pub mod scu_ast2400_v1 {
             )
         }
     }
-    ///Protection Key Register (SCU00).
+    ///PCIe device settings of the VGA device (device 0) and the BMC device (device 1).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_PCIE_CTRL(pub u32);
+    impl SCU_PCIE_CTRL {
+        ///Bit \[0\]: 1 = the VGA device (device 0) exists.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = the VGA device (device 0) exists.
+        #[inline(always)]
+        pub const fn set_VGA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = BMC MMIO decode on the VGA device.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_MMIO_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = BMC MMIO decode on the VGA device.
+        #[inline(always)]
+        pub const fn set_VGA_MMIO_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = relocate the LPC I/O decode on the VGA device.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_LPC_RELOC_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = relocate the LPC I/O decode on the VGA device.
+        #[inline(always)]
+        pub const fn set_VGA_LPC_RELOC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = MSI on the VGA device.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_MSI_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = MSI on the VGA device.
+        #[inline(always)]
+        pub const fn set_VGA_MSI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = MCTP on the VGA device.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_MCTP_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = MCTP on the VGA device.
+        #[inline(always)]
+        pub const fn set_VGA_MCTP_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = interrupt on the VGA device.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_INT_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = interrupt on the VGA device.
+        #[inline(always)]
+        pub const fn set_VGA_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = PCIe DMA on the VGA device.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_DMA_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = PCIe DMA on the VGA device.
+        #[inline(always)]
+        pub const fn set_VGA_DMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\]: 1 = the BMC device (device 1) exists.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BMC_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = the BMC device (device 1) exists.
+        #[inline(always)]
+        pub const fn set_BMC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = BMC MMIO on the BMC device.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BMC_MMIO_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = BMC MMIO on the BMC device.
+        #[inline(always)]
+        pub const fn set_BMC_MMIO_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = relocate the LPC I/O on the BMC device.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BMC_LPC_RELOC_EN(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = relocate the LPC I/O on the BMC device.
+        #[inline(always)]
+        pub const fn set_BMC_LPC_RELOC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: 1 = MSI on the BMC device.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BMC_MSI_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = MSI on the BMC device.
+        #[inline(always)]
+        pub const fn set_BMC_MSI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: 1 = MCTP on the BMC device.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BMC_MCTP_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = MCTP on the BMC device.
+        #[inline(always)]
+        pub const fn set_BMC_MCTP_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = interrupt on the BMC device.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BMC_INT_EN(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = interrupt on the BMC device.
+        #[inline(always)]
+        pub const fn set_BMC_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 1 = PCIe DMA on the BMC device.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BMC_DMA_EN(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = PCIe DMA on the BMC device.
+        #[inline(always)]
+        pub const fn set_BMC_DMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = E2L on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn E2L_EN(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = E2L on.
+        #[inline(always)]
+        pub const fn set_E2L_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: 1 = switch off MSI on the VGA device and the BMC device.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MSI_DIS(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 1 = switch off MSI on the VGA device and the BMC device.
+        #[inline(always)]
+        pub const fn set_MSI_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for SCU_PCIE_CTRL {
+        #[inline(always)]
+        fn default() -> SCU_PCIE_CTRL {
+            SCU_PCIE_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_PCIE_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_PCIE_CTRL")
+                .field("VGA_EN", &self.VGA_EN())
+                .field("VGA_MMIO_EN", &self.VGA_MMIO_EN())
+                .field("VGA_LPC_RELOC_EN", &self.VGA_LPC_RELOC_EN())
+                .field("VGA_MSI_EN", &self.VGA_MSI_EN())
+                .field("VGA_MCTP_EN", &self.VGA_MCTP_EN())
+                .field("VGA_INT_EN", &self.VGA_INT_EN())
+                .field("VGA_DMA_EN", &self.VGA_DMA_EN())
+                .field("BMC_EN", &self.BMC_EN())
+                .field("BMC_MMIO_EN", &self.BMC_MMIO_EN())
+                .field("BMC_LPC_RELOC_EN", &self.BMC_LPC_RELOC_EN())
+                .field("BMC_MSI_EN", &self.BMC_MSI_EN())
+                .field("BMC_MCTP_EN", &self.BMC_MCTP_EN())
+                .field("BMC_INT_EN", &self.BMC_INT_EN())
+                .field("BMC_DMA_EN", &self.BMC_DMA_EN())
+                .field("E2L_EN", &self.E2L_EN())
+                .field("MSI_DIS", &self.MSI_DIS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_PCIE_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_PCIE_CTRL {{ VGA_EN: {=bool:?}, VGA_MMIO_EN: {=bool:?}, VGA_LPC_RELOC_EN: {=bool:?}, VGA_MSI_EN: {=bool:?}, VGA_MCTP_EN: {=bool:?}, VGA_INT_EN: {=bool:?}, VGA_DMA_EN: {=bool:?}, BMC_EN: {=bool:?}, BMC_MMIO_EN: {=bool:?}, BMC_LPC_RELOC_EN: {=bool:?}, BMC_MSI_EN: {=bool:?}, BMC_MCTP_EN: {=bool:?}, BMC_INT_EN: {=bool:?}, BMC_DMA_EN: {=bool:?}, E2L_EN: {=bool:?}, MSI_DIS: {=bool:?} }}",
+                self.VGA_EN(), self.VGA_MMIO_EN(), self.VGA_LPC_RELOC_EN(), self
+                .VGA_MSI_EN(), self.VGA_MCTP_EN(), self.VGA_INT_EN(), self.VGA_DMA_EN(),
+                self.BMC_EN(), self.BMC_MMIO_EN(), self.BMC_LPC_RELOC_EN(), self
+                .BMC_MSI_EN(), self.BMC_MCTP_EN(), self.BMC_INT_EN(), self.BMC_DMA_EN(),
+                self.E2L_EN(), self.MSI_DIS()
+            )
+        }
+    }
+    ///PCI device and vendor ID of the VGA and BMC devices.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_PCI_CFG1(pub u32);
+    impl SCU_PCI_CFG1 {
+        ///Bits \[15:0\]: PCI vendor ID. Better not to change it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VENDOR_ID(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: PCI vendor ID. Better not to change it.
+        #[inline(always)]
+        pub const fn set_VENDOR_ID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: PCI device ID. Better not to change it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DEVICE_ID(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: PCI device ID. Better not to change it.
+        #[inline(always)]
+        pub const fn set_DEVICE_ID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SCU_PCI_CFG1 {
+        #[inline(always)]
+        fn default() -> SCU_PCI_CFG1 {
+            SCU_PCI_CFG1(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_PCI_CFG1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_PCI_CFG1")
+                .field("VENDOR_ID", &self.VENDOR_ID())
+                .field("DEVICE_ID", &self.DEVICE_ID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_PCI_CFG1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SCU_PCI_CFG1 {{ VENDOR_ID: {=u16:?}, DEVICE_ID: {=u16:?} }}", self
+                .VENDOR_ID(), self.DEVICE_ID()
+            )
+        }
+    }
+    ///PCI subsystem IDs.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_PCI_CFG2(pub u32);
+    impl SCU_PCI_CFG2 {
+        ///Bits \[15:0\]: PCI subsystem vendor ID. Set by the customer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUBVENDOR_ID(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: PCI subsystem vendor ID. Set by the customer.
+        #[inline(always)]
+        pub const fn set_SUBVENDOR_ID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: PCI subsystem ID. Set by the customer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUBSYS_ID(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: PCI subsystem ID. Set by the customer.
+        #[inline(always)]
+        pub const fn set_SUBSYS_ID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SCU_PCI_CFG2 {
+        #[inline(always)]
+        fn default() -> SCU_PCI_CFG2 {
+            SCU_PCI_CFG2(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_PCI_CFG2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_PCI_CFG2")
+                .field("SUBVENDOR_ID", &self.SUBVENDOR_ID())
+                .field("SUBSYS_ID", &self.SUBSYS_ID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_PCI_CFG2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SCU_PCI_CFG2 {{ SUBVENDOR_ID: {=u16:?}, SUBSYS_ID: {=u16:?} }}", self
+                .SUBVENDOR_ID(), self.SUBSYS_ID()
+            )
+        }
+    }
+    ///PCI class code and revision.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_PCI_CFG3(pub u32);
+    impl SCU_PCI_CFG3 {
+        ///Bits \[7:0\]: PCI revision ID. Better not to change it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REVISION_ID(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: PCI revision ID. Better not to change it.
+        #[inline(always)]
+        pub const fn set_REVISION_ID(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[31:8\]: PCI class code. Better not to change it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLASS_CODE(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:8\]: PCI class code. Better not to change it.
+        #[inline(always)]
+        pub const fn set_CLASS_CODE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 8usize))
+                | (((val as u32) & 0x00ff_ffff) << 8usize);
+        }
+    }
+    impl Default for SCU_PCI_CFG3 {
+        #[inline(always)]
+        fn default() -> SCU_PCI_CFG3 {
+            SCU_PCI_CFG3(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_PCI_CFG3 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_PCI_CFG3")
+                .field("REVISION_ID", &self.REVISION_ID())
+                .field("CLASS_CODE", &self.CLASS_CODE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_PCI_CFG3 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SCU_PCI_CFG3 {{ REVISION_ID: {=u8:?}, CLASS_CODE: {=u32:?} }}", self
+                .REVISION_ID(), self.CLASS_CODE()
+            )
+        }
+    }
+    ///Pin function selection 1. 1 = the pin has the function listed, 0 = it keeps its other function.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_PIN_CTRL1(pub u32);
+    impl SCU_PIN_CTRL1 {
+        ///Bit \[0\]: MAC1 PHY link interrupt input pin MAC1LINK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC1LINK_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: MAC1 PHY link interrupt input pin MAC1LINK.
+        #[inline(always)]
+        pub const fn set_MAC1LINK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: MAC2 PHY link interrupt input pin MAC2LINK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC2LINK_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: MAC2 PHY link interrupt input pin MAC2LINK.
+        #[inline(always)]
+        pub const fn set_MAC2LINK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Timer 3 pulse output pin. Works only when the strap CLKIN_25MHZ is 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER3_PULSE_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Timer 3 pulse output pin. Works only when the strap CLKIN_25MHZ is 0.
+        #[inline(always)]
+        pub const fn set_TIMER3_PULSE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Timer 4 pulse output pin. Works only when the strap CLKIN_25MHZ is 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER4_PULSE_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Timer 4 pulse output pin. Works only when the strap CLKIN_25MHZ is 0.
+        #[inline(always)]
+        pub const fn set_TIMER4_PULSE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Timer 5 pulse output pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER5_PULSE_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Timer 5 pulse output pin.
+        #[inline(always)]
+        pub const fn set_TIMER5_PULSE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Timer 6 pulse output pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER6_PULSE_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Timer 6 pulse output pin.
+        #[inline(always)]
+        pub const fn set_TIMER6_PULSE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Timer 7 pulse output pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER7_PULSE_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Timer 7 pulse output pin.
+        #[inline(always)]
+        pub const fn set_TIMER7_PULSE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Timer 8 pulse output pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER8_PULSE_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Timer 8 pulse output pin.
+        #[inline(always)]
+        pub const fn set_TIMER8_PULSE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: I2C1 dedicated alert pin SALT1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SALT1_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: I2C1 dedicated alert pin SALT1.
+        #[inline(always)]
+        pub const fn set_SALT1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: I2C2 dedicated alert pin SALT2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SALT2_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: I2C2 dedicated alert pin SALT2.
+        #[inline(always)]
+        pub const fn set_SALT2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: I2C3 dedicated alert pin SALT3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SALT3_EN(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: I2C3 dedicated alert pin SALT3.
+        #[inline(always)]
+        pub const fn set_SALT3_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: I2C4 dedicated alert pin SALT4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SALT4_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: I2C4 dedicated alert pin SALT4.
+        #[inline(always)]
+        pub const fn set_SALT4_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: LPC LPCRST# dedicated reset pin. The strap LPC_DEDICATED_RESET also enables it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPCRST_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: LPC LPCRST# dedicated reset pin. The strap LPC_DEDICATED_RESET also enables it.
+        #[inline(always)]
+        pub const fn set_LPCRST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: LPC LPCPD# and LPCSMI# pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPCPD_SMI_EN(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: LPC LPCPD# and LPCSMI# pin.
+        #[inline(always)]
+        pub const fn set_LPCPD_SMI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: LPC LPCPME# pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPCPME_EN(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: LPC LPCPME# pin.
+        #[inline(always)]
+        pub const fn set_LPCPME_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Flash SPICS1# pin or the EXTRST# pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPICS1_EXTRST_EN(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Flash SPICS1# pin or the EXTRST# pin.
+        #[inline(always)]
+        pub const fn set_SPICS1_EXTRST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: UART3 NCTS3 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART3_NCTS_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: UART3 NCTS3 pin.
+        #[inline(always)]
+        pub const fn set_UART3_NCTS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: UART3 NDCD3 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART3_NDCD_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: UART3 NDCD3 pin.
+        #[inline(always)]
+        pub const fn set_UART3_NDCD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: UART3 NDSR3 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART3_NDSR_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: UART3 NDSR3 pin.
+        #[inline(always)]
+        pub const fn set_UART3_NDSR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: UART3 NRI3 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART3_NRI_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: UART3 NRI3 pin.
+        #[inline(always)]
+        pub const fn set_UART3_NRI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: UART3 NDTR3 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART3_NDTR_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: UART3 NDTR3 pin.
+        #[inline(always)]
+        pub const fn set_UART3_NDTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: UART3 NRTS3 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART3_NRTS_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: UART3 NRTS3 pin.
+        #[inline(always)]
+        pub const fn set_UART3_NRTS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: UART3 TXD3 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART3_TXD_EN(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: UART3 TXD3 pin.
+        #[inline(always)]
+        pub const fn set_UART3_TXD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: UART3 RXD3 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART3_RXD_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: UART3 RXD3 pin.
+        #[inline(always)]
+        pub const fn set_UART3_RXD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: UART4 NCTS4 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART4_NCTS_EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: UART4 NCTS4 pin.
+        #[inline(always)]
+        pub const fn set_UART4_NCTS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: UART4 NDCD4 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART4_NDCD_EN(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: UART4 NDCD4 pin.
+        #[inline(always)]
+        pub const fn set_UART4_NDCD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: UART4 NDSR4 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART4_NDSR_EN(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: UART4 NDSR4 pin.
+        #[inline(always)]
+        pub const fn set_UART4_NDSR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: UART4 NRI4 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART4_NRI_EN(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: UART4 NRI4 pin.
+        #[inline(always)]
+        pub const fn set_UART4_NRI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: UART4 NDTR4 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART4_NDTR_EN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: UART4 NDTR4 pin.
+        #[inline(always)]
+        pub const fn set_UART4_NDTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: UART4 NRTS4 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART4_NRTS_EN(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: UART4 NRTS4 pin.
+        #[inline(always)]
+        pub const fn set_UART4_NRTS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: UART4 TXD4 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART4_TXD_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: UART4 TXD4 pin.
+        #[inline(always)]
+        pub const fn set_UART4_TXD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: UART4 RXD4 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART4_RXD_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: UART4 RXD4 pin.
+        #[inline(always)]
+        pub const fn set_UART4_RXD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for SCU_PIN_CTRL1 {
+        #[inline(always)]
+        fn default() -> SCU_PIN_CTRL1 {
+            SCU_PIN_CTRL1(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_PIN_CTRL1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_PIN_CTRL1")
+                .field("MAC1LINK_EN", &self.MAC1LINK_EN())
+                .field("MAC2LINK_EN", &self.MAC2LINK_EN())
+                .field("TIMER3_PULSE_EN", &self.TIMER3_PULSE_EN())
+                .field("TIMER4_PULSE_EN", &self.TIMER4_PULSE_EN())
+                .field("TIMER5_PULSE_EN", &self.TIMER5_PULSE_EN())
+                .field("TIMER6_PULSE_EN", &self.TIMER6_PULSE_EN())
+                .field("TIMER7_PULSE_EN", &self.TIMER7_PULSE_EN())
+                .field("TIMER8_PULSE_EN", &self.TIMER8_PULSE_EN())
+                .field("SALT1_EN", &self.SALT1_EN())
+                .field("SALT2_EN", &self.SALT2_EN())
+                .field("SALT3_EN", &self.SALT3_EN())
+                .field("SALT4_EN", &self.SALT4_EN())
+                .field("LPCRST_EN", &self.LPCRST_EN())
+                .field("LPCPD_SMI_EN", &self.LPCPD_SMI_EN())
+                .field("LPCPME_EN", &self.LPCPME_EN())
+                .field("SPICS1_EXTRST_EN", &self.SPICS1_EXTRST_EN())
+                .field("UART3_NCTS_EN", &self.UART3_NCTS_EN())
+                .field("UART3_NDCD_EN", &self.UART3_NDCD_EN())
+                .field("UART3_NDSR_EN", &self.UART3_NDSR_EN())
+                .field("UART3_NRI_EN", &self.UART3_NRI_EN())
+                .field("UART3_NDTR_EN", &self.UART3_NDTR_EN())
+                .field("UART3_NRTS_EN", &self.UART3_NRTS_EN())
+                .field("UART3_TXD_EN", &self.UART3_TXD_EN())
+                .field("UART3_RXD_EN", &self.UART3_RXD_EN())
+                .field("UART4_NCTS_EN", &self.UART4_NCTS_EN())
+                .field("UART4_NDCD_EN", &self.UART4_NDCD_EN())
+                .field("UART4_NDSR_EN", &self.UART4_NDSR_EN())
+                .field("UART4_NRI_EN", &self.UART4_NRI_EN())
+                .field("UART4_NDTR_EN", &self.UART4_NDTR_EN())
+                .field("UART4_NRTS_EN", &self.UART4_NRTS_EN())
+                .field("UART4_TXD_EN", &self.UART4_TXD_EN())
+                .field("UART4_RXD_EN", &self.UART4_RXD_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_PIN_CTRL1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_PIN_CTRL1 {{ MAC1LINK_EN: {=bool:?}, MAC2LINK_EN: {=bool:?}, TIMER3_PULSE_EN: {=bool:?}, TIMER4_PULSE_EN: {=bool:?}, TIMER5_PULSE_EN: {=bool:?}, TIMER6_PULSE_EN: {=bool:?}, TIMER7_PULSE_EN: {=bool:?}, TIMER8_PULSE_EN: {=bool:?}, SALT1_EN: {=bool:?}, SALT2_EN: {=bool:?}, SALT3_EN: {=bool:?}, SALT4_EN: {=bool:?}, LPCRST_EN: {=bool:?}, LPCPD_SMI_EN: {=bool:?}, LPCPME_EN: {=bool:?}, SPICS1_EXTRST_EN: {=bool:?}, UART3_NCTS_EN: {=bool:?}, UART3_NDCD_EN: {=bool:?}, UART3_NDSR_EN: {=bool:?}, UART3_NRI_EN: {=bool:?}, UART3_NDTR_EN: {=bool:?}, UART3_NRTS_EN: {=bool:?}, UART3_TXD_EN: {=bool:?}, UART3_RXD_EN: {=bool:?}, UART4_NCTS_EN: {=bool:?}, UART4_NDCD_EN: {=bool:?}, UART4_NDSR_EN: {=bool:?}, UART4_NRI_EN: {=bool:?}, UART4_NDTR_EN: {=bool:?}, UART4_NRTS_EN: {=bool:?}, UART4_TXD_EN: {=bool:?}, UART4_RXD_EN: {=bool:?} }}",
+                self.MAC1LINK_EN(), self.MAC2LINK_EN(), self.TIMER3_PULSE_EN(), self
+                .TIMER4_PULSE_EN(), self.TIMER5_PULSE_EN(), self.TIMER6_PULSE_EN(), self
+                .TIMER7_PULSE_EN(), self.TIMER8_PULSE_EN(), self.SALT1_EN(), self
+                .SALT2_EN(), self.SALT3_EN(), self.SALT4_EN(), self.LPCRST_EN(), self
+                .LPCPD_SMI_EN(), self.LPCPME_EN(), self.SPICS1_EXTRST_EN(), self
+                .UART3_NCTS_EN(), self.UART3_NDCD_EN(), self.UART3_NDSR_EN(), self
+                .UART3_NRI_EN(), self.UART3_NDTR_EN(), self.UART3_NRTS_EN(), self
+                .UART3_TXD_EN(), self.UART3_RXD_EN(), self.UART4_NCTS_EN(), self
+                .UART4_NDCD_EN(), self.UART4_NDSR_EN(), self.UART4_NRI_EN(), self
+                .UART4_NDTR_EN(), self.UART4_NRTS_EN(), self.UART4_TXD_EN(), self
+                .UART4_RXD_EN()
+            )
+        }
+    }
+    ///Pin function selection 2. 1 = the pin has the function listed, 0 = it keeps its other function. Pins marked video are video input pins instead when PIN_CTRL5.VIDEO_IN is not 0 (for bits 23 and 22 only when it is 3).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_PIN_CTRL2(pub u32);
+    impl SCU_PIN_CTRL2 {
+        ///Bit \[0\]: Slave SGPIO SGPSCK input pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SGPS1CK_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Slave SGPIO SGPSCK input pin.
+        #[inline(always)]
+        pub const fn set_SGPS1CK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Slave SGPIO SGPSLD input pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SGPS1LD_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Slave SGPIO SGPSLD input pin.
+        #[inline(always)]
+        pub const fn set_SGPS1LD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Slave SGPIO SGPSI0 input pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SGPS1I0_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Slave SGPIO SGPSI0 input pin.
+        #[inline(always)]
+        pub const fn set_SGPS1I0_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Slave SGPIO SGPSI1 input pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SGPS1I1_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Slave SGPIO SGPSI1 input pin.
+        #[inline(always)]
+        pub const fn set_SGPS1I1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Watchdog 1 output pin WDTRST1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDTRST1_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Watchdog 1 output pin WDTRST1.
+        #[inline(always)]
+        pub const fn set_WDTRST1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Watchdog 2 output pin WDTRST2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDTRST2_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Watchdog 2 output pin WDTRST2.
+        #[inline(always)]
+        pub const fn set_WDTRST2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: NAND flash FLBUSY# input pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLBUSY_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: NAND flash FLBUSY# input pin.
+        #[inline(always)]
+        pub const fn set_FLBUSY_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: NAND flash FLWP# output pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLWP_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: NAND flash FLWP# output pin.
+        #[inline(always)]
+        pub const fn set_FLWP_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Master SGPIO SGPMCK output pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SGPMCK_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Master SGPIO SGPMCK output pin.
+        #[inline(always)]
+        pub const fn set_SGPMCK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Master SGPIO SGPMLD output pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SGPMLD_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Master SGPIO SGPMLD output pin.
+        #[inline(always)]
+        pub const fn set_SGPMLD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Master SGPIO SGPMO output pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SGPMO_EN(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Master SGPIO SGPMO output pin.
+        #[inline(always)]
+        pub const fn set_SGPMO_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Master SGPIO SGPMI input pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SGPMI_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Master SGPIO SGPMI input pin.
+        #[inline(always)]
+        pub const fn set_SGPMI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: VGA and CRT horizontal sync output pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGAHS_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: VGA and CRT horizontal sync output pin.
+        #[inline(always)]
+        pub const fn set_VGAHS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: VGA and CRT vertical sync output pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGAVS_EN(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: VGA and CRT vertical sync output pin.
+        #[inline(always)]
+        pub const fn set_VGAVS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: VGA and CRT DDCCLK output pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDCCLK_EN(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: VGA and CRT DDCCLK output pin.
+        #[inline(always)]
+        pub const fn set_DDCCLK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: VGA and CRT DDCDAT output pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDCDAT_EN(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: VGA and CRT DDCDAT output pin.
+        #[inline(always)]
+        pub const fn set_DDCDAT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: UART1 NCTS pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART1_NCTS_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: UART1 NCTS pin.
+        #[inline(always)]
+        pub const fn set_UART1_NCTS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: UART1 NDCD pin, or video input VPIDE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART1_NDCD_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: UART1 NDCD pin, or video input VPIDE.
+        #[inline(always)]
+        pub const fn set_UART1_NDCD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: UART1 NDSR pin, or video input VPIODD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART1_NDSR_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: UART1 NDSR pin, or video input VPIODD.
+        #[inline(always)]
+        pub const fn set_UART1_NDSR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: UART1 NRI pin, or video input VPIHS.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART1_NRI_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: UART1 NRI pin, or video input VPIHS.
+        #[inline(always)]
+        pub const fn set_UART1_NRI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: UART1 NDTR pin, or video input VPIVS.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART1_NDTR_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: UART1 NDTR pin, or video input VPIVS.
+        #[inline(always)]
+        pub const fn set_UART1_NDTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: UART1 NRTS pin, or video input clock VPICLK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART1_NRTS_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: UART1 NRTS pin, or video input clock VPICLK.
+        #[inline(always)]
+        pub const fn set_UART1_NRTS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: UART1 TXD pin, or video input VPIB0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART1_TXD_EN(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: UART1 TXD pin, or video input VPIB0.
+        #[inline(always)]
+        pub const fn set_UART1_TXD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: UART1 RXD pin, or video input VPIB1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART1_RXD_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: UART1 RXD pin, or video input VPIB1.
+        #[inline(always)]
+        pub const fn set_UART1_RXD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: UART2 NCTS pin, or video input VPIB2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART2_NCTS_EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: UART2 NCTS pin, or video input VPIB2.
+        #[inline(always)]
+        pub const fn set_UART2_NCTS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: UART2 NDCD pin, or video input VPIB3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART2_NDCD_EN(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: UART2 NDCD pin, or video input VPIB3.
+        #[inline(always)]
+        pub const fn set_UART2_NDCD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: UART2 NDSR pin, or video input VPIB4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART2_NDSR_EN(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: UART2 NDSR pin, or video input VPIB4.
+        #[inline(always)]
+        pub const fn set_UART2_NDSR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: UART2 NRI pin, or video input VPIB5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART2_NRI_EN(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: UART2 NRI pin, or video input VPIB5.
+        #[inline(always)]
+        pub const fn set_UART2_NRI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: UART2 NDTR pin, or video input VPIB6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART2_NDTR_EN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: UART2 NDTR pin, or video input VPIB6.
+        #[inline(always)]
+        pub const fn set_UART2_NDTR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: UART2 NRTS pin, or video input VPIB7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART2_NRTS_EN(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: UART2 NRTS pin, or video input VPIB7.
+        #[inline(always)]
+        pub const fn set_UART2_NRTS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: UART2 TXD pin, or video input VPIB8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART2_TXD_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: UART2 TXD pin, or video input VPIB8.
+        #[inline(always)]
+        pub const fn set_UART2_TXD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: UART2 RXD pin, or video input VPIB9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART2_RXD_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: UART2 RXD pin, or video input VPIB9.
+        #[inline(always)]
+        pub const fn set_UART2_RXD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for SCU_PIN_CTRL2 {
+        #[inline(always)]
+        fn default() -> SCU_PIN_CTRL2 {
+            SCU_PIN_CTRL2(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_PIN_CTRL2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_PIN_CTRL2")
+                .field("SGPS1CK_EN", &self.SGPS1CK_EN())
+                .field("SGPS1LD_EN", &self.SGPS1LD_EN())
+                .field("SGPS1I0_EN", &self.SGPS1I0_EN())
+                .field("SGPS1I1_EN", &self.SGPS1I1_EN())
+                .field("WDTRST1_EN", &self.WDTRST1_EN())
+                .field("WDTRST2_EN", &self.WDTRST2_EN())
+                .field("FLBUSY_EN", &self.FLBUSY_EN())
+                .field("FLWP_EN", &self.FLWP_EN())
+                .field("SGPMCK_EN", &self.SGPMCK_EN())
+                .field("SGPMLD_EN", &self.SGPMLD_EN())
+                .field("SGPMO_EN", &self.SGPMO_EN())
+                .field("SGPMI_EN", &self.SGPMI_EN())
+                .field("VGAHS_EN", &self.VGAHS_EN())
+                .field("VGAVS_EN", &self.VGAVS_EN())
+                .field("DDCCLK_EN", &self.DDCCLK_EN())
+                .field("DDCDAT_EN", &self.DDCDAT_EN())
+                .field("UART1_NCTS_EN", &self.UART1_NCTS_EN())
+                .field("UART1_NDCD_EN", &self.UART1_NDCD_EN())
+                .field("UART1_NDSR_EN", &self.UART1_NDSR_EN())
+                .field("UART1_NRI_EN", &self.UART1_NRI_EN())
+                .field("UART1_NDTR_EN", &self.UART1_NDTR_EN())
+                .field("UART1_NRTS_EN", &self.UART1_NRTS_EN())
+                .field("UART1_TXD_EN", &self.UART1_TXD_EN())
+                .field("UART1_RXD_EN", &self.UART1_RXD_EN())
+                .field("UART2_NCTS_EN", &self.UART2_NCTS_EN())
+                .field("UART2_NDCD_EN", &self.UART2_NDCD_EN())
+                .field("UART2_NDSR_EN", &self.UART2_NDSR_EN())
+                .field("UART2_NRI_EN", &self.UART2_NRI_EN())
+                .field("UART2_NDTR_EN", &self.UART2_NDTR_EN())
+                .field("UART2_NRTS_EN", &self.UART2_NRTS_EN())
+                .field("UART2_TXD_EN", &self.UART2_TXD_EN())
+                .field("UART2_RXD_EN", &self.UART2_RXD_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_PIN_CTRL2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_PIN_CTRL2 {{ SGPS1CK_EN: {=bool:?}, SGPS1LD_EN: {=bool:?}, SGPS1I0_EN: {=bool:?}, SGPS1I1_EN: {=bool:?}, WDTRST1_EN: {=bool:?}, WDTRST2_EN: {=bool:?}, FLBUSY_EN: {=bool:?}, FLWP_EN: {=bool:?}, SGPMCK_EN: {=bool:?}, SGPMLD_EN: {=bool:?}, SGPMO_EN: {=bool:?}, SGPMI_EN: {=bool:?}, VGAHS_EN: {=bool:?}, VGAVS_EN: {=bool:?}, DDCCLK_EN: {=bool:?}, DDCDAT_EN: {=bool:?}, UART1_NCTS_EN: {=bool:?}, UART1_NDCD_EN: {=bool:?}, UART1_NDSR_EN: {=bool:?}, UART1_NRI_EN: {=bool:?}, UART1_NDTR_EN: {=bool:?}, UART1_NRTS_EN: {=bool:?}, UART1_TXD_EN: {=bool:?}, UART1_RXD_EN: {=bool:?}, UART2_NCTS_EN: {=bool:?}, UART2_NDCD_EN: {=bool:?}, UART2_NDSR_EN: {=bool:?}, UART2_NRI_EN: {=bool:?}, UART2_NDTR_EN: {=bool:?}, UART2_NRTS_EN: {=bool:?}, UART2_TXD_EN: {=bool:?}, UART2_RXD_EN: {=bool:?} }}",
+                self.SGPS1CK_EN(), self.SGPS1LD_EN(), self.SGPS1I0_EN(), self
+                .SGPS1I1_EN(), self.WDTRST1_EN(), self.WDTRST2_EN(), self.FLBUSY_EN(),
+                self.FLWP_EN(), self.SGPMCK_EN(), self.SGPMLD_EN(), self.SGPMO_EN(), self
+                .SGPMI_EN(), self.VGAHS_EN(), self.VGAVS_EN(), self.DDCCLK_EN(), self
+                .DDCDAT_EN(), self.UART1_NCTS_EN(), self.UART1_NDCD_EN(), self
+                .UART1_NDSR_EN(), self.UART1_NRI_EN(), self.UART1_NDTR_EN(), self
+                .UART1_NRTS_EN(), self.UART1_TXD_EN(), self.UART1_RXD_EN(), self
+                .UART2_NCTS_EN(), self.UART2_NDCD_EN(), self.UART2_NDSR_EN(), self
+                .UART2_NRI_EN(), self.UART2_NDTR_EN(), self.UART2_NRTS_EN(), self
+                .UART2_TXD_EN(), self.UART2_RXD_EN()
+            )
+        }
+    }
+    ///Pin function selection 3. 1 = the pin has the function listed, 0 = it keeps its other function. Pins marked video are video input pins instead when PIN_CTRL5.VIDEO_IN is not 0 (for the lower PWM pins only some values, see the pin table).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_PIN_CTRL3(pub u32);
+    impl SCU_PIN_CTRL3 {
+        ///Bit \[0\]: PWM0 pin, or video input VPIG0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWM0_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: PWM0 pin, or video input VPIG0.
+        #[inline(always)]
+        pub const fn set_PWM0_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: PWM1 pin, or video input VPIG1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWM1_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: PWM1 pin, or video input VPIG1.
+        #[inline(always)]
+        pub const fn set_PWM1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: PWM2 pin, or video input VPIG2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWM2_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: PWM2 pin, or video input VPIG2.
+        #[inline(always)]
+        pub const fn set_PWM2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: PWM3 pin, or video input VPIG3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWM3_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: PWM3 pin, or video input VPIG3.
+        #[inline(always)]
+        pub const fn set_PWM3_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: PWM4 pin, or video input VPIG4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWM4_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: PWM4 pin, or video input VPIG4.
+        #[inline(always)]
+        pub const fn set_PWM4_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: PWM5 pin, or video input VPIG5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWM5_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: PWM5 pin, or video input VPIG5.
+        #[inline(always)]
+        pub const fn set_PWM5_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: PWM6 pin, or video input VPIG6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWM6_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: PWM6 pin, or video input VPIG6.
+        #[inline(always)]
+        pub const fn set_PWM6_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: PWM7 pin, or video input VPIG7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWM7_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: PWM7 pin, or video input VPIG7.
+        #[inline(always)]
+        pub const fn set_PWM7_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Video input VPIG8 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VPIG8_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Video input VPIG8 pin.
+        #[inline(always)]
+        pub const fn set_VPIG8_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Video input VPIG9 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VPIG9_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Video input VPIG9 pin.
+        #[inline(always)]
+        pub const fn set_VPIG9_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Video input VPIR0 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VPIR0_EN(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Video input VPIR0 pin.
+        #[inline(always)]
+        pub const fn set_VPIR0_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Video input VPIR1 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VPIR1_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Video input VPIR1 pin.
+        #[inline(always)]
+        pub const fn set_VPIR1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Video input VPIR2 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VPIR2_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Video input VPIR2 pin.
+        #[inline(always)]
+        pub const fn set_VPIR2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Video input VPIR3 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VPIR3_EN(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Video input VPIR3 pin.
+        #[inline(always)]
+        pub const fn set_VPIR3_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Video input VPIR4 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VPIR4_EN(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Video input VPIR4 pin.
+        #[inline(always)]
+        pub const fn set_VPIR4_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Video input VPIR5 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VPIR5_EN(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Video input VPIR5 pin.
+        #[inline(always)]
+        pub const fn set_VPIR5_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Video input VPIR6 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VPIR6_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Video input VPIR6 pin.
+        #[inline(always)]
+        pub const fn set_VPIR6_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Video input VPIR7 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VPIR7_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Video input VPIR7 pin.
+        #[inline(always)]
+        pub const fn set_VPIR7_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Video input VPIR8 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VPIR8_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Video input VPIR8 pin.
+        #[inline(always)]
+        pub const fn set_VPIR8_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Video input VPIR9 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VPIR9_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Video input VPIR9 pin.
+        #[inline(always)]
+        pub const fn set_VPIR9_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[21\]: Level of the BMC interrupt output, an open-drain pin: 0 = active low, 1 = active high.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BMCINT_POL(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Level of the BMC interrupt output, an open-drain pin: 0 = active low, 1 = active high.
+        #[inline(always)]
+        pub const fn set_BMCINT_POL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: BMC interrupt output pin IRQ#.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BMCINT_EN(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: BMC interrupt output pin IRQ#.
+        #[inline(always)]
+        pub const fn set_BMCINT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: NOR flash ACK input pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NOR_ACK_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: NOR flash ACK input pin.
+        #[inline(always)]
+        pub const fn set_NOR_ACK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Flash ROMCS1# pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMCS1_EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Flash ROMCS1# pin.
+        #[inline(always)]
+        pub const fn set_ROMCS1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Flash ROMCS2# pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMCS2_EN(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Flash ROMCS2# pin.
+        #[inline(always)]
+        pub const fn set_ROMCS2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Flash ROMCS3# pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMCS3_EN(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Flash ROMCS3# pin.
+        #[inline(always)]
+        pub const fn set_ROMCS3_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Flash ROMCS4# pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMCS4_EN(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Flash ROMCS4# pin.
+        #[inline(always)]
+        pub const fn set_ROMCS4_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: NOR flash ROMA24 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA24_EN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: NOR flash ROMA24 pin.
+        #[inline(always)]
+        pub const fn set_ROMA24_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: NOR flash ROMA25 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA25_EN(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: NOR flash ROMA25 pin.
+        #[inline(always)]
+        pub const fn set_ROMA25_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: MAC1 MDC1 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MDC1_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: MAC1 MDC1 pin.
+        #[inline(always)]
+        pub const fn set_MDC1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: MAC1 MDIO1 pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MDIO1_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: MAC1 MDIO1 pin.
+        #[inline(always)]
+        pub const fn set_MDIO1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for SCU_PIN_CTRL3 {
+        #[inline(always)]
+        fn default() -> SCU_PIN_CTRL3 {
+            SCU_PIN_CTRL3(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_PIN_CTRL3 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_PIN_CTRL3")
+                .field("PWM0_EN", &self.PWM0_EN())
+                .field("PWM1_EN", &self.PWM1_EN())
+                .field("PWM2_EN", &self.PWM2_EN())
+                .field("PWM3_EN", &self.PWM3_EN())
+                .field("PWM4_EN", &self.PWM4_EN())
+                .field("PWM5_EN", &self.PWM5_EN())
+                .field("PWM6_EN", &self.PWM6_EN())
+                .field("PWM7_EN", &self.PWM7_EN())
+                .field("VPIG8_EN", &self.VPIG8_EN())
+                .field("VPIG9_EN", &self.VPIG9_EN())
+                .field("VPIR0_EN", &self.VPIR0_EN())
+                .field("VPIR1_EN", &self.VPIR1_EN())
+                .field("VPIR2_EN", &self.VPIR2_EN())
+                .field("VPIR3_EN", &self.VPIR3_EN())
+                .field("VPIR4_EN", &self.VPIR4_EN())
+                .field("VPIR5_EN", &self.VPIR5_EN())
+                .field("VPIR6_EN", &self.VPIR6_EN())
+                .field("VPIR7_EN", &self.VPIR7_EN())
+                .field("VPIR8_EN", &self.VPIR8_EN())
+                .field("VPIR9_EN", &self.VPIR9_EN())
+                .field("BMCINT_POL", &self.BMCINT_POL())
+                .field("BMCINT_EN", &self.BMCINT_EN())
+                .field("NOR_ACK_EN", &self.NOR_ACK_EN())
+                .field("ROMCS1_EN", &self.ROMCS1_EN())
+                .field("ROMCS2_EN", &self.ROMCS2_EN())
+                .field("ROMCS3_EN", &self.ROMCS3_EN())
+                .field("ROMCS4_EN", &self.ROMCS4_EN())
+                .field("ROMA24_EN", &self.ROMA24_EN())
+                .field("ROMA25_EN", &self.ROMA25_EN())
+                .field("MDC1_EN", &self.MDC1_EN())
+                .field("MDIO1_EN", &self.MDIO1_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_PIN_CTRL3 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_PIN_CTRL3 {{ PWM0_EN: {=bool:?}, PWM1_EN: {=bool:?}, PWM2_EN: {=bool:?}, PWM3_EN: {=bool:?}, PWM4_EN: {=bool:?}, PWM5_EN: {=bool:?}, PWM6_EN: {=bool:?}, PWM7_EN: {=bool:?}, VPIG8_EN: {=bool:?}, VPIG9_EN: {=bool:?}, VPIR0_EN: {=bool:?}, VPIR1_EN: {=bool:?}, VPIR2_EN: {=bool:?}, VPIR3_EN: {=bool:?}, VPIR4_EN: {=bool:?}, VPIR5_EN: {=bool:?}, VPIR6_EN: {=bool:?}, VPIR7_EN: {=bool:?}, VPIR8_EN: {=bool:?}, VPIR9_EN: {=bool:?}, BMCINT_POL: {=bool:?}, BMCINT_EN: {=bool:?}, NOR_ACK_EN: {=bool:?}, ROMCS1_EN: {=bool:?}, ROMCS2_EN: {=bool:?}, ROMCS3_EN: {=bool:?}, ROMCS4_EN: {=bool:?}, ROMA24_EN: {=bool:?}, ROMA25_EN: {=bool:?}, MDC1_EN: {=bool:?}, MDIO1_EN: {=bool:?} }}",
+                self.PWM0_EN(), self.PWM1_EN(), self.PWM2_EN(), self.PWM3_EN(), self
+                .PWM4_EN(), self.PWM5_EN(), self.PWM6_EN(), self.PWM7_EN(), self
+                .VPIG8_EN(), self.VPIG9_EN(), self.VPIR0_EN(), self.VPIR1_EN(), self
+                .VPIR2_EN(), self.VPIR3_EN(), self.VPIR4_EN(), self.VPIR5_EN(), self
+                .VPIR6_EN(), self.VPIR7_EN(), self.VPIR8_EN(), self.VPIR9_EN(), self
+                .BMCINT_POL(), self.BMCINT_EN(), self.NOR_ACK_EN(), self.ROMCS1_EN(),
+                self.ROMCS2_EN(), self.ROMCS3_EN(), self.ROMCS4_EN(), self.ROMA24_EN(),
+                self.ROMA25_EN(), self.MDC1_EN(), self.MDIO1_EN()
+            )
+        }
+    }
+    ///Pull-downs of the GPIO groups, GPIO pass-through and flash pins shared with video output.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_PIN_CTRL4(pub u32);
+    impl SCU_PIN_CTRL4 {
+        ///Bit \[0\]: Flash ROMD4 pin, or video output VPODE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMD4_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Flash ROMD4 pin, or video output VPODE.
+        #[inline(always)]
+        pub const fn set_ROMD4_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Flash ROMD5 pin, or video output VPOHS.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMD5_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Flash ROMD5 pin, or video output VPOHS.
+        #[inline(always)]
+        pub const fn set_ROMD5_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Flash ROMD6 pin, or video output VPOVS.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMD6_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Flash ROMD6 pin, or video output VPOVS.
+        #[inline(always)]
+        pub const fn set_ROMD6_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Flash ROMD7 pin, or video output clock VPOCLK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMD7_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Flash ROMD7 pin, or video output clock VPOCLK.
+        #[inline(always)]
+        pub const fn set_ROMD7_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Flash ROMOE# pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMOE_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Flash ROMOE# pin.
+        #[inline(always)]
+        pub const fn set_ROMOE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Flash ROMWE# pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMWE_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Flash ROMWE# pin.
+        #[inline(always)]
+        pub const fn set_ROMWE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Flash ROMA22 pin, or video output VPOR5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA22_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Flash ROMA22 pin, or video output VPOR5.
+        #[inline(always)]
+        pub const fn set_ROMA22_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Flash ROMA23 pin, or video output VPOR4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA23_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Flash ROMA23 pin, or video output VPOR4.
+        #[inline(always)]
+        pub const fn set_ROMA23_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = pass GPIOD0 through to GPIOD1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOD0_PASSTHRU(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = pass GPIOD0 through to GPIOD1.
+        #[inline(always)]
+        pub const fn set_GPIOD0_PASSTHRU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = pass GPIOD2 through to GPIOD3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOD2_PASSTHRU(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = pass GPIOD2 through to GPIOD3.
+        #[inline(always)]
+        pub const fn set_GPIOD2_PASSTHRU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = pass GPIOD4 through to GPIOD5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOD4_PASSTHRU(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = pass GPIOD4 through to GPIOD5.
+        #[inline(always)]
+        pub const fn set_GPIOD4_PASSTHRU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: 1 = pass GPIOD6 through to GPIOD7. The strap GPIOD_PASSTHRU can also switch all GPIOD pairs on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOD6_PASSTHRU(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = pass GPIOD6 through to GPIOD7. The strap GPIOD_PASSTHRU can also switch all GPIOD pairs on.
+        #[inline(always)]
+        pub const fn set_GPIOD6_PASSTHRU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: 1 = pass GPIOE0 through to GPIOE1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOE0_PASSTHRU(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = pass GPIOE0 through to GPIOE1.
+        #[inline(always)]
+        pub const fn set_GPIOE0_PASSTHRU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = pass GPIOE2 through to GPIOE3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOE2_PASSTHRU(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = pass GPIOE2 through to GPIOE3.
+        #[inline(always)]
+        pub const fn set_GPIOE2_PASSTHRU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 1 = pass GPIOE4 through to GPIOE5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOE4_PASSTHRU(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = pass GPIOE4 through to GPIOE5.
+        #[inline(always)]
+        pub const fn set_GPIOE4_PASSTHRU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = pass GPIOE6 through to GPIOE7. The strap GPIOE_PASSTHRU can also switch all GPIOE pairs on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOE6_PASSTHRU(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = pass GPIOE6 through to GPIOE7. The strap GPIOE_PASSTHRU can also switch all GPIOE pairs on.
+        #[inline(always)]
+        pub const fn set_GPIOE6_PASSTHRU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: 1 = disable the internal pull-down of GPIOA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOA_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 1 = disable the internal pull-down of GPIOA.
+        #[inline(always)]
+        pub const fn set_GPIOA_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: 1 = disable the internal pull-down of GPIOB.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOB_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 1 = disable the internal pull-down of GPIOB.
+        #[inline(always)]
+        pub const fn set_GPIOB_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[19\]: 1 = disable the internal pull-down of GPIOD.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOD_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: 1 = disable the internal pull-down of GPIOD.
+        #[inline(always)]
+        pub const fn set_GPIOD_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: 1 = disable the internal pull-down of GPIOE.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOE_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = disable the internal pull-down of GPIOE.
+        #[inline(always)]
+        pub const fn set_GPIOE_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: 1 = disable the internal pull-down of GPIOF.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOF_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: 1 = disable the internal pull-down of GPIOF.
+        #[inline(always)]
+        pub const fn set_GPIOF_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: 1 = disable the internal pull-down of GPIOG.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOG_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: 1 = disable the internal pull-down of GPIOG.
+        #[inline(always)]
+        pub const fn set_GPIOG_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: 1 = disable the internal pull-down of GPIOH.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOH_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: 1 = disable the internal pull-down of GPIOH.
+        #[inline(always)]
+        pub const fn set_GPIOH_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: 1 = disable the internal pull-down of GPIOI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOI_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 1 = disable the internal pull-down of GPIOI.
+        #[inline(always)]
+        pub const fn set_GPIOI_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: 1 = disable the internal pull-down of GPIOJ.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOJ_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: 1 = disable the internal pull-down of GPIOJ.
+        #[inline(always)]
+        pub const fn set_GPIOJ_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: 1 = disable the internal pull-down of GPIOL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOL_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: 1 = disable the internal pull-down of GPIOL.
+        #[inline(always)]
+        pub const fn set_GPIOL_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: 1 = disable the internal pull-down of GPIOM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOM_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: 1 = disable the internal pull-down of GPIOM.
+        #[inline(always)]
+        pub const fn set_GPIOM_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: 1 = disable the internal pull-down of GPION.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPION_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: 1 = disable the internal pull-down of GPION.
+        #[inline(always)]
+        pub const fn set_GPION_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: 1 = disable the internal pull-down of GPIOO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOO_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: 1 = disable the internal pull-down of GPIOO.
+        #[inline(always)]
+        pub const fn set_GPIOO_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: 1 = disable the internal pull-down of GPIOP.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOP_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: 1 = disable the internal pull-down of GPIOP.
+        #[inline(always)]
+        pub const fn set_GPIOP_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: 1 = disable the internal pull-down of GPIOR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOR_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = disable the internal pull-down of GPIOR.
+        #[inline(always)]
+        pub const fn set_GPIOR_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for SCU_PIN_CTRL4 {
+        #[inline(always)]
+        fn default() -> SCU_PIN_CTRL4 {
+            SCU_PIN_CTRL4(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_PIN_CTRL4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_PIN_CTRL4")
+                .field("ROMD4_EN", &self.ROMD4_EN())
+                .field("ROMD5_EN", &self.ROMD5_EN())
+                .field("ROMD6_EN", &self.ROMD6_EN())
+                .field("ROMD7_EN", &self.ROMD7_EN())
+                .field("ROMOE_EN", &self.ROMOE_EN())
+                .field("ROMWE_EN", &self.ROMWE_EN())
+                .field("ROMA22_EN", &self.ROMA22_EN())
+                .field("ROMA23_EN", &self.ROMA23_EN())
+                .field("GPIOD0_PASSTHRU", &self.GPIOD0_PASSTHRU())
+                .field("GPIOD2_PASSTHRU", &self.GPIOD2_PASSTHRU())
+                .field("GPIOD4_PASSTHRU", &self.GPIOD4_PASSTHRU())
+                .field("GPIOD6_PASSTHRU", &self.GPIOD6_PASSTHRU())
+                .field("GPIOE0_PASSTHRU", &self.GPIOE0_PASSTHRU())
+                .field("GPIOE2_PASSTHRU", &self.GPIOE2_PASSTHRU())
+                .field("GPIOE4_PASSTHRU", &self.GPIOE4_PASSTHRU())
+                .field("GPIOE6_PASSTHRU", &self.GPIOE6_PASSTHRU())
+                .field("GPIOA_PD_DIS", &self.GPIOA_PD_DIS())
+                .field("GPIOB_PD_DIS", &self.GPIOB_PD_DIS())
+                .field("GPIOD_PD_DIS", &self.GPIOD_PD_DIS())
+                .field("GPIOE_PD_DIS", &self.GPIOE_PD_DIS())
+                .field("GPIOF_PD_DIS", &self.GPIOF_PD_DIS())
+                .field("GPIOG_PD_DIS", &self.GPIOG_PD_DIS())
+                .field("GPIOH_PD_DIS", &self.GPIOH_PD_DIS())
+                .field("GPIOI_PD_DIS", &self.GPIOI_PD_DIS())
+                .field("GPIOJ_PD_DIS", &self.GPIOJ_PD_DIS())
+                .field("GPIOL_PD_DIS", &self.GPIOL_PD_DIS())
+                .field("GPIOM_PD_DIS", &self.GPIOM_PD_DIS())
+                .field("GPION_PD_DIS", &self.GPION_PD_DIS())
+                .field("GPIOO_PD_DIS", &self.GPIOO_PD_DIS())
+                .field("GPIOP_PD_DIS", &self.GPIOP_PD_DIS())
+                .field("GPIOR_PD_DIS", &self.GPIOR_PD_DIS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_PIN_CTRL4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_PIN_CTRL4 {{ ROMD4_EN: {=bool:?}, ROMD5_EN: {=bool:?}, ROMD6_EN: {=bool:?}, ROMD7_EN: {=bool:?}, ROMOE_EN: {=bool:?}, ROMWE_EN: {=bool:?}, ROMA22_EN: {=bool:?}, ROMA23_EN: {=bool:?}, GPIOD0_PASSTHRU: {=bool:?}, GPIOD2_PASSTHRU: {=bool:?}, GPIOD4_PASSTHRU: {=bool:?}, GPIOD6_PASSTHRU: {=bool:?}, GPIOE0_PASSTHRU: {=bool:?}, GPIOE2_PASSTHRU: {=bool:?}, GPIOE4_PASSTHRU: {=bool:?}, GPIOE6_PASSTHRU: {=bool:?}, GPIOA_PD_DIS: {=bool:?}, GPIOB_PD_DIS: {=bool:?}, GPIOD_PD_DIS: {=bool:?}, GPIOE_PD_DIS: {=bool:?}, GPIOF_PD_DIS: {=bool:?}, GPIOG_PD_DIS: {=bool:?}, GPIOH_PD_DIS: {=bool:?}, GPIOI_PD_DIS: {=bool:?}, GPIOJ_PD_DIS: {=bool:?}, GPIOL_PD_DIS: {=bool:?}, GPIOM_PD_DIS: {=bool:?}, GPION_PD_DIS: {=bool:?}, GPIOO_PD_DIS: {=bool:?}, GPIOP_PD_DIS: {=bool:?}, GPIOR_PD_DIS: {=bool:?} }}",
+                self.ROMD4_EN(), self.ROMD5_EN(), self.ROMD6_EN(), self.ROMD7_EN(), self
+                .ROMOE_EN(), self.ROMWE_EN(), self.ROMA22_EN(), self.ROMA23_EN(), self
+                .GPIOD0_PASSTHRU(), self.GPIOD2_PASSTHRU(), self.GPIOD4_PASSTHRU(), self
+                .GPIOD6_PASSTHRU(), self.GPIOE0_PASSTHRU(), self.GPIOE2_PASSTHRU(), self
+                .GPIOE4_PASSTHRU(), self.GPIOE6_PASSTHRU(), self.GPIOA_PD_DIS(), self
+                .GPIOB_PD_DIS(), self.GPIOD_PD_DIS(), self.GPIOE_PD_DIS(), self
+                .GPIOF_PD_DIS(), self.GPIOG_PD_DIS(), self.GPIOH_PD_DIS(), self
+                .GPIOI_PD_DIS(), self.GPIOJ_PD_DIS(), self.GPIOL_PD_DIS(), self
+                .GPIOM_PD_DIS(), self.GPION_PD_DIS(), self.GPIOO_PD_DIS(), self
+                .GPIOP_PD_DIS(), self.GPIOR_PD_DIS()
+            )
+        }
+    }
+    ///Pin function selection 5: interfaces, MDIO, SD, video input, drive strength.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_PIN_CTRL5(pub u32);
+    impl SCU_PIN_CTRL5 {
+        ///Bit \[0\]: 1 = use the SD1 pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SD1_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = use the SD1 pins.
+        #[inline(always)]
+        pub const fn set_SD1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = use the SD2 pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SD2_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = use the SD2 pins.
+        #[inline(always)]
+        pub const fn set_SD2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = use the MAC2 MDC2 and MDIO2 pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MDIO2_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = use the MAC2 MDC2 and MDIO2 pins.
+        #[inline(always)]
+        pub const fn set_MDIO2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = USB 1.1 host port 2 instead of the USB 1.1 HID port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB11_PORT2_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = USB 1.1 host port 2 instead of the USB 1.1 HID port.
+        #[inline(always)]
+        pub const fn set_USB11_PORT2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[5:4\]: Digital video input pins: 0 = off, 1 = 18-bit mode (R6, G6, B6), 2 = 24-bit mode (R8, G8, B8), 3 = 30-bit mode (R10, G10, B10).
+        #[must_use]
+        #[inline(always)]
+        pub const fn VIDEO_IN(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[5:4\]: Digital video input pins: 0 = off, 1 = 18-bit mode (R6, G6, B6), 2 = 24-bit mode (R8, G8, B8), 3 = 30-bit mode (R10, G10, B10).
+        #[inline(always)]
+        pub const fn set_VIDEO_IN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 4usize)) | (((val as u32) & 0x03) << 4usize);
+        }
+        ///Bit \[6\]: 1 = use pins ROMD8 to ROMD15 for 16-bit flash. The strap boot mode with extended option also enables it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMD_16BIT_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = use pins ROMD8 to ROMD15 for 16-bit flash. The strap boot mode with extended option also enables it.
+        #[inline(always)]
+        pub const fn set_ROMD_16BIT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = use the UART6 pins, which are shared with GPIOH or ROMD15 to ROMD8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART6_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = use the UART6 pins, which are shared with GPIOH or ROMD15 to ROMD8.
+        #[inline(always)]
+        pub const fn set_UART6_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[9:8\]: Drive strength of the MAC1 transmit pins: bit 1 = 1 means high, bit 0 is not used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC1_TX_DRIVE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[9:8\]: Drive strength of the MAC1 transmit pins: bit 1 = 1 means high, bit 0 is not used.
+        #[inline(always)]
+        pub const fn set_MAC1_TX_DRIVE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
+        }
+        ///Bits \[11:10\]: Drive strength of the MAC2 transmit pins: bit 1 = 1 means high, bit 0 is not used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC2_TX_DRIVE(&self) -> u8 {
+            let val = (self.0 >> 10usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[11:10\]: Drive strength of the MAC2 transmit pins: bit 1 = 1 means high, bit 0 is not used.
+        #[inline(always)]
+        pub const fn set_MAC2_TX_DRIVE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 10usize)) | (((val as u32) & 0x03) << 10usize);
+        }
+        ///Bit \[12\]: 1 = disable the internal pull-down of the RGMII1 and RMII1 transmit pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RGMII1_TX_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = disable the internal pull-down of the RGMII1 and RMII1 transmit pins.
+        #[inline(always)]
+        pub const fn set_RGMII1_TX_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = disable the internal pull-down of the RGMII1 and RMII1 receive pins (the default). In RMII mode RGMII1RXCTL follows bit 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RGMII1_RX_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = disable the internal pull-down of the RGMII1 and RMII1 receive pins (the default). In RMII mode RGMII1RXCTL follows bit 12.
+        #[inline(always)]
+        pub const fn set_RGMII1_RX_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 1 = disable the internal pull-down of the RGMII2 and RMII2 transmit pins and of RGMIICK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RGMII2_TX_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = disable the internal pull-down of the RGMII2 and RMII2 transmit pins and of RGMIICK.
+        #[inline(always)]
+        pub const fn set_RGMII2_TX_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = disable the internal pull-down of the RGMII2 and RMII2 receive pins (the default). In RMII mode RGMII2RXCTL follows bit 14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RGMII2_RX_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = disable the internal pull-down of the RGMII2 and RMII2 receive pins (the default). In RMII mode RGMII2RXCTL follows bit 14.
+        #[inline(always)]
+        pub const fn set_RGMII2_RX_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: 1 = use the I2C3 pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C3_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 1 = use the I2C3 pins.
+        #[inline(always)]
+        pub const fn set_I2C3_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: 1 = use the I2C4 pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C4_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 1 = use the I2C4 pins.
+        #[inline(always)]
+        pub const fn set_I2C4_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: 1 = use the I2C5 pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C5_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: 1 = use the I2C5 pins.
+        #[inline(always)]
+        pub const fn set_I2C5_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: 1 = use the I2C6 pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C6_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: 1 = use the I2C6 pins.
+        #[inline(always)]
+        pub const fn set_I2C6_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: 1 = use the I2C7 pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C7_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = use the I2C7 pins.
+        #[inline(always)]
+        pub const fn set_I2C7_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: 1 = use the I2C8 pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C8_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: 1 = use the I2C8 pins.
+        #[inline(always)]
+        pub const fn set_I2C8_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: 1 = use the I2C9 pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C9_EN(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: 1 = use the I2C9 pins.
+        #[inline(always)]
+        pub const fn set_I2C9_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: 1 = use the I2C10 pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C10_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: 1 = use the I2C10 pins.
+        #[inline(always)]
+        pub const fn set_I2C10_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: 1 = use the I2C11 pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C11_EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 1 = use the I2C11 pins.
+        #[inline(always)]
+        pub const fn set_I2C11_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: 1 = use the I2C12 pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C12_EN(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: 1 = use the I2C12 pins.
+        #[inline(always)]
+        pub const fn set_I2C12_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: 1 = use the I2C13 pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C13_EN(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: 1 = use the I2C13 pins.
+        #[inline(always)]
+        pub const fn set_I2C13_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: 1 = use the I2C14 pins.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C14_EN(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: 1 = use the I2C14 pins.
+        #[inline(always)]
+        pub const fn set_I2C14_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: 1 = USB 1.1 host port 4 on the pins of GPIOQ6 and GPIOQ7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB11_PORT4_EN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: 1 = USB 1.1 host port 4 on the pins of GPIOQ6 and GPIOQ7.
+        #[inline(always)]
+        pub const fn set_USB11_PORT4_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Port 1 of USB 2.0: 0 = hub, 1 = host. They share the port, only the chosen one works.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB20_HOST_EN(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Port 1 of USB 2.0: 0 = hub, 1 = host. They share the port, only the chosen one works.
+        #[inline(always)]
+        pub const fn set_USB20_HOST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: 1 = enable the LPC plus interface, for connecting a companion chip.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC_PLUS_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: 1 = enable the LPC plus interface, for connecting a companion chip.
+        #[inline(always)]
+        pub const fn set_LPC_PLUS_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Chip select used by the SPI interface: 0 = SPICS0#, 1 = SPICS1#.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPI_CS_SEL(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Chip select used by the SPI interface: 0 = SPICS0#, 1 = SPICS1#.
+        #[inline(always)]
+        pub const fn set_SPI_CS_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for SCU_PIN_CTRL5 {
+        #[inline(always)]
+        fn default() -> SCU_PIN_CTRL5 {
+            SCU_PIN_CTRL5(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_PIN_CTRL5 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_PIN_CTRL5")
+                .field("SD1_EN", &self.SD1_EN())
+                .field("SD2_EN", &self.SD2_EN())
+                .field("MDIO2_EN", &self.MDIO2_EN())
+                .field("USB11_PORT2_EN", &self.USB11_PORT2_EN())
+                .field("VIDEO_IN", &self.VIDEO_IN())
+                .field("ROMD_16BIT_EN", &self.ROMD_16BIT_EN())
+                .field("UART6_EN", &self.UART6_EN())
+                .field("MAC1_TX_DRIVE", &self.MAC1_TX_DRIVE())
+                .field("MAC2_TX_DRIVE", &self.MAC2_TX_DRIVE())
+                .field("RGMII1_TX_PD_DIS", &self.RGMII1_TX_PD_DIS())
+                .field("RGMII1_RX_PD_DIS", &self.RGMII1_RX_PD_DIS())
+                .field("RGMII2_TX_PD_DIS", &self.RGMII2_TX_PD_DIS())
+                .field("RGMII2_RX_PD_DIS", &self.RGMII2_RX_PD_DIS())
+                .field("I2C3_EN", &self.I2C3_EN())
+                .field("I2C4_EN", &self.I2C4_EN())
+                .field("I2C5_EN", &self.I2C5_EN())
+                .field("I2C6_EN", &self.I2C6_EN())
+                .field("I2C7_EN", &self.I2C7_EN())
+                .field("I2C8_EN", &self.I2C8_EN())
+                .field("I2C9_EN", &self.I2C9_EN())
+                .field("I2C10_EN", &self.I2C10_EN())
+                .field("I2C11_EN", &self.I2C11_EN())
+                .field("I2C12_EN", &self.I2C12_EN())
+                .field("I2C13_EN", &self.I2C13_EN())
+                .field("I2C14_EN", &self.I2C14_EN())
+                .field("USB11_PORT4_EN", &self.USB11_PORT4_EN())
+                .field("USB20_HOST_EN", &self.USB20_HOST_EN())
+                .field("LPC_PLUS_EN", &self.LPC_PLUS_EN())
+                .field("SPI_CS_SEL", &self.SPI_CS_SEL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_PIN_CTRL5 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_PIN_CTRL5 {{ SD1_EN: {=bool:?}, SD2_EN: {=bool:?}, MDIO2_EN: {=bool:?}, USB11_PORT2_EN: {=bool:?}, VIDEO_IN: {=u8:?}, ROMD_16BIT_EN: {=bool:?}, UART6_EN: {=bool:?}, MAC1_TX_DRIVE: {=u8:?}, MAC2_TX_DRIVE: {=u8:?}, RGMII1_TX_PD_DIS: {=bool:?}, RGMII1_RX_PD_DIS: {=bool:?}, RGMII2_TX_PD_DIS: {=bool:?}, RGMII2_RX_PD_DIS: {=bool:?}, I2C3_EN: {=bool:?}, I2C4_EN: {=bool:?}, I2C5_EN: {=bool:?}, I2C6_EN: {=bool:?}, I2C7_EN: {=bool:?}, I2C8_EN: {=bool:?}, I2C9_EN: {=bool:?}, I2C10_EN: {=bool:?}, I2C11_EN: {=bool:?}, I2C12_EN: {=bool:?}, I2C13_EN: {=bool:?}, I2C14_EN: {=bool:?}, USB11_PORT4_EN: {=bool:?}, USB20_HOST_EN: {=bool:?}, LPC_PLUS_EN: {=bool:?}, SPI_CS_SEL: {=bool:?} }}",
+                self.SD1_EN(), self.SD2_EN(), self.MDIO2_EN(), self.USB11_PORT2_EN(),
+                self.VIDEO_IN(), self.ROMD_16BIT_EN(), self.UART6_EN(), self
+                .MAC1_TX_DRIVE(), self.MAC2_TX_DRIVE(), self.RGMII1_TX_PD_DIS(), self
+                .RGMII1_RX_PD_DIS(), self.RGMII2_TX_PD_DIS(), self.RGMII2_RX_PD_DIS(),
+                self.I2C3_EN(), self.I2C4_EN(), self.I2C5_EN(), self.I2C6_EN(), self
+                .I2C7_EN(), self.I2C8_EN(), self.I2C9_EN(), self.I2C10_EN(), self
+                .I2C11_EN(), self.I2C12_EN(), self.I2C13_EN(), self.I2C14_EN(), self
+                .USB11_PORT4_EN(), self.USB20_HOST_EN(), self.LPC_PLUS_EN(), self
+                .SPI_CS_SEL()
+            )
+        }
+    }
+    ///Pin function selection 6: video output.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_PIN_CTRL6(pub u32);
+    impl SCU_PIN_CTRL6 {
+        ///Bits \[1:0\]: Digital video output pins: 0 or 3 = off, 1 = 12-bit dual edge mode (R8, G8, B8), 2 = 24-bit single edge mode (R8, G8, B8).
+        #[must_use]
+        #[inline(always)]
+        pub const fn VIDEO_OUT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Digital video output pins: 0 or 3 = off, 1 = 12-bit dual edge mode (R8, G8, B8), 2 = 24-bit single edge mode (R8, G8, B8).
+        #[inline(always)]
+        pub const fn set_VIDEO_OUT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+    }
+    impl Default for SCU_PIN_CTRL6 {
+        #[inline(always)]
+        fn default() -> SCU_PIN_CTRL6 {
+            SCU_PIN_CTRL6(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_PIN_CTRL6 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_PIN_CTRL6")
+                .field("VIDEO_OUT", &self.VIDEO_OUT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_PIN_CTRL6 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SCU_PIN_CTRL6 {{ VIDEO_OUT: {=u8:?} }}", self.VIDEO_OUT())
+        }
+    }
+    ///Pin function selection 7: GPIO or MAC function of ports T, U and V, and GPIW inputs.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_PIN_CTRL7(pub u32);
+    impl SCU_PIN_CTRL7 {
+        ///Bits \[7:0\]: Bit n = 1 selects the GPIO function of pin GPIOTn, 0 = MAC function.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOT_EN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Bit n = 1 selects the GPIO function of pin GPIOTn, 0 = MAC function.
+        #[inline(always)]
+        pub const fn set_GPIOT_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Bit n = 1 selects the GPIO function of pin GPIOUn, 0 = MAC function.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOU_EN(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Bit n = 1 selects the GPIO function of pin GPIOUn, 0 = MAC function.
+        #[inline(always)]
+        pub const fn set_GPIOU_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Bit n = 1 selects the GPIO function of pin GPIOVn, 0 = MAC function.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOV_EN(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Bit n = 1 selects the GPIO function of pin GPIOVn, 0 = MAC function.
+        #[inline(always)]
+        pub const fn set_GPIOV_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Bit n = 1 enables the input of pin GPIWn.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIW_IN_EN(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Bit n = 1 enables the input of pin GPIWn.
+        #[inline(always)]
+        pub const fn set_GPIW_IN_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SCU_PIN_CTRL7 {
+        #[inline(always)]
+        fn default() -> SCU_PIN_CTRL7 {
+            SCU_PIN_CTRL7(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_PIN_CTRL7 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_PIN_CTRL7")
+                .field("GPIOT_EN", &self.GPIOT_EN())
+                .field("GPIOU_EN", &self.GPIOU_EN())
+                .field("GPIOV_EN", &self.GPIOV_EN())
+                .field("GPIW_IN_EN", &self.GPIW_IN_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_PIN_CTRL7 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_PIN_CTRL7 {{ GPIOT_EN: {=u8:?}, GPIOU_EN: {=u8:?}, GPIOV_EN: {=u8:?}, GPIW_IN_EN: {=u8:?} }}",
+                self.GPIOT_EN(), self.GPIOU_EN(), self.GPIOV_EN(), self.GPIW_IN_EN()
+            )
+        }
+    }
+    ///Pin function selection 8. 1 = the pin has the function listed, 0 = it keeps its other function. Pins marked video are video output pins instead when PIN_CTRL6.VIDEO_OUT is not 0 (bits 31 to 28 only when it is 2).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_PIN_CTRL8(pub u32);
+    impl SCU_PIN_CTRL8 {
+        ///Bits \[7:0\]: Bit n = 1 enables the input of pin GPIXn.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIX_IN_EN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Bit n = 1 enables the input of pin GPIXn.
+        #[inline(always)]
+        pub const fn set_GPIX_IN_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bit \[8\]: Super I/O SIOS3# pin. The ACPI strap also enables it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIOS3_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Super I/O SIOS3# pin. The ACPI strap also enables it.
+        #[inline(always)]
+        pub const fn set_SIOS3_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Super I/O SIOS5# pin. The ACPI strap also enables it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIOS5_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Super I/O SIOS5# pin. The ACPI strap also enables it.
+        #[inline(always)]
+        pub const fn set_SIOS5_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Super I/O SIOPWREQ# pin. The ACPI strap also enables it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIOPWREQ_EN(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Super I/O SIOPWREQ# pin. The ACPI strap also enables it.
+        #[inline(always)]
+        pub const fn set_SIOPWREQ_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Super I/O SIOONCTRL# pin. The ACPI strap also enables it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIOONCTRL_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Super I/O SIOONCTRL# pin. The ACPI strap also enables it.
+        #[inline(always)]
+        pub const fn set_SIOONCTRL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Super I/O SIOPBI# pin. The ACPI strap also enables it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIOPBI_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Super I/O SIOPBI# pin. The ACPI strap also enables it.
+        #[inline(always)]
+        pub const fn set_SIOPBI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Super I/O SIOPWRGD pin. The ACPI strap also enables it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIOPWRGD_EN(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Super I/O SIOPWRGD pin. The ACPI strap also enables it.
+        #[inline(always)]
+        pub const fn set_SIOPWRGD_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Super I/O SIOPBO# pin. The ACPI strap also enables it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIOPBO_EN(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Super I/O SIOPBO# pin. The ACPI strap also enables it.
+        #[inline(always)]
+        pub const fn set_SIOPBO_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Super I/O SIOSCI# pin. The ACPI strap also enables it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIOSCI_EN(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Super I/O SIOSCI# pin. The ACPI strap also enables it.
+        #[inline(always)]
+        pub const fn set_SIOSCI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Flash ROMA2 pin, or video output VPOB0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA2_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Flash ROMA2 pin, or video output VPOB0.
+        #[inline(always)]
+        pub const fn set_ROMA2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Flash ROMA3 pin, or video output VPOB1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA3_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Flash ROMA3 pin, or video output VPOB1.
+        #[inline(always)]
+        pub const fn set_ROMA3_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Flash ROMA4 pin, or video output VPOB2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA4_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Flash ROMA4 pin, or video output VPOB2.
+        #[inline(always)]
+        pub const fn set_ROMA4_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Flash ROMA5 pin, or video output VPOB3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA5_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Flash ROMA5 pin, or video output VPOB3.
+        #[inline(always)]
+        pub const fn set_ROMA5_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Flash ROMA6 pin, or video output VPOB4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA6_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Flash ROMA6 pin, or video output VPOB4.
+        #[inline(always)]
+        pub const fn set_ROMA6_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Flash ROMA7 pin, or video output VPOB5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA7_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Flash ROMA7 pin, or video output VPOB5.
+        #[inline(always)]
+        pub const fn set_ROMA7_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Flash ROMA8 pin, or video output VPOB6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA8_EN(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Flash ROMA8 pin, or video output VPOB6.
+        #[inline(always)]
+        pub const fn set_ROMA8_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Flash ROMA9 pin, or video output VPOB7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA9_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Flash ROMA9 pin, or video output VPOB7.
+        #[inline(always)]
+        pub const fn set_ROMA9_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Flash ROMA10 pin, or video output VPOG0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA10_EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Flash ROMA10 pin, or video output VPOG0.
+        #[inline(always)]
+        pub const fn set_ROMA10_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Flash ROMA11 pin, or video output VPOG1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA11_EN(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Flash ROMA11 pin, or video output VPOG1.
+        #[inline(always)]
+        pub const fn set_ROMA11_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Flash ROMA12 pin, or video output VPOG2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA12_EN(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Flash ROMA12 pin, or video output VPOG2.
+        #[inline(always)]
+        pub const fn set_ROMA12_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Flash ROMA13 pin, or video output VPOG3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA13_EN(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Flash ROMA13 pin, or video output VPOG3.
+        #[inline(always)]
+        pub const fn set_ROMA13_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Flash ROMA14 pin, or video output VPOG4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA14_EN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Flash ROMA14 pin, or video output VPOG4.
+        #[inline(always)]
+        pub const fn set_ROMA14_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Flash ROMA15 pin, or video output VPOG5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA15_EN(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Flash ROMA15 pin, or video output VPOG5.
+        #[inline(always)]
+        pub const fn set_ROMA15_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: Flash ROMA16 pin, or video output VPOG6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA16_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Flash ROMA16 pin, or video output VPOG6.
+        #[inline(always)]
+        pub const fn set_ROMA16_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Flash ROMA17 pin, or video output VPOG7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA17_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Flash ROMA17 pin, or video output VPOG7.
+        #[inline(always)]
+        pub const fn set_ROMA17_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for SCU_PIN_CTRL8 {
+        #[inline(always)]
+        fn default() -> SCU_PIN_CTRL8 {
+            SCU_PIN_CTRL8(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_PIN_CTRL8 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_PIN_CTRL8")
+                .field("GPIX_IN_EN", &self.GPIX_IN_EN())
+                .field("SIOS3_EN", &self.SIOS3_EN())
+                .field("SIOS5_EN", &self.SIOS5_EN())
+                .field("SIOPWREQ_EN", &self.SIOPWREQ_EN())
+                .field("SIOONCTRL_EN", &self.SIOONCTRL_EN())
+                .field("SIOPBI_EN", &self.SIOPBI_EN())
+                .field("SIOPWRGD_EN", &self.SIOPWRGD_EN())
+                .field("SIOPBO_EN", &self.SIOPBO_EN())
+                .field("SIOSCI_EN", &self.SIOSCI_EN())
+                .field("ROMA2_EN", &self.ROMA2_EN())
+                .field("ROMA3_EN", &self.ROMA3_EN())
+                .field("ROMA4_EN", &self.ROMA4_EN())
+                .field("ROMA5_EN", &self.ROMA5_EN())
+                .field("ROMA6_EN", &self.ROMA6_EN())
+                .field("ROMA7_EN", &self.ROMA7_EN())
+                .field("ROMA8_EN", &self.ROMA8_EN())
+                .field("ROMA9_EN", &self.ROMA9_EN())
+                .field("ROMA10_EN", &self.ROMA10_EN())
+                .field("ROMA11_EN", &self.ROMA11_EN())
+                .field("ROMA12_EN", &self.ROMA12_EN())
+                .field("ROMA13_EN", &self.ROMA13_EN())
+                .field("ROMA14_EN", &self.ROMA14_EN())
+                .field("ROMA15_EN", &self.ROMA15_EN())
+                .field("ROMA16_EN", &self.ROMA16_EN())
+                .field("ROMA17_EN", &self.ROMA17_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_PIN_CTRL8 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_PIN_CTRL8 {{ GPIX_IN_EN: {=u8:?}, SIOS3_EN: {=bool:?}, SIOS5_EN: {=bool:?}, SIOPWREQ_EN: {=bool:?}, SIOONCTRL_EN: {=bool:?}, SIOPBI_EN: {=bool:?}, SIOPWRGD_EN: {=bool:?}, SIOPBO_EN: {=bool:?}, SIOSCI_EN: {=bool:?}, ROMA2_EN: {=bool:?}, ROMA3_EN: {=bool:?}, ROMA4_EN: {=bool:?}, ROMA5_EN: {=bool:?}, ROMA6_EN: {=bool:?}, ROMA7_EN: {=bool:?}, ROMA8_EN: {=bool:?}, ROMA9_EN: {=bool:?}, ROMA10_EN: {=bool:?}, ROMA11_EN: {=bool:?}, ROMA12_EN: {=bool:?}, ROMA13_EN: {=bool:?}, ROMA14_EN: {=bool:?}, ROMA15_EN: {=bool:?}, ROMA16_EN: {=bool:?}, ROMA17_EN: {=bool:?} }}",
+                self.GPIX_IN_EN(), self.SIOS3_EN(), self.SIOS5_EN(), self.SIOPWREQ_EN(),
+                self.SIOONCTRL_EN(), self.SIOPBI_EN(), self.SIOPWRGD_EN(), self
+                .SIOPBO_EN(), self.SIOSCI_EN(), self.ROMA2_EN(), self.ROMA3_EN(), self
+                .ROMA4_EN(), self.ROMA5_EN(), self.ROMA6_EN(), self.ROMA7_EN(), self
+                .ROMA8_EN(), self.ROMA9_EN(), self.ROMA10_EN(), self.ROMA11_EN(), self
+                .ROMA12_EN(), self.ROMA13_EN(), self.ROMA14_EN(), self.ROMA15_EN(), self
+                .ROMA16_EN(), self.ROMA17_EN()
+            )
+        }
+    }
+    ///Pull-downs of the ADC pins, GPIO pass-through debounce and flash address pins shared with video output.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_PIN_CTRL9(pub u32);
+    impl SCU_PIN_CTRL9 {
+        ///Bit \[0\]: Flash ROMA18 pin, or video output VPOR0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA18_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Flash ROMA18 pin, or video output VPOR0.
+        #[inline(always)]
+        pub const fn set_ROMA18_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Flash ROMA19 pin, or video output VPOR1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA19_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Flash ROMA19 pin, or video output VPOR1.
+        #[inline(always)]
+        pub const fn set_ROMA19_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Flash ROMA20 pin, or video output VPOR2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA20_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Flash ROMA20 pin, or video output VPOR2.
+        #[inline(always)]
+        pub const fn set_ROMA20_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Flash ROMA21 pin, or video output VPOR3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ROMA21_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Flash ROMA21 pin, or video output VPOR3.
+        #[inline(always)]
+        pub const fn set_ROMA21_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = disable the internal pull-down of ADC0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC0_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = disable the internal pull-down of ADC0.
+        #[inline(always)]
+        pub const fn set_ADC0_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = disable the internal pull-down of ADC1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC1_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = disable the internal pull-down of ADC1.
+        #[inline(always)]
+        pub const fn set_ADC1_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = disable the internal pull-down of ADC2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC2_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = disable the internal pull-down of ADC2.
+        #[inline(always)]
+        pub const fn set_ADC2_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = disable the internal pull-down of ADC3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC3_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = disable the internal pull-down of ADC3.
+        #[inline(always)]
+        pub const fn set_ADC3_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = disable the internal pull-down of ADC4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC4_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = disable the internal pull-down of ADC4.
+        #[inline(always)]
+        pub const fn set_ADC4_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = disable the internal pull-down of ADC5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC5_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = disable the internal pull-down of ADC5.
+        #[inline(always)]
+        pub const fn set_ADC5_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = disable the internal pull-down of ADC6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC6_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = disable the internal pull-down of ADC6.
+        #[inline(always)]
+        pub const fn set_ADC6_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: 1 = disable the internal pull-down of ADC7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC7_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = disable the internal pull-down of ADC7.
+        #[inline(always)]
+        pub const fn set_ADC7_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: 1 = disable the internal pull-down of ADC8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC8_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = disable the internal pull-down of ADC8.
+        #[inline(always)]
+        pub const fn set_ADC8_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = disable the internal pull-down of ADC9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC9_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = disable the internal pull-down of ADC9.
+        #[inline(always)]
+        pub const fn set_ADC9_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 1 = disable the internal pull-down of ADC10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC10_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = disable the internal pull-down of ADC10.
+        #[inline(always)]
+        pub const fn set_ADC10_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = disable the internal pull-down of ADC11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC11_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = disable the internal pull-down of ADC11.
+        #[inline(always)]
+        pub const fn set_ADC11_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: 1 = disable the internal pull-down of ADC12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC12_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 1 = disable the internal pull-down of ADC12.
+        #[inline(always)]
+        pub const fn set_ADC12_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: 1 = disable the internal pull-down of ADC13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC13_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 1 = disable the internal pull-down of ADC13.
+        #[inline(always)]
+        pub const fn set_ADC13_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: 1 = disable the internal pull-down of ADC14.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC14_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: 1 = disable the internal pull-down of ADC14.
+        #[inline(always)]
+        pub const fn set_ADC14_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: 1 = disable the internal pull-down of ADC15.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC15_PD_DIS(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: 1 = disable the internal pull-down of ADC15.
+        #[inline(always)]
+        pub const fn set_ADC15_PD_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: 1 = debounce the pass-through of GPIOD0 to GPIOD1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOD10_DEBOUNCE(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = debounce the pass-through of GPIOD0 to GPIOD1.
+        #[inline(always)]
+        pub const fn set_GPIOD10_DEBOUNCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: 1 = debounce the pass-through of GPIOD2 to GPIOD3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOD32_DEBOUNCE(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: 1 = debounce the pass-through of GPIOD2 to GPIOD3.
+        #[inline(always)]
+        pub const fn set_GPIOD32_DEBOUNCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: 1 = debounce the pass-through of GPIOD4 to GPIOD5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOD54_DEBOUNCE(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: 1 = debounce the pass-through of GPIOD4 to GPIOD5.
+        #[inline(always)]
+        pub const fn set_GPIOD54_DEBOUNCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: 1 = debounce the pass-through of GPIOD6 to GPIOD7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOD76_DEBOUNCE(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: 1 = debounce the pass-through of GPIOD6 to GPIOD7.
+        #[inline(always)]
+        pub const fn set_GPIOD76_DEBOUNCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: 1 = debounce the pass-through of GPIOE0 to GPIOE1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOE10_DEBOUNCE(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 1 = debounce the pass-through of GPIOE0 to GPIOE1.
+        #[inline(always)]
+        pub const fn set_GPIOE10_DEBOUNCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: 1 = debounce the pass-through of GPIOE2 to GPIOE3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOE32_DEBOUNCE(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: 1 = debounce the pass-through of GPIOE2 to GPIOE3.
+        #[inline(always)]
+        pub const fn set_GPIOE32_DEBOUNCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: 1 = debounce the pass-through of GPIOE4 to GPIOE5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOE54_DEBOUNCE(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: 1 = debounce the pass-through of GPIOE4 to GPIOE5.
+        #[inline(always)]
+        pub const fn set_GPIOE54_DEBOUNCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: 1 = debounce the pass-through of GPIOE6 to GPIOE7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOE76_DEBOUNCE(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: 1 = debounce the pass-through of GPIOE6 to GPIOE7.
+        #[inline(always)]
+        pub const fn set_GPIOE76_DEBOUNCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+    }
+    impl Default for SCU_PIN_CTRL9 {
+        #[inline(always)]
+        fn default() -> SCU_PIN_CTRL9 {
+            SCU_PIN_CTRL9(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_PIN_CTRL9 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_PIN_CTRL9")
+                .field("ROMA18_EN", &self.ROMA18_EN())
+                .field("ROMA19_EN", &self.ROMA19_EN())
+                .field("ROMA20_EN", &self.ROMA20_EN())
+                .field("ROMA21_EN", &self.ROMA21_EN())
+                .field("ADC0_PD_DIS", &self.ADC0_PD_DIS())
+                .field("ADC1_PD_DIS", &self.ADC1_PD_DIS())
+                .field("ADC2_PD_DIS", &self.ADC2_PD_DIS())
+                .field("ADC3_PD_DIS", &self.ADC3_PD_DIS())
+                .field("ADC4_PD_DIS", &self.ADC4_PD_DIS())
+                .field("ADC5_PD_DIS", &self.ADC5_PD_DIS())
+                .field("ADC6_PD_DIS", &self.ADC6_PD_DIS())
+                .field("ADC7_PD_DIS", &self.ADC7_PD_DIS())
+                .field("ADC8_PD_DIS", &self.ADC8_PD_DIS())
+                .field("ADC9_PD_DIS", &self.ADC9_PD_DIS())
+                .field("ADC10_PD_DIS", &self.ADC10_PD_DIS())
+                .field("ADC11_PD_DIS", &self.ADC11_PD_DIS())
+                .field("ADC12_PD_DIS", &self.ADC12_PD_DIS())
+                .field("ADC13_PD_DIS", &self.ADC13_PD_DIS())
+                .field("ADC14_PD_DIS", &self.ADC14_PD_DIS())
+                .field("ADC15_PD_DIS", &self.ADC15_PD_DIS())
+                .field("GPIOD10_DEBOUNCE", &self.GPIOD10_DEBOUNCE())
+                .field("GPIOD32_DEBOUNCE", &self.GPIOD32_DEBOUNCE())
+                .field("GPIOD54_DEBOUNCE", &self.GPIOD54_DEBOUNCE())
+                .field("GPIOD76_DEBOUNCE", &self.GPIOD76_DEBOUNCE())
+                .field("GPIOE10_DEBOUNCE", &self.GPIOE10_DEBOUNCE())
+                .field("GPIOE32_DEBOUNCE", &self.GPIOE32_DEBOUNCE())
+                .field("GPIOE54_DEBOUNCE", &self.GPIOE54_DEBOUNCE())
+                .field("GPIOE76_DEBOUNCE", &self.GPIOE76_DEBOUNCE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_PIN_CTRL9 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_PIN_CTRL9 {{ ROMA18_EN: {=bool:?}, ROMA19_EN: {=bool:?}, ROMA20_EN: {=bool:?}, ROMA21_EN: {=bool:?}, ADC0_PD_DIS: {=bool:?}, ADC1_PD_DIS: {=bool:?}, ADC2_PD_DIS: {=bool:?}, ADC3_PD_DIS: {=bool:?}, ADC4_PD_DIS: {=bool:?}, ADC5_PD_DIS: {=bool:?}, ADC6_PD_DIS: {=bool:?}, ADC7_PD_DIS: {=bool:?}, ADC8_PD_DIS: {=bool:?}, ADC9_PD_DIS: {=bool:?}, ADC10_PD_DIS: {=bool:?}, ADC11_PD_DIS: {=bool:?}, ADC12_PD_DIS: {=bool:?}, ADC13_PD_DIS: {=bool:?}, ADC14_PD_DIS: {=bool:?}, ADC15_PD_DIS: {=bool:?}, GPIOD10_DEBOUNCE: {=bool:?}, GPIOD32_DEBOUNCE: {=bool:?}, GPIOD54_DEBOUNCE: {=bool:?}, GPIOD76_DEBOUNCE: {=bool:?}, GPIOE10_DEBOUNCE: {=bool:?}, GPIOE32_DEBOUNCE: {=bool:?}, GPIOE54_DEBOUNCE: {=bool:?}, GPIOE76_DEBOUNCE: {=bool:?} }}",
+                self.ROMA18_EN(), self.ROMA19_EN(), self.ROMA20_EN(), self.ROMA21_EN(),
+                self.ADC0_PD_DIS(), self.ADC1_PD_DIS(), self.ADC2_PD_DIS(), self
+                .ADC3_PD_DIS(), self.ADC4_PD_DIS(), self.ADC5_PD_DIS(), self
+                .ADC6_PD_DIS(), self.ADC7_PD_DIS(), self.ADC8_PD_DIS(), self
+                .ADC9_PD_DIS(), self.ADC10_PD_DIS(), self.ADC11_PD_DIS(), self
+                .ADC12_PD_DIS(), self.ADC13_PD_DIS(), self.ADC14_PD_DIS(), self
+                .ADC15_PD_DIS(), self.GPIOD10_DEBOUNCE(), self.GPIOD32_DEBOUNCE(), self
+                .GPIOD54_DEBOUNCE(), self.GPIOD76_DEBOUNCE(), self.GPIOE10_DEBOUNCE(),
+                self.GPIOE32_DEBOUNCE(), self.GPIOE54_DEBOUNCE(), self.GPIOE76_DEBOUNCE()
+            )
+        }
+    }
+    ///Lock for the SCU registers.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SCU_PROTECT(pub u32);
     impl SCU_PROTECT {
-        ///Protection key. Write 0x1688_A8A8 to unlock, any other value to lock. Reads 1 when unlocked, 0 when locked.
+        ///Bits \[31:0\]: Write 0x1688A8A8 to unlock, any other value to lock. Reads 1 when unlocked and 0 when locked. The register starts locked.
         #[must_use]
         #[inline(always)]
         pub const fn KEY(&self) -> u32 {
             let val = (self.0 >> 0usize) & 0xffff_ffff;
             val as u32
         }
-        ///Protection key. Write 0x1688_A8A8 to unlock, any other value to lock. Reads 1 when unlocked, 0 when locked.
+        ///Bits \[31:0\]: Write 0x1688A8A8 to unlock, any other value to lock. Reads 1 when unlocked and 0 when locked. The register starts locked.
         #[inline(always)]
         pub const fn set_KEY(&mut self, val: u32) {
             self.0 = (self.0 & !(0xffff_ffff << 0usize))
@@ -35001,55 +40939,108 @@ pub mod scu_ast2400_v1 {
             defmt::write!(f, "SCU_PROTECT {{ KEY: {=u32:?} }}", self.KEY())
         }
     }
-    ///Silicon Revision ID Register (SCU7C).
+    ///Random number generator control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_RNG_CTRL(pub u32);
+    impl SCU_RNG_CTRL {
+        ///Bit \[0\]: 0 = enabled, 1 = disabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = enabled, 1 = disabled.
+        #[inline(always)]
+        pub const fn set_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[3:1\]: Generation method, 0 to 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE(&self) -> u8 {
+            let val = (self.0 >> 1usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[3:1\]: Generation method, 0 to 7.
+        #[inline(always)]
+        pub const fn set_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 1usize)) | (((val as u32) & 0x07) << 1usize);
+        }
+    }
+    impl Default for SCU_RNG_CTRL {
+        #[inline(always)]
+        fn default() -> SCU_RNG_CTRL {
+            SCU_RNG_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_RNG_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_RNG_CTRL")
+                .field("DIS", &self.DIS())
+                .field("MODE", &self.MODE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_RNG_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SCU_RNG_CTRL {{ DIS: {=bool:?}, MODE: {=u8:?} }}", self.DIS(), self
+                .MODE()
+            )
+        }
+    }
+    ///Silicon revision and bonding option.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SCU_SILICON_REV(pub u32);
     impl SCU_SILICON_REV {
-        ///SCU7C\[7:0\]: Reserved for backward compatibility.
+        ///Bits \[7:0\] (read-only): Kept for software compatibility.
         #[must_use]
         #[inline(always)]
         pub const fn COMPAT(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0xff;
             val as u8
         }
-        ///SCU7C\[7:0\]: Reserved for backward compatibility.
+        ///Bits \[7:0\] (read-only): Kept for software compatibility.
         #[inline(always)]
         pub const fn set_COMPAT(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
         }
-        ///SCU7C\[9:8\]: Chip bonding option.
+        ///Bits \[9:8\] (read-only): Bonding option, which tells the product variant.
         #[must_use]
         #[inline(always)]
         pub const fn BOND(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0x03;
             val as u8
         }
-        ///SCU7C\[9:8\]: Chip bonding option.
+        ///Bits \[9:8\] (read-only): Bonding option, which tells the product variant.
         #[inline(always)]
         pub const fn set_BOND(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
         }
-        ///SCU7C\[23:16\]: Hardware revision ID. 0 = A0; 1 = A1; 2 = A2.
+        ///Bits \[23:16\] (read-only): Hardware revision: 0 = A0, 1 = A1, 2 = A2.
         #[must_use]
         #[inline(always)]
         pub const fn HW_REV(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0xff;
             val as u8
         }
-        ///SCU7C\[23:16\]: Hardware revision ID. 0 = A0; 1 = A1; 2 = A2.
+        ///Bits \[23:16\] (read-only): Hardware revision: 0 = A0, 1 = A1, 2 = A2.
         #[inline(always)]
         pub const fn set_HW_REV(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
         }
-        ///SCU7C\[31:24\]: Reserved (0x02 for the AST2400 family).
+        ///Bits \[31:24\] (read-only): Chip generation: 2 for this chip.
         #[must_use]
         #[inline(always)]
         pub const fn GEN(&self) -> u8 {
             let val = (self.0 >> 24usize) & 0xff;
             val as u8
         }
-        ///SCU7C\[31:24\]: Reserved (0x02 for the AST2400 family).
+        ///Bits \[31:24\] (read-only): Chip generation: 2 for this chip.
         #[inline(always)]
         pub const fn set_GEN(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
@@ -35081,115 +41072,641 @@ pub mod scu_ast2400_v1 {
             )
         }
     }
-    ///ASPEED Defined for VGA Function Handshake (SCU40). DRAM init protocol: if bit 7 = 0 the VBIOS initialises DRAM; otherwise SoC firmware does and sets bit 6 when DRAM is ready (VBIOS POST waits for it). The AST1250 has no VBIOS. Bits 5, 3 and 2 are reserved (AST2000 use only).
+    ///Reset of the controllers. 1 = in reset, which most of them are after power on. Bits 31:26 and 17 are reserved and must be kept at 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_SYSRST_CTRL(pub u32);
+    impl SCU_SYSRST_CTRL {
+        ///Bit \[0\]: 1 = a full chip watchdog reset also resets the SDRAM controller. This breaks all DRAM use, the VGA included.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDRAM_WDT_RST_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = a full chip watchdog reset also resets the SDRAM controller. This breaks all DRAM use, the VGA included.
+        #[inline(always)]
+        pub const fn set_SDRAM_WDT_RST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = reset the AHB bridges (AHB to M-bus, AHB to APB, PCI to AHB). Clears itself when done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = reset the AHB bridges (AHB to M-bus, AHB to APB, PCI to AHB). Clears itself when done.
+        #[inline(always)]
+        pub const fn set_AHB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = reset all 14 I2C controllers at once.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = reset all 14 I2C controllers at once.
+        #[inline(always)]
+        pub const fn set_I2C(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = reset the USB 1.1 HID controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB11_HID(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = reset the USB 1.1 HID controller.
+        #[inline(always)]
+        pub const fn set_USB11_HID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = reset the hash and crypto engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HAC(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = reset the hash and crypto engine.
+        #[inline(always)]
+        pub const fn set_HAC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = reset the BMC part of the LPC controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = reset the BMC part of the LPC controller.
+        #[inline(always)]
+        pub const fn set_LPC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = reset the video engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VIDEO(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = reset the video engine.
+        #[inline(always)]
+        pub const fn set_VIDEO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = reset the 2D engine. Only in CRT mode (MISC_CTRL.CRT_MODE).
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRT_2D(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = reset the 2D engine. Only in CRT mode (MISC_CTRL.CRT_MODE).
+        #[inline(always)]
+        pub const fn set_CRT_2D(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = switch off the PCI bus controller and the VGA controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCI_VGA_DIS(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = switch off the PCI bus controller and the VGA controller.
+        #[inline(always)]
+        pub const fn set_PCI_VGA_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = reset the PWM controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWM(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = reset the PWM controller.
+        #[inline(always)]
+        pub const fn set_PWM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = reset the PECI controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PECI(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = reset the PECI controller.
+        #[inline(always)]
+        pub const fn set_PECI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: 1 = reset MAC1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC1(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = reset MAC1.
+        #[inline(always)]
+        pub const fn set_MAC1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: 1 = reset MAC2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC2(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = reset MAC2.
+        #[inline(always)]
+        pub const fn set_MAC2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = reset the CRT controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRT(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = reset the CRT controller.
+        #[inline(always)]
+        pub const fn set_CRT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 1 = reset the USB 2.0 host and hub. Only the one chosen in PIN_CTRL5.USB20_HOST_EN works, the other stays in reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB20_HUB(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = reset the USB 2.0 host and hub. Only the one chosen in PIN_CTRL5.USB20_HOST_EN works, the other stays in reset.
+        #[inline(always)]
+        pub const fn set_USB20_HUB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = reset the USB 1.1 host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB11_HOST(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = reset the USB 1.1 host.
+        #[inline(always)]
+        pub const fn set_USB11_HOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: 1 = reset the SD/SDIO controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDIO(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 1 = reset the SD/SDIO controller.
+        #[inline(always)]
+        pub const fn set_SDIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[18\]: 1 = reset the MIC controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MIC(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: 1 = reset the MIC controller.
+        #[inline(always)]
+        pub const fn set_MIC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Level to drive on the PEWAKE# pin when it is an output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PEWAKE_OUT_VAL(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Level to drive on the PEWAKE# pin when it is an output.
+        #[inline(always)]
+        pub const fn set_PEWAKE_OUT_VAL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: 1 = drive the PCIe PEWAKE# pin, 0 = leave it as input.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PEWAKE_OUT_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = drive the PCIe PEWAKE# pin, 0 = leave it as input.
+        #[inline(always)]
+        pub const fn set_PEWAKE_OUT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[22\]: 1 = reset the JTAG master. Also selects the JTAG mode: 0 = master mode, the JTAG slave is in reset, 1 = slave mode for an ICE debugger. Set master mode for production.
+        #[must_use]
+        #[inline(always)]
+        pub const fn JTAG_MASTER(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: 1 = reset the JTAG master. Also selects the JTAG mode: 0 = master mode, the JTAG slave is in reset, 1 = slave mode for an ICE debugger. Set master mode for production.
+        #[inline(always)]
+        pub const fn set_JTAG_MASTER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: 1 = reset the ADC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: 1 = reset the ADC.
+        #[inline(always)]
+        pub const fn set_ADC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: 1 = reset the MCTP controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MCTP(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 1 = reset the MCTP controller.
+        #[inline(always)]
+        pub const fn set_MCTP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: 1 = reset the X-DMA controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn XDMA(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: 1 = reset the X-DMA controller.
+        #[inline(always)]
+        pub const fn set_XDMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+    }
+    impl Default for SCU_SYSRST_CTRL {
+        #[inline(always)]
+        fn default() -> SCU_SYSRST_CTRL {
+            SCU_SYSRST_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_SYSRST_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_SYSRST_CTRL")
+                .field("SDRAM_WDT_RST_EN", &self.SDRAM_WDT_RST_EN())
+                .field("AHB", &self.AHB())
+                .field("I2C", &self.I2C())
+                .field("USB11_HID", &self.USB11_HID())
+                .field("HAC", &self.HAC())
+                .field("LPC", &self.LPC())
+                .field("VIDEO", &self.VIDEO())
+                .field("CRT_2D", &self.CRT_2D())
+                .field("PCI_VGA_DIS", &self.PCI_VGA_DIS())
+                .field("PWM", &self.PWM())
+                .field("PECI", &self.PECI())
+                .field("MAC1", &self.MAC1())
+                .field("MAC2", &self.MAC2())
+                .field("CRT", &self.CRT())
+                .field("USB20_HUB", &self.USB20_HUB())
+                .field("USB11_HOST", &self.USB11_HOST())
+                .field("SDIO", &self.SDIO())
+                .field("MIC", &self.MIC())
+                .field("PEWAKE_OUT_VAL", &self.PEWAKE_OUT_VAL())
+                .field("PEWAKE_OUT_EN", &self.PEWAKE_OUT_EN())
+                .field("JTAG_MASTER", &self.JTAG_MASTER())
+                .field("ADC", &self.ADC())
+                .field("MCTP", &self.MCTP())
+                .field("XDMA", &self.XDMA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_SYSRST_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_SYSRST_CTRL {{ SDRAM_WDT_RST_EN: {=bool:?}, AHB: {=bool:?}, I2C: {=bool:?}, USB11_HID: {=bool:?}, HAC: {=bool:?}, LPC: {=bool:?}, VIDEO: {=bool:?}, CRT_2D: {=bool:?}, PCI_VGA_DIS: {=bool:?}, PWM: {=bool:?}, PECI: {=bool:?}, MAC1: {=bool:?}, MAC2: {=bool:?}, CRT: {=bool:?}, USB20_HUB: {=bool:?}, USB11_HOST: {=bool:?}, SDIO: {=bool:?}, MIC: {=bool:?}, PEWAKE_OUT_VAL: {=bool:?}, PEWAKE_OUT_EN: {=bool:?}, JTAG_MASTER: {=bool:?}, ADC: {=bool:?}, MCTP: {=bool:?}, XDMA: {=bool:?} }}",
+                self.SDRAM_WDT_RST_EN(), self.AHB(), self.I2C(), self.USB11_HID(), self
+                .HAC(), self.LPC(), self.VIDEO(), self.CRT_2D(), self.PCI_VGA_DIS(), self
+                .PWM(), self.PECI(), self.MAC1(), self.MAC2(), self.CRT(), self
+                .USB20_HUB(), self.USB11_HOST(), self.SDIO(), self.MIC(), self
+                .PEWAKE_OUT_VAL(), self.PEWAKE_OUT_EN(), self.JTAG_MASTER(), self.ADC(),
+                self.MCTP(), self.XDMA()
+            )
+        }
+    }
+    ///Cause of the last reset. Flags are set by the event and cleared by software or SRST#.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_SYSRST_STATUS(pub u32);
+    impl SCU_SYSRST_STATUS {
+        ///Bit \[0\]: Power on reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POWER_ON(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Power on reset.
+        #[inline(always)]
+        pub const fn set_POWER_ON(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: A watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: A watchdog reset.
+        #[inline(always)]
+        pub const fn set_WDT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: The EXTRST# pin reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EXTRST(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: The EXTRST# pin reset.
+        #[inline(always)]
+        pub const fn set_EXTRST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = GPIOB7 is the external reset input EXTRST# (active low). Keep EXTRST# high while setting it. Cleared by SRST#, set it after boot.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EXTRST_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = GPIOB7 is the external reset input EXTRST# (active low). Keep EXTRST# high while setting it. Cleared by SRST#, set it after boot.
+        #[inline(always)]
+        pub const fn set_EXTRST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for SCU_SYSRST_STATUS {
+        #[inline(always)]
+        fn default() -> SCU_SYSRST_STATUS {
+            SCU_SYSRST_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_SYSRST_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_SYSRST_STATUS")
+                .field("POWER_ON", &self.POWER_ON())
+                .field("WDT", &self.WDT())
+                .field("EXTRST", &self.EXTRST())
+                .field("EXTRST_EN", &self.EXTRST_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_SYSRST_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_SYSRST_STATUS {{ POWER_ON: {=bool:?}, WDT: {=bool:?}, EXTRST: {=bool:?}, EXTRST_EN: {=bool:?} }}",
+                self.POWER_ON(), self.WDT(), self.EXTRST(), self.EXTRST_EN()
+            )
+        }
+    }
+    ///Makes a 24 MHz UART reference from H-PLL for boards with a 25 MHz CLKIN. Result = H-PLL * R / (N * 2).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_UART_24M_REF(pub u32);
+    impl SCU_UART_24M_REF {
+        ///Bits \[7:0\]: Multiplier R.
+        #[must_use]
+        #[inline(always)]
+        pub const fn R(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Multiplier R.
+        #[inline(always)]
+        pub const fn set_R(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[17:8\]: Divisor N.
+        #[must_use]
+        #[inline(always)]
+        pub const fn N(&self) -> u16 {
+            let val = (self.0 >> 8usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[17:8\]: Divisor N.
+        #[inline(always)]
+        pub const fn set_N(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 8usize))
+                | (((val as u32) & 0x03ff) << 8usize);
+        }
+    }
+    impl Default for SCU_UART_24M_REF {
+        #[inline(always)]
+        fn default() -> SCU_UART_24M_REF {
+            SCU_UART_24M_REF(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_UART_24M_REF {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_UART_24M_REF")
+                .field("R", &self.R())
+                .field("N", &self.N())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_UART_24M_REF {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SCU_UART_24M_REF {{ R: {=u8:?}, N: {=u16:?} }}", self.R(), self.N()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_VALUE32(pub u32);
+    impl SCU_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SCU_VALUE32 {
+        #[inline(always)]
+        fn default() -> SCU_VALUE32 {
+            SCU_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SCU_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Bytes that the host and firmware agree on for VGA start-up.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct SCU_VGA_HANDSHAKE0(pub u32);
     impl SCU_VGA_HANDSHAKE0 {
-        ///SCU40\[0\]: iKVM supports wide screen resolution.
+        ///Bit \[0\]: 1 = the iKVM supports wide screen resolutions.
         #[must_use]
         #[inline(always)]
         pub const fn IKVM_WIDE_SCREEN(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///SCU40\[0\]: iKVM supports wide screen resolution.
+        ///Bit \[0\]: 1 = the iKVM supports wide screen resolutions.
         #[inline(always)]
         pub const fn set_IKVM_WIDE_SCREEN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///SCU40\[1\]: BMC firmware protection. 1 = forbid SOCFlash to update flash.
+        ///Bit \[1\]: 1 = forbid flash tools to update the flash.
         #[must_use]
         #[inline(always)]
         pub const fn FW_PROTECT(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
-        ///SCU40\[1\]: BMC firmware protection. 1 = forbid SOCFlash to update flash.
+        ///Bit \[1\]: 1 = forbid flash tools to update the flash.
         #[inline(always)]
         pub const fn set_FW_PROTECT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
-        ///SCU40\[4\]: KVM virtual EDID function selection.
+        ///Bit \[4\]: 0 = the VGA BIOS reads the EDID from the monitor, 1 = it uses a virtual EDID if no monitor is attached.
         #[must_use]
         #[inline(always)]
         pub const fn VIRTUAL_EDID_EN(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
-        ///SCU40\[4\]: KVM virtual EDID function selection.
+        ///Bit \[4\]: 0 = the VGA BIOS reads the EDID from the monitor, 1 = it uses a virtual EDID if no monitor is attached.
         #[inline(always)]
         pub const fn set_VIRTUAL_EDID_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
-        ///SCU40\[6\]: SOC firmware initial DRAM status. 0 = DRAM init not ready; 1 = DRAM init ready.
+        ///Bit \[6\]: 1 = the SoC firmware has set up the DRAM. The VGA BIOS waits for it.
         #[must_use]
         #[inline(always)]
         pub const fn DRAM_INIT_READY(&self) -> bool {
             let val = (self.0 >> 6usize) & 0x01;
             val != 0
         }
-        ///SCU40\[6\]: SOC firmware initial DRAM status. 0 = DRAM init not ready; 1 = DRAM init ready.
+        ///Bit \[6\]: 1 = the SoC firmware has set up the DRAM. The VGA BIOS waits for it.
         #[inline(always)]
         pub const fn set_DRAM_INIT_READY(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
         }
-        ///SCU40\[7\]: DRAM initial selection. 0 = VBIOS initialises DRAM; 1 = SOC firmware initialises DRAM.
+        ///Bit \[7\]: Who sets up the DRAM: 0 = the VGA BIOS, 1 = the SoC firmware.
         #[must_use]
         #[inline(always)]
         pub const fn DRAM_INIT_BY_SOC(&self) -> bool {
             let val = (self.0 >> 7usize) & 0x01;
             val != 0
         }
-        ///SCU40\[7\]: DRAM initial selection. 0 = VBIOS initialises DRAM; 1 = SOC firmware initialises DRAM.
+        ///Bit \[7\]: Who sets up the DRAM: 0 = the VGA BIOS, 1 = the SoC firmware.
         #[inline(always)]
         pub const fn set_DRAM_INIT_BY_SOC(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
         }
-        ///SCU40\[13:12\]: MAC#2 PHY mode configuration. 00 = dedicated PHY; 01 = NC-SI; 10 = Intel NC-SI EVB.
+        ///Bits \[11:8\]: Free for the chip vendor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASPEED_DEF(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Free for the chip vendor.
+        #[inline(always)]
+        pub const fn set_ASPEED_DEF(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[13:12\]: MAC2 PHY mode: 0 = dedicated PHY, 1 = NC-SI, 2 = NC-SI on the Intel evaluation board, 3 = reserved.
         #[must_use]
         #[inline(always)]
         pub const fn MAC2_PHY_MODE(&self) -> u8 {
             let val = (self.0 >> 12usize) & 0x03;
             val as u8
         }
-        ///SCU40\[13:12\]: MAC#2 PHY mode configuration. 00 = dedicated PHY; 01 = NC-SI; 10 = Intel NC-SI EVB.
+        ///Bits \[13:12\]: MAC2 PHY mode: 0 = dedicated PHY, 1 = NC-SI, 2 = NC-SI on the Intel evaluation board, 3 = reserved.
         #[inline(always)]
         pub const fn set_MAC2_PHY_MODE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 12usize)) | (((val as u32) & 0x03) << 12usize);
         }
-        ///SCU40\[15:14\]: MAC#1 PHY mode configuration (encoding as MAC#2).
+        ///Bits \[15:14\]: MAC1 PHY mode: 0 = dedicated PHY, 1 = NC-SI, 2 = NC-SI on the Intel evaluation board, 3 = reserved.
         #[must_use]
         #[inline(always)]
         pub const fn MAC1_PHY_MODE(&self) -> u8 {
             let val = (self.0 >> 14usize) & 0x03;
             val as u8
         }
-        ///SCU40\[15:14\]: MAC#1 PHY mode configuration (encoding as MAC#2).
+        ///Bits \[15:14\]: MAC1 PHY mode: 0 = dedicated PHY, 1 = NC-SI, 2 = NC-SI on the Intel evaluation board, 3 = reserved.
         #[inline(always)]
         pub const fn set_MAC1_PHY_MODE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 14usize)) | (((val as u32) & 0x03) << 14usize);
         }
-        ///SCU40\[23:16\]: Reserved for customer definition.
+        ///Bits \[23:16\]: Free for the customer.
         #[must_use]
         #[inline(always)]
         pub const fn CUSTOMER_DEF(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0xff;
             val as u8
         }
-        ///SCU40\[23:16\]: Reserved for customer definition.
+        ///Bits \[23:16\]: Free for the customer.
         #[inline(always)]
         pub const fn set_CUSTOMER_DEF(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
         }
-        ///SCU40\[31:24\]: Firmware / SLT handshake. 0x5A = the operating system has started.
+        ///Bits \[31:24\]: Handshake between firmware and test programs. 0x5A = embedded Linux has booted properly.
         #[must_use]
         #[inline(always)]
         pub const fn FW_HANDSHAKE(&self) -> u8 {
             let val = (self.0 >> 24usize) & 0xff;
             val as u8
         }
-        ///SCU40\[31:24\]: Firmware / SLT handshake. 0x5A = the operating system has started.
+        ///Bits \[31:24\]: Handshake between firmware and test programs. 0x5A = embedded Linux has booted properly.
         #[inline(always)]
         pub const fn set_FW_HANDSHAKE(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
@@ -35209,6 +41726,7 @@ pub mod scu_ast2400_v1 {
                 .field("VIRTUAL_EDID_EN", &self.VIRTUAL_EDID_EN())
                 .field("DRAM_INIT_READY", &self.DRAM_INIT_READY())
                 .field("DRAM_INIT_BY_SOC", &self.DRAM_INIT_BY_SOC())
+                .field("ASPEED_DEF", &self.ASPEED_DEF())
                 .field("MAC2_PHY_MODE", &self.MAC2_PHY_MODE())
                 .field("MAC1_PHY_MODE", &self.MAC1_PHY_MODE())
                 .field("CUSTOMER_DEF", &self.CUSTOMER_DEF())
@@ -35221,10 +41739,512 @@ pub mod scu_ast2400_v1 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "SCU_VGA_HANDSHAKE0 {{ IKVM_WIDE_SCREEN: {=bool:?}, FW_PROTECT: {=bool:?}, VIRTUAL_EDID_EN: {=bool:?}, DRAM_INIT_READY: {=bool:?}, DRAM_INIT_BY_SOC: {=bool:?}, MAC2_PHY_MODE: {=u8:?}, MAC1_PHY_MODE: {=u8:?}, CUSTOMER_DEF: {=u8:?}, FW_HANDSHAKE: {=u8:?} }}",
+                "SCU_VGA_HANDSHAKE0 {{ IKVM_WIDE_SCREEN: {=bool:?}, FW_PROTECT: {=bool:?}, VIRTUAL_EDID_EN: {=bool:?}, DRAM_INIT_READY: {=bool:?}, DRAM_INIT_BY_SOC: {=bool:?}, ASPEED_DEF: {=u8:?}, MAC2_PHY_MODE: {=u8:?}, MAC1_PHY_MODE: {=u8:?}, CUSTOMER_DEF: {=u8:?}, FW_HANDSHAKE: {=u8:?} }}",
                 self.IKVM_WIDE_SCREEN(), self.FW_PROTECT(), self.VIRTUAL_EDID_EN(), self
-                .DRAM_INIT_READY(), self.DRAM_INIT_BY_SOC(), self.MAC2_PHY_MODE(), self
-                .MAC1_PHY_MODE(), self.CUSTOMER_DEF(), self.FW_HANDSHAKE()
+                .DRAM_INIT_READY(), self.DRAM_INIT_BY_SOC(), self.ASPEED_DEF(), self
+                .MAC2_PHY_MODE(), self.MAC1_PHY_MODE(), self.CUSTOMER_DEF(), self
+                .FW_HANDSHAKE()
+            )
+        }
+    }
+    ///Wakeup sources of the power saving mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_WAKEUP_CTRL(pub u32);
+    impl SCU_WAKEUP_CTRL {
+        ///Bit \[0\]: 1 = GPIOF0 can wake up the chip.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOF0_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = GPIOF0 can wake up the chip.
+        #[inline(always)]
+        pub const fn set_GPIOF0_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = GPIOF4 can wake up the chip.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOF4_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = GPIOF4 can wake up the chip.
+        #[inline(always)]
+        pub const fn set_GPIOF4_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = GPIOF5 can wake up the chip.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOF5_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = GPIOF5 can wake up the chip.
+        #[inline(always)]
+        pub const fn set_GPIOF5_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = the USB host controller can wake up the chip.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB_HOST_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = the USB host controller can wake up the chip.
+        #[inline(always)]
+        pub const fn set_USB_HOST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Polarity of the GPIOF0 wakeup input: 0 = low wakes, 1 = high wakes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOF0_POL(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Polarity of the GPIOF0 wakeup input: 0 = low wakes, 1 = high wakes.
+        #[inline(always)]
+        pub const fn set_GPIOF0_POL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Wakeup polarity of GPIOF4: 0 = active low, 1 = active high.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOF4_POL(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Wakeup polarity of GPIOF4: 0 = active low, 1 = active high.
+        #[inline(always)]
+        pub const fn set_GPIOF4_POL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Wakeup polarity of GPIOF5: 0 = active low, 1 = active high.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIOF5_POL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Wakeup polarity of GPIOF5: 0 = active low, 1 = active high.
+        #[inline(always)]
+        pub const fn set_GPIOF5_POL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Wakeup polarity of the USB host. Must be 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB_HOST_POL(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Wakeup polarity of the USB host. Must be 1.
+        #[inline(always)]
+        pub const fn set_USB_HOST_POL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 0 = wakeup delay of 1.3 ms, 1 = 5 us, for tests.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER_TEST(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 0 = wakeup delay of 1.3 ms, 1 = 5 us, for tests.
+        #[inline(always)]
+        pub const fn set_TIMER_TEST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+    }
+    impl Default for SCU_WAKEUP_CTRL {
+        #[inline(always)]
+        fn default() -> SCU_WAKEUP_CTRL {
+            SCU_WAKEUP_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_WAKEUP_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_WAKEUP_CTRL")
+                .field("GPIOF0_EN", &self.GPIOF0_EN())
+                .field("GPIOF4_EN", &self.GPIOF4_EN())
+                .field("GPIOF5_EN", &self.GPIOF5_EN())
+                .field("USB_HOST_EN", &self.USB_HOST_EN())
+                .field("GPIOF0_POL", &self.GPIOF0_POL())
+                .field("GPIOF4_POL", &self.GPIOF4_POL())
+                .field("GPIOF5_POL", &self.GPIOF5_POL())
+                .field("USB_HOST_POL", &self.USB_HOST_POL())
+                .field("TIMER_TEST", &self.TIMER_TEST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_WAKEUP_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_WAKEUP_CTRL {{ GPIOF0_EN: {=bool:?}, GPIOF4_EN: {=bool:?}, GPIOF5_EN: {=bool:?}, USB_HOST_EN: {=bool:?}, GPIOF0_POL: {=bool:?}, GPIOF4_POL: {=bool:?}, GPIOF5_POL: {=bool:?}, USB_HOST_POL: {=bool:?}, TIMER_TEST: {=bool:?} }}",
+                self.GPIOF0_EN(), self.GPIOF4_EN(), self.GPIOF5_EN(), self.USB_HOST_EN(),
+                self.GPIOF0_POL(), self.GPIOF4_POL(), self.GPIOF5_POL(), self
+                .USB_HOST_POL(), self.TIMER_TEST()
+            )
+        }
+    }
+    ///Power saving wakeup switch.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_WAKEUP_EN(pub u32);
+    impl SCU_WAKEUP_EN {
+        ///Bits \[31:0\] (write-only): Writing 0xFEEDA5A5 turns the power saving wakeup mode on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KEY(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (write-only): Writing 0xFEEDA5A5 turns the power saving wakeup mode on.
+        #[inline(always)]
+        pub const fn set_KEY(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SCU_WAKEUP_EN {
+        #[inline(always)]
+        fn default() -> SCU_WAKEUP_EN {
+            SCU_WAKEUP_EN(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_WAKEUP_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_WAKEUP_EN").field("KEY", &self.KEY()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_WAKEUP_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SCU_WAKEUP_EN {{ KEY: {=u32:?} }}", self.KEY())
+        }
+    }
+    ///Parts of the chip that a watchdog reset or the EXTRST# pin resets. 1 = reset it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCU_WDT_RESET_MASK(pub u32);
+    impl SCU_WDT_RESET_MASK {
+        ///Bit \[0\]: 1 = reset the ARM CPU.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ARM(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = reset the ARM CPU.
+        #[inline(always)]
+        pub const fn set_ARM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = reset the coprocessor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COPROC(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = reset the coprocessor.
+        #[inline(always)]
+        pub const fn set_COPROC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = reset the SDRAM controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDRAM(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = reset the SDRAM controller.
+        #[inline(always)]
+        pub const fn set_SDRAM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = reset the AHB bridges.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = reset the AHB bridges.
+        #[inline(always)]
+        pub const fn set_AHB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = reset the I2C controllers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = reset the I2C controllers.
+        #[inline(always)]
+        pub const fn set_I2C(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = reset MAC1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC1(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = reset MAC1.
+        #[inline(always)]
+        pub const fn set_MAC1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = reset MAC2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC2(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = reset MAC2.
+        #[inline(always)]
+        pub const fn set_MAC2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = reset the CRT graphics controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GCRT(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = reset the CRT graphics controller.
+        #[inline(always)]
+        pub const fn set_GCRT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = reset the USB 2.0 host and hub.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB20_HUB(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = reset the USB 2.0 host and hub.
+        #[inline(always)]
+        pub const fn set_USB20_HUB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = reset the USB 1.1 host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB11_HOST(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = reset the USB 1.1 host.
+        #[inline(always)]
+        pub const fn set_USB11_HOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = reset the USB 1.1 HID controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB11_HID(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = reset the USB 1.1 HID controller.
+        #[inline(always)]
+        pub const fn set_USB11_HID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: 1 = reset the video engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VIDEO(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = reset the video engine.
+        #[inline(always)]
+        pub const fn set_VIDEO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: 1 = reset the hash and crypto engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HAC(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = reset the hash and crypto engine.
+        #[inline(always)]
+        pub const fn set_HAC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = reset the LPC controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = reset the LPC controller.
+        #[inline(always)]
+        pub const fn set_LPC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 1 = reset the SD/SDIO controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDIO(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = reset the SD/SDIO controller.
+        #[inline(always)]
+        pub const fn set_SDIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = reset the MIC controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MIC(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = reset the MIC controller.
+        #[inline(always)]
+        pub const fn set_MIC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: 1 = reset the 2D engine of the CRT mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRT_2D(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 1 = reset the 2D engine of the CRT mode.
+        #[inline(always)]
+        pub const fn set_CRT_2D(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: 1 = reset the PWM controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWM(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 1 = reset the PWM controller.
+        #[inline(always)]
+        pub const fn set_PWM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: 1 = reset the PECI controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PECI(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: 1 = reset the PECI controller.
+        #[inline(always)]
+        pub const fn set_PECI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: 1 = reset the JTAG master.
+        #[must_use]
+        #[inline(always)]
+        pub const fn JTAG_MASTER(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: 1 = reset the JTAG master.
+        #[inline(always)]
+        pub const fn set_JTAG_MASTER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: 1 = reset the ADC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = reset the ADC.
+        #[inline(always)]
+        pub const fn set_ADC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: 1 = reset the GPIO controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIO(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: 1 = reset the GPIO controller.
+        #[inline(always)]
+        pub const fn set_GPIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+    }
+    impl Default for SCU_WDT_RESET_MASK {
+        #[inline(always)]
+        fn default() -> SCU_WDT_RESET_MASK {
+            SCU_WDT_RESET_MASK(0)
+        }
+    }
+    impl core::fmt::Debug for SCU_WDT_RESET_MASK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCU_WDT_RESET_MASK")
+                .field("ARM", &self.ARM())
+                .field("COPROC", &self.COPROC())
+                .field("SDRAM", &self.SDRAM())
+                .field("AHB", &self.AHB())
+                .field("I2C", &self.I2C())
+                .field("MAC1", &self.MAC1())
+                .field("MAC2", &self.MAC2())
+                .field("GCRT", &self.GCRT())
+                .field("USB20_HUB", &self.USB20_HUB())
+                .field("USB11_HOST", &self.USB11_HOST())
+                .field("USB11_HID", &self.USB11_HID())
+                .field("VIDEO", &self.VIDEO())
+                .field("HAC", &self.HAC())
+                .field("LPC", &self.LPC())
+                .field("SDIO", &self.SDIO())
+                .field("MIC", &self.MIC())
+                .field("CRT_2D", &self.CRT_2D())
+                .field("PWM", &self.PWM())
+                .field("PECI", &self.PECI())
+                .field("JTAG_MASTER", &self.JTAG_MASTER())
+                .field("ADC", &self.ADC())
+                .field("GPIO", &self.GPIO())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCU_WDT_RESET_MASK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCU_WDT_RESET_MASK {{ ARM: {=bool:?}, COPROC: {=bool:?}, SDRAM: {=bool:?}, AHB: {=bool:?}, I2C: {=bool:?}, MAC1: {=bool:?}, MAC2: {=bool:?}, GCRT: {=bool:?}, USB20_HUB: {=bool:?}, USB11_HOST: {=bool:?}, USB11_HID: {=bool:?}, VIDEO: {=bool:?}, HAC: {=bool:?}, LPC: {=bool:?}, SDIO: {=bool:?}, MIC: {=bool:?}, CRT_2D: {=bool:?}, PWM: {=bool:?}, PECI: {=bool:?}, JTAG_MASTER: {=bool:?}, ADC: {=bool:?}, GPIO: {=bool:?} }}",
+                self.ARM(), self.COPROC(), self.SDRAM(), self.AHB(), self.I2C(), self
+                .MAC1(), self.MAC2(), self.GCRT(), self.USB20_HUB(), self.USB11_HOST(),
+                self.USB11_HID(), self.VIDEO(), self.HAC(), self.LPC(), self.SDIO(), self
+                .MIC(), self.CRT_2D(), self.PWM(), self.PECI(), self.JTAG_MASTER(), self
+                .ADC(), self.GPIO()
             )
         }
     }
