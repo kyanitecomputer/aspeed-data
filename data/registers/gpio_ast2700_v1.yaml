@@ -1,0 +1,924 @@
+# AST2700 parallel GPIO (I/O die): 216 pin registers in groups A to Z and AA (212 pins reach the package).
+# Pin n = 8 * group + bit, groups A, B, ..., Z, AA are 0 to 26. Each pin has one control register at 0x180 + 4 * n.
+# The bank registers keep one bit or one byte per pin in the same order: a register of an array holds 32 pins
+# (bit b of element k is pin 32 * k + b) or, for the privilege tables, four pins (8 bits each,
+# element e holds pins 4 * (e mod 2) to 4 * (e mod 2) + 3 of group e / 2).
+# Master 0 to 6 are the bus masters that the master control registers name by ID. The privilege tables
+# decide per pin and per master who may read or write the pin registers.
+
+block/GPIO:
+  description: >
+    Parallel GPIO: 216 pins with one control register each, interrupt summary,
+    access privileges and interrupt routing.
+  items:
+    - name: DEBOUNCE_TIME
+      description: >
+        Debounce timers 0 to 2, chosen by DEBOUNCE_SEL of a pin. A pin input
+        is sampled every timer value times the PCLK period, and a change shows
+        up after at most twice that time. Reset 0.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x0
+      fieldset: GPIO_DEBOUNCE_TIME
+
+    - name: BLINK_DIV
+      description: >
+        Division of PCLK for the blink counters. Reset 0.
+      byte_offset: 0xc
+      fieldset: GPIO_BLINK_DIV
+
+    - name: BLINK_CTRL
+      description: >
+        Clock source and enable of the three blink counters. Reset 0.
+      byte_offset: 0x10
+      fieldset: GPIO_BLINK_CTRL
+
+    - name: BLINK_COUNT
+      description: >
+        Blink counters 1 to 3: element 0 is counter 1. Reset 0.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x14
+      fieldset: GPIO_BLINK_COUNT
+
+    - name: PORT80_EN
+      description: >
+        Send the data of port 80h writes to the pins of a group, one bit per
+        group. Reset 0.
+      byte_offset: 0x20
+      fieldset: GPIO_PORT80_EN
+
+    - name: WRITE_PROT
+      description: >
+        Write protection of the setup registers and reset source of the
+        protection bits. Reset 0.
+      byte_offset: 0x3c
+      fieldset: GPIO_WRITE_PROT
+
+    - name: INT_STATUS
+      description: >
+        Interrupt pending of the pins, 32 pins per register: bit b of element
+        k is pin 32 * k + b. The last register covers only pins 192 to 215
+        (bits 23:0). Clear it in the control register of the pin. Reset 0.
+      array:
+        len: 7
+        stride: 0x4
+      byte_offset: 0x100
+      access: Read
+      fieldset: GPIO_VALUE32
+
+    - name: PIN
+      description: >
+        Control of one pin: element n is pin n, in the order A0 to A7, B0 to
+        B7 and so on up to AA7. Reset 0.
+      array:
+        len: 216
+        stride: 0x4
+      byte_offset: 0x180
+      fieldset: GPIO_PIN
+
+    - name: MASTER_CTRL1
+      description: >
+        Identity of the bus masters 0 to 3. Example master IDs: 0x00 and 0x01
+        are the Cortex-A35 cores, 0x04 is the SSP, 0x0B is the TSP. Reset
+        0x3F3F3F3F.
+      byte_offset: 0x800
+      fieldset: GPIO_MASTER1
+
+    - name: MASTER_CTRL2
+      description: >
+        Identity of the bus masters 4 to 6. Reset 0x3F3F3F3F.
+      byte_offset: 0x804
+      fieldset: GPIO_MASTER2
+
+    - name: GLOBAL_PRIV
+      description: >
+        Privileges for the registers at 0x000 to 0x03C. Reset 0xFFFF.
+      byte_offset: 0x808
+      fieldset: GPIO_GLOBAL_PRIV
+
+    - name: WR_PRIV_PIN
+      description: >
+        Write privilege of the pin registers, four pins per register. Reset
+        0xFFFFFFFF.
+      array:
+        len: 54
+        stride: 0x4
+      byte_offset: 0x810
+      fieldset: GPIO_PRIV
+
+    - name: RD_PRIV_PIN
+      description: >
+        Read privilege of the pin registers, four pins per register. Reset
+        0xFFFFFFFF.
+      array:
+        len: 54
+        stride: 0x4
+      byte_offset: 0x910
+      fieldset: GPIO_PRIV
+
+    - name: INT_TARGET
+      description: >
+        Where the interrupt of each pin goes, four pins per register. Reset
+        0x1F1F1F1F.
+      array:
+        len: 54
+        stride: 0x4
+      byte_offset: 0xa10
+      fieldset: GPIO_INT_TARGET
+
+    - name: WR_PRIV_TOL
+      description: >
+        Write privilege reset tolerance, 32 pins per register in the pin order
+        of INT_STATUS: 0 = the privilege is reset by a watchdog reset, 1 = it
+        is kept. The last register covers only pins 192 to 215. Reset 0.
+      array:
+        len: 7
+        stride: 0x4
+      byte_offset: 0xb10
+      fieldset: GPIO_VALUE32
+
+    - name: RD_PRIV_TOL
+      description: >
+        Read privilege reset tolerance, 32 pins per register in the pin order
+        of INT_STATUS: 0 = the privilege is reset by a watchdog reset, 1 = it
+        is kept. The last register covers only pins 192 to 215. Reset 0.
+      array:
+        len: 7
+        stride: 0x4
+      byte_offset: 0xc10
+      fieldset: GPIO_VALUE32
+
+    - name: WR_PRIV_WP
+      description: >
+        Write protection of the write privilege of each pin, 32 pins per
+        register in the pin order of INT_STATUS. The last register covers only
+        pins 192 to 215. Reset 0.
+      array:
+        len: 7
+        stride: 0x4
+      byte_offset: 0xd10
+      fieldset: GPIO_VALUE32
+
+    - name: RD_PRIV_WP
+      description: >
+        Write protection of the read privilege of each pin, 32 pins per
+        register in the pin order of INT_STATUS. The last register covers only
+        pins 192 to 215. Reset 0.
+      array:
+        len: 7
+        stride: 0x4
+      byte_offset: 0xe10
+      fieldset: GPIO_VALUE32
+
+fieldset/GPIO_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/GPIO_BLINK_COUNT:
+  description: >
+    Timing of a blink counter, in cycles of its source clock.
+  fields:
+    - name: HIGH_CYCLES
+      description: >
+        Bits [15:0]: Cycles of the high level, minus one: 0 = 1 cycle, n = n +
+        1 cycles.
+      bit_offset: 0
+      bit_size: 16
+    - name: LOW_CYCLES
+      description: >
+        Bits [31:16]: Cycles of the low level, minus one: 0 = 1 cycle, n = n +
+        1 cycles.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/GPIO_PIN:
+  description: >
+    Control of one pin.
+  fields:
+    - name: DATA
+      description: >
+        Bit [0]: Output level, driven when DIR is 1. Reads back the last value
+        written.
+      bit_offset: 0
+      bit_size: 1
+    - name: DIR
+      description: >
+        Bit [1]: Direction: 0 = input, 1 = output.
+      bit_offset: 1
+      bit_size: 1
+    - name: INT_EN
+      description: >
+        Bit [2]: Interrupt enable.
+      bit_offset: 2
+      bit_size: 1
+    - name: INT_TYPE0
+      description: >
+        Bit [3]: Interrupt mode bit 0: 0 = falling edge or low level, 1 =
+        rising edge or high level.
+      bit_offset: 3
+      bit_size: 1
+    - name: INT_TYPE1
+      description: >
+        Bit [4]: Interrupt mode bit 1: 0 = edge, 1 = level.
+      bit_offset: 4
+      bit_size: 1
+    - name: INT_TYPE2
+      description: >
+        Bit [5]: Interrupt mode bit 2: 1 = both edges, 0 = INT_TYPE1 and
+        INT_TYPE0 decide.
+      bit_offset: 5
+      bit_size: 1
+    - name: RESET_TOL
+      description: >
+        Bit [6]: Reset tolerance: 0 = DATA and DIR are reset by a watchdog or
+        external reset, 1 = they keep their value.
+      bit_offset: 6
+      bit_size: 1
+    - name: DEBOUNCE_SEL
+      description: >
+        Bits [8:7]: Debounce timer for the input.
+      bit_offset: 7
+      bit_size: 2
+      enum: GpioDebounceSel
+    - name: INPUT_MASK
+      description: >
+        Bit [9]: Hold PIN_STATE: 0 = PIN_STATE follows the pin, 1 = PIN_STATE
+        keeps its value.
+      bit_offset: 9
+      bit_size: 1
+    - name: BLINK_SEL
+      description: >
+        Bits [11:10]: Blink counter that drives the pin when it is an output.
+      bit_offset: 10
+      bit_size: 2
+      enum: GpioBlinkSel
+    - name: INT_STATUS
+      description: >
+        Bit [12] (write 1 to clear): 1 = interrupt pending. Write 1 to clear.
+      bit_offset: 12
+      bit_size: 1
+    - name: PIN_STATE
+      description: >
+        Bit [13] (read-only): Level on the pin.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/GPIO_MASTER1:
+  description: >
+    Master IDs and security of bus masters 0 to 3.
+  fields:
+    - name: M0_ID
+      description: >
+        Bits [6:0]: Bus ID of master 0.
+      bit_offset: 0
+      bit_size: 7
+    - name: M0_SECURE
+      description: >
+        Bit [7]: Master 0: 0 = non-secure, 1 = secure.
+      bit_offset: 7
+      bit_size: 1
+    - name: M1_ID
+      description: >
+        Bits [14:8]: Bus ID of master 1.
+      bit_offset: 8
+      bit_size: 7
+    - name: M1_SECURE
+      description: >
+        Bit [15]: Master 1: 0 = non-secure, 1 = secure.
+      bit_offset: 15
+      bit_size: 1
+    - name: M2_ID
+      description: >
+        Bits [22:16]: Bus ID of master 2.
+      bit_offset: 16
+      bit_size: 7
+    - name: M2_SECURE
+      description: >
+        Bit [23]: Master 2: 0 = non-secure, 1 = secure.
+      bit_offset: 23
+      bit_size: 1
+    - name: M3_ID
+      description: >
+        Bits [30:24]: Bus ID of master 3.
+      bit_offset: 24
+      bit_size: 7
+    - name: M3_SECURE
+      description: >
+        Bit [31]: Master 3: 0 = non-secure, 1 = secure.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/GPIO_MASTER2:
+  description: >
+    Master IDs and security of bus masters 4 to 6, and write protection.
+  fields:
+    - name: M4_ID
+      description: >
+        Bits [6:0]: Bus ID of master 4.
+      bit_offset: 0
+      bit_size: 7
+    - name: M4_SECURE
+      description: >
+        Bit [7]: Master 4: 0 = non-secure, 1 = secure.
+      bit_offset: 7
+      bit_size: 1
+    - name: M5_ID
+      description: >
+        Bits [14:8]: Bus ID of master 5.
+      bit_offset: 8
+      bit_size: 7
+    - name: M5_SECURE
+      description: >
+        Bit [15]: Master 5: 0 = non-secure, 1 = secure.
+      bit_offset: 15
+      bit_size: 1
+    - name: M6_ID
+      description: >
+        Bits [22:16]: Bus ID of master 6.
+      bit_offset: 16
+      bit_size: 7
+    - name: M6_SECURE
+      description: >
+        Bit [23]: Master 6: 0 = non-secure, 1 = secure.
+      bit_offset: 23
+      bit_size: 1
+    - name: WP
+      description: >
+        Bit [31]: Write 1 to lock MASTER_CTRL1 and MASTER_CTRL2. Software
+        cannot clear it.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/GPIO_PRIV:
+  description: >
+    Privilege masks of four pins. Bit n of a byte (n = 0 to 6) gives master n
+    access, bit 7 gives all other masters access.
+  fields:
+    - name: PIN0
+      description: >
+        Bits [7:0]: Privilege mask of pin 0 of the register (the pin number is
+        4 * (index mod 2) + 0, in group index / 2).
+      bit_offset: 0
+      bit_size: 8
+    - name: PIN1
+      description: >
+        Bits [15:8]: Privilege mask of pin 1 of the register (the pin number
+        is 4 * (index mod 2) + 1, in group index / 2).
+      bit_offset: 8
+      bit_size: 8
+    - name: PIN2
+      description: >
+        Bits [23:16]: Privilege mask of pin 2 of the register (the pin number
+        is 4 * (index mod 2) + 2, in group index / 2).
+      bit_offset: 16
+      bit_size: 8
+    - name: PIN3
+      description: >
+        Bits [31:24]: Privilege mask of pin 3 of the register (the pin number
+        is 4 * (index mod 2) + 3, in group index / 2).
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/GPIO_INT_TARGET:
+  description: >
+    Interrupt routing of four pins.
+  fields:
+    - name: PIN0_TO_INT130_18
+      description: >
+        Bit [0]: Send the interrupt of the pin to INT#130 input 18.
+      bit_offset: 0
+      bit_size: 1
+    - name: PIN0_TO_INT130_19
+      description: >
+        Bit [1]: Send the interrupt of the pin to INT#130 input 19.
+      bit_offset: 1
+      bit_size: 1
+    - name: PIN0_TO_INT130_20
+      description: >
+        Bit [2]: Send the interrupt of the pin to INT#130 input 20.
+      bit_offset: 2
+      bit_size: 1
+    - name: PIN0_TO_SIO0
+      description: >
+        Bit [3]: Send the interrupt of the pin to SIO0.
+      bit_offset: 3
+      bit_size: 1
+    - name: PIN0_TO_SIO1
+      description: >
+        Bit [4]: Send the interrupt of the pin to SIO1.
+      bit_offset: 4
+      bit_size: 1
+    - name: PIN0_RESET_TOL
+      description: >
+        Bit [6]: Reset tolerance of the routing: 0 = reset by a watchdog
+        reset, 1 = kept.
+      bit_offset: 6
+      bit_size: 1
+    - name: PIN0_WP
+      description: >
+        Bit [7]: Write 1 to lock the routing of the pin. Software cannot clear
+        it.
+      bit_offset: 7
+      bit_size: 1
+    - name: PIN1_TO_INT130_18
+      description: >
+        Bit [8]: Send the interrupt of the pin to INT#130 input 18.
+      bit_offset: 8
+      bit_size: 1
+    - name: PIN1_TO_INT130_19
+      description: >
+        Bit [9]: Send the interrupt of the pin to INT#130 input 19.
+      bit_offset: 9
+      bit_size: 1
+    - name: PIN1_TO_INT130_20
+      description: >
+        Bit [10]: Send the interrupt of the pin to INT#130 input 20.
+      bit_offset: 10
+      bit_size: 1
+    - name: PIN1_TO_SIO0
+      description: >
+        Bit [11]: Send the interrupt of the pin to SIO0.
+      bit_offset: 11
+      bit_size: 1
+    - name: PIN1_TO_SIO1
+      description: >
+        Bit [12]: Send the interrupt of the pin to SIO1.
+      bit_offset: 12
+      bit_size: 1
+    - name: PIN1_RESET_TOL
+      description: >
+        Bit [14]: Reset tolerance of the routing: 0 = reset by a watchdog
+        reset, 1 = kept.
+      bit_offset: 14
+      bit_size: 1
+    - name: PIN1_WP
+      description: >
+        Bit [15]: Write 1 to lock the routing of the pin. Software cannot
+        clear it.
+      bit_offset: 15
+      bit_size: 1
+    - name: PIN2_TO_INT130_18
+      description: >
+        Bit [16]: Send the interrupt of the pin to INT#130 input 18.
+      bit_offset: 16
+      bit_size: 1
+    - name: PIN2_TO_INT130_19
+      description: >
+        Bit [17]: Send the interrupt of the pin to INT#130 input 19.
+      bit_offset: 17
+      bit_size: 1
+    - name: PIN2_TO_INT130_20
+      description: >
+        Bit [18]: Send the interrupt of the pin to INT#130 input 20.
+      bit_offset: 18
+      bit_size: 1
+    - name: PIN2_TO_SIO0
+      description: >
+        Bit [19]: Send the interrupt of the pin to SIO0.
+      bit_offset: 19
+      bit_size: 1
+    - name: PIN2_TO_SIO1
+      description: >
+        Bit [20]: Send the interrupt of the pin to SIO1.
+      bit_offset: 20
+      bit_size: 1
+    - name: PIN2_RESET_TOL
+      description: >
+        Bit [22]: Reset tolerance of the routing: 0 = reset by a watchdog
+        reset, 1 = kept.
+      bit_offset: 22
+      bit_size: 1
+    - name: PIN2_WP
+      description: >
+        Bit [23]: Write 1 to lock the routing of the pin. Software cannot
+        clear it.
+      bit_offset: 23
+      bit_size: 1
+    - name: PIN3_TO_INT130_18
+      description: >
+        Bit [24]: Send the interrupt of the pin to INT#130 input 18.
+      bit_offset: 24
+      bit_size: 1
+    - name: PIN3_TO_INT130_19
+      description: >
+        Bit [25]: Send the interrupt of the pin to INT#130 input 19.
+      bit_offset: 25
+      bit_size: 1
+    - name: PIN3_TO_INT130_20
+      description: >
+        Bit [26]: Send the interrupt of the pin to INT#130 input 20.
+      bit_offset: 26
+      bit_size: 1
+    - name: PIN3_TO_SIO0
+      description: >
+        Bit [27]: Send the interrupt of the pin to SIO0.
+      bit_offset: 27
+      bit_size: 1
+    - name: PIN3_TO_SIO1
+      description: >
+        Bit [28]: Send the interrupt of the pin to SIO1.
+      bit_offset: 28
+      bit_size: 1
+    - name: PIN3_RESET_TOL
+      description: >
+        Bit [30]: Reset tolerance of the routing: 0 = reset by a watchdog
+        reset, 1 = kept.
+      bit_offset: 30
+      bit_size: 1
+    - name: PIN3_WP
+      description: >
+        Bit [31]: Write 1 to lock the routing of the pin. Software cannot
+        clear it.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/GPIO_DEBOUNCE_TIME:
+  description: >
+    Debounce timers 0 to 2, chosen by DEBOUNCE_SEL of a pin. A pin input is
+    sampled every timer value times the PCLK period, and a change shows up
+    after at most twice that time.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [23:0]: Timer value in PCLK periods.
+      bit_offset: 0
+      bit_size: 24
+
+fieldset/GPIO_BLINK_DIV:
+  description: >
+    Division of PCLK for the blink counters.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [23:0]: Source clock of the counters is PCLK divided by VALUE +
+        1. Only used by counters that take PCLK.
+      bit_offset: 0
+      bit_size: 24
+
+fieldset/GPIO_BLINK_CTRL:
+  description: >
+    Clock source and enable of the three blink counters.
+  fields:
+    - name: COUNTER1_EN
+      description: >
+        Bit [0]: Enable blink counter 1.
+      bit_offset: 0
+      bit_size: 1
+    - name: COUNTER1_CLK
+      description: >
+        Bit [1]: Clock of blink counter 1: 0 = PCLK divided as set in
+        BLINK_DIV, 1 = 1 MHz clock.
+      bit_offset: 1
+      bit_size: 1
+    - name: COUNTER2_EN
+      description: >
+        Bit [4]: Enable blink counter 2.
+      bit_offset: 4
+      bit_size: 1
+    - name: COUNTER2_CLK
+      description: >
+        Bit [5]: Clock of blink counter 2: 0 = PCLK divided as set in
+        BLINK_DIV, 1 = 1 MHz clock.
+      bit_offset: 5
+      bit_size: 1
+    - name: COUNTER3_EN
+      description: >
+        Bit [8]: Enable blink counter 3.
+      bit_offset: 8
+      bit_size: 1
+    - name: COUNTER3_CLK
+      description: >
+        Bit [9]: Clock of blink counter 3: 0 = PCLK divided as set in
+        BLINK_DIV, 1 = 1 MHz clock.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/GPIO_PORT80_EN:
+  description: >
+    Send the data of port 80h writes to the pins of a group, one bit per
+    group.
+  fields:
+    - name: GROUP_A
+      description: >
+        Bit [0]: Group A gets the port 80h data as output.
+      bit_offset: 0
+      bit_size: 1
+    - name: GROUP_B
+      description: >
+        Bit [1]: Group B gets the port 80h data as output.
+      bit_offset: 1
+      bit_size: 1
+    - name: GROUP_C
+      description: >
+        Bit [2]: Group C gets the port 80h data as output.
+      bit_offset: 2
+      bit_size: 1
+    - name: GROUP_D
+      description: >
+        Bit [3]: Group D gets the port 80h data as output.
+      bit_offset: 3
+      bit_size: 1
+    - name: GROUP_E
+      description: >
+        Bit [4]: Group E gets the port 80h data as output.
+      bit_offset: 4
+      bit_size: 1
+    - name: GROUP_F
+      description: >
+        Bit [5]: Group F gets the port 80h data as output.
+      bit_offset: 5
+      bit_size: 1
+    - name: GROUP_G
+      description: >
+        Bit [6]: Group G gets the port 80h data as output.
+      bit_offset: 6
+      bit_size: 1
+    - name: GROUP_H
+      description: >
+        Bit [7]: Group H gets the port 80h data as output.
+      bit_offset: 7
+      bit_size: 1
+    - name: GROUP_I
+      description: >
+        Bit [8]: Group I gets the port 80h data as output.
+      bit_offset: 8
+      bit_size: 1
+    - name: GROUP_J
+      description: >
+        Bit [9]: Group J gets the port 80h data as output.
+      bit_offset: 9
+      bit_size: 1
+    - name: GROUP_K
+      description: >
+        Bit [10]: Group K gets the port 80h data as output.
+      bit_offset: 10
+      bit_size: 1
+    - name: GROUP_L
+      description: >
+        Bit [11]: Group L gets the port 80h data as output.
+      bit_offset: 11
+      bit_size: 1
+    - name: GROUP_M
+      description: >
+        Bit [12]: Group M gets the port 80h data as output.
+      bit_offset: 12
+      bit_size: 1
+    - name: GROUP_N
+      description: >
+        Bit [13]: Group N gets the port 80h data as output.
+      bit_offset: 13
+      bit_size: 1
+    - name: GROUP_O
+      description: >
+        Bit [14]: Group O gets the port 80h data as output.
+      bit_offset: 14
+      bit_size: 1
+    - name: GROUP_P
+      description: >
+        Bit [15]: Group P gets the port 80h data as output.
+      bit_offset: 15
+      bit_size: 1
+    - name: GROUP_Q
+      description: >
+        Bit [16]: Group Q gets the port 80h data as output.
+      bit_offset: 16
+      bit_size: 1
+    - name: GROUP_R
+      description: >
+        Bit [17]: Group R gets the port 80h data as output.
+      bit_offset: 17
+      bit_size: 1
+    - name: GROUP_S
+      description: >
+        Bit [18]: Group S gets the port 80h data as output.
+      bit_offset: 18
+      bit_size: 1
+    - name: GROUP_T
+      description: >
+        Bit [19]: Group T gets the port 80h data as output.
+      bit_offset: 19
+      bit_size: 1
+    - name: GROUP_U
+      description: >
+        Bit [20]: Group U gets the port 80h data as output.
+      bit_offset: 20
+      bit_size: 1
+    - name: GROUP_V
+      description: >
+        Bit [21]: Group V gets the port 80h data as output.
+      bit_offset: 21
+      bit_size: 1
+    - name: GROUP_W
+      description: >
+        Bit [22]: Group W gets the port 80h data as output.
+      bit_offset: 22
+      bit_size: 1
+    - name: GROUP_X
+      description: >
+        Bit [23]: Group X gets the port 80h data as output.
+      bit_offset: 23
+      bit_size: 1
+    - name: GROUP_Y
+      description: >
+        Bit [24]: Group Y gets the port 80h data as output.
+      bit_offset: 24
+      bit_size: 1
+    - name: GROUP_Z
+      description: >
+        Bit [25]: Group Z gets the port 80h data as output.
+      bit_offset: 25
+      bit_size: 1
+    - name: GROUP_AA
+      description: >
+        Bit [26]: Group AA gets the port 80h data as output.
+      bit_offset: 26
+      bit_size: 1
+
+fieldset/GPIO_WRITE_PROT:
+  description: >
+    Write protection of the setup registers and reset source of the protection
+    bits.
+  fields:
+    - name: PROT0
+      description: >
+        Bit [0]: Write 1 to lock DEBOUNCE_TIME[0]. Software cannot clear it.
+      bit_offset: 0
+      bit_size: 1
+    - name: PROT1
+      description: >
+        Bit [1]: Write 1 to lock DEBOUNCE_TIME[1]. Software cannot clear it.
+      bit_offset: 1
+      bit_size: 1
+    - name: PROT2
+      description: >
+        Bit [2]: Write 1 to lock DEBOUNCE_TIME[2]. Software cannot clear it.
+      bit_offset: 2
+      bit_size: 1
+    - name: PROT3
+      description: >
+        Bit [3]: Write 1 to lock BLINK_DIV. Software cannot clear it.
+      bit_offset: 3
+      bit_size: 1
+    - name: PROT4
+      description: >
+        Bit [4]: Write 1 to lock BLINK_CTRL. Software cannot clear it.
+      bit_offset: 4
+      bit_size: 1
+    - name: PROT5
+      description: >
+        Bit [5]: Write 1 to lock BLINK_COUNT[0]. Software cannot clear it.
+      bit_offset: 5
+      bit_size: 1
+    - name: PROT6
+      description: >
+        Bit [6]: Write 1 to lock BLINK_COUNT[1]. Software cannot clear it.
+      bit_offset: 6
+      bit_size: 1
+    - name: PROT7
+      description: >
+        Bit [7]: Write 1 to lock BLINK_COUNT[2]. Software cannot clear it.
+      bit_offset: 7
+      bit_size: 1
+    - name: PROT8
+      description: >
+        Bit [8]: Write 1 to lock PORT80_EN. Software cannot clear it.
+      bit_offset: 8
+      bit_size: 1
+    - name: PROT_RESET_WP
+      description: >
+        Bit [15]: Write 1 to lock the PROTn_RESET bits in this register.
+        Software cannot clear it.
+      bit_offset: 15
+      bit_size: 1
+    - name: PROT0_RESET
+      description: >
+        Bit [16]: Reset tolerance of PROT0, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 16
+      bit_size: 1
+    - name: PROT1_RESET
+      description: >
+        Bit [17]: Reset tolerance of PROT1, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 17
+      bit_size: 1
+    - name: PROT2_RESET
+      description: >
+        Bit [18]: Reset tolerance of PROT2, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 18
+      bit_size: 1
+    - name: PROT3_RESET
+      description: >
+        Bit [19]: Reset tolerance of PROT3, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 19
+      bit_size: 1
+    - name: PROT4_RESET
+      description: >
+        Bit [20]: Reset tolerance of PROT4, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 20
+      bit_size: 1
+    - name: PROT5_RESET
+      description: >
+        Bit [21]: Reset tolerance of PROT5, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 21
+      bit_size: 1
+    - name: PROT6_RESET
+      description: >
+        Bit [22]: Reset tolerance of PROT6, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 22
+      bit_size: 1
+    - name: PROT7_RESET
+      description: >
+        Bit [23]: Reset tolerance of PROT7, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 23
+      bit_size: 1
+    - name: PROT8_RESET
+      description: >
+        Bit [24]: Reset tolerance of PROT8, the reset it concerns: 0 = SRST#,
+        1 = watchdog reset.
+      bit_offset: 24
+      bit_size: 1
+
+fieldset/GPIO_GLOBAL_PRIV:
+  description: >
+    Privileges for the registers at 0x000 to 0x03C.
+  fields:
+    - name: WR_PRIV
+      description: >
+        Bits [7:0]: Write privilege: bit n (n = 0 to 6) gives master n access,
+        bit 7 gives all other masters access.
+      bit_offset: 0
+      bit_size: 8
+    - name: RD_PRIV
+      description: >
+        Bits [15:8]: Read privilege: bit n (n = 0 to 6) gives master n access,
+        bit 7 gives all other masters access.
+      bit_offset: 8
+      bit_size: 8
+    - name: WR_PRIV_WP
+      description: >
+        Bit [24]: Write protection of the write privilege bits.
+      bit_offset: 24
+      bit_size: 1
+    - name: RD_PRIV_WP
+      description: >
+        Bit [25]: Write protection of the read privilege bits.
+      bit_offset: 25
+      bit_size: 1
+
+enum/GpioBlinkSel:
+  description: >
+    Blink counter choice.
+  bit_size: 2
+  variants:
+    - name: OFF
+      description: >
+        No blinking.
+      value: 0
+    - name: COUNTER1
+      description: >
+        Blink counter 1.
+      value: 1
+    - name: COUNTER2
+      description: >
+        Blink counter 2.
+      value: 2
+    - name: COUNTER3
+      description: >
+        Blink counter 3.
+      value: 3
+
+enum/GpioDebounceSel:
+  description: >
+    Debounce timer choice. The timers are the registers of DEBOUNCE_TIME.
+  bit_size: 2
+  variants:
+    - name: NONE
+      description: >
+        No debounce.
+      value: 0
+    - name: TIMER0
+      description: >
+        Timer in DEBOUNCE_TIME[0].
+      value: 2
+    - name: TIMER1
+      description: >
+        Timer in DEBOUNCE_TIME[1].
+      value: 1
+    - name: TIMER2
+      description: >
+        Timer in DEBOUNCE_TIME[2].
+      value: 3

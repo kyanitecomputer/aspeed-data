@@ -179,6 +179,8 @@ const (
 	UFSBase = 0x12c08000
 	// CAN FD controller
 	CanBase = 0x14c3e000
+	// GPIO of the I/O die
+	GPIO1Base = 0x14c0b000
 )
 
 // Interrupt numbers.
