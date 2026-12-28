@@ -1,255 +1,237 @@
-# AST2400 SDRAM Memory Controller (SDMC) registers.
-#
-# Base address: 0x1E6E_0000 (ARM main-core view).
-# DDR2/DDR3 controller, 16-bit data bus, up to 512 MB at 0x4000_0000.  The
-# graphics memory carve-out (SCU70[3:2]) sits at the top of DRAM.  The
-# AST1250 has the same controller.  Not compatible with the AST2500 one.
-#
-# Key protection:
-#   MCR04-MCR7C are protected by MCR00 (write 0xFC60_0309 to unlock, any
-#   other value to lock).  Reads are not affected by the lock.
-#
-# Calibration: the controller has no PHY training engine.  Firmware
-# calibrates through DLL1 (MCLK2X and CK/DQS output phase), DLL2 (DQS input
-# delay per byte lane), the DQ input delays, the DQS input mask window and
-# the CK duty control, judging each setting with the built-in test engine
-# (MCR70-MCR7C).
-#
-# Not modelled: the reserved gaps 0x090-0x0FC, 0x104-0x11C and
-# 0x124-0x16C, and the AST2000 compatible password and strap mirrors
-# (MCR100, MCR170).
+# SDRAM controller at 0x1E6E0000: DDR2 or DDR3, 16-bit data bus, up to 512 MB, 10 column address bits.
+# All registers from CONFIG up to TEST_INIT_VAL ignore writes while PROTECT is locked. Write the key 0xFC600309 to PROTECT before setting them up, and lock again afterwards.
+# DRAM requests have fixed priorities, lowest number first. Request numbers (REQn) are used by GFX_PROTECT, PAGE_MISS_MASK and MAX_GRANT:
+#   0 VGA hardware cursor, 1 VGA text font, 2 VGA text characters, 3 VGA CRT, 4 display cursor, 5 display CRT, 6 video write (high priority),
+#   7 USB 2.0, 8 CPU data, 9 CPU instructions, 10 PCIe, 11 AHB bus, 12 MAC0, 13 MAC1, 16 X-DMA, 17 crypto engine, 18 2D command queue,
+#   19 video flag, 20 video write (low priority), 21 2D engine data, 22 memory check engine. The others are not used.
+# With ECC on, one eighth of the memory is taken for check codes: 1 byte per 8 bytes of data.
+# The calibration registers (DELAY_CTRL, CBR_STATUS, DQSI_PHASE, DQS_DLL, DLL_CTRL1, DLL_CTRL2, DQ_DELAY_LO, DQ_DELAY_HI, DQ_DELAY_RING, CK_DUTY) tune the delay of the clock and data lines of the DRAM interface.
 
 block/SDMC:
   description: >
-    AST2400 SDRAM Memory Controller (SDMC).
-    Base address: 0x1E6E_0000.  DDR2/DDR3 controller with ECC, data
-    scrambling, DLL based delay calibration and a built-in memory test
-    engine.
+    SDRAM memory controller.
   items:
     - name: PROTECT
       description: >
-        Protection Key Register (MCR00).
-        Write 0xFC60_0309 to unlock MCR04-MCR7C, any other value to lock.
-        Reads 1 when unlocked, 0 when locked.
-      byte_offset: 0x00
+        Lock for the controller registers. Reset 0.
+      byte_offset: 0x0
       fieldset: SDMC_PROTECT
 
     - name: CONFIG
-      description: Configuration Register (MCR04). Init = 0x40.
-      byte_offset: 0x04
+      description: >
+        Memory size, banks, burst length, ECC and scrambling. Reset 0x40.
+      byte_offset: 0x4
       fieldset: SDMC_CONFIG
 
     - name: GFX_PROTECT
       description: >
-        Graphics Memory Protection Register (MCR08). Init = 0.
-        Bit n = 1 re-maps all accesses of REQn to the graphics memory at
-        the top of DRAM.
-      byte_offset: 0x08
+        Requests whose accesses move to the top of memory (graphics memory
+        protection). Bit n is request n. Reset 0.
+      byte_offset: 0x8
       fieldset: SDMC_REQ_MASK
 
     - name: REFRESH
       description: >
-        Refresh Timing Register (MCR0C). Init = 0.
-        Read data is only valid while refresh is enabled (CYCLES != 0).
-      byte_offset: 0x0C
+        Refresh and ZQ calibration timing. Reset 0.
+      byte_offset: 0xc
       fieldset: SDMC_REFRESH
 
     - name: AC_TIMING1
-      description: AC Timing Register #1 (MCR10). Init = 0.
+      description: >
+        Timing 1. Each field is n, the delay in clocks is given with the
+        field. Reset 0.
       byte_offset: 0x10
       fieldset: SDMC_AC_TIMING1
 
     - name: AC_TIMING2
-      description: AC Timing Register #2 (MCR14). Init = 0.
+      description: >
+        Timing 2. Reset 0.
       byte_offset: 0x14
       fieldset: SDMC_AC_TIMING2
 
     - name: DELAY_CTRL
       description: >
-        CK/DQS Delay Control Register (MCR18). Init = 0.
-        DQS input to MCLK2X latch phase, DQ input delay, MCLK to MCLK2X
-        phase calibration, CK duty counting and the DQS input mask window.
+        Delay and phase calibration of clock, DQS and DQ lines. Reset 0.
       byte_offset: 0x18
       fieldset: SDMC_DELAY_CTRL
 
     - name: CBR_STATUS
       description: >
-        MCLK to MCLK2X Calibration (CBR) Status Register (MCR1C).
-        Read-only.
-      byte_offset: 0x1C
+        Calibration status of the clock and its double. Undefined after reset.
+      byte_offset: 0x1c
       access: Read
       fieldset: SDMC_CBR_STATUS
 
     - name: DQSI_PHASE
       description: >
-        DQS Input Phase Calibration Control and Status (MCR20). Init = 0.
-        Bits [9:0] hold the target lock ring value; the rest is status.
+        DQS input phase calibration. Reset 0.
       byte_offset: 0x20
-      fieldset: SDMC_VALUE32
+      fieldset: SDMC_DQSI_PHASE
 
     - name: DQS_DLL
       description: >
-        DQS Input DLL Delay Calibration Control and Status (MCR24).
-        Init = 0.  DLL2 auto calibration; firmware calibration leaves it 0.
+        Delay of the DQS input lines (DLL2) and its fine tuning. Reset 0.
       byte_offset: 0x24
-      fieldset: SDMC_VALUE32
+      fieldset: SDMC_DQS_DLL
 
     - name: MRS_CTRL
-      description: Mode Setting Control Register (MCR28). Init = 0.
+      description: >
+        Sends a value to a mode register of the DRAM. Reset 0.
       byte_offset: 0x28
       fieldset: SDMC_MRS_CTRL
 
     - name: MR_EMRS2
       description: >
-        MRS/EMRS2 Mode Setting Register (MCR2C).
-        [12:0] = MRS (MR0), [28:16] = EMRS2 (MR2), as the DRAM type
-        defines them.
-      byte_offset: 0x2C
+        Values for the mode register MRS (low half) and extended mode register
+        EMRS2 (high half). Write them out with MRS_CTRL. Undefined after
+        reset.
+      byte_offset: 0x2c
       fieldset: SDMC_MODE_PAIR
 
     - name: EMRS_EMRS3
       description: >
-        EMRS/EMRS3 Mode Setting Register (MCR30).
-        [12:0] = EMRS (MR1), [28:16] = EMRS3 (MR3).
+        Values for the extended mode register EMRS (low half) and extended
+        mode register EMRS3 (high half). Write them out with MRS_CTRL.
+        Undefined after reset.
       byte_offset: 0x30
       fieldset: SDMC_MODE_PAIR
 
     - name: POWER_CTRL
-      description: Power Control Register (MCR34). Init = 0.
+      description: >
+        Clock enable, power down, self refresh and termination. Reset 0.
       byte_offset: 0x34
       fieldset: SDMC_POWER_CTRL
 
     - name: PAGE_MISS_MASK
       description: >
-        Page Miss Latency Mask Register (MCR38). Init = 0.
-        Bits [31:3]: bit n + 3 masks REQn once the page miss counter passes
-        the threshold in bits [2:0].
+        Requests that are held back when there are many page misses. Reset 0.
       byte_offset: 0x38
       fieldset: SDMC_PAGE_MISS_MASK
 
     - name: MAX_GRANT
       description: >
-        Maximum Grant Length Registers #1-#4 (MCR40/MCR44/MCR48/MCR4C).
-        Init = 0.  Element n holds the 4-bit grant lengths of
-        REQ(8n)-REQ(8n+7); there are 23 requests (REQ0-REQ22).
-      byte_offset: 0x40
-      fieldset: SDMC_VALUE32
+        Longest burst allowed per request, 4 bits each. Register n covers
+        requests 8n to 8n+7. Values 2k and 2k+1 both mean 2(k+1) transfers of
+        64 bits, so 0 and 1 are 2, 14 and 15 are 16. Reset 0.
       array:
         len: 4
-        stride: 4
+        stride: 0x4
+      byte_offset: 0x40
+      fieldset: SDMC_MAX_GRANT
 
     - name: INT_CTRL
-      description: Interrupt Control/Status Register (MCR50). Init = 0.
+      description: >
+        Interrupts for ECC errors, writes beyond the memory and calibration
+        limits. Reset 0.
       byte_offset: 0x50
       fieldset: SDMC_INT_CTRL
 
     - name: ECC_RANGE
       description: >
-        ECC Protection Address Range Register (MCR54). Init = 0.
-        [28:20]: the highest protected address, in MiB; the MiB it names is
-        protected too, so a range of n MiB from the start of DRAM is n - 1.
-        Firmware reserves another 1/8 of the range for the ECC data.
+        Memory range of ECC protection. Reset 0.
       byte_offset: 0x54
-      fieldset: SDMC_VALUE32
+      fieldset: SDMC_ECC_RANGE
 
     - name: IO_MODE
-      description: IO Buffer Mode Register (MCR60). Init = 0.
+      description: >
+        Drive strength and termination of the DRAM pins. Reset 0.
       byte_offset: 0x60
       fieldset: SDMC_IO_MODE
 
     - name: DLL_CTRL1
-      description: DLL Control Register #1 (MCR64). Init = 0.
+      description: >
+        Settings of the two DLLs. DLL1 delays CK and DQS outputs, DLL2 delays
+        the DQS inputs. Reset 0.
       byte_offset: 0x64
       fieldset: SDMC_DLL_CTRL1
 
     - name: DLL_CTRL2
       description: >
-        DLL Control Register #2 (MCR68). Init = 0.
-        DLL slave adjustments.  A delay is ((SADJ + 18) / MADJ * T) + 0.17
-        ns, with T the MCLK2X period.
+        Slave adjustments of the DLLs. Reset 0.
       byte_offset: 0x68
       fieldset: SDMC_DLL_CTRL2
 
     - name: IO_DRIVE
       description: >
-        DDR IO Driving Fine-tune Setting (MCR6C). Init = 0.
-        [3:0] control signals P-MOS, [7:4] control signals N-MOS,
-        [11:8] DQ/DM/DQS P-MOS, [15:12] DQ/DM/DQS N-MOS.  Bits [15:8] only
-        take effect with CONFIG.AST2300_INCOMPAT.
-      byte_offset: 0x6C
-      fieldset: SDMC_VALUE32
+        Fine tuning of the drive strength of the DRAM pins. Reset 0.
+      byte_offset: 0x6c
+      fieldset: SDMC_IO_DRIVE
 
     - name: TEST_CTRL
-      description: ECC and Testing Control/Status Register (MCR70). Init = 0.
+      description: >
+        Memory self test and ECC initialisation. Reset 0.
       byte_offset: 0x70
       fieldset: SDMC_TEST_CTRL
 
     - name: TEST_ADDR
       description: >
-        Testing Start Address and Length Register (MCR74). Init = 0.
-        [28:23]: base, in 8 MiB units from the start of DRAM; [22:3]: the
-        last tested offset (8-byte units).  Up to 8 MiB per run.
+        Memory range of the test. Reset 0.
       byte_offset: 0x74
-      fieldset: SDMC_VALUE32
+      fieldset: SDMC_TEST_ADDR
 
     - name: TEST_FAIL_DQ
       description: >
-        Testing Fail DQ Bit Register (MCR78). Read-only.
-        Bit n (n < 16): DQn failed on the rising edge; bit 16 + n: on the
-        falling edge.
+        Data lines that failed. Reset 0.
       byte_offset: 0x78
       access: Read
-      fieldset: SDMC_VALUE32
+      fieldset: SDMC_TEST_FAIL_DQ
 
     - name: TEST_INIT_VAL
       description: >
-        Test Initial Value Register (MCR7C). Init = 0.
-        Seed of the test data generator; its meaning depends on
-        TEST_CTRL.TEST_GEN_MODE.
-      byte_offset: 0x7C
+        Start value of the test data. In modes with bytes (toggle, rotate,
+        increment) bits 7:0 are the start value on the rising edge and bits
+        15:8 on the falling edge. In sequence modes, the pattern repeats over
+        the register, rising edge values in the low parts and falling edge
+        values in the high parts. Reset 0.
+      byte_offset: 0x7c
       fieldset: SDMC_VALUE32
 
     - name: DQ_DELAY_LO
       description: >
-        DQ Input Delay Calibration Control #1 (MCR80). Init = 0.
-        [23:0]: DQ0-DQ7 input delay fine tune, 3 bits each (DQn at
-        [3n+2:3n]); 0..3 = +0..+3, 4..7 = -4..-1.  Bit 31 (read-only): the
-        CK duty counter finished.
+        Delay calibration of DQ inputs, part 1. Reset 0.
       byte_offset: 0x80
       fieldset: SDMC_DQ_DELAY_LO
 
     - name: DQ_DELAY_HI
       description: >
-        DQ Input Delay Calibration Control #2 (MCR84). Init = 0.
-        [23:0]: DQ8-DQ15 input delay fine tune, as DQ_DELAY_LO.
+        Delay calibration of DQ inputs, part 2. Reset 0.
       byte_offset: 0x84
       fieldset: SDMC_DQ_DELAY_HI
 
     - name: DQ_DELAY_RING
       description: >
-        DQ Input Delay Calibration Control #3 (MCR88). Init = 0.
-        [9:0]: target lock ring value (delay = 166.67 ns / (value + 1));
-        [25:16] (read-only): ring count.
+        Ring counter of the DQ input delay calibration. Reset 0.
       byte_offset: 0x88
-      fieldset: SDMC_VALUE32
+      fieldset: SDMC_DQ_DELAY_RING
 
     - name: CK_DUTY
       description: >
-        CK Duty Counter Value (MCR8C). Read-only.
-        [15:0]: CK high pulse count; [31:16]: CK low pulse count.
-      byte_offset: 0x8C
+        Clock duty counters. Undefined after reset.
+      byte_offset: 0x8c
       access: Read
       fieldset: SDMC_CK_DUTY
 
-    - name: COMPAT_MPLL
+    - name: COMPAT_SCU_KEY
       description: >
-        AST2000 Backward Compatible SCU M-PLL Parameter (MCR120). Init = 0.
-        [4:0] denumerator, [13:5] numerator, [15:14] post divider, as an
-        AST2000 driver reads the memory clock.
-      byte_offset: 0x120
+        Compatibility copy of the SCU key of the oldest chip. Always 0xA8.
+        Reset 0xA8.
+      byte_offset: 0x100
+      access: Read
       fieldset: SDMC_VALUE32
 
-# ── Fieldsets ──────────────────────────────────────────────────────────────────
+    - name: COMPAT_MPLL
+      description: >
+        Compatibility copy of the PLL setting of the oldest chip. Reset 0.
+      byte_offset: 0x120
+      fieldset: SDMC_COMPAT_MPLL
+
+    - name: COMPAT_SCU_HWSTRAP
+      description: >
+        Compatibility copy of the strap register of the oldest chip. Always 0.
+        Reset 0.
+      byte_offset: 0x170
+      access: Read
+      fieldset: SDMC_VALUE32
 
 fieldset/SDMC_VALUE32:
   description: A plain 32-bit value.
@@ -259,687 +241,1071 @@ fieldset/SDMC_VALUE32:
       bit_offset: 0
       bit_size: 32
 
+fieldset/SDMC_REQ_MASK:
+  description: >
+    One bit per request source.
+  fields:
+    - name: MASK
+      description: >
+        Bits [31:0]: Bit n = request n.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SDMC_MODE_PAIR:
+  description: >
+    Two mode register values.
+  fields:
+    - name: LOW
+      description: >
+        Bits [12:0]: Lower mode register: MRS or EMRS. Burst length, CAS
+        latency, write recovery, DLL, termination and output drive, as the
+        DRAM defines them.
+      bit_offset: 0
+      bit_size: 13
+    - name: HIGH
+      description: >
+        Bits [28:16]: Upper mode register: EMRS2 or EMRS3. DDR2: all 0. DDR3:
+        EMRS2 holds CAS write latency, termination and self refresh settings,
+        as the DRAM defines them.
+      bit_offset: 16
+      bit_size: 13
+
 fieldset/SDMC_PROTECT:
-  description: Protection Key Register (MCR00).
+  description: >
+    Lock for the controller registers.
   fields:
     - name: KEY
-      description: Protection key (0xFC60_0309 unlocks).
+      description: >
+        Bits [31:0]: Write 0xFC600309 to unlock, any other value to lock.
+        Reads 1 when unlocked and 0 when locked. The controller is locked
+        after reset.
       bit_offset: 0
       bit_size: 32
 
 fieldset/SDMC_CONFIG:
-  description: Configuration Register (MCR04).  Bits [31:11] reserved.
+  description: >
+    Memory size, banks, burst length, ECC and scrambling.
   fields:
     - name: CAPACITY
       description: >
-        MCR04[1:0]: Total memory capacity, for oversized write protection.
-        00 = 64 MB or less; 01 = 128 MB; 10 = 256 MB; 11 = 512 MB.
+        Bits [1:0]: Memory size for the protection of writes: 0 = 64 MB or
+        less, 1 = 128 MB, 2 = 256 MB, 3 = 512 MB. Writes past it are dropped,
+        reads wrap around.
       bit_offset: 0
       bit_size: 2
     - name: VGA_APERTURE
       description: >
-        MCR04[3:2] (read-only): Graphics memory size from strap SCU70[3:2].
-        00 = 8 MB; 01 = 16 MB; 10 = 32 MB; 11 = 64 MB.  It is the top of
-        DRAM.
+        Bits [3:2] (read-only): Size of the graphics memory window: 0 = 8 MB,
+        1 = 16 MB, 2 = 32 MB, 3 = 64 MB. Set by the strap. It sits at the top
+        of memory.
       bit_offset: 2
       bit_size: 2
     - name: BURST_8
-      description: "MCR04[4]: DRAM burst length. 0 = 4; 1 = 8."
+      description: >
+        Bit [4]: 0 = burst length 4, 1 = burst length 8.
       bit_offset: 4
       bit_size: 1
     - name: BANKS_8
-      description: "MCR04[5]: DRAM bank addressing. 0 = 4 banks; 1 = 8 banks."
+      description: >
+        Bit [5]: 0 = 4 banks, 1 = 8 banks. Must match the DRAM exactly.
       bit_offset: 5
+      bit_size: 1
+    - name: VGA_16BIT
+      description: >
+        Bit [6] (read-only): 1 = 16-bit mode, kept for old VGA drivers.
+      bit_offset: 6
       bit_size: 1
     - name: ECC_EN
       description: >
-        MCR04[7]: Enable ECC; the ECC data takes 1/8 of the memory.
+        Bit [7]: 1 = ECC on.
       bit_offset: 7
       bit_size: 1
     - name: SCRAMBLE_EN
-      description: "MCR04[8]: Enable data scrambling."
+      description: >
+        Bit [8]: 1 = scramble the data to lower the peak switching current.
       bit_offset: 8
       bit_size: 1
     - name: SCRAMBLE_PATTERN2
-      description: "MCR04[9]: Data scramble pattern. 0 = pattern 1; 1 = pattern 2."
+      description: >
+        Bit [9]: Scramble pattern: 0 = pattern 1, as on the older chip, 1 =
+        pattern 2.
       bit_offset: 9
       bit_size: 1
     - name: AST2300_INCOMPAT
       description: >
-        MCR04[10]: 0 = compatible to AST2300 mode (MCR08 25 requests,
-        MCR6C[7:0] only); 1 = not compatible.
+        Bit [10]: 0 = behave like the older chip, 1 = not. The older chip has
+        25 requests in GFX_PROTECT, otherwise there are 23. Bits 15:8 of
+        IO_DRIVE only work with 1.
       bit_offset: 10
       bit_size: 1
 
-fieldset/SDMC_REQ_MASK:
-  description: One bit per DRAM request (MCR08).
-  fields:
-    - name: MASK
-      description: Bit n stands for REQn.
-      bit_offset: 0
-      bit_size: 32
-
-fieldset/SDMC_PAGE_MISS_MASK:
-  description: Page Miss Latency Mask Register (MCR38).
-  fields:
-    - name: THRESHOLD
-      description: "MCR38[2:0]: Page miss latency threshold."
-      bit_offset: 0
-      bit_size: 3
-    - name: MASK
-      description: >
-        MCR38[31:3]: Bit n masks REQn once the page miss counter passes
-        THRESHOLD.
-      bit_offset: 3
-      bit_size: 29
-
 fieldset/SDMC_REFRESH:
-  description: Refresh Timing Register (MCR0C).
+  description: >
+    Refresh and ZQ calibration timing.
   fields:
     - name: CYCLES
       description: >
-        MCR0C[3:0]: Refresh cycles per refresh period. 0 = refresh off;
-        1-7 = that many; 8-15 = 8.
+        Bits [3:0]: Refresh cycles per period. 0 = no refresh (reads return
+        random data), 1 to 8 = that many cycles.
       bit_offset: 0
       bit_size: 4
     - name: PRECHARGE_ALL
-      description: "MCR0C[4]: Pre-charge all banks before refresh cycles."
+      description: >
+        Bit [4]: 1 = precharge all banks before a refresh, not only the open
+        ones.
       bit_offset: 4
       bit_size: 1
     - name: LOW_PRIORITY_EN
       description: >
-        MCR0C[5]: Also issue low-priority refresh cycles once half the
-        period has passed.
+        Bit [5]: 1 = also refresh at lowest priority when the controller is
+        idle, from half of the period on, up to 8 cycles at a time.
       bit_offset: 5
       bit_size: 1
     - name: ZQCL_ON_DLL_RESET
       description: >
-        MCR0C[6]: Issue ZQCL automatically after the DLL reset MRS command.
+        Bit [6]: 1 = send a ZQCL command after each DLL reset command.
       bit_offset: 6
       bit_size: 1
     - name: ZQCS_EN
-      description: "MCR0C[7]: Issue DDR3 ZQCS commands every ZQCS_PERIOD."
+      description: >
+        Bit [7]: 1 = send ZQCS commands every ZQCS_PERIOD.
       bit_offset: 7
       bit_size: 1
     - name: PERIOD
       description: >
-        MCR0C[15:8]: Period of the high-priority refresh cycle, in 12 MHz
-        clocks.
+        Bits [15:8]: Length of the refresh period in cycles of a 12 MHz clock.
       bit_offset: 8
       bit_size: 8
     - name: ZQCS_PERIOD
-      description: "MCR0C[30:16]: DDR3 ZQCS period, in refresh periods."
+      description: >
+        Bits [30:16]: Time between ZQCS commands (DDR3), in refresh periods.
+        0x42AA is 128 ms with a 7.5 us period.
       bit_offset: 16
       bit_size: 15
     - name: ZQCS_EXIT_128
-      description: "MCR0C[31]: ZQCS exit delay. 0 = 64 nCK; 1 = 128 nCK."
+      description: >
+        Bit [31]: Wait after a ZQCS command: 0 = 64 clocks, 1 = 128 clocks.
       bit_offset: 31
       bit_size: 1
 
 fieldset/SDMC_AC_TIMING1:
   description: >
-    AC Timing Register #1 (MCR10).  Each field is a 4-bit code; see the
-    field for its base and step (2T per code unless stated).
+    Timing 1. Each field is n, the delay in clocks is given with the field.
   fields:
     - name: TWTR
-      description: "MCR10[3:0]: t-WTR (write to read), min 3T + 2T per code."
+      description: >
+        Bits [3:0]: Write to read: 2n + 3 clocks.
       bit_offset: 0
       bit_size: 4
     - name: TRTW
-      description: "MCR10[7:4]: t-RTW (read to write), min 3T + 2T per code."
+      description: >
+        Bits [7:4]: Read to write: 2n + 3 clocks.
       bit_offset: 4
       bit_size: 4
     - name: TWTP
-      description: "MCR10[11:8]: t-WTP (write to pre-charge), min 1T + 2T per code."
+      description: >
+        Bits [11:8]: Write to precharge, same bank: 2n + 1 clocks.
       bit_offset: 8
       bit_size: 4
     - name: TRTP
-      description: "MCR10[15:12]: t-RTP (read to pre-charge), min 1T + 2T per code."
+      description: >
+        Bits [15:12]: Read to precharge, same bank: 2n + 1 clocks.
       bit_offset: 12
       bit_size: 4
     - name: TAPD
-      description: "MCR10[19:16]: t-APD, min 1T + 2T per code."
+      description: >
+        Bits [19:16]: Delay from activate or precharge to a read or write in
+        another bank: 2n + 1 clocks.
       bit_offset: 16
       bit_size: 4
     - name: TRCD
-      description: "MCR10[23:20]: t-RCD (active to read/write), min 3T + 2T per code."
+      description: >
+        Bits [23:20]: Activate to read or write: 2n + 3 clocks.
       bit_offset: 20
       bit_size: 4
     - name: TRRD
-      description: "MCR10[27:24]: t-RRD (active to active), min 1T + 2T per code."
+      description: >
+        Bits [27:24]: Activate to activate: 2n + 1 clocks.
       bit_offset: 24
       bit_size: 4
     - name: TRP
-      description: "MCR10[31:28]: t-RP, min 3T + 2T per code."
+      description: >
+        Bits [31:28]: Row precharge time: 2n + 3 clocks.
       bit_offset: 28
       bit_size: 4
 
 fieldset/SDMC_AC_TIMING2:
-  description: AC Timing Register #2 (MCR14).  Bits 7:6, 11, 19 and 23 reserved.
+  description: >
+    Timing 2.
   fields:
     - name: TRFC
-      description: "MCR14[5:0]: t-RFC, 4T + 2T per code."
+      description: >
+        Bits [5:0]: Refresh cycle time: 2n + 4 clocks.
       bit_offset: 0
       bit_size: 6
     - name: TMRD
-      description: "MCR14[10:8]: tMRD/tMOD, 4T + 2T per code."
+      description: >
+        Bits [10:8]: Mode register set delay, the larger of tMRD and tMOD: 2n
+        + 4 clocks.
       bit_offset: 8
       bit_size: 3
     - name: TRAS
-      description: "MCR14[15:12]: t-RAS, min 1T + 2T per code."
+      description: >
+        Bits [15:12]: Activate to precharge: 2n + 1 clocks.
       bit_offset: 12
       bit_size: 4
     - name: CL
-      description: "MCR14[18:16]: CAS read latency, 3T + 1T per code."
+      description: >
+        Bits [18:16]: Read latency: n + 3 clocks.
       bit_offset: 16
       bit_size: 3
     - name: CWL
       description: >
-        MCR14[22:20]: CAS write latency, 2T + 1T per code (DDR2: CL - 1).
+        Bits [22:20]: Write latency: n + 2 clocks. For DDR2 it equals the read
+        latency minus 1.
       bit_offset: 20
       bit_size: 3
     - name: TXSNR
-      description: "MCR14[27:24]: t-XSNR. 0 = off; else 8T + 8T per code."
+      description: >
+        Bits [27:24]: Exit from self refresh: 0 = off, else 8n + 8 clocks.
       bit_offset: 24
       bit_size: 4
     - name: TFAW
-      description: "MCR14[31:28]: tFAW, 2T + 2T per code."
+      description: >
+        Bits [31:28]: Window for four bank activations: 2n + 2 clocks.
       bit_offset: 28
       bit_size: 4
 
 fieldset/SDMC_DELAY_CTRL:
-  description: CK/DQS Delay Control Register (MCR18).
+  description: >
+    Delay and phase calibration of clock, DQS and DQ lines.
   fields:
     - name: DQS_MASK_DELAY
       description: >
-        MCR18[3:0]: DQS input mask window delay, about 0.4 ns + 0.2 ns per
-        step.
+        Bits [3:0]: Delay of the DQS input mask window: about 0.4 ns + 0.2 ns
+        per step.
       bit_offset: 0
       bit_size: 4
     - name: DQS_MASK_HALF_T
-      description: "MCR18[4]: DQS input mask window mode. 1 = delay 0.5T."
+      description: >
+        Bit [4]: 1 = delay the DQS input mask window by half a clock.
       bit_offset: 4
       bit_size: 1
     - name: DQS_MASK_BIG
       description: >
-        MCR18[5]: DQS input mask window size. 0 = 2T (BL4) / 4T (BL8);
-        1 = 3T / 5T.
+        Bit [5]: DQS input mask window: 0 = normal (2 clocks with burst 4, 4
+        with burst 8), 1 = big (3 clocks with burst 4, 5 with burst 8).
       bit_offset: 5
       bit_size: 1
     - name: DQS_WPRE_1T
-      description: "MCR18[6]: DQS output write preamble. 0 = 0.5tCK (DDR2); 1 = 1tCK (DDR3)."
+      description: >
+        Bit [6]: Length of the DQS write preamble: 0 = half a clock (DDR2), 1
+        = one clock (DDR3).
       bit_offset: 6
       bit_size: 1
     - name: CK_EDGE_ALIGNED
       description: >
-        MCR18[7]: CK/CK# output phase. 0 = command and clock center
-        aligned; 1 = edge aligned.
+        Bit [7]: 0 = command and clock are centre aligned, 1 = edge aligned.
       bit_offset: 7
       bit_size: 1
     - name: DLL1_CLK_INVERT
-      description: "MCR18[8]: DLL1 clock input phase. 1 = inverted."
+      description: >
+        Bit [8]: 1 = invert the input clock of DLL1.
       bit_offset: 8
       bit_size: 1
     - name: MCLK2X_AUTO_CAL
-      description: "MCR18[9]: MCLK to MCLK2X phase auto calibration enable."
+      description: >
+        Bit [9]: 1 = calibrate the phase of the clock and its double
+        automatically.
       bit_offset: 9
       bit_size: 1
     - name: MCLK2X_LOW_LIMIT
-      description: "MCR18[10]: MCLK2X auto calibration stops at the low boundary."
+      description: >
+        Bit [10]: 1 = auto calibration stops at the low limit and raises an
+        interrupt, 0 = it passes the limit.
       bit_offset: 10
       bit_size: 1
     - name: MCLK2X_HIGH_LIMIT
-      description: "MCR18[11]: MCLK2X auto calibration stops at the high boundary."
+      description: >
+        Bit [11]: 1 = auto calibration stops at the high limit and raises an
+        interrupt, 0 = it passes the limit.
       bit_offset: 11
       bit_size: 1
     - name: MCLK2X_OVERTUNE
-      description: "MCR18[14:12]: MCLK2X auto calibration over tune steps."
+      description: >
+        Bits [14:12]: Steps by which auto calibration goes past the threshold.
+        0 = none.
       bit_offset: 12
       bit_size: 3
     - name: MCLK2X_CLEAR
-      description: "MCR18[15]: 1 = reset the MCLK to MCLK2X phase detection record."
+      description: >
+        Bit [15]: 1 = clear the record of the phase detection of the clock and
+        its double, 0 = record.
       bit_offset: 15
       bit_size: 1
     - name: DQ_INPUT_DELAY
       description: >
-        MCR18[20:16]: DQ input path delay without auto calibration, or its
-        starting value.
+        Bits [20:16]: Delay of the DQ inputs without auto calibration, or the
+        start value of it.
       bit_offset: 16
       bit_size: 5
     - name: CK_DUTY_CLK_EN
       description: >
-        MCR18[21]: CK duty counter clock enable (also the DQ input ring
-        count clock).
+        Bit [21]: 1 = enable the ring counter clock of the DQ input delay,
+        which the clock duty measurement uses too. Must be 0 when unused or
+        when auto calibration runs.
       bit_offset: 21
       bit_size: 1
     - name: DQ_DELAY_AUTO_CAL
-      description: "MCR18[22]: DQ input delay auto calibration enable."
+      description: >
+        Bit [22]: 1 = calibrate the delay of the DQ inputs automatically.
       bit_offset: 22
       bit_size: 1
     - name: DQSI_NEG_EDGE_FIRST
       description: >
-        MCR18[23]: DQS input to MCLK2X latch phase. 0 = positive edge of
-        MCLK2X first; 1 = negative edge first.
+        Bit [23]: Edge to use first when auto calibration is off: 0 = rising,
+        1 = falling.
       bit_offset: 23
       bit_size: 1
     - name: DQSI_PHASE_DELAY
       description: >
-        MCR18[27:24]: DQS input to MCLK2X latch phase delay, replaced by
-        the auto calibration.  Bit 28 doubles as the CK duty count enable.
+        Bits [27:24]: Start delay for the DQS input phase detection. Auto
+        calibration overwrites it.
       bit_offset: 24
       bit_size: 4
     - name: CK_DUTY_COUNT_EN
       description: >
-        MCR18[28]: CK duty count enable (also the DQS input phase ring
-        count enable; keep 0 otherwise).
+        Bit [28]: 1 = enable the clock duty counters. Also the ring counter
+        switch of the DQS input phase calibration, which must be 0 when unused
+        or when auto calibration runs.
       bit_offset: 28
       bit_size: 1
     - name: DQSI_AUTO_CAL
-      description: "MCR18[29]: DQS input to MCLK2X latch phase auto calibration."
+      description: >
+        Bit [29]: 1 = calibrate the DQS input phase automatically.
       bit_offset: 29
       bit_size: 1
     - name: DQSI_CLEAR
-      description: "MCR18[30]: 1 = reset the DQS input phase detection record."
+      description: >
+        Bit [30]: 1 = clear the record of the DQS input phase detection, 0 =
+        record.
       bit_offset: 30
       bit_size: 1
     - name: DQSI_RESULT_NEG
       description: >
-        MCR18[31] (read-only): DQS input phase calibration result.
-        0 = positive edge first; 1 = negative edge first.
+        Bit [31] (read-only): Result of the DQS input phase calibration: 0 =
+        rising edge of the fast clock first, 1 = falling edge first.
       bit_offset: 31
       bit_size: 1
 
 fieldset/SDMC_CBR_STATUS:
-  description: MCLK to MCLK2X Calibration (CBR) Status Register (MCR1C).
+  description: >
+    Calibration status of the clock and its double.
   fields:
     - name: SADJ0
-      description: "MCR1C[7:0]: Calibrated DLL1 SADJ0."
+      description: >
+        Bits [7:0]: Result for slave adjustment 0 of DLL1.
       bit_offset: 0
       bit_size: 8
     - name: SADJ1
-      description: "MCR1C[15:8]: Calibrated DLL1 SADJ1."
+      description: >
+        Bits [15:8]: Result for slave adjustment 1 of DLL1.
       bit_offset: 8
       bit_size: 8
     - name: PHASE
       description: >
-        MCR1C[23:16]: MCLK to MCLK2X phase detection vector.  [19:16]:
-        MCLK2X samples MCLK; [23:20]: MCLK2X samples delayed MCLK.  In each
-        nibble bit 0 = rise 0/fall 0, bit 1 = rise 0/fall 1, bit 2 =
-        rise 1/fall 0, bit 3 = rise 1/fall 1.
+        Bits [23:16]: Phase detection vector: bits 23:20 are the sample of the
+        fast clock against the delayed slow clock, bits 19:16 against the slow
+        clock. Each 2-bit pair is the rising and falling edge sample.
       bit_offset: 16
       bit_size: 8
     - name: OVERTUNE
-      description: "MCR1C[26:24]: Calibrated over tune output."
+      description: >
+        Bits [26:24]: Overtune steps in use.
       bit_offset: 24
       bit_size: 3
     - name: LOCKED
-      description: "MCR1C[27]: MCLK to MCLK2X auto calibration locked."
+      description: >
+        Bit [27]: 1 = auto calibration has locked.
       bit_offset: 27
       bit_size: 1
 
+fieldset/SDMC_DQSI_PHASE:
+  description: >
+    DQS input phase calibration.
+  fields:
+    - name: TARGET_RING
+      description: >
+        Bits [9:0]: Ring value to lock on. The delay is 167 ns divided by
+        (value + 1). Allowed 90 to 619.
+      bit_offset: 0
+      bit_size: 10
+    - name: RING_DONE
+      description: >
+        Bit [10] (read-only): 1 = the ring counter has finished.
+      bit_offset: 10
+      bit_size: 1
+    - name: LOCKED
+      description: >
+        Bit [11] (read-only): 1 = auto calibration has locked.
+      bit_offset: 11
+      bit_size: 1
+    - name: DELAY
+      description: >
+        Bits [15:12] (read-only): Delay value in use.
+      bit_offset: 12
+      bit_size: 4
+    - name: RING_COUNT
+      description: >
+        Bits [25:16] (read-only): Ring counter value.
+      bit_offset: 16
+      bit_size: 10
+    - name: DETECT_VECTOR
+      description: >
+        Bits [31:26] (read-only): Phase detection result of the DQS input
+        against the fast clock. The lowest set bit tells which of six phase
+        positions was found.
+      bit_offset: 26
+      bit_size: 6
+
+fieldset/SDMC_DQS_DLL:
+  description: >
+    Delay of the DQS input lines (DLL2) and its fine tuning.
+  fields:
+    - name: AUTO_CAL_EN
+      description: >
+        Bit [0]: 1 = calibrate the DLL2 delay automatically.
+      bit_offset: 0
+      bit_size: 1
+    - name: STAGE_SEL
+      description: >
+        Bits [5:1]: Stage of the reference ring counter to use, 0 to 31.
+      bit_offset: 1
+      bit_size: 5
+    - name: STEP
+      description: >
+        Bits [14:8]: Change of the reference ring counter that moves the DLL
+        delay by one step.
+      bit_offset: 8
+      bit_size: 7
+    - name: FINE_DIR
+      description: >
+        Bit [15]: Direction of the fine tuning. 0 = the DLL delay follows the
+        ring counter, 1 = it moves the opposite way.
+      bit_offset: 15
+      bit_size: 1
+    - name: DQS0_SADJ0
+      description: >
+        Bits [23:16] (read-only): Slave adjustment result of DLL2 for DQS0.
+      bit_offset: 16
+      bit_size: 8
+    - name: DQS1_SADJ1
+      description: >
+        Bits [31:24] (read-only): Slave adjustment result of DLL2 for DQS1.
+      bit_offset: 24
+      bit_size: 8
+
 fieldset/SDMC_MRS_CTRL:
-  description: Mode Setting Control Register (MCR28).  Bits [31:3] reserved.
+  description: >
+    Sends a value to a mode register of the DRAM.
   fields:
     - name: FIRE
       description: >
-        MCR28[0]: Write 1 to issue the mode register command; the
-        controller clears it when done and holds the AHB bus meanwhile.
+        Bit [0]: Write 1 to send. It clears when done. The bus waits
+        meanwhile, so commands can follow without delay.
       bit_offset: 0
       bit_size: 1
     - name: REG
       description: >
-        MCR28[2:1]: Mode register. 0 = MRS (MR0); 1 = EMRS (MR1);
-        2 = EMRS2 (MR2); 3 = EMRS3 (MR3).
+        Bits [2:1]: Mode register to write: 0 = MRS, 1 = EMRS, 2 = EMRS2, 3 =
+        EMRS3.
       bit_offset: 1
       bit_size: 2
 
-fieldset/SDMC_MODE_PAIR:
-  description: Two DRAM mode register values (MCR2C, MCR30).
-  fields:
-    - name: LOW
-      description: "[12:0]: MRS in MCR2C, EMRS in MCR30."
-      bit_offset: 0
-      bit_size: 13
-    - name: HIGH
-      description: "[28:16]: EMRS2 in MCR2C, EMRS3 in MCR30."
-      bit_offset: 16
-      bit_size: 13
-
 fieldset/SDMC_POWER_CTRL:
-  description: Power Control Register (MCR34).  Bits [27:17] reserved.
+  description: >
+    Clock enable, power down, self refresh and termination.
   fields:
     - name: CKE_EN
-      description: "MCR34[0]: SDRAM CKE enable."
+      description: >
+        Bit [0]: 1 = CKE runs, 0 = CKE stays low.
       bit_offset: 0
       bit_size: 1
     - name: AUTO_POWER_DOWN
-      description: "MCR34[1]: Auto power down while there are no requests."
+      description: >
+        Bit [1]: 1 = switch the DRAM to power down by CKE when there are no
+        requests.
       bit_offset: 1
       bit_size: 1
     - name: FORCE_SELF_REFRESH
-      description: "MCR34[2]: Force the SDRAM into self refresh."
+      description: >
+        Bit [2]: 1 = go into self refresh. 0 = leave it.
       bit_offset: 2
       bit_size: 1
     - name: SR_CK_OFF
-      description: "MCR34[3]: Turn CK/CK# off in self refresh."
+      description: >
+        Bit [3]: 1 = the clock outputs are off in self refresh, 0 = always on.
       bit_offset: 3
       bit_size: 1
     - name: SR_CTRL_OFF
-      description: "MCR34[4]: Turn the control outputs off in self refresh."
+      description: >
+        Bit [4]: 1 = the control signal outputs are off in self refresh, 0 =
+        always on.
       bit_offset: 4
       bit_size: 1
     - name: READ_BUFFERS_ON
-      description: "MCR34[5]: Keep the DDR IO read buffers always on."
+      description: >
+        Bit [5]: 0 = the I/O read buffers are off between reads, 1 = always
+        on.
       bit_offset: 5
       bit_size: 1
     - name: CKE_DELAY
       description: >
-        MCR34[7:6]: CKE delay from power down to an active command.
-        4T + 2T per code.
+        Bits [7:6]: Delay from power down to the first command: 0 = 4 clocks,
+        1 = 6, 2 = 8, 3 = 10.
       bit_offset: 6
       bit_size: 2
     - name: ODT_EN
-      description: "MCR34[8]: Enable the SDRAM ODT."
+      description: >
+        Bit [8]: 1 = ODT of the DRAM on.
       bit_offset: 8
       bit_size: 1
     - name: ODT_DDR3
-      description: "MCR34[9]: SDRAM ODT mode. 0 = DDR2; 1 = DDR3."
+      description: >
+        Bit [9]: ODT mode: 0 = DDR2, 1 = DDR3.
       bit_offset: 9
       bit_size: 1
     - name: ODT_AUTO
-      description: "MCR34[10]: Switch the SDRAM ODT for write cycles automatically."
+      description: >
+        Bit [10]: 1 = switch the ODT of the DRAM on during writes only. ODT_EN
+        must be set.
       bit_offset: 10
       bit_size: 1
     - name: ODT_EXTEND
       description: >
-        MCR34[11]: Extend the SDRAM ODT cycle (DDR3 with an even write
-        latency code).
+        Bit [11]: 1 = extend the ODT cycle of the DRAM. DDR3 needs it when the
+        lowest bit of the write latency is 0.
       bit_offset: 11
       bit_size: 1
     - name: INTERNAL_ODT_AUTO
-      description: "MCR34[12]: Switch the internal ODT for read cycles automatically."
+      description: >
+        Bit [12]: 1 = switch the internal ODT on during reads only. ODT_EN
+        must be set.
       bit_offset: 12
       bit_size: 1
     - name: INTERNAL_ODT_EXTEND
-      description: "MCR34[13]: Extend the internal ODT cycle."
+      description: >
+        Bit [13]: 1 = extend the internal ODT cycle. DDR3 needs it when the
+        lowest bit of the write latency is 0.
       bit_offset: 13
       bit_size: 1
     - name: READ_ODT_LATENCY
       description: >
-        MCR34[15:14]: Read ODT latency (CLodt). 0 = 3/4T; 1 = 5/6T;
-        2 = 7/8T; 3 = 9/10T.  Matches AC_TIMING2.CL[2:1].
+        Bits [15:14]: Read ODT latency: 0 = 3 or 4 clocks, 1 = 5 or 6, 2 = 7
+        or 8, 3 = 9 or 10. Same as the CL setting in AC_TIMING2.
       bit_offset: 14
       bit_size: 2
     - name: CMD_INPUT_ALWAYS_ON
       description: >
-        MCR34[16]: Keep the RAS#/CAS#/WE# inputs on (no dynamic power
-        saving).
+        Bit [16]: 0 = the RAS, CAS and WE inputs are only on during reads, to
+        save power, 1 = always on.
       bit_offset: 16
       bit_size: 1
     - name: SR_STATE
       description: >
-        MCR34[30:28] (read-only): Self refresh state machine, 0 = idle.
+        Bits [30:28] (read-only): Self refresh state, for debugging: 0 = idle,
+        1 = waiting for the controller to go idle, 2 = entering self refresh,
+        3 = waiting for tXSNR, 4 = waiting for the DLL reset command, 5 =
+        waiting 512 clocks for the DLL.
       bit_offset: 28
       bit_size: 3
     - name: CKE
-      description: "MCR34[31] (read-only): Current CKE output."
+      description: >
+        Bit [31] (read-only): Level on the CKE pin, for debugging.
       bit_offset: 31
       bit_size: 1
 
+fieldset/SDMC_PAGE_MISS_MASK:
+  description: >
+    Requests that are held back when there are many page misses.
+  fields:
+    - name: THRESHOLD
+      description: >
+        Bits [2:0]: Page miss limit for the request queue.
+      bit_offset: 0
+      bit_size: 3
+    - name: MASK
+      description: >
+        Bits [31:3]: Bit 3+n set = request n is held back when the page miss
+        count passes THRESHOLD. Leave the urgent requests clear.
+      bit_offset: 3
+      bit_size: 29
+
+fieldset/SDMC_MAX_GRANT:
+  description: >
+    Longest burst allowed per request, 4 bits each. Register n covers requests
+    8n to 8n+7. Values 2k and 2k+1 both mean 2(k+1) transfers of 64 bits, so 0
+    and 1 are 2, 14 and 15 are 16.
+  fields:
+    - name: REQ0
+      description: >
+        Bits [3:0]: Burst limit of request 8n.
+      bit_offset: 0
+      bit_size: 4
+    - name: REQ1
+      description: >
+        Bits [7:4]: Burst limit of request 8n+1.
+      bit_offset: 4
+      bit_size: 4
+    - name: REQ2
+      description: >
+        Bits [11:8]: Burst limit of request 8n+2.
+      bit_offset: 8
+      bit_size: 4
+    - name: REQ3
+      description: >
+        Bits [15:12]: Burst limit of request 8n+3.
+      bit_offset: 12
+      bit_size: 4
+    - name: REQ4
+      description: >
+        Bits [19:16]: Burst limit of request 8n+4.
+      bit_offset: 16
+      bit_size: 4
+    - name: REQ5
+      description: >
+        Bits [23:20]: Burst limit of request 8n+5.
+      bit_offset: 20
+      bit_size: 4
+    - name: REQ6
+      description: >
+        Bits [27:24]: Burst limit of request 8n+6.
+      bit_offset: 24
+      bit_size: 4
+    - name: REQ7
+      description: >
+        Bits [31:28]: Burst limit of request 8n+7.
+      bit_offset: 28
+      bit_size: 4
+
 fieldset/SDMC_INT_CTRL:
-  description: Interrupt Control/Status Register (MCR50).
+  description: >
+    Interrupts for ECC errors, writes beyond the memory and calibration
+    limits.
   fields:
     - name: ECC_UNRECOVERABLE_IRQ_EN
-      description: "MCR50[0]: ECC un-recoverable error interrupt enable."
+      description: >
+        Bit [0]: 1 = interrupt on an uncorrectable ECC error.
       bit_offset: 0
       bit_size: 1
     - name: ECC_RECOVERABLE_IRQ_EN
-      description: "MCR50[1]: ECC recoverable error interrupt enable."
+      description: >
+        Bit [1]: 1 = interrupt on a corrected ECC error.
       bit_offset: 1
       bit_size: 1
     - name: OVERSIZE_IRQ_EN
-      description: "MCR50[2]: Over sized access interrupt enable."
+      description: >
+        Bit [2]: 1 = interrupt on a write beyond the memory.
       bit_offset: 2
       bit_size: 1
     - name: CBR_WARNING_IRQ_EN
-      description: "MCR50[3]: DLL1 CBR warning interrupt enable."
+      description: >
+        Bit [3]: 1 = interrupt when the DLL1 auto calibration touches a limit.
       bit_offset: 3
       bit_size: 1
     - name: ECC_UNRECOVERABLE
-      description: "MCR50[4] (read-only): ECC un-recoverable error pending."
+      description: >
+        Bit [4] (read-only): Pending: an uncorrectable ECC error happened.
       bit_offset: 4
       bit_size: 1
     - name: ECC_RECOVERABLE
-      description: "MCR50[5] (read-only): ECC recoverable error pending."
+      description: >
+        Bit [5] (read-only): Pending: a corrected ECC error happened.
       bit_offset: 5
       bit_size: 1
     - name: OVERSIZE_WRITE
-      description: "MCR50[6] (read-only): Over sized write pending."
+      description: >
+        Bit [6] (read-only): Pending: a write beyond the memory happened.
       bit_offset: 6
       bit_size: 1
     - name: CBR_LOW_LIMIT
-      description: "MCR50[7] (read-only): DLL1 CBR touched the low limit."
+      description: >
+        Bit [7] (read-only): Pending: auto calibration of DLL1 touched its low
+        limit.
       bit_offset: 7
       bit_size: 1
     - name: CBR_HIGH_LIMIT
-      description: "MCR50[8] (read-only): DLL1 CBR touched the high limit."
+      description: >
+        Bit [8] (read-only): Pending: auto calibration of DLL1 touched its
+        high limit.
       bit_offset: 8
       bit_size: 1
     - name: ECC_UNRECOVERABLE_COUNT
-      description: "MCR50[15:12] (read-only): Saturating ECC un-recoverable error count."
+      description: >
+        Bits [15:12] (read-only): Uncorrectable ECC errors, stops at 15.
       bit_offset: 12
       bit_size: 4
     - name: ECC_RECOVERABLE_COUNT
-      description: "MCR50[23:16] (read-only): Saturating ECC recoverable error count."
+      description: >
+        Bits [23:16] (read-only): Corrected ECC errors, stops at 255.
       bit_offset: 16
       bit_size: 8
     - name: OVERSIZE_REQ
-      description: "MCR50[28:24] (read-only): Request ID of the last oversized access."
+      description: >
+        Bits [28:24] (read-only): Request number of the last access beyond the
+        memory.
       bit_offset: 24
       bit_size: 5
     - name: CLEAR
       description: >
-        MCR50[31]: 1 = clear the interrupt flags and ECC error counters;
-        write 0 again afterwards.
+        Bit [31]: 1 = clear all flags and ECC counters. Write 0 again
+        afterwards.
       bit_offset: 31
       bit_size: 1
 
+fieldset/SDMC_ECC_RANGE:
+  description: >
+    Memory range of ECC protection.
+  fields:
+    - name: MAX
+      description: >
+        Bits [28:20]: Highest protected address, in steps of 1 MB. Keep an
+        extra eighth of memory above it free for ECC codes.
+      bit_offset: 20
+      bit_size: 9
+
 fieldset/SDMC_IO_MODE:
-  description: IO Buffer Mode Register (MCR60).  Bits [31:14] reserved.
+  description: >
+    Drive strength and termination of the DRAM pins.
   fields:
     - name: DQ_ODT
       description: >
-        MCR60[1:0]: ODT of the DQ pins. 0 = off; 1 = 75 ohm; 2 = 150 ohm.
+        Bits [1:0]: Termination of DQ pins: 0 = off, 1 = 75 ohm, 2 = 150 ohm,
+        3 = invalid.
       bit_offset: 0
       bit_size: 2
     - name: DQS_ODT
-      description: "MCR60[3:2]: ODT of the DQS/DQS# pins, as DQ_ODT."
+      description: >
+        Bits [3:2]: Termination of DQS pins: 0 = off, 1 = 75 ohm, 2 = 150 ohm,
+        3 = invalid.
       bit_offset: 2
       bit_size: 2
     - name: DQ_HIGH_DRIVE
-      description: "MCR60[4]: High drive for DQ and DM."
+      description: >
+        Bit [4]: Drive of DQ and DM pins: 0 = low, 1 = high.
       bit_offset: 4
       bit_size: 1
     - name: DQS_HIGH_DRIVE
-      description: "MCR60[5]: High drive for DQS/DQS#."
+      description: >
+        Bit [5]: Drive of DQS and DQSN pins: 0 = low, 1 = high.
       bit_offset: 5
       bit_size: 1
     - name: CK_HIGH_DRIVE
-      description: "MCR60[6]: High drive for CK/CK#."
+      description: >
+        Bit [6]: Drive of CK and CKN pins: 0 = low, 1 = high.
       bit_offset: 6
       bit_size: 1
     - name: CMD_HIGH_DRIVE
-      description: "MCR60[7]: High drive for CS#, RAS#, CAS#, WE#, CKE, MA, BA and ODT."
+      description: >
+        Bit [7]: Drive of CS, RAS, CAS, WE, CKE, address, bank and ODT pins: 0
+        = low, 1 = high.
       bit_offset: 7
       bit_size: 1
     - name: CK_DUTY
-      description: "MCR60[13:8]: Clock output duty control."
+      description: >
+        Bits [13:8]: Duty of the clock output.
       bit_offset: 8
       bit_size: 6
 
 fieldset/SDMC_DLL_CTRL1:
-  description: DLL Control Register #1 (MCR64).  Bits [31:21] reserved.
+  description: >
+    Settings of the two DLLs. DLL1 delays CK and DQS outputs, DLL2 delays the
+    DQS inputs.
   fields:
     - name: DLL1_MADJ
       description: >
-        MCR64[7:0]: DLL1 master adjustment (MADJ), at least 40.  The DLL
-        covers 105 to 546 MHz scaled by 76 / MADJ.
+        Bits [7:0]: Master adjustment of DLL1. At least 40.
       bit_offset: 0
       bit_size: 8
     - name: DLL2_MADJ
-      description: "MCR64[15:8]: DLL2 master adjustment."
+      description: >
+        Bits [15:8]: Master adjustment of DLL2. At least 40. It sets the
+        working frequency range, and the delay is (SADJ + 18) / MADJ times the
+        period of the double clock, plus 0.17 ns.
       bit_offset: 8
       bit_size: 8
     - name: DLL1_ON
-      description: "MCR64[16]: DLL1 (CK/CK# and DQS output phase) powered up."
+      description: >
+        Bit [16]: 0 = DLL1 powered down, 1 = powered.
       bit_offset: 16
       bit_size: 1
     - name: DLL2_ON
-      description: "MCR64[17]: DLL2 (DQS input phase) powered up."
+      description: >
+        Bit [17]: 0 = DLL2 powered down, 1 = powered.
       bit_offset: 17
       bit_size: 1
     - name: DLL1_RUN
-      description: "MCR64[18]: DLL1 out of reset."
+      description: >
+        Bit [18]: 0 = DLL1 in reset, 1 = running.
       bit_offset: 18
       bit_size: 1
     - name: DLL2_RUN
-      description: "MCR64[19]: DLL2 out of reset."
+      description: >
+        Bit [19]: 0 = DLL2 in reset, 1 = running.
       bit_offset: 19
       bit_size: 1
     - name: REFCLK_DIV2
-      description: "MCR64[20]: DLL reference clock is M-PLL / 2 (above 546 MHz)."
+      description: >
+        Bit [20]: 1 = reference clock is the MPLL divided by 2. Use above 546
+        MHz.
       bit_offset: 20
       bit_size: 1
 
 fieldset/SDMC_DLL_CTRL2:
-  description: DLL Control Register #2 (MCR68).
+  description: >
+    Slave adjustments of the DLLs.
   fields:
     - name: DLL1_SADJ0
-      description: "MCR68[7:0]: DLL1 slave adjustment 0 (MCLK2X output)."
+      description: >
+        Bits [7:0]: Slave adjustment of DLL1 for the double clock output.
       bit_offset: 0
       bit_size: 8
     - name: DLL1_SADJ1
-      description: "MCR68[15:8]: DLL1 slave adjustment 1 (CK/DQS output)."
+      description: >
+        Bits [15:8]: Slave adjustment of DLL1 for CK and DQS output.
       bit_offset: 8
       bit_size: 8
     - name: DLL2_SADJ0
-      description: "MCR68[23:16]: DLL2 slave adjustment 0 (DQS0 input)."
+      description: >
+        Bits [23:16]: Slave adjustment of DLL2 for DQS0 input.
       bit_offset: 16
       bit_size: 8
     - name: DLL2_SADJ1
-      description: "MCR68[31:24]: DLL2 slave adjustment 1 (DQS1 input)."
+      description: >
+        Bits [31:24]: Slave adjustment of DLL2 for DQS1 input.
       bit_offset: 24
       bit_size: 8
 
+fieldset/SDMC_IO_DRIVE:
+  description: >
+    Fine tuning of the drive strength of the DRAM pins.
+  fields:
+    - name: CTRL_PMOS
+      description: >
+        Bits [3:0]: Pull-up strength of the control signals.
+      bit_offset: 0
+      bit_size: 4
+    - name: CTRL_NMOS
+      description: >
+        Bits [7:4]: Pull-down strength of the control signals.
+      bit_offset: 4
+      bit_size: 4
+    - name: DQ_PMOS
+      description: >
+        Bits [11:8]: Pull-up strength of DQ, DM and DQS. Only valid when
+        CONFIG.AST2300_INCOMPAT is 1.
+      bit_offset: 8
+      bit_size: 4
+    - name: DQ_NMOS
+      description: >
+        Bits [15:12]: Pull-down strength of DQ, DM and DQS. Only valid when
+        CONFIG.AST2300_INCOMPAT is 1.
+      bit_offset: 12
+      bit_size: 4
+
 fieldset/SDMC_TEST_CTRL:
   description: >
-    ECC and Testing Control/Status Register (MCR70).
-    Bits 11 and [15:14] reserved.
-    ECC memory initialisation: set CONFIG.ECC_EN and ECC_RANGE, write
-    TEST_INIT_VAL = 0 and TEST_ADDR = 0, write TEST_CTRL = 0x221, wait for
-    DONE, write TEST_CTRL = 0, then pulse INT_CTRL.CLEAR.
+    Memory self test and ECC initialisation.
   fields:
     - name: TEST_EN
       description: >
-        MCR70[0]: Enable testing. 0 = disable and reset the test function
-        and its status.
+        Bit [0]: 1 = run the test. 0 = off, the test function and its status
+        reset. Not recommended after a watchdog reset, since the test disturbs
+        the display.
       bit_offset: 0
       bit_size: 1
     - name: TEST_MODE
       description: >
-        MCR70[2:1]: Testing mode. 0 = write only; 1 = read back and
-        compare; 2 = write each location then read it back; 3 = loop back.
+        Bits [2:1]: 0 = write only (the fail flag stays 0), 1 = read back and
+        compare, 2 = write one location, read it back and compare, then the
+        next, 3 = loopback test.
       bit_offset: 1
       bit_size: 2
     - name: TEST_GEN_MODE
       description: >
-        MCR70[5:3]: Data generation from TEST_INIT_VAL. 0 = byte toggle;
-        1 = byte rotate left; 2 = byte rotate right; 3 = byte increment;
-        4 = byte sequence; 5 = 4-bit sequence; 6 = 2-bit sequence;
-        7 = 1-bit sequence.
+        Bits [5:3]: How the test data is made, starting from TEST_INIT_VAL: 0
+        = bytes toggle, 1 = bytes rotate left, 2 = bytes rotate right, 3 =
+        bytes count up, 4 = byte sequence, 5 = 4-bit sequence, 6 = 2-bit
+        sequence, 7 = 1-bit sequence.
       bit_offset: 3
       bit_size: 3
     - name: TWO_MODES
-      description: "MCR70[6]: Run test mode 1 after test mode 0."
+      description: >
+        Bit [6]: 1 = run read-compare mode after the first mode.
       bit_offset: 6
       bit_size: 1
     - name: ERRSTOP
-      description: "MCR70[7]: Stop the test at the first read error."
+      description: >
+        Bit [7]: 1 = stop after a read error.
       bit_offset: 7
       bit_size: 1
     - name: LOOPBACK
-      description: "MCR70[8]: Bypass I/O buffer loopback mode."
+      description: >
+        Bit [8]: 1 = bypass the I/O buffers (loopback).
       bit_offset: 8
       bit_size: 1
     - name: ECC_INIT
-      description: "MCR70[9]: ECC memory initialisation instead of a test."
+      description: >
+        Bit [9]: 1 = ECC initialisation mode, 0 = normal test mode. Sequence:
+        set ECC_EN and ECC_RANGE, clear TEST_INIT_VAL, write TEST_CTRL =
+        0x221, wait for DONE, write TEST_CTRL = 0, write INT_CTRL =
+        0x80000000, then 0.
       bit_offset: 9
       bit_size: 1
     - name: ECC_SCRUB_EN
-      description: "MCR70[10]: Scrub memory after a recoverable ECC error."
+      description: >
+        Bit [10]: 1 = rewrite memory after a corrected ECC error.
       bit_offset: 10
       bit_size: 1
     - name: DONE
       description: >
-        MCR70[12] (read-only): Testing finished. Cleared with TEST_EN.
+        Bit [12] (read-only): 0 = busy, 1 = finished. Clears when the test is
+        switched off.
       bit_offset: 12
       bit_size: 1
     - name: FAIL
       description: >
-        MCR70[13] (read-only): Testing failed. Cleared with TEST_EN.
+        Bit [13] (read-only): 0 = test passed, 1 = failed. Clears when the
+        test is switched off.
       bit_offset: 13
       bit_size: 1
     - name: FAIL_COUNT
       description: >
-        MCR70[31:16] (read-only): Failing 64-bit units, saturating.
+        Bits [31:16] (read-only): Failed 64-bit units so far. Stops at the
+        maximum.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/SDMC_TEST_ADDR:
+  description: >
+    Memory range of the test.
+  fields:
+    - name: LENGTH
+      description: >
+        Bits [22:3]: End address within the segment, in steps of 8 bytes, up
+        to 8 MB. The test starts at the segment start.
+      bit_offset: 3
+      bit_size: 20
+    - name: BASE
+      description: >
+        Bits [28:23]: Start segment, in steps of 8 MB.
+      bit_offset: 23
+      bit_size: 6
+
+fieldset/SDMC_TEST_FAIL_DQ:
+  description: >
+    Data lines that failed.
+  fields:
+    - name: RISE
+      description: >
+        Bits [15:0]: Bit n = DQn failed on the rising edge.
+      bit_offset: 0
+      bit_size: 16
+    - name: FALL
+      description: >
+        Bits [31:16]: Bit n = DQ(n-16) failed on the falling edge.
       bit_offset: 16
       bit_size: 16
 
 fieldset/SDMC_DQ_DELAY_LO:
-  description: DQ Input Delay Calibration Control #1 (MCR80).
+  description: >
+    Delay calibration of DQ inputs, part 1.
   fields:
     - name: FINE_TUNE
       description: >
-        [23:0]: Eight 3-bit DQ input delay fine tunes, the lowest DQ at
-        [2:0].  0..3 = +0..+3; 4..7 = -4..-1.
+        Bits [23:0]: Fine tuning of DQ0 to DQ7 inputs, 3 bits each, DQ0 in the
+        lowest bits. 0 to 3 = +0 to +3 steps, 4 to 7 = -4 to -1 steps.
       bit_offset: 0
       bit_size: 24
     - name: DELAY
-      description: "[28:24] (read-only): Current delay value."
+      description: >
+        Bits [28:24] (read-only): Delay value in use.
       bit_offset: 24
       bit_size: 5
     - name: RING_DONE
-      description: "[29] (read-only): Ring count done."
+      description: >
+        Bit [29] (read-only): 1 = the ring counter has finished.
       bit_offset: 29
       bit_size: 1
     - name: LOCKED
-      description: "[30] (read-only): Auto calibration locked."
+      description: >
+        Bit [30] (read-only): 1 = auto calibration has locked.
       bit_offset: 30
       bit_size: 1
     - name: CK_DUTY_DONE
-      description: "[31] (read-only): CK duty count done."
+      description: >
+        Bit [31] (read-only): 1 = the clock duty counters have finished.
       bit_offset: 31
       bit_size: 1
 
 fieldset/SDMC_DQ_DELAY_HI:
   description: >
-    DQ Input Delay Calibration Control #2 (MCR84).  Bits [31:24] reserved.
+    Delay calibration of DQ inputs, part 2.
   fields:
     - name: FINE_TUNE
       description: >
-        [23:0]: Eight 3-bit DQ input delay fine tunes, DQ8 at [2:0].
-        0..3 = +0..+3; 4..7 = -4..-1.
+        Bits [23:0]: Fine tuning of DQ8 to DQ15 inputs, same format as in
+        DQ_DELAY_LO.
       bit_offset: 0
       bit_size: 24
 
+fieldset/SDMC_DQ_DELAY_RING:
+  description: >
+    Ring counter of the DQ input delay calibration.
+  fields:
+    - name: TARGET_RING
+      description: >
+        Bits [9:0]: Ring value to lock on. The delay is 166.67 ns divided by
+        (value + 1). Allowed 47 to 450.
+      bit_offset: 0
+      bit_size: 10
+    - name: RING_COUNT
+      description: >
+        Bits [25:16] (read-only): Ring counter value.
+      bit_offset: 16
+      bit_size: 10
+
 fieldset/SDMC_CK_DUTY:
-  description: CK Duty Counter Value (MCR8C).
+  description: >
+    Clock duty counters.
   fields:
     - name: HIGH
-      description: "MCR8C[15:0]: CK high pulse count."
+      description: >
+        Bits [15:0]: Counted high pulses of the clock.
       bit_offset: 0
       bit_size: 16
     - name: LOW
-      description: "MCR8C[31:16]: CK low pulse count."
+      description: >
+        Bits [31:16]: Counted low pulses of the clock.
       bit_offset: 16
       bit_size: 16
+
+fieldset/SDMC_COMPAT_MPLL:
+  description: >
+    Compatibility copy of the PLL setting of the oldest chip.
+  fields:
+    - name: DENUM
+      description: >
+        Bits [4:0]: Denominator.
+      bit_offset: 0
+      bit_size: 5
+    - name: NUM
+      description: >
+        Bits [13:5]: Numerator.
+      bit_offset: 5
+      bit_size: 9
+    - name: POST_DIV
+      description: >
+        Bits [15:14]: Post divider.
+      bit_offset: 14
+      bit_size: 2
