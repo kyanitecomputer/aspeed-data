@@ -304,4 +304,9 @@ peripherals:
     address: 0x18800000
     description: "PCIe authentication microcontroller"
 
+  - name:    GFX2D
+    block:   gfx2d_ast2600_v1::GFX2D
+    address: 0x1E760000
+    description: "2D graphics engine"
+
 interrupts: []
