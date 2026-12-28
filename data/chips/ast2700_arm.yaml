@@ -184,6 +184,16 @@ peripherals:
     address: 0x12020000
     description: "USB 3.2 PHY of port B"
 
+  - name:    UHCI0
+    block:   uhci_ast2700_v1::UHCI
+    address: 0x12040000
+    description: "USB 1.1 host controller of ports A and B"
+
+  - name:    UHCI1
+    block:   uhci_ast2700_v1::UHCI
+    address: 0x14110000
+    description: "USB 1.1 host controller of ports C and D"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.

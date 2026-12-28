@@ -71,6 +71,10 @@ const (
 	Usb3phyaBase = 0x12010000
 	// USB 3.2 PHY of port B
 	Usb3phybBase = 0x12020000
+	// USB 1.1 host controller of ports A and B
+	UHCI0Base = 0x12040000
+	// USB 1.1 host controller of ports C and D
+	UHCI1Base = 0x14110000
 )
 
 // Interrupt numbers.

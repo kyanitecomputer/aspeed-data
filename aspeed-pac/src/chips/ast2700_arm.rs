@@ -395,6 +395,10 @@ pub const USB3PHYB: usb3phy_ast2700_v1::USB3PHY = unsafe {
 pub const VHUBB1: vhub_ast2700_v1::VHUB = unsafe {
     vhub_ast2700_v1::VHUB::from_ptr(0x1202_1000usize as _)
 };
+///USB 1.1 host controller of ports A and B
+pub const UHCI0: uhci_ast2700_v1::UHCI = unsafe {
+    uhci_ast2700_v1::UHCI::from_ptr(0x1204_0000usize as _)
+};
 ///USB 2.0 virtual hub of port A, host 0
 pub const VHUBA0: vhub_ast2700_v1::VHUB = unsafe {
     vhub_ast2700_v1::VHUB::from_ptr(0x1206_0000usize as _)
@@ -474,6 +478,10 @@ pub const MAC2: mac_ast2700_v1::MAC = unsafe {
 ///Privilege controller of the I/O die
 pub const PRIC1: pric1_ast2700_v1::PRIC1 = unsafe {
     pric1_ast2700_v1::PRIC1::from_ptr(0x1410_0000usize as _)
+};
+///USB 1.1 host controller of ports C and D
+pub const UHCI1: uhci_ast2700_v1::UHCI = unsafe {
+    uhci_ast2700_v1::UHCI::from_ptr(0x1411_0000usize as _)
 };
 ///USB 2.0 virtual hub of port C
 pub const VHUBC: vhub_ast2700_v1::VHUB = unsafe {
@@ -56861,6 +56869,904 @@ pub mod spipf_ast2700_v1 {
         #[inline(always)]
         fn from(val: SPIPF_WIDTH) -> u8 {
             SPIPF_WIDTH::to_bits(val)
+        }
+    }
+}
+pub mod uhci_ast2700_v1 {
+    ///USB 1.1 host controller with a two port root hub.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UHCI {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for UHCI {}
+    unsafe impl Sync for UHCI {}
+    impl UHCI {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Command. Reset 0.
+        #[inline(always)]
+        pub const fn CMD(self) -> crate::common::Reg<UHCI_CMD, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Status. Clear a bit by writing 1. Reset 0.
+        #[inline(always)]
+        pub const fn STS(self) -> crate::common::Reg<UHCI_STS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Interrupt enable. Reset 0.
+        #[inline(always)]
+        pub const fn INTR(self) -> crate::common::Reg<UHCI_INTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Base address of the frame list. Undefined after reset.
+        #[inline(always)]
+        pub const fn FRBASE(self) -> crate::common::Reg<UHCI_FRBASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Test and tuning. Reset 0.
+        #[inline(always)]
+        pub const fn TEST_CTRL(
+            self,
+        ) -> crate::common::Reg<UHCI_TEST_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Frame number. Reset 0.
+        #[inline(always)]
+        pub const fn FRNUM(self) -> crate::common::Reg<UHCI_FRNUM, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Frame time. Reset 0x40.
+        #[inline(always)]
+        pub const fn SOFMOD(self) -> crate::common::Reg<UHCI_SOFMOD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Port status and control of root hub port 1 and 2. Reset 0x80.
+        #[inline(always)]
+        pub const fn PORTSC(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<UHCI_PORTSC, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x88usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Command.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UHCI_CMD(pub u32);
+    impl UHCI_CMD {
+        ///Bit \[0\]: Run: 0 = stop, 1 = run. A stop finishes the current transaction first, STS.HCHALTED shows it is done. Hardware clears it on a fatal error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Run: 0 = stop, 1 = run. A stop finishes the current transaction first, STS.HCHALTED shows it is done. Hardware clears it on a fatal error.
+        #[inline(always)]
+        pub const fn set_RS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Reset the controller logic and end any transaction. Hardware clears it when done. Ports see a disconnect and set their change bits, and the connect state comes back about 64 bit times later.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HCRESET(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Reset the controller logic and end any transaction. Hardware clears it when done. Ports see a disconnect and set their change bits, and the connect state comes back about 64 bit times later.
+        #[inline(always)]
+        pub const fn set_HCRESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Global reset: send reset on the bus and reset all logic including the root hub. Clear it after at least 10 ms.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GRESET(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Global reset: send reset on the bus and reset all logic including the root hub. Clear it after at least 10 ms.
+        #[inline(always)]
+        pub const fn set_GRESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Global suspend: no transactions, resume signals still wake the system. Clear RS first. Clear it together with or after FGR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EGSM(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Global suspend: no transactions, resume signals still wake the system. Clear RS first. Clear it together with or after FGR.
+        #[inline(always)]
+        pub const fn set_EGSM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Send resume on the bus. Set by hardware when a resume event comes in global suspend. Clear it after 20 ms, a low speed EOP follows and it reads 1 until that is over.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FGR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Send resume on the bus. Set by hardware when a resume event comes in global suspend. Clear it after 20 ms, a low speed EOP follows and it reads 1 until that is over.
+        #[inline(always)]
+        pub const fn set_FGR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Debug mode: the controller clears RS after each transaction, set RS again for the next. Change it only while stopped (STS.HCHALTED).
+        #[must_use]
+        #[inline(always)]
+        pub const fn SWDBG(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Debug mode: the controller clears RS after each transaction, set RS again for the next. Change it only while stopped (STS.HCHALTED).
+        #[inline(always)]
+        pub const fn set_SWDBG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Free flag for software, no effect on the hardware. Set it when the setup is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CF(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Free flag for software, no effect on the hardware. Set it when the setup is done.
+        #[inline(always)]
+        pub const fn set_CF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Largest packet for bandwidth reclamation at the end of a frame: 0 = 32 bytes, 1 = 64 bytes. A longer packet that runs into the end of a frame causes a babble error and stalls its endpoint.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAXP(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Largest packet for bandwidth reclamation at the end of a frame: 0 = 32 bytes, 1 = 64 bytes. A longer packet that runs into the end of a frame causes a babble error and stalls its endpoint.
+        #[inline(always)]
+        pub const fn set_MAXP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for UHCI_CMD {
+        #[inline(always)]
+        fn default() -> UHCI_CMD {
+            UHCI_CMD(0)
+        }
+    }
+    impl core::fmt::Debug for UHCI_CMD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UHCI_CMD")
+                .field("RS", &self.RS())
+                .field("HCRESET", &self.HCRESET())
+                .field("GRESET", &self.GRESET())
+                .field("EGSM", &self.EGSM())
+                .field("FGR", &self.FGR())
+                .field("SWDBG", &self.SWDBG())
+                .field("CF", &self.CF())
+                .field("MAXP", &self.MAXP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UHCI_CMD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "UHCI_CMD {{ RS: {=bool:?}, HCRESET: {=bool:?}, GRESET: {=bool:?}, EGSM: {=bool:?}, FGR: {=bool:?}, SWDBG: {=bool:?}, CF: {=bool:?}, MAXP: {=bool:?} }}",
+                self.RS(), self.HCRESET(), self.GRESET(), self.EGSM(), self.FGR(), self
+                .SWDBG(), self.CF(), self.MAXP()
+            )
+        }
+    }
+    ///Base address of the frame list.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UHCI_FRBASE(pub u32);
+    impl UHCI_FRBASE {
+        ///Bits \[31:12\]: Address bits 31:12 of the list.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 12usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[31:12\]: Address bits 31:12 of the list.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 12usize))
+                | (((val as u32) & 0x000f_ffff) << 12usize);
+        }
+    }
+    impl Default for UHCI_FRBASE {
+        #[inline(always)]
+        fn default() -> UHCI_FRBASE {
+            UHCI_FRBASE(0)
+        }
+    }
+    impl core::fmt::Debug for UHCI_FRBASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UHCI_FRBASE").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UHCI_FRBASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UHCI_FRBASE {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Frame number.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UHCI_FRNUM(pub u32);
+    impl UHCI_FRNUM {
+        ///Bits \[10:0\]: Frame number, counts up every millisecond. Bits 9:0 are also the index into the frame list.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FRAME(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\]: Frame number, counts up every millisecond. Bits 9:0 are also the index into the frame list.
+        #[inline(always)]
+        pub const fn set_FRAME(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+    }
+    impl Default for UHCI_FRNUM {
+        #[inline(always)]
+        fn default() -> UHCI_FRNUM {
+            UHCI_FRNUM(0)
+        }
+    }
+    impl core::fmt::Debug for UHCI_FRNUM {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UHCI_FRNUM").field("FRAME", &self.FRAME()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UHCI_FRNUM {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UHCI_FRNUM {{ FRAME: {=u16:?} }}", self.FRAME())
+        }
+    }
+    ///Interrupt enable.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UHCI_INTR(pub u32);
+    impl UHCI_INTR {
+        ///Bit \[0\]: Interrupt on a timeout or CRC error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_CRC(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Interrupt on a timeout or CRC error.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_CRC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Interrupt on resume.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESUME(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Interrupt on resume.
+        #[inline(always)]
+        pub const fn set_RESUME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Interrupt when a transaction with IOC set is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IOC(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Interrupt when a transaction with IOC set is done.
+        #[inline(always)]
+        pub const fn set_IOC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Interrupt on a short packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SHORT_PKT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Interrupt on a short packet.
+        #[inline(always)]
+        pub const fn set_SHORT_PKT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+    }
+    impl Default for UHCI_INTR {
+        #[inline(always)]
+        fn default() -> UHCI_INTR {
+            UHCI_INTR(0)
+        }
+    }
+    impl core::fmt::Debug for UHCI_INTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UHCI_INTR")
+                .field("TIMEOUT_CRC", &self.TIMEOUT_CRC())
+                .field("RESUME", &self.RESUME())
+                .field("IOC", &self.IOC())
+                .field("SHORT_PKT", &self.SHORT_PKT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UHCI_INTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "UHCI_INTR {{ TIMEOUT_CRC: {=bool:?}, RESUME: {=bool:?}, IOC: {=bool:?}, SHORT_PKT: {=bool:?} }}",
+                self.TIMEOUT_CRC(), self.RESUME(), self.IOC(), self.SHORT_PKT()
+            )
+        }
+    }
+    ///Port status and control of root hub port 1 and 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UHCI_PORTSC(pub u32);
+    impl UHCI_PORTSC {
+        ///Bit \[0\] (read-only): A device is present on the port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CONNECT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): A device is present on the port.
+        #[inline(always)]
+        pub const fn set_CONNECT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): The connect status changed. It stays set if it changes again before it is cleared.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CONNECT_CHANGE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): The connect status changed. It stays set if it changes again before it is cleared.
+        #[inline(always)]
+        pub const fn set_CONNECT_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Port enable: 0 = disabled, 1 = enabled. The state changes only after the current transaction.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Port enable: 0 = disabled, 1 = enabled. The state changes only after the current transaction.
+        #[inline(always)]
+        pub const fn set_PORT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): The port was enabled or disabled by hardware, for example after a disconnect.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_EN_CHANGE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): The port was enabled or disabled by hardware, for example after a disconnect.
+        #[inline(always)]
+        pub const fn set_PORT_EN_CHANGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[5:4\] (read-only): Logic levels of the lines: bit 4 is D+, bit 5 is D-. Updated at EOF2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINE_STATUS(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[5:4\] (read-only): Logic levels of the lines: bit 4 is D+, bit 5 is D-. Updated at EOF2.
+        #[inline(always)]
+        pub const fn set_LINE_STATUS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 4usize)) | (((val as u32) & 0x03) << 4usize);
+        }
+        ///Bit \[6\]: Resume signalling on the port. Software sets it to send resume, hardware sets it on a J to K change in suspend. Writing 0 sends a low speed EOP, and the bit stays 1 until that is over.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESUME_DETECT(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Resume signalling on the port. Software sets it to send resume, hardware sets it on a J to K change in suspend. Writing 0 sends a low speed EOP, and the bit stays 1 until that is over.
+        #[inline(always)]
+        pub const fn set_RESUME_DETECT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\] (read-only): Device attached: 0 = full speed, 1 = low speed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOW_SPEED(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Device attached: 0 = full speed, 1 = low speed.
+        #[inline(always)]
+        pub const fn set_LOW_SPEED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Send reset on the port: 0 = no, 1 = yes. Keep it long enough for the bus reset time.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT_RESET(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Send reset on the port: 0 = no, 1 = yes. Keep it long enough for the bus reset time.
+        #[inline(always)]
+        pub const fn set_PORT_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[12\]: Suspend the port. Do not set it during global suspend. With PORT_EN: 0x = disabled, 01 = enabled, 11 = suspended.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUSPEND(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Suspend the port. Do not set it during global suspend. With PORT_EN: 0x = disabled, 01 = enabled, 11 = suspended.
+        #[inline(always)]
+        pub const fn set_SUSPEND(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+    }
+    impl Default for UHCI_PORTSC {
+        #[inline(always)]
+        fn default() -> UHCI_PORTSC {
+            UHCI_PORTSC(0)
+        }
+    }
+    impl core::fmt::Debug for UHCI_PORTSC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UHCI_PORTSC")
+                .field("CONNECT", &self.CONNECT())
+                .field("CONNECT_CHANGE", &self.CONNECT_CHANGE())
+                .field("PORT_EN", &self.PORT_EN())
+                .field("PORT_EN_CHANGE", &self.PORT_EN_CHANGE())
+                .field("LINE_STATUS", &self.LINE_STATUS())
+                .field("RESUME_DETECT", &self.RESUME_DETECT())
+                .field("LOW_SPEED", &self.LOW_SPEED())
+                .field("PORT_RESET", &self.PORT_RESET())
+                .field("SUSPEND", &self.SUSPEND())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UHCI_PORTSC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "UHCI_PORTSC {{ CONNECT: {=bool:?}, CONNECT_CHANGE: {=bool:?}, PORT_EN: {=bool:?}, PORT_EN_CHANGE: {=bool:?}, LINE_STATUS: {=u8:?}, RESUME_DETECT: {=bool:?}, LOW_SPEED: {=bool:?}, PORT_RESET: {=bool:?}, SUSPEND: {=bool:?} }}",
+                self.CONNECT(), self.CONNECT_CHANGE(), self.PORT_EN(), self
+                .PORT_EN_CHANGE(), self.LINE_STATUS(), self.RESUME_DETECT(), self
+                .LOW_SPEED(), self.PORT_RESET(), self.SUSPEND()
+            )
+        }
+    }
+    ///Frame time.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UHCI_SOFMOD(pub u32);
+    impl UHCI_SOFMOD {
+        ///Bits \[6:0\]: The frame is 11936 + this value clocks of 12 MHz. Default 64 gives 1 ms.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SOF_TIMING(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x7f;
+            val as u8
+        }
+        ///Bits \[6:0\]: The frame is 11936 + this value clocks of 12 MHz. Default 64 gives 1 ms.
+        #[inline(always)]
+        pub const fn set_SOF_TIMING(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x7f << 0usize)) | (((val as u32) & 0x7f) << 0usize);
+        }
+    }
+    impl Default for UHCI_SOFMOD {
+        #[inline(always)]
+        fn default() -> UHCI_SOFMOD {
+            UHCI_SOFMOD(0)
+        }
+    }
+    impl core::fmt::Debug for UHCI_SOFMOD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UHCI_SOFMOD")
+                .field("SOF_TIMING", &self.SOF_TIMING())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UHCI_SOFMOD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UHCI_SOFMOD {{ SOF_TIMING: {=u8:?} }}", self.SOF_TIMING())
+        }
+    }
+    ///Status. Clear a bit by writing 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UHCI_STS(pub u32);
+    impl UHCI_STS {
+        ///Bit \[0\] (write 1 to clear): A transaction ended whose descriptor has IOC set, or a short packet came in where it is checked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB_INT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): A transaction ended whose descriptor has IOC set, or a short packet came in where it is checked.
+        #[inline(always)]
+        pub const fn set_USB_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): A transaction ended with an error. A descriptor with IOC also sets USB_INT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB_ERROR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): A transaction ended with an error. A descriptor with IOC also sets USB_INT.
+        #[inline(always)]
+        pub const fn set_USB_ERROR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): A resume signal came from a device while in global suspend.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESUME(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): A resume signal came from a device while in global suspend.
+        #[inline(always)]
+        pub const fn set_RESUME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Fatal error on the host bus, for example an error response or a crossing of the 4 GiB boundary. Hardware clears RS and raises an interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SYS_ERROR(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Fatal error on the host bus, for example an error response or a crossing of the 4 GiB boundary. Hardware clears RS and raises an interrupt.
+        #[inline(always)]
+        pub const fn set_SYS_ERROR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Fatal error while processing a transfer descriptor, for example a bad PID. Hardware clears RS and raises an interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROC_ERROR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Fatal error while processing a transfer descriptor, for example a bad PID. Hardware clears RS and raises an interrupt.
+        #[inline(always)]
+        pub const fn set_PROC_ERROR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): The controller has stopped after RS was cleared, by software or by an error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HCHALTED(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): The controller has stopped after RS was cleared, by software or by an error.
+        #[inline(always)]
+        pub const fn set_HCHALTED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for UHCI_STS {
+        #[inline(always)]
+        fn default() -> UHCI_STS {
+            UHCI_STS(0)
+        }
+    }
+    impl core::fmt::Debug for UHCI_STS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UHCI_STS")
+                .field("USB_INT", &self.USB_INT())
+                .field("USB_ERROR", &self.USB_ERROR())
+                .field("RESUME", &self.RESUME())
+                .field("SYS_ERROR", &self.SYS_ERROR())
+                .field("PROC_ERROR", &self.PROC_ERROR())
+                .field("HCHALTED", &self.HCHALTED())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UHCI_STS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "UHCI_STS {{ USB_INT: {=bool:?}, USB_ERROR: {=bool:?}, RESUME: {=bool:?}, SYS_ERROR: {=bool:?}, PROC_ERROR: {=bool:?}, HCHALTED: {=bool:?} }}",
+                self.USB_INT(), self.USB_ERROR(), self.RESUME(), self.SYS_ERROR(), self
+                .PROC_ERROR(), self.HCHALTED()
+            )
+        }
+    }
+    ///Test and tuning.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UHCI_TEST_CTRL(pub u32);
+    impl UHCI_TEST_CTRL {
+        ///Bits \[2:0\]: Test mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TEST_MODE(&self) -> UhciTestMode {
+            let val = (self.0 >> 0usize) & 0x07;
+            UhciTestMode::from_bits(val as u8)
+        }
+        ///Bits \[2:0\]: Test mode.
+        #[inline(always)]
+        pub const fn set_TEST_MODE(&mut self, val: UhciTestMode) {
+            self.0 = (self.0 & !(0x07 << 0usize))
+                | (((val.to_bits() as u32) & 0x07) << 0usize);
+        }
+        ///Bit \[3\]: Speed of the test mode: 0 = full, 1 = low.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TEST_LOW_SPEED(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Speed of the test mode: 0 = full, 1 = low.
+        #[inline(always)]
+        pub const fn set_TEST_LOW_SPEED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bits \[5:4\]: Frame time in test mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SOF_TEST(&self) -> UhciSofTest {
+            let val = (self.0 >> 4usize) & 0x03;
+            UhciSofTest::from_bits(val as u8)
+        }
+        ///Bits \[5:4\]: Frame time in test mode.
+        #[inline(always)]
+        pub const fn set_SOF_TEST(&mut self, val: UhciSofTest) {
+            self.0 = (self.0 & !(0x03 << 4usize))
+                | (((val.to_bits() as u32) & 0x03) << 4usize);
+        }
+        ///Bit \[6\]: Line state sampling: 0 = at EOF2, 1 = continuous.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINESTATE_RT(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Line state sampling: 0 = at EOF2, 1 = continuous.
+        #[inline(always)]
+        pub const fn set_LINESTATE_RT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Level of the transmit FIFO that starts sending: 0 = 32 bytes, 1 = 64 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_FIFO_THR(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Level of the transmit FIFO that starts sending: 0 = 32 bytes, 1 = 64 bytes.
+        #[inline(always)]
+        pub const fn set_TX_FIFO_THR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): Loop back test: 0 = not finished, 1 = finished. Cleared when the test mode is switched off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOOPBACK_DONE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Loop back test: 0 = not finished, 1 = finished. Cleared when the test mode is switched off.
+        #[inline(always)]
+        pub const fn set_LOOPBACK_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): Loop back test result: 0 = failed, 1 = passed. Cleared when the test mode is switched off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOOPBACK_PASS(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): Loop back test result: 0 = failed, 1 = passed. Cleared when the test mode is switched off.
+        #[inline(always)]
+        pub const fn set_LOOPBACK_PASS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[12\]: Delay list operation by 8 clocks, to let the transmit FIFO wake up from power down: 0 = no delay, 1 = delay.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LIST_DELAY(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Delay list operation by 8 clocks, to let the transmit FIFO wake up from power down: 0 = no delay, 1 = delay.
+        #[inline(always)]
+        pub const fn set_LIST_DELAY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Power down the FIFO when idle: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_PWRDN_EN(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Power down the FIFO when idle: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_FIFO_PWRDN_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Bus control selection.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB_SEL(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Bus control selection.
+        #[inline(always)]
+        pub const fn set_AHB_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+    }
+    impl Default for UHCI_TEST_CTRL {
+        #[inline(always)]
+        fn default() -> UHCI_TEST_CTRL {
+            UHCI_TEST_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for UHCI_TEST_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UHCI_TEST_CTRL")
+                .field("TEST_MODE", &self.TEST_MODE())
+                .field("TEST_LOW_SPEED", &self.TEST_LOW_SPEED())
+                .field("SOF_TEST", &self.SOF_TEST())
+                .field("LINESTATE_RT", &self.LINESTATE_RT())
+                .field("TX_FIFO_THR", &self.TX_FIFO_THR())
+                .field("LOOPBACK_DONE", &self.LOOPBACK_DONE())
+                .field("LOOPBACK_PASS", &self.LOOPBACK_PASS())
+                .field("LIST_DELAY", &self.LIST_DELAY())
+                .field("FIFO_PWRDN_EN", &self.FIFO_PWRDN_EN())
+                .field("AHB_SEL", &self.AHB_SEL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UHCI_TEST_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "UHCI_TEST_CTRL {{ TEST_MODE: {:?}, TEST_LOW_SPEED: {=bool:?}, SOF_TEST: {:?}, LINESTATE_RT: {=bool:?}, TX_FIFO_THR: {=bool:?}, LOOPBACK_DONE: {=bool:?}, LOOPBACK_PASS: {=bool:?}, LIST_DELAY: {=bool:?}, FIFO_PWRDN_EN: {=bool:?}, AHB_SEL: {=bool:?} }}",
+                self.TEST_MODE(), self.TEST_LOW_SPEED(), self.SOF_TEST(), self
+                .LINESTATE_RT(), self.TX_FIFO_THR(), self.LOOPBACK_DONE(), self
+                .LOOPBACK_PASS(), self.LIST_DELAY(), self.FIFO_PWRDN_EN(), self.AHB_SEL()
+            )
+        }
+    }
+    ///Frame time in test mode.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum UhciSofTest {
+        ///1 ms, normal.
+        MS1 = 0x0,
+        ///64 us.
+        US64 = 0x01,
+        ///128 us.
+        US128 = 0x02,
+        ///256 us.
+        US256 = 0x03,
+    }
+    impl UhciSofTest {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> UhciSofTest {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for UhciSofTest {
+        #[inline(always)]
+        fn from(val: u8) -> UhciSofTest {
+            UhciSofTest::from_bits(val)
+        }
+    }
+    impl From<UhciSofTest> for u8 {
+        #[inline(always)]
+        fn from(val: UhciSofTest) -> u8 {
+            UhciSofTest::to_bits(val)
+        }
+    }
+    ///Test mode.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum UhciTestMode {
+        ///Normal operation.
+        OFF = 0x0,
+        ///Constant J state.
+        TEST_J = 0x01,
+        ///Constant K state.
+        TEST_K = 0x02,
+        _RESERVED_3 = 0x03,
+        ///Send the test packet.
+        TEST_PACKET = 0x04,
+        ///Both lines low.
+        TEST_SE0 = 0x05,
+        ///Both lines high.
+        TEST_SE1 = 0x06,
+        ///Loop back, for debugging.
+        LOOPBACK = 0x07,
+    }
+    impl UhciTestMode {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> UhciTestMode {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for UhciTestMode {
+        #[inline(always)]
+        fn from(val: u8) -> UhciTestMode {
+            UhciTestMode::from_bits(val)
+        }
+    }
+    impl From<UhciTestMode> for u8 {
+        #[inline(always)]
+        fn from(val: UhciTestMode) -> u8 {
+            UhciTestMode::to_bits(val)
         }
     }
 }

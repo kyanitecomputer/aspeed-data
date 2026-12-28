@@ -1,0 +1,393 @@
+# AST2700 USB 1.1 host controller (UHCI): two root hub ports at full and low
+# speed. Two instances, one on each die. Only the I/O registers exist, there is no PCI configuration space.
+# All registers are accessed as 32-bit words. Bring-up needs USB 2.0 port 2
+# enabled first, then the UHCI clock on, a short wait and the reset released.
+# Frame lists and transfer descriptors in memory follow the UHCI standard.
+
+block/UHCI:
+  description: >
+    USB 1.1 host controller with a two port root hub.
+  items:
+    - name: CMD
+      description: >
+        Command. Reset 0.
+      byte_offset: 0x0
+      fieldset: UHCI_CMD
+
+    - name: STS
+      description: >
+        Status. Clear a bit by writing 1. Reset 0.
+      byte_offset: 0x4
+      fieldset: UHCI_STS
+
+    - name: INTR
+      description: >
+        Interrupt enable. Reset 0.
+      byte_offset: 0x8
+      fieldset: UHCI_INTR
+
+    - name: FRBASE
+      description: >
+        Base address of the frame list. Undefined after reset.
+      byte_offset: 0xc
+      fieldset: UHCI_FRBASE
+
+    - name: TEST_CTRL
+      description: >
+        Test and tuning. Reset 0.
+      byte_offset: 0x40
+      fieldset: UHCI_TEST_CTRL
+
+    - name: FRNUM
+      description: >
+        Frame number. Reset 0.
+      byte_offset: 0x80
+      fieldset: UHCI_FRNUM
+
+    - name: SOFMOD
+      description: >
+        Frame time. Reset 0x40.
+      byte_offset: 0x84
+      fieldset: UHCI_SOFMOD
+
+    - name: PORTSC
+      description: >
+        Port status and control of root hub port 1 and 2. Reset 0x80.
+      array:
+        len: 2
+        stride: 0x4
+      byte_offset: 0x88
+      fieldset: UHCI_PORTSC
+
+fieldset/UHCI_CMD:
+  description: >
+    Command.
+  fields:
+    - name: RS
+      description: >
+        Bit [0]: Run: 0 = stop, 1 = run. A stop finishes the current
+        transaction first, STS.HCHALTED shows it is done. Hardware clears it
+        on a fatal error.
+      bit_offset: 0
+      bit_size: 1
+    - name: HCRESET
+      description: >
+        Bit [1]: Reset the controller logic and end any transaction. Hardware
+        clears it when done. Ports see a disconnect and set their change bits,
+        and the connect state comes back about 64 bit times later.
+      bit_offset: 1
+      bit_size: 1
+    - name: GRESET
+      description: >
+        Bit [2]: Global reset: send reset on the bus and reset all logic
+        including the root hub. Clear it after at least 10 ms.
+      bit_offset: 2
+      bit_size: 1
+    - name: EGSM
+      description: >
+        Bit [3]: Global suspend: no transactions, resume signals still wake
+        the system. Clear RS first. Clear it together with or after FGR.
+      bit_offset: 3
+      bit_size: 1
+    - name: FGR
+      description: >
+        Bit [4]: Send resume on the bus. Set by hardware when a resume event
+        comes in global suspend. Clear it after 20 ms, a low speed EOP follows
+        and it reads 1 until that is over.
+      bit_offset: 4
+      bit_size: 1
+    - name: SWDBG
+      description: >
+        Bit [5]: Debug mode: the controller clears RS after each transaction,
+        set RS again for the next. Change it only while stopped
+        (STS.HCHALTED).
+      bit_offset: 5
+      bit_size: 1
+    - name: CF
+      description: >
+        Bit [6]: Free flag for software, no effect on the hardware. Set it
+        when the setup is done.
+      bit_offset: 6
+      bit_size: 1
+    - name: MAXP
+      description: >
+        Bit [7]: Largest packet for bandwidth reclamation at the end of a
+        frame: 0 = 32 bytes, 1 = 64 bytes. A longer packet that runs into the
+        end of a frame causes a babble error and stalls its endpoint.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/UHCI_STS:
+  description: >
+    Status. Clear a bit by writing 1.
+  fields:
+    - name: USB_INT
+      description: >
+        Bit [0] (write 1 to clear): A transaction ended whose descriptor has
+        IOC set, or a short packet came in where it is checked.
+      bit_offset: 0
+      bit_size: 1
+    - name: USB_ERROR
+      description: >
+        Bit [1] (write 1 to clear): A transaction ended with an error. A
+        descriptor with IOC also sets USB_INT.
+      bit_offset: 1
+      bit_size: 1
+    - name: RESUME
+      description: >
+        Bit [2] (write 1 to clear): A resume signal came from a device while
+        in global suspend.
+      bit_offset: 2
+      bit_size: 1
+    - name: SYS_ERROR
+      description: >
+        Bit [3] (write 1 to clear): Fatal error on the host bus, for example
+        an error response or a crossing of the 4 GiB boundary. Hardware clears
+        RS and raises an interrupt.
+      bit_offset: 3
+      bit_size: 1
+    - name: PROC_ERROR
+      description: >
+        Bit [4] (write 1 to clear): Fatal error while processing a transfer
+        descriptor, for example a bad PID. Hardware clears RS and raises an
+        interrupt.
+      bit_offset: 4
+      bit_size: 1
+    - name: HCHALTED
+      description: >
+        Bit [5] (write 1 to clear): The controller has stopped after RS was
+        cleared, by software or by an error.
+      bit_offset: 5
+      bit_size: 1
+
+fieldset/UHCI_INTR:
+  description: >
+    Interrupt enable.
+  fields:
+    - name: TIMEOUT_CRC
+      description: >
+        Bit [0]: Interrupt on a timeout or CRC error.
+      bit_offset: 0
+      bit_size: 1
+    - name: RESUME
+      description: >
+        Bit [1]: Interrupt on resume.
+      bit_offset: 1
+      bit_size: 1
+    - name: IOC
+      description: >
+        Bit [2]: Interrupt when a transaction with IOC set is done.
+      bit_offset: 2
+      bit_size: 1
+    - name: SHORT_PKT
+      description: >
+        Bit [3]: Interrupt on a short packet.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/UHCI_FRBASE:
+  description: >
+    Base address of the frame list.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:12]: Address bits 31:12 of the list.
+      bit_offset: 12
+      bit_size: 20
+
+fieldset/UHCI_TEST_CTRL:
+  description: >
+    Test and tuning.
+  fields:
+    - name: TEST_MODE
+      description: >
+        Bits [2:0]: Test mode.
+      bit_offset: 0
+      bit_size: 3
+      enum: UhciTestMode
+    - name: TEST_LOW_SPEED
+      description: >
+        Bit [3]: Speed of the test mode: 0 = full, 1 = low.
+      bit_offset: 3
+      bit_size: 1
+    - name: SOF_TEST
+      description: >
+        Bits [5:4]: Frame time in test mode.
+      bit_offset: 4
+      bit_size: 2
+      enum: UhciSofTest
+    - name: LINESTATE_RT
+      description: >
+        Bit [6]: Line state sampling: 0 = at EOF2, 1 = continuous.
+      bit_offset: 6
+      bit_size: 1
+    - name: TX_FIFO_THR
+      description: >
+        Bit [7]: Level of the transmit FIFO that starts sending: 0 = 32 bytes,
+        1 = 64 bytes.
+      bit_offset: 7
+      bit_size: 1
+    - name: LOOPBACK_DONE
+      description: >
+        Bit [8] (read-only): Loop back test: 0 = not finished, 1 = finished.
+        Cleared when the test mode is switched off.
+      bit_offset: 8
+      bit_size: 1
+    - name: LOOPBACK_PASS
+      description: >
+        Bit [9] (read-only): Loop back test result: 0 = failed, 1 = passed.
+        Cleared when the test mode is switched off.
+      bit_offset: 9
+      bit_size: 1
+    - name: LIST_DELAY
+      description: >
+        Bit [12]: Delay list operation by 8 clocks, to let the transmit FIFO
+        wake up from power down: 0 = no delay, 1 = delay.
+      bit_offset: 12
+      bit_size: 1
+    - name: FIFO_PWRDN_EN
+      description: >
+        Bit [13]: Power down the FIFO when idle: 0 = off, 1 = on.
+      bit_offset: 13
+      bit_size: 1
+    - name: AHB_SEL
+      description: >
+        Bit [14]: Bus control selection.
+      bit_offset: 14
+      bit_size: 1
+
+fieldset/UHCI_FRNUM:
+  description: >
+    Frame number.
+  fields:
+    - name: FRAME
+      description: >
+        Bits [10:0]: Frame number, counts up every millisecond. Bits 9:0 are
+        also the index into the frame list.
+      bit_offset: 0
+      bit_size: 11
+
+fieldset/UHCI_SOFMOD:
+  description: >
+    Frame time.
+  fields:
+    - name: SOF_TIMING
+      description: >
+        Bits [6:0]: The frame is 11936 + this value clocks of 12 MHz. Default
+        64 gives 1 ms.
+      bit_offset: 0
+      bit_size: 7
+
+fieldset/UHCI_PORTSC:
+  description: >
+    Port status and control of root hub port 1 and 2.
+  fields:
+    - name: CONNECT
+      description: >
+        Bit [0] (read-only): A device is present on the port.
+      bit_offset: 0
+      bit_size: 1
+    - name: CONNECT_CHANGE
+      description: >
+        Bit [1] (write 1 to clear): The connect status changed. It stays set
+        if it changes again before it is cleared.
+      bit_offset: 1
+      bit_size: 1
+    - name: PORT_EN
+      description: >
+        Bit [2]: Port enable: 0 = disabled, 1 = enabled. The state changes
+        only after the current transaction.
+      bit_offset: 2
+      bit_size: 1
+    - name: PORT_EN_CHANGE
+      description: >
+        Bit [3] (write 1 to clear): The port was enabled or disabled by
+        hardware, for example after a disconnect.
+      bit_offset: 3
+      bit_size: 1
+    - name: LINE_STATUS
+      description: >
+        Bits [5:4] (read-only): Logic levels of the lines: bit 4 is D+, bit 5
+        is D-. Updated at EOF2.
+      bit_offset: 4
+      bit_size: 2
+    - name: RESUME_DETECT
+      description: >
+        Bit [6]: Resume signalling on the port. Software sets it to send
+        resume, hardware sets it on a J to K change in suspend. Writing 0
+        sends a low speed EOP, and the bit stays 1 until that is over.
+      bit_offset: 6
+      bit_size: 1
+    - name: LOW_SPEED
+      description: >
+        Bit [8] (read-only): Device attached: 0 = full speed, 1 = low speed.
+      bit_offset: 8
+      bit_size: 1
+    - name: PORT_RESET
+      description: >
+        Bit [9]: Send reset on the port: 0 = no, 1 = yes. Keep it long enough
+        for the bus reset time.
+      bit_offset: 9
+      bit_size: 1
+    - name: SUSPEND
+      description: >
+        Bit [12]: Suspend the port. Do not set it during global suspend. With
+        PORT_EN: 0x = disabled, 01 = enabled, 11 = suspended.
+      bit_offset: 12
+      bit_size: 1
+
+enum/UhciSofTest:
+  description: >
+    Frame time in test mode.
+  bit_size: 2
+  variants:
+    - name: MS1
+      description: >
+        1 ms, normal.
+      value: 0
+    - name: US64
+      description: >
+        64 us.
+      value: 1
+    - name: US128
+      description: >
+        128 us.
+      value: 2
+    - name: US256
+      description: >
+        256 us.
+      value: 3
+
+enum/UhciTestMode:
+  description: >
+    Test mode.
+  bit_size: 3
+  variants:
+    - name: OFF
+      description: >
+        Normal operation.
+      value: 0
+    - name: TEST_J
+      description: >
+        Constant J state.
+      value: 1
+    - name: TEST_K
+      description: >
+        Constant K state.
+      value: 2
+    - name: TEST_PACKET
+      description: >
+        Send the test packet.
+      value: 4
+    - name: TEST_SE0
+      description: >
+        Both lines low.
+      value: 5
+    - name: TEST_SE1
+      description: >
+        Both lines high.
+      value: 6
+    - name: LOOPBACK
+      description: >
+        Loop back, for debugging.
+      value: 7
