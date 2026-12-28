@@ -67,6 +67,10 @@ const (
 	VhubcBase = 0x14120000
 	// USB 2.0 virtual hub of port D
 	VhubdBase = 0x14122000
+	// USB 3.2 PHY of port A
+	Usb3phyaBase = 0x12010000
+	// USB 3.2 PHY of port B
+	Usb3phybBase = 0x12020000
 )
 
 // Interrupt numbers.

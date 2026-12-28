@@ -1,0 +1,159 @@
+# AST2700 USB 3.2 PHY control, one instance for each USB 3.2 port. Bring-up:
+# wait until RAM_INIT_DONE reads 1, then set RAM_LOAD_DONE. Registers inside
+# the PHY are reached through ACCESS_CTRL and ACCESS_DATA: put the data and the
+# address, set EXEC, then wait until EXEC reads 1 again. The PCS registers
+# carry the configuration inputs of the PHY, as raw 32-bit words.
+
+block/USB3PHY:
+  description: >
+    USB 3.2 PHY control.
+  items:
+    - name: ACCESS_CTRL
+      description: >
+        Indirect access to PHY registers, and start-up of the PHY. Reset
+        0x2000.
+      byte_offset: 0x0
+      fieldset: USB3PHY_ACCESS_CTRL
+
+    - name: ACCESS_DATA
+      description: >
+        Data of the indirect access. Reset 0.
+      byte_offset: 0x4
+      fieldset: USB3PHY_ACCESS_DATA
+
+    - name: PCS_CTRL1
+      description: >
+        PCS configuration inputs, low part. Reset 0x200.
+      byte_offset: 0x8
+      fieldset: USB3PHY_PCS_CTRL1
+
+    - name: PCS_CTRL2
+      description: >
+        PCS configuration inputs 63 to 32. Reset 0.
+      byte_offset: 0xc
+      fieldset: USB3PHY_VALUE32
+
+    - name: PCS_PROTO0
+      description: >
+        Protocol settings 31 to 0. Reset 0.
+      byte_offset: 0x10
+      fieldset: USB3PHY_VALUE32
+
+    - name: PCS_PROTO1
+      description: >
+        Protocol settings 63 to 32. Reset 0.
+      byte_offset: 0x14
+      fieldset: USB3PHY_VALUE32
+
+    - name: PCS_PROTO2
+      description: >
+        Protocol settings 95 to 64. Reset 0x01800000.
+      byte_offset: 0x18
+      fieldset: USB3PHY_PCS_PROTO2
+
+    - name: PCS_PROTO3
+      description: >
+        Protocol settings 127 to 96. Reset 0.
+      byte_offset: 0x1c
+      fieldset: USB3PHY_VALUE32
+
+fieldset/USB3PHY_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/USB3PHY_ACCESS_CTRL:
+  description: >
+    Indirect access to PHY registers, and start-up of the PHY.
+  fields:
+    - name: RAM_LOAD_DONE
+      description: >
+        Bit [6]: Set it after the RAM contents have been loaded.
+      bit_offset: 6
+      bit_size: 1
+    - name: RAM_BYPASS
+      description: >
+        Bit [7]: Skip the RAM: tuning and calibration then use fixed values
+        built into the PHY.
+      bit_offset: 7
+      bit_size: 1
+    - name: EXEC
+      description: >
+        Bit [13]: Write 1 to run the access. Reads 0 while it runs and 1 when
+        done.
+      bit_offset: 13
+      bit_size: 1
+    - name: WRITE
+      description: >
+        Bit [14]: Access type: 0 = read, 1 = write.
+      bit_offset: 14
+      bit_size: 1
+    - name: RAM_INIT_DONE
+      description: >
+        Bit [15] (read-only): The boot code has set up the RAM of the PHY.
+      bit_offset: 15
+      bit_size: 1
+    - name: REG_ADDR
+      description: >
+        Bits [31:16]: Address of the PHY register.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/USB3PHY_ACCESS_DATA:
+  description: >
+    Data of the indirect access.
+  fields:
+    - name: WRITE_DATA
+      description: >
+        Bits [15:0]: Data to write.
+      bit_offset: 0
+      bit_size: 16
+    - name: READ_DATA
+      description: >
+        Bits [31:16] (read-only): Data of the last read.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/USB3PHY_PCS_CTRL1:
+  description: >
+    PCS configuration inputs, low part.
+  fields:
+    - name: XCFGI_8_0
+      description: >
+        Bits [8:0]: Configuration inputs 8 to 0 of the PHY.
+      bit_offset: 0
+      bit_size: 9
+    - name: PROTO_SEL
+      description: >
+        Bit [9]: Source of the PCS settings: 0 = built-in defaults, 1 = the
+        protocol registers PCS_PROTO0 to PCS_PROTO3.
+      bit_offset: 9
+      bit_size: 1
+    - name: XCFGI_31_10
+      description: >
+        Bits [31:10]: Configuration inputs 31 to 10 of the PHY.
+      bit_offset: 10
+      bit_size: 22
+
+fieldset/USB3PHY_PCS_PROTO2:
+  description: >
+    Protocol settings 95 to 64.
+  fields:
+    - name: PCFGI_86_64
+      description: >
+        Bits [22:0]: Protocol settings 86 to 64.
+      bit_offset: 0
+      bit_size: 23
+    - name: RX_LOS_THRESHOLD
+      description: >
+        Bits [25:23]: External receiver loss of signal threshold.
+      bit_offset: 23
+      bit_size: 3
+    - name: PCFGI_95_90
+      description: >
+        Bits [31:26]: Protocol settings 95 to 90.
+      bit_offset: 26
+      bit_size: 6
