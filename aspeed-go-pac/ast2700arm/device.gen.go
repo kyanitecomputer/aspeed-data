@@ -119,6 +119,10 @@ const (
 	MCTP0Base = 0x12c06000
 	// MCTP of PCIe node 1
 	MCTP1Base = 0x12c07000
+	// ADC channels 0 to 7
+	ADC0Base = 0x14c00000
+	// ADC channels 8 to 15
+	ADC1Base = 0x14c00100
 )
 
 // Interrupt numbers.

@@ -304,6 +304,16 @@ peripherals:
     address: 0x12C07000
     description: "MCTP of PCIe node 1"
 
+  - name:    ADC0
+    block:   adc_ast2700_v1::ADC
+    address: 0x14C00000
+    description: "ADC channels 0 to 7"
+
+  - name:    ADC1
+    block:   adc_ast2700_v1::ADC
+    address: 0x14C00100
+    description: "ADC channels 8 to 15"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.

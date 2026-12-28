@@ -571,6 +571,14 @@ pub const VHUBD: vhub_ast2700_v1::VHUB = unsafe {
 pub const EHCID: ehci_ast2700_v1::EHCI = unsafe {
     ehci_ast2700_v1::EHCI::from_ptr(0x1412_3000usize as _)
 };
+///ADC channels 0 to 7
+pub const ADC0: adc_ast2700_v1::ADC = unsafe {
+    adc_ast2700_v1::ADC::from_ptr(0x14c0_0000usize as _)
+};
+///ADC channels 8 to 15
+pub const ADC1: adc_ast2700_v1::ADC = unsafe {
+    adc_ast2700_v1::ADC::from_ptr(0x14c0_0100usize as _)
+};
 ///SGMII of Ethernet MAC 2
 pub const SGMII: sgmii_ast2700_v1::SGMII = unsafe {
     sgmii_ast2700_v1::SGMII::from_ptr(0x14c0_1000usize as _)
@@ -2436,6 +2444,1168 @@ pub mod acry_ast2700_v1 {
         #[inline(always)]
         fn from(val: ACRY_SM4_MODE) -> u8 {
             ACRY_SM4_MODE::to_bits(val)
+        }
+    }
+}
+pub mod adc_ast2700_v1 {
+    ///10-bit analog to digital converter with 8 channels, a result register per channel pair, two bounds per channel and a battery sensing path on channel 7.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ADC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for ADC {}
+    unsafe impl Sync for ADC {}
+    impl ADC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Engine control. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<ADC_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Interrupt enables and flags, one bit per channel. Reset 0.
+        #[inline(always)]
+        pub const fn INTR(self) -> crate::common::Reg<ADC_INTR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Clock divider and enable of the VGA detection. Reset 0x0000000F.
+        #[inline(always)]
+        pub const fn VGA_DETECT_CTRL(
+            self,
+        ) -> crate::common::Reg<ADC_VGA_DETECT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Clock divider. Reset 0x0000000F.
+        #[inline(always)]
+        pub const fn CLK_CTRL(
+            self,
+        ) -> crate::common::Reg<ADC_CLK_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Results of channel pair 2n and 2n+1. Reset 0.
+        #[inline(always)]
+        pub const fn DATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ADC_DATA, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x10usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Bounds of channel n. Reset 0.
+        #[inline(always)]
+        pub const fn BOUND(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ADC_BOUND, crate::common::RW> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x30usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Hysteresis control and second bounds of channel n. Reset 0.
+        #[inline(always)]
+        pub const fn HYST(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<ADC_HYST, crate::common::RW> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x70usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Which processor gets the interrupt of each channel. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_SRC(
+            self,
+        ) -> crate::common::Reg<ADC_INTR_SRC, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc0usize) as _)
+            }
+        }
+        ///Compensation and trimming. Reset 0.
+        #[inline(always)]
+        pub const fn COMP_TRIM(
+            self,
+        ) -> crate::common::Reg<ADC_COMP_TRIM, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc4usize) as _)
+            }
+        }
+        ///Global interrupt status of the bank. Only the name and offset are known, the bits are not described.
+        #[inline(always)]
+        pub const fn GLOBAL_INTR_STATUS(
+            self,
+        ) -> crate::common::Reg<ADC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xccusize) as _)
+            }
+        }
+    }
+    ///Bounds of channel n.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ADC_BOUND(pub u32);
+    impl ADC_BOUND {
+        ///Bits \[9:0\]: Lower bound. The channel reports an interrupt below it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOWER(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\]: Lower bound. The channel reports an interrupt below it.
+        #[inline(always)]
+        pub const fn set_LOWER(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\]: Upper bound. The channel reports an interrupt above it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UPPER(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\]: Upper bound. The channel reports an interrupt above it.
+        #[inline(always)]
+        pub const fn set_UPPER(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for ADC_BOUND {
+        #[inline(always)]
+        fn default() -> ADC_BOUND {
+            ADC_BOUND(0)
+        }
+    }
+    impl core::fmt::Debug for ADC_BOUND {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ADC_BOUND")
+                .field("LOWER", &self.LOWER())
+                .field("UPPER", &self.UPPER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ADC_BOUND {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ADC_BOUND {{ LOWER: {=u16:?}, UPPER: {=u16:?} }}", self.LOWER(), self
+                .UPPER()
+            )
+        }
+    }
+    ///Clock divider.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ADC_CLK_CTRL(pub u32);
+    impl ADC_CLK_CTRL {
+        ///Bits \[15:0\]: The ADC clock period is the PCLK period times 2 times (DIV + 1). Keep the ADC clock below 6 MHz. One conversion takes 12 ADC clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIV(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: The ADC clock period is the PCLK period times 2 times (DIV + 1). Keep the ADC clock below 6 MHz. One conversion takes 12 ADC clocks.
+        #[inline(always)]
+        pub const fn set_DIV(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for ADC_CLK_CTRL {
+        #[inline(always)]
+        fn default() -> ADC_CLK_CTRL {
+            ADC_CLK_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ADC_CLK_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ADC_CLK_CTRL").field("DIV", &self.DIV()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ADC_CLK_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ADC_CLK_CTRL {{ DIV: {=u16:?} }}", self.DIV())
+        }
+    }
+    ///Compensation and trimming.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ADC_COMP_TRIM(pub u32);
+    impl ADC_COMP_TRIM {
+        ///Bits \[3:0\]: Trimming value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIM(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Trimming value.
+        #[inline(always)]
+        pub const fn set_TRIM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[25:16\] (read-only): Result of the compensation measurement.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMP_VALUE(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\] (read-only): Result of the compensation measurement.
+        #[inline(always)]
+        pub const fn set_COMP_VALUE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for ADC_COMP_TRIM {
+        #[inline(always)]
+        fn default() -> ADC_COMP_TRIM {
+            ADC_COMP_TRIM(0)
+        }
+    }
+    impl core::fmt::Debug for ADC_COMP_TRIM {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ADC_COMP_TRIM")
+                .field("TRIM", &self.TRIM())
+                .field("COMP_VALUE", &self.COMP_VALUE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ADC_COMP_TRIM {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ADC_COMP_TRIM {{ TRIM: {=u8:?}, COMP_VALUE: {=u16:?} }}", self
+                .TRIM(), self.COMP_VALUE()
+            )
+        }
+    }
+    ///Engine control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ADC_CTRL(pub u32);
+    impl ADC_CTRL {
+        ///Bit \[0\]: Engine enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Engine enable.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[3:1\]: Operation mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE(&self) -> ADC_MODE {
+            let val = (self.0 >> 1usize) & 0x07;
+            ADC_MODE::from_bits(val as u8)
+        }
+        ///Bits \[3:1\]: Operation mode.
+        #[inline(always)]
+        pub const fn set_MODE(&mut self, val: ADC_MODE) {
+            self.0 = (self.0 & !(0x07 << 1usize))
+                | (((val.to_bits() as u32) & 0x07) << 1usize);
+        }
+        ///Bit \[4\]: Compensation sensing mode, used when measuring the offset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMP_MODE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Compensation sensing mode, used when measuring the offset.
+        #[inline(always)]
+        pub const fn set_COMP_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Start the compensation measurement by writing 1. It reads 0 when it is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_COMP(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Start the compensation measurement by writing 1. It reads 0 when it is done.
+        #[inline(always)]
+        pub const fn set_AUTO_COMP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[7:6\]: Reference voltage. With the battery input, bit 6 also sets the divider: 0 = voltage under test is 2/3 of the pin, 1 = 1/3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REF_SEL(&self) -> ADC_REF {
+            let val = (self.0 >> 6usize) & 0x03;
+            ADC_REF::from_bits(val as u8)
+        }
+        ///Bits \[7:6\]: Reference voltage. With the battery input, bit 6 also sets the divider: 0 = voltage under test is 2/3 of the pin, 1 = 1/3.
+        #[inline(always)]
+        pub const fn set_REF_SEL(&mut self, val: ADC_REF) {
+            self.0 = (self.0 & !(0x03 << 6usize))
+                | (((val.to_bits() as u32) & 0x03) << 6usize);
+        }
+        ///Bit \[8\] (read-only): Set when the start-up sequence is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INIT_DONE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Set when the start-up sequence is complete.
+        #[inline(always)]
+        pub const fn set_INIT_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[12\]: Input of channel 7: 0 = normal voltage pin, 1 = battery.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH7_BATTERY(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Input of channel 7: 0 = normal voltage pin, 1 = battery.
+        #[inline(always)]
+        pub const fn set_CH7_BATTERY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Switch the battery divider on. It draws current, so clear it when not measuring.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BAT_SENSE_EN(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Switch the battery divider on. It draws current, so clear it when not measuring.
+        #[inline(always)]
+        pub const fn set_BAT_SENSE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[16\]: Scan channel 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH_EN0(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Scan channel 0.
+        #[inline(always)]
+        pub const fn set_CH_EN0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Scan channel 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH_EN1(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Scan channel 1.
+        #[inline(always)]
+        pub const fn set_CH_EN1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Scan channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH_EN2(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Scan channel 2.
+        #[inline(always)]
+        pub const fn set_CH_EN2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Scan channel 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH_EN3(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Scan channel 3.
+        #[inline(always)]
+        pub const fn set_CH_EN3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Scan channel 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH_EN4(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Scan channel 4.
+        #[inline(always)]
+        pub const fn set_CH_EN4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Scan channel 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH_EN5(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Scan channel 5.
+        #[inline(always)]
+        pub const fn set_CH_EN5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Scan channel 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH_EN6(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Scan channel 6.
+        #[inline(always)]
+        pub const fn set_CH_EN6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Scan channel 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CH_EN7(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Scan channel 7.
+        #[inline(always)]
+        pub const fn set_CH_EN7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+    }
+    impl Default for ADC_CTRL {
+        #[inline(always)]
+        fn default() -> ADC_CTRL {
+            ADC_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ADC_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ADC_CTRL")
+                .field("EN", &self.EN())
+                .field("MODE", &self.MODE())
+                .field("COMP_MODE", &self.COMP_MODE())
+                .field("AUTO_COMP", &self.AUTO_COMP())
+                .field("REF_SEL", &self.REF_SEL())
+                .field("INIT_DONE", &self.INIT_DONE())
+                .field("CH7_BATTERY", &self.CH7_BATTERY())
+                .field("BAT_SENSE_EN", &self.BAT_SENSE_EN())
+                .field("CH_EN0", &self.CH_EN0())
+                .field("CH_EN1", &self.CH_EN1())
+                .field("CH_EN2", &self.CH_EN2())
+                .field("CH_EN3", &self.CH_EN3())
+                .field("CH_EN4", &self.CH_EN4())
+                .field("CH_EN5", &self.CH_EN5())
+                .field("CH_EN6", &self.CH_EN6())
+                .field("CH_EN7", &self.CH_EN7())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ADC_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ADC_CTRL {{ EN: {=bool:?}, MODE: {:?}, COMP_MODE: {=bool:?}, AUTO_COMP: {=bool:?}, REF_SEL: {:?}, INIT_DONE: {=bool:?}, CH7_BATTERY: {=bool:?}, BAT_SENSE_EN: {=bool:?}, CH_EN0: {=bool:?}, CH_EN1: {=bool:?}, CH_EN2: {=bool:?}, CH_EN3: {=bool:?}, CH_EN4: {=bool:?}, CH_EN5: {=bool:?}, CH_EN6: {=bool:?}, CH_EN7: {=bool:?} }}",
+                self.EN(), self.MODE(), self.COMP_MODE(), self.AUTO_COMP(), self
+                .REF_SEL(), self.INIT_DONE(), self.CH7_BATTERY(), self.BAT_SENSE_EN(),
+                self.CH_EN0(), self.CH_EN1(), self.CH_EN2(), self.CH_EN3(), self
+                .CH_EN4(), self.CH_EN5(), self.CH_EN6(), self.CH_EN7()
+            )
+        }
+    }
+    ///Results of channel pair 2n and 2n+1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ADC_DATA(pub u32);
+    impl ADC_DATA {
+        ///Bits \[9:0\]: Result of the even channel, 10 bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EVEN(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\]: Result of the even channel, 10 bits.
+        #[inline(always)]
+        pub const fn set_EVEN(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\]: Result of the odd channel, 10 bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\]: Result of the odd channel, 10 bits.
+        #[inline(always)]
+        pub const fn set_ODD(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for ADC_DATA {
+        #[inline(always)]
+        fn default() -> ADC_DATA {
+            ADC_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for ADC_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ADC_DATA")
+                .field("EVEN", &self.EVEN())
+                .field("ODD", &self.ODD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ADC_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ADC_DATA {{ EVEN: {=u16:?}, ODD: {=u16:?} }}", self.EVEN(), self
+                .ODD()
+            )
+        }
+    }
+    ///Hysteresis control and second bounds of channel n.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ADC_HYST(pub u32);
+    impl ADC_HYST {
+        ///Bits \[9:0\]: Lower bound used for hysteresis.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOWER(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\]: Lower bound used for hysteresis.
+        #[inline(always)]
+        pub const fn set_LOWER(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\]: Upper bound used for hysteresis.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UPPER(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\]: Upper bound used for hysteresis.
+        #[inline(always)]
+        pub const fn set_UPPER(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+        ///Bit \[31\]: Enable hysteresis.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HYST_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Enable hysteresis.
+        #[inline(always)]
+        pub const fn set_HYST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for ADC_HYST {
+        #[inline(always)]
+        fn default() -> ADC_HYST {
+            ADC_HYST(0)
+        }
+    }
+    impl core::fmt::Debug for ADC_HYST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ADC_HYST")
+                .field("LOWER", &self.LOWER())
+                .field("UPPER", &self.UPPER())
+                .field("HYST_EN", &self.HYST_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ADC_HYST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ADC_HYST {{ LOWER: {=u16:?}, UPPER: {=u16:?}, HYST_EN: {=bool:?} }}",
+                self.LOWER(), self.UPPER(), self.HYST_EN()
+            )
+        }
+    }
+    ///Interrupt enables and flags, one bit per channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ADC_INTR(pub u32);
+    impl ADC_INTR {
+        ///Bit \[0\] (write 1 to clear): Channel 0 left its bounds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_STATUS0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Channel 0 left its bounds.
+        #[inline(always)]
+        pub const fn set_INTR_STATUS0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Channel 1 left its bounds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_STATUS1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Channel 1 left its bounds.
+        #[inline(always)]
+        pub const fn set_INTR_STATUS1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Channel 2 left its bounds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_STATUS2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Channel 2 left its bounds.
+        #[inline(always)]
+        pub const fn set_INTR_STATUS2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Channel 3 left its bounds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_STATUS3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Channel 3 left its bounds.
+        #[inline(always)]
+        pub const fn set_INTR_STATUS3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Channel 4 left its bounds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_STATUS4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Channel 4 left its bounds.
+        #[inline(always)]
+        pub const fn set_INTR_STATUS4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Channel 5 left its bounds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_STATUS5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Channel 5 left its bounds.
+        #[inline(always)]
+        pub const fn set_INTR_STATUS5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Channel 6 left its bounds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_STATUS6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Channel 6 left its bounds.
+        #[inline(always)]
+        pub const fn set_INTR_STATUS6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): Channel 7 left its bounds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_STATUS7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): Channel 7 left its bounds.
+        #[inline(always)]
+        pub const fn set_INTR_STATUS7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[16\]: Interrupt enable of channel 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_EN0(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Interrupt enable of channel 0.
+        #[inline(always)]
+        pub const fn set_INTR_EN0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Interrupt enable of channel 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_EN1(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Interrupt enable of channel 1.
+        #[inline(always)]
+        pub const fn set_INTR_EN1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Interrupt enable of channel 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_EN2(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Interrupt enable of channel 2.
+        #[inline(always)]
+        pub const fn set_INTR_EN2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Interrupt enable of channel 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_EN3(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Interrupt enable of channel 3.
+        #[inline(always)]
+        pub const fn set_INTR_EN3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Interrupt enable of channel 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_EN4(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Interrupt enable of channel 4.
+        #[inline(always)]
+        pub const fn set_INTR_EN4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Interrupt enable of channel 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_EN5(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Interrupt enable of channel 5.
+        #[inline(always)]
+        pub const fn set_INTR_EN5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Interrupt enable of channel 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_EN6(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Interrupt enable of channel 6.
+        #[inline(always)]
+        pub const fn set_INTR_EN6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Interrupt enable of channel 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTR_EN7(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Interrupt enable of channel 7.
+        #[inline(always)]
+        pub const fn set_INTR_EN7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+    }
+    impl Default for ADC_INTR {
+        #[inline(always)]
+        fn default() -> ADC_INTR {
+            ADC_INTR(0)
+        }
+    }
+    impl core::fmt::Debug for ADC_INTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ADC_INTR")
+                .field("INTR_STATUS0", &self.INTR_STATUS0())
+                .field("INTR_STATUS1", &self.INTR_STATUS1())
+                .field("INTR_STATUS2", &self.INTR_STATUS2())
+                .field("INTR_STATUS3", &self.INTR_STATUS3())
+                .field("INTR_STATUS4", &self.INTR_STATUS4())
+                .field("INTR_STATUS5", &self.INTR_STATUS5())
+                .field("INTR_STATUS6", &self.INTR_STATUS6())
+                .field("INTR_STATUS7", &self.INTR_STATUS7())
+                .field("INTR_EN0", &self.INTR_EN0())
+                .field("INTR_EN1", &self.INTR_EN1())
+                .field("INTR_EN2", &self.INTR_EN2())
+                .field("INTR_EN3", &self.INTR_EN3())
+                .field("INTR_EN4", &self.INTR_EN4())
+                .field("INTR_EN5", &self.INTR_EN5())
+                .field("INTR_EN6", &self.INTR_EN6())
+                .field("INTR_EN7", &self.INTR_EN7())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ADC_INTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ADC_INTR {{ INTR_STATUS0: {=bool:?}, INTR_STATUS1: {=bool:?}, INTR_STATUS2: {=bool:?}, INTR_STATUS3: {=bool:?}, INTR_STATUS4: {=bool:?}, INTR_STATUS5: {=bool:?}, INTR_STATUS6: {=bool:?}, INTR_STATUS7: {=bool:?}, INTR_EN0: {=bool:?}, INTR_EN1: {=bool:?}, INTR_EN2: {=bool:?}, INTR_EN3: {=bool:?}, INTR_EN4: {=bool:?}, INTR_EN5: {=bool:?}, INTR_EN6: {=bool:?}, INTR_EN7: {=bool:?} }}",
+                self.INTR_STATUS0(), self.INTR_STATUS1(), self.INTR_STATUS2(), self
+                .INTR_STATUS3(), self.INTR_STATUS4(), self.INTR_STATUS5(), self
+                .INTR_STATUS6(), self.INTR_STATUS7(), self.INTR_EN0(), self.INTR_EN1(),
+                self.INTR_EN2(), self.INTR_EN3(), self.INTR_EN4(), self.INTR_EN5(), self
+                .INTR_EN6(), self.INTR_EN7()
+            )
+        }
+    }
+    ///Which processor gets the interrupt of each channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ADC_INTR_SRC(pub u32);
+    impl ADC_INTR_SRC {
+        ///Bit \[0\]: Channel 0 interrupt goes to: 0 = coprocessor, 1 = primary processor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Channel 0 interrupt goes to: 0 = coprocessor, 1 = primary processor.
+        #[inline(always)]
+        pub const fn set_SRC0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Channel 1 interrupt goes to: 0 = coprocessor, 1 = primary processor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Channel 1 interrupt goes to: 0 = coprocessor, 1 = primary processor.
+        #[inline(always)]
+        pub const fn set_SRC1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Channel 2 interrupt goes to: 0 = coprocessor, 1 = primary processor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Channel 2 interrupt goes to: 0 = coprocessor, 1 = primary processor.
+        #[inline(always)]
+        pub const fn set_SRC2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Channel 3 interrupt goes to: 0 = coprocessor, 1 = primary processor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Channel 3 interrupt goes to: 0 = coprocessor, 1 = primary processor.
+        #[inline(always)]
+        pub const fn set_SRC3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Channel 4 interrupt goes to: 0 = coprocessor, 1 = primary processor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Channel 4 interrupt goes to: 0 = coprocessor, 1 = primary processor.
+        #[inline(always)]
+        pub const fn set_SRC4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Channel 5 interrupt goes to: 0 = coprocessor, 1 = primary processor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Channel 5 interrupt goes to: 0 = coprocessor, 1 = primary processor.
+        #[inline(always)]
+        pub const fn set_SRC5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Channel 6 interrupt goes to: 0 = coprocessor, 1 = primary processor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Channel 6 interrupt goes to: 0 = coprocessor, 1 = primary processor.
+        #[inline(always)]
+        pub const fn set_SRC6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Channel 7 interrupt goes to: 0 = coprocessor, 1 = primary processor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRC7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Channel 7 interrupt goes to: 0 = coprocessor, 1 = primary processor.
+        #[inline(always)]
+        pub const fn set_SRC7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for ADC_INTR_SRC {
+        #[inline(always)]
+        fn default() -> ADC_INTR_SRC {
+            ADC_INTR_SRC(0)
+        }
+    }
+    impl core::fmt::Debug for ADC_INTR_SRC {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ADC_INTR_SRC")
+                .field("SRC0", &self.SRC0())
+                .field("SRC1", &self.SRC1())
+                .field("SRC2", &self.SRC2())
+                .field("SRC3", &self.SRC3())
+                .field("SRC4", &self.SRC4())
+                .field("SRC5", &self.SRC5())
+                .field("SRC6", &self.SRC6())
+                .field("SRC7", &self.SRC7())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ADC_INTR_SRC {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "ADC_INTR_SRC {{ SRC0: {=bool:?}, SRC1: {=bool:?}, SRC2: {=bool:?}, SRC3: {=bool:?}, SRC4: {=bool:?}, SRC5: {=bool:?}, SRC6: {=bool:?}, SRC7: {=bool:?} }}",
+                self.SRC0(), self.SRC1(), self.SRC2(), self.SRC3(), self.SRC4(), self
+                .SRC5(), self.SRC6(), self.SRC7()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ADC_VALUE32(pub u32);
+    impl ADC_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for ADC_VALUE32 {
+        #[inline(always)]
+        fn default() -> ADC_VALUE32 {
+            ADC_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for ADC_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ADC_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ADC_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "ADC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Clock divider and enable of the VGA detection.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct ADC_VGA_DETECT_CTRL(pub u32);
+    impl ADC_VGA_DETECT_CTRL {
+        ///Bits \[15:0\]: Clock period for VGA detection is the PCLK period times 2 times (DIV + 1).
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIV(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Clock period for VGA detection is the PCLK period times 2 times (DIV + 1).
+        #[inline(always)]
+        pub const fn set_DIV(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bit \[16\]: Enable VGA detection.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_DETECT_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Enable VGA detection.
+        #[inline(always)]
+        pub const fn set_VGA_DETECT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for ADC_VGA_DETECT_CTRL {
+        #[inline(always)]
+        fn default() -> ADC_VGA_DETECT_CTRL {
+            ADC_VGA_DETECT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for ADC_VGA_DETECT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("ADC_VGA_DETECT_CTRL")
+                .field("DIV", &self.DIV())
+                .field("VGA_DETECT_EN", &self.VGA_DETECT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for ADC_VGA_DETECT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "ADC_VGA_DETECT_CTRL {{ DIV: {=u16:?}, VGA_DETECT_EN: {=bool:?} }}",
+                self.DIV(), self.VGA_DETECT_EN()
+            )
+        }
+    }
+    ///Operation mode. Other values are not defined.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum ADC_MODE {
+        ///Power down.
+        POWER_DOWN = 0x0,
+        ///Standby.
+        STANDBY = 0x01,
+        _RESERVED_2 = 0x02,
+        _RESERVED_3 = 0x03,
+        _RESERVED_4 = 0x04,
+        _RESERVED_5 = 0x05,
+        _RESERVED_6 = 0x06,
+        ///Normal conversion.
+        NORMAL = 0x07,
+    }
+    impl ADC_MODE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> ADC_MODE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for ADC_MODE {
+        #[inline(always)]
+        fn from(val: u8) -> ADC_MODE {
+            ADC_MODE::from_bits(val)
+        }
+    }
+    impl From<ADC_MODE> for u8 {
+        #[inline(always)]
+        fn from(val: ADC_MODE) -> u8 {
+            ADC_MODE::to_bits(val)
+        }
+    }
+    ///Reference voltage.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum ADC_REF {
+        ///Internal 2.5 V.
+        V2P5 = 0x0,
+        ///Internal 1.2 V.
+        V1P2 = 0x01,
+        ///External reference of 1.55 V to 2.7 V.
+        EXT_HIGH = 0x02,
+        ///External reference of 0.9 V to 1.65 V.
+        EXT_LOW = 0x03,
+    }
+    impl ADC_REF {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> ADC_REF {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for ADC_REF {
+        #[inline(always)]
+        fn from(val: u8) -> ADC_REF {
+            ADC_REF::from_bits(val)
+        }
+    }
+    impl From<ADC_REF> for u8 {
+        #[inline(always)]
+        fn from(val: ADC_REF) -> u8 {
+            ADC_REF::to_bits(val)
         }
     }
 }
