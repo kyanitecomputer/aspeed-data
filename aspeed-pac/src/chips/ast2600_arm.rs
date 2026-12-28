@@ -6,6 +6,10 @@
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Interrupt {}
+///AHB bus controller
+pub const AHBC: ahbc_ast2600_v1::AHBC = unsafe {
+    ahbc_ast2600_v1::AHBC::from_ptr(0x1e60_0000usize as _)
+};
 ///Firmware memory controller (boot SPI flash)
 pub const FMC: fmc_ast2600_v1::FMC = unsafe {
     fmc_ast2600_v1::FMC::from_ptr(0x1e62_0000usize as _)
@@ -86,6 +90,4255 @@ pub const WDT7: wdt_ast2600_v1::WDT = unsafe {
 pub const WDT8: wdt_ast2600_v1::WDT = unsafe {
     wdt_ast2600_v1::WDT::from_ptr(0x1e78_51c0usize as _)
 };
+pub mod ahbc_ast2600_v1 {
+    ///AHB bus controller: arbiter, address remap, bus-lock watchdog, command recorder and access protection of address ranges.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for AHBC {}
+    unsafe impl Sync for AHBC {}
+    impl AHBC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Protection key. Write 0xAEED1A03 to unlock the key protected registers (PRIORITY, INT_CTRL bits 15:0, TARGET_DISABLE, REMAP, WDT_RELOAD). Any other value locks them again. Reset 0.
+        #[inline(always)]
+        pub const fn KEY(self) -> crate::common::Reg<AHBC_VALUE32, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Bus command recorder: watches one address and writes what it sees to a log buffer in memory. Reset 0.
+        #[inline(always)]
+        pub const fn LOG_CTRL(
+            self,
+        ) -> crate::common::Reg<AHBC_LOG_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Start of the log buffer, which also holds the write position. Write it only while POLL_EN is 0. Undefined after reset.
+        #[inline(always)]
+        pub const fn LOG_BASE(
+            self,
+        ) -> crate::common::Reg<AHBC_LOG_BASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Address to watch, word aligned. Write it only while POLL_EN is 0. Undefined after reset.
+        #[inline(always)]
+        pub const fn POLL_ADDR(
+            self,
+        ) -> crate::common::Reg<AHBC_POLL_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///State of the hardware FIFO of the recorder. Reset 0.
+        #[inline(always)]
+        pub const fn FIFO_STATUS(
+            self,
+        ) -> crate::common::Reg<AHBC_FIFO_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Bytes collected so far for the next FIFO word. Undefined after reset.
+        #[inline(always)]
+        pub const fn FIFO_MERGE(
+            self,
+        ) -> crate::common::Reg<AHBC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _)
+            }
+        }
+        ///Stages of the recorder FIFO, 0 to 7. Undefined after reset.
+        #[inline(always)]
+        pub const fn FIFO(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<AHBC_VALUE32, crate::common::R> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x60usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Arbiter level of each bus master. Key protected. Masters at the higher level win over those at the lower level, inside a level they take turns. Reset 0x1.
+        #[inline(always)]
+        pub const fn PRIORITY(
+            self,
+        ) -> crate::common::Reg<AHBC_PRIORITY, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Bus lock interrupt. Bits 15:0 are key protected. Reset 0.
+        #[inline(always)]
+        pub const fn INT_CTRL(
+            self,
+        ) -> crate::common::Reg<AHBC_INT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Switches targets of the bus off, so that they cannot hold it. Key protected. The watchdog sets the bit of a target that kept the bus busy for too long. Reset 0.
+        #[inline(always)]
+        pub const fn TARGET_DISABLE(
+            self,
+        ) -> crate::common::Reg<AHBC_TARGET_DISABLE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Address remapping. Key protected. Reset 0.
+        #[inline(always)]
+        pub const fn REMAP(self) -> crate::common::Reg<AHBC_REMAP, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+        ///Bus watchdog counter, in HCLK cycles. It counts down while the bus is busy and reloads from WDT_RELOAD when the bus is idle. At 0 the target that holds the bus is switched off in TARGET_DISABLE. Reset 0xC000.
+        #[inline(always)]
+        pub const fn WDT_COUNT(
+            self,
+        ) -> crate::common::Reg<AHBC_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///Reload value of the bus watchdog, 15:0. 0 turns the watchdog off. Key protected. Reset 0xC000.
+        #[inline(always)]
+        pub const fn WDT_RELOAD(
+            self,
+        ) -> crate::common::Reg<AHBC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
+            }
+        }
+        ///Watching of the SCU unlock writes. Reset 0.
+        #[inline(always)]
+        pub const fn SCU_SNOOP(
+            self,
+        ) -> crate::common::Reg<AHBC_SCU_SNOOP, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x9cusize) as _)
+            }
+        }
+        ///Flush control of the internal bus pipelines. Keep 0. Reset 0.
+        #[inline(always)]
+        pub const fn FLUSH_EN(
+            self,
+        ) -> crate::common::Reg<AHBC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc0usize) as _)
+            }
+        }
+        ///Locks the software interrupt registers against the wrong CPU. Reset 0.
+        #[inline(always)]
+        pub const fn SWVIC_LOCK(
+            self,
+        ) -> crate::common::Reg<AHBC_SWVIC_LOCK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xc4usize) as _)
+            }
+        }
+        ///Takes the secure privilege away from bus masters. Locked by TZ_WP. Reset 0.
+        #[inline(always)]
+        pub const fn TZ_MASTER_SECURE_DIS(
+            self,
+        ) -> crate::common::Reg<AHBC_TZ_MASTER_SECURE_DIS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0200usize) as _)
+            }
+        }
+        ///Write locks for the TrustZone registers. Each bit can only be set, not cleared, until the reset chosen in RESET_SEL. Reset 0.
+        #[inline(always)]
+        pub const fn TZ_WP(self) -> crate::common::Reg<AHBC_TZ_WP, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0204usize) as _)
+            }
+        }
+        ///Reset source of the registers. Bits can only be set, not cleared, until that reset. Reset 0.
+        #[inline(always)]
+        pub const fn RESET_SEL(
+            self,
+        ) -> crate::common::Reg<AHBC_RESET_SEL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0208usize) as _)
+            }
+        }
+        ///Blocks access to address ranges, part 1. Locked by TZ_WP. Reset 0.
+        #[inline(always)]
+        pub const fn REGION_ACCESS1(
+            self,
+        ) -> crate::common::Reg<AHBC_RANGES1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0240usize) as _)
+            }
+        }
+        ///Blocks access to address ranges, part 2. Locked by TZ_WP. Reset 0.
+        #[inline(always)]
+        pub const fn REGION_ACCESS2(
+            self,
+        ) -> crate::common::Reg<AHBC_RANGES2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0244usize) as _)
+            }
+        }
+        ///Blocks access to address ranges, part 3. Locked by TZ_WP. Reset 0.
+        #[inline(always)]
+        pub const fn REGION_ACCESS3(
+            self,
+        ) -> crate::common::Reg<AHBC_RANGES3, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0248usize) as _)
+            }
+        }
+        ///Blocks access to address ranges, part 4. Locked by TZ_WP. Reset 0.
+        #[inline(always)]
+        pub const fn REGION_ACCESS4(
+            self,
+        ) -> crate::common::Reg<AHBC_RANGES4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x024cusize) as _)
+            }
+        }
+        ///Blocks writes to address ranges, part 1. Locked by TZ_WP. Reset 0.
+        #[inline(always)]
+        pub const fn REGION_WRITE1(
+            self,
+        ) -> crate::common::Reg<AHBC_RANGES1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0250usize) as _)
+            }
+        }
+        ///Blocks writes to address ranges, part 2. Locked by TZ_WP. Reset 0.
+        #[inline(always)]
+        pub const fn REGION_WRITE2(
+            self,
+        ) -> crate::common::Reg<AHBC_RANGES2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0254usize) as _)
+            }
+        }
+        ///Blocks writes to address ranges, part 3. Locked by TZ_WP. Reset 0.
+        #[inline(always)]
+        pub const fn REGION_WRITE3(
+            self,
+        ) -> crate::common::Reg<AHBC_RANGES3, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0258usize) as _)
+            }
+        }
+        ///Blocks writes to address ranges, part 4. Locked by TZ_WP. Reset 0.
+        #[inline(always)]
+        pub const fn REGION_WRITE4(
+            self,
+        ) -> crate::common::Reg<AHBC_RANGES4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x025cusize) as _)
+            }
+        }
+        ///TrustZone: blocks access to address ranges, part 1. Locked by TZ_WP. Reset 0.
+        #[inline(always)]
+        pub const fn TZ_ACCESS1(
+            self,
+        ) -> crate::common::Reg<AHBC_RANGES1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0280usize) as _)
+            }
+        }
+        ///TrustZone: blocks access to address ranges, part 2. Locked by TZ_WP. Reset 0.
+        #[inline(always)]
+        pub const fn TZ_ACCESS2(
+            self,
+        ) -> crate::common::Reg<AHBC_RANGES2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0284usize) as _)
+            }
+        }
+        ///TrustZone: blocks access to address ranges, part 3. Locked by TZ_WP. Reset 0.
+        #[inline(always)]
+        pub const fn TZ_ACCESS3(
+            self,
+        ) -> crate::common::Reg<AHBC_RANGES3, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0288usize) as _)
+            }
+        }
+        ///TrustZone: blocks access to address ranges, part 4. Locked by TZ_WP. Reset 0.
+        #[inline(always)]
+        pub const fn TZ_ACCESS4(
+            self,
+        ) -> crate::common::Reg<AHBC_RANGES4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x028cusize) as _)
+            }
+        }
+        ///TrustZone: blocks writes to address ranges, part 1. Locked by TZ_WP. Reset 0.
+        #[inline(always)]
+        pub const fn TZ_WRITE1(
+            self,
+        ) -> crate::common::Reg<AHBC_RANGES1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0290usize) as _)
+            }
+        }
+        ///TrustZone: blocks writes to address ranges, part 2. Locked by TZ_WP. Reset 0.
+        #[inline(always)]
+        pub const fn TZ_WRITE2(
+            self,
+        ) -> crate::common::Reg<AHBC_RANGES2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0294usize) as _)
+            }
+        }
+        ///TrustZone: blocks writes to address ranges, part 3. Locked by TZ_WP. Reset 0.
+        #[inline(always)]
+        pub const fn TZ_WRITE3(
+            self,
+        ) -> crate::common::Reg<AHBC_RANGES3, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0298usize) as _)
+            }
+        }
+        ///TrustZone: blocks writes to address ranges, part 4. Locked by TZ_WP. Reset 0.
+        #[inline(always)]
+        pub const fn TZ_WRITE4(
+            self,
+        ) -> crate::common::Reg<AHBC_RANGES4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x029cusize) as _)
+            }
+        }
+        ///Memory regions of the DRAM protection.
+        #[inline(always)]
+        pub const fn TZREGION(self, n: usize) -> AHBC_TZREGION {
+            assert!(n < 12usize);
+            unsafe {
+                AHBC_TZREGION::from_ptr(
+                    self.ptr.wrapping_add(0x0300usize + n * 16usize) as _,
+                )
+            }
+        }
+    }
+    ///Memory region of the DRAM protection. Twelve of these sit 0x10 apart, from 0x300 of the controller, the registers are locked by TZ_WP.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_TZREGION {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for AHBC_TZREGION {}
+    unsafe impl Sync for AHBC_TZREGION {}
+    impl AHBC_TZREGION {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Start of the region. Reset 0.
+        #[inline(always)]
+        pub const fn START(
+            self,
+        ) -> crate::common::Reg<AHBC_TZREGION_START, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///End of the region. Reset 0.
+        #[inline(always)]
+        pub const fn END(
+            self,
+        ) -> crate::common::Reg<AHBC_TZREGION_END, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Masters that may use the region. Reset 0.
+        #[inline(always)]
+        pub const fn MASTER(
+            self,
+        ) -> crate::common::Reg<AHBC_TZREGION_MASTER, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+    }
+    ///State of the hardware FIFO of the recorder.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_FIFO_STATUS(pub u32);
+    impl AHBC_FIFO_STATUS {
+        ///Bits \[1:0\] (read-only): Number of bytes in the merge register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MERGE_IDX(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\] (read-only): Number of bytes in the merge register.
+        #[inline(always)]
+        pub const fn set_MERGE_IDX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[6:4\] (read-only): Stage that is read next.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RPTR(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[6:4\] (read-only): Stage that is read next.
+        #[inline(always)]
+        pub const fn set_RPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 4usize)) | (((val as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[10:8\] (read-only): Stage that is written next.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WPTR(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[10:8\] (read-only): Stage that is written next.
+        #[inline(always)]
+        pub const fn set_WPTR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
+        }
+        ///Bits \[15:12\] (read-only): Number of stages in use.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\] (read-only): Number of stages in use.
+        #[inline(always)]
+        pub const fn set_LEN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+    }
+    impl Default for AHBC_FIFO_STATUS {
+        #[inline(always)]
+        fn default() -> AHBC_FIFO_STATUS {
+            AHBC_FIFO_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_FIFO_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_FIFO_STATUS")
+                .field("MERGE_IDX", &self.MERGE_IDX())
+                .field("RPTR", &self.RPTR())
+                .field("WPTR", &self.WPTR())
+                .field("LEN", &self.LEN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_FIFO_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_FIFO_STATUS {{ MERGE_IDX: {=u8:?}, RPTR: {=u8:?}, WPTR: {=u8:?}, LEN: {=u8:?} }}",
+                self.MERGE_IDX(), self.RPTR(), self.WPTR(), self.LEN()
+            )
+        }
+    }
+    ///Bus lock interrupt. Bits 15:0 are key protected.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_INT_CTRL(pub u32);
+    impl AHBC_INT_CTRL {
+        ///Bit \[0\]: Raise the interrupt when BUS_LOCK_STATUS is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_LOCK_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Raise the interrupt when BUS_LOCK_STATUS is set.
+        #[inline(always)]
+        pub const fn set_BUS_LOCK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[16\] (write 1 to clear): A target held the bus until the watchdog gave up. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_LOCK_STATUS(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): A target held the bus until the watchdog gave up. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_BUS_LOCK_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for AHBC_INT_CTRL {
+        #[inline(always)]
+        fn default() -> AHBC_INT_CTRL {
+            AHBC_INT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_INT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_INT_CTRL")
+                .field("BUS_LOCK_EN", &self.BUS_LOCK_EN())
+                .field("BUS_LOCK_STATUS", &self.BUS_LOCK_STATUS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_INT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_INT_CTRL {{ BUS_LOCK_EN: {=bool:?}, BUS_LOCK_STATUS: {=bool:?} }}",
+                self.BUS_LOCK_EN(), self.BUS_LOCK_STATUS()
+            )
+        }
+    }
+    ///Start of the log buffer, which also holds the write position. Write it only while POLL_EN is 0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_LOG_BASE(pub u32);
+    impl AHBC_LOG_BASE {
+        ///Bit \[0\] (write 1 to clear): The buffer was filled once and writing started again from its start. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRAPPED(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): The buffer was filled once and writing started again from its start. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_WRAPPED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[31:2\]: Buffer address in the upper bits, the position of the next write in the lower bits. The split depends on LOG_CTRL.BUF_SIZE: a 4 KiB buffer keeps the address in 31:12 and the position in 11:2, each doubling of the size moves the split up by one bit. The new data goes to the position, so the last data written is just below it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Buffer address in the upper bits, the position of the next write in the lower bits. The split depends on LOG_CTRL.BUF_SIZE: a 4 KiB buffer keeps the address in 31:12 and the position in 11:2, each doubling of the size moves the split up by one bit. The new data goes to the position, so the last data written is just below it.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for AHBC_LOG_BASE {
+        #[inline(always)]
+        fn default() -> AHBC_LOG_BASE {
+            AHBC_LOG_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_LOG_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_LOG_BASE")
+                .field("WRAPPED", &self.WRAPPED())
+                .field("PTR", &self.PTR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_LOG_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "AHBC_LOG_BASE {{ WRAPPED: {=bool:?}, PTR: {=u32:?} }}", self
+                .WRAPPED(), self.PTR()
+            )
+        }
+    }
+    ///Bus command recorder: watches one address and writes what it sees to a log buffer in memory.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_LOG_CTRL(pub u32);
+    impl AHBC_LOG_CTRL {
+        ///Bit \[0\]: 1 = record. Writing 0 resets the FIFO.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POLL_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = record. Writing 0 resets the FIFO.
+        #[inline(always)]
+        pub const fn set_POLL_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Command to watch: 0 = reads, 1 = writes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POLL_MODE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Command to watch: 0 = reads, 1 = writes.
+        #[inline(always)]
+        pub const fn set_POLL_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Write 1 to move the data waiting in the hardware FIFO to the log buffer. A last item that is not a full 32-bit word stays behind.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLUSH(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Write 1 to move the data waiting in the hardware FIFO to the log buffer. A last item that is not a full 32-bit word stays behind.
+        #[inline(always)]
+        pub const fn set_FLUSH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[6:4\]: Which part of the watched word is recorded.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POLL_SIZE(&self) -> AHBC_POLL_SIZE {
+            let val = (self.0 >> 4usize) & 0x07;
+            AHBC_POLL_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[6:4\]: Which part of the watched word is recorded.
+        #[inline(always)]
+        pub const fn set_POLL_SIZE(&mut self, val: AHBC_POLL_SIZE) {
+            self.0 = (self.0 & !(0x07 << 4usize))
+                | (((val.to_bits() as u32) & 0x07) << 4usize);
+        }
+        ///Bits \[10:8\]: Size of the log buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUF_SIZE(&self) -> AHBC_LOG_SIZE {
+            let val = (self.0 >> 8usize) & 0x07;
+            AHBC_LOG_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[10:8\]: Size of the log buffer.
+        #[inline(always)]
+        pub const fn set_BUF_SIZE(&mut self, val: AHBC_LOG_SIZE) {
+            self.0 = (self.0 & !(0x07 << 8usize))
+                | (((val.to_bits() as u32) & 0x07) << 8usize);
+        }
+    }
+    impl Default for AHBC_LOG_CTRL {
+        #[inline(always)]
+        fn default() -> AHBC_LOG_CTRL {
+            AHBC_LOG_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_LOG_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_LOG_CTRL")
+                .field("POLL_EN", &self.POLL_EN())
+                .field("POLL_MODE", &self.POLL_MODE())
+                .field("FLUSH", &self.FLUSH())
+                .field("POLL_SIZE", &self.POLL_SIZE())
+                .field("BUF_SIZE", &self.BUF_SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_LOG_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_LOG_CTRL {{ POLL_EN: {=bool:?}, POLL_MODE: {=bool:?}, FLUSH: {=bool:?}, POLL_SIZE: {:?}, BUF_SIZE: {:?} }}",
+                self.POLL_EN(), self.POLL_MODE(), self.FLUSH(), self.POLL_SIZE(), self
+                .BUF_SIZE()
+            )
+        }
+    }
+    ///Address to watch, word aligned. Write it only while POLL_EN is 0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_POLL_ADDR(pub u32);
+    impl AHBC_POLL_ADDR {
+        ///Bits \[31:2\]: Address bits 31:2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Address bits 31:2.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for AHBC_POLL_ADDR {
+        #[inline(always)]
+        fn default() -> AHBC_POLL_ADDR {
+            AHBC_POLL_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_POLL_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_POLL_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_POLL_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "AHBC_POLL_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Arbiter level of each bus master. Key protected. Masters at the higher level win over those at the lower level, inside a level they take turns.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_PRIORITY(pub u32);
+    impl AHBC_PRIORITY {
+        ///Bit \[0\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHBC(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_AHBC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ARM_CPU(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_ARM_CPU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCIE_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_PCIE_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_LPC_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FLASH_DMA(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_FLASH_DMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPI_SLAVE_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_SPI_SLAVE_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COPROCESSOR(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_COPROCESSOR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ESPI(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_ESPI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Level of this master: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART_DMA(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Level of this master: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_UART_DMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Level of a tenth master. The list of masters stops at bit 8: 0 = lower, 1 = higher.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASTER9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Level of a tenth master. The list of masters stops at bit 8: 0 = lower, 1 = higher.
+        #[inline(always)]
+        pub const fn set_MASTER9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+    }
+    impl Default for AHBC_PRIORITY {
+        #[inline(always)]
+        fn default() -> AHBC_PRIORITY {
+            AHBC_PRIORITY(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_PRIORITY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_PRIORITY")
+                .field("AHBC", &self.AHBC())
+                .field("ARM_CPU", &self.ARM_CPU())
+                .field("PCIE_BRIDGE", &self.PCIE_BRIDGE())
+                .field("LPC_BRIDGE", &self.LPC_BRIDGE())
+                .field("FLASH_DMA", &self.FLASH_DMA())
+                .field("SPI_SLAVE_BRIDGE", &self.SPI_SLAVE_BRIDGE())
+                .field("COPROCESSOR", &self.COPROCESSOR())
+                .field("ESPI", &self.ESPI())
+                .field("UART_DMA", &self.UART_DMA())
+                .field("MASTER9", &self.MASTER9())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_PRIORITY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_PRIORITY {{ AHBC: {=bool:?}, ARM_CPU: {=bool:?}, PCIE_BRIDGE: {=bool:?}, LPC_BRIDGE: {=bool:?}, FLASH_DMA: {=bool:?}, SPI_SLAVE_BRIDGE: {=bool:?}, COPROCESSOR: {=bool:?}, ESPI: {=bool:?}, UART_DMA: {=bool:?}, MASTER9: {=bool:?} }}",
+                self.AHBC(), self.ARM_CPU(), self.PCIE_BRIDGE(), self.LPC_BRIDGE(), self
+                .FLASH_DMA(), self.SPI_SLAVE_BRIDGE(), self.COPROCESSOR(), self.ESPI(),
+                self.UART_DMA(), self.MASTER9()
+            )
+        }
+    }
+    ///Address ranges, part 1. 1 = the protection of the register is on for the range.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_RANGES1(pub u32);
+    impl AHBC_RANGES1 {
+        ///Bit \[0\]: AHBC part 1, 0x1e600000-0x1e6000ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHBC_PART_1(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: AHBC part 1, 0x1e600000-0x1e6000ff.
+        #[inline(always)]
+        pub const fn set_AHBC_PART_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: AHBC part 2, 0x1e600000-0x1e607fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHBC_PART_2(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: AHBC part 2, 0x1e600000-0x1e607fff.
+        #[inline(always)]
+        pub const fn set_AHBC_PART_2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: RVAS LMEM, 0x1e7c0000-0x1e7c1fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RVAS_LMEM(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: RVAS LMEM, 0x1e7c0000-0x1e7c1fff.
+        #[inline(always)]
+        pub const fn set_RVAS_LMEM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: SRAM part 1, 0x10000000-0x1000ffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRAM_PART_1(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: SRAM part 1, 0x10000000-0x1000ffff.
+        #[inline(always)]
+        pub const fn set_SRAM_PART_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: SRAM part 2, 0x10010000-0x10015fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRAM_PART_2(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: SRAM part 2, 0x10010000-0x10015fff.
+        #[inline(always)]
+        pub const fn set_SRAM_PART_2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: SRAM part 3, 0x10016000-0x1001ffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRAM_PART_3(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: SRAM part 3, 0x10016000-0x1001ffff.
+        #[inline(always)]
+        pub const fn set_SRAM_PART_3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: SRAM register, 0x1e720000-0x1e73ffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SRAM_REGISTER(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: SRAM register, 0x1e720000-0x1e73ffff.
+        #[inline(always)]
+        pub const fn set_SRAM_REGISTER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: RVAS, 0x1e7c8000-0x1e7cffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RVAS(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: RVAS, 0x1e7c8000-0x1e7cffff.
+        #[inline(always)]
+        pub const fn set_RVAS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: MAC1 / MAC2, 0x1e660000-0x1e6603ff and 0x1e680000-0x1e6803ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC1_MAC2(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: MAC1 / MAC2, 0x1e660000-0x1e6603ff and 0x1e680000-0x1e6803ff.
+        #[inline(always)]
+        pub const fn set_MAC1_MAC2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: USB1.1 UHCI Host Controller, 0x1e6b0000-0x1e6bffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB1_UHCI(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: USB1.1 UHCI Host Controller, 0x1e6b0000-0x1e6bffff.
+        #[inline(always)]
+        pub const fn set_USB1_UHCI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: USB2.0 Virtual Hub, 0x1e6a0000-0x1e6a01ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB2_VHUB(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: USB2.0 Virtual Hub, 0x1e6a0000-0x1e6a01ff.
+        #[inline(always)]
+        pub const fn set_USB2_VHUB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: VIC part 1, 0x1e6c0000-0x1e6c7000.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VIC_PART_1(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: VIC part 1, 0x1e6c0000-0x1e6c7000.
+        #[inline(always)]
+        pub const fn set_VIC_PART_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Video Engine, 0x1e700000-0x1e70ffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VIDEO_ENGINE(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Video Engine, 0x1e700000-0x1e70ffff.
+        #[inline(always)]
+        pub const fn set_VIDEO_ENGINE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 2D Engine, 0x1e760000-0x1e7601ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENGINE_2D(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 2D Engine, 0x1e760000-0x1e7601ff.
+        #[inline(always)]
+        pub const fn set_ENGINE_2D(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: eMMC, 0x1e750000-0x1e75ffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EMMC(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: eMMC, 0x1e750000-0x1e75ffff.
+        #[inline(always)]
+        pub const fn set_EMMC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Firmware SPI / Firmware SPI Memory, 0x1e620000-0x1e62ffff and 0x20000000-0x2fffffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FW_SPI(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Firmware SPI / Firmware SPI Memory, 0x1e620000-0x1e62ffff and 0x20000000-0x2fffffff.
+        #[inline(always)]
+        pub const fn set_FW_SPI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: SDRAM Memory, 0x80000000-0xffffffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDRAM_MEMORY(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: SDRAM Memory, 0x80000000-0xffffffff.
+        #[inline(always)]
+        pub const fn set_SDRAM_MEMORY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: DP MPU Memory, 0x18000000-0x1803ffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DP_MPU_MEMORY(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: DP MPU Memory, 0x18000000-0x1803ffff.
+        #[inline(always)]
+        pub const fn set_DP_MPU_MEMORY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: EHCI Controller, 0x1e6a2000-0x1e6a21ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EHCI(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: EHCI Controller, 0x1e6a2000-0x1e6a21ff.
+        #[inline(always)]
+        pub const fn set_EHCI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: CM3 Memory, 0x1a000000-0x1a03ffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CM3_MEMORY(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: CM3 Memory, 0x1a000000-0x1a03ffff.
+        #[inline(always)]
+        pub const fn set_CM3_MEMORY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: HACE, 0x1e6d0000-0x1e6d00ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HACE(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: HACE, 0x1e6d0000-0x1e6d00ff.
+        #[inline(always)]
+        pub const fn set_HACE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: AHB to PCIe RC Bridge, 0x1e770000-0x1e77ffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB_PCIE_RC_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: AHB to PCIe RC Bridge, 0x1e770000-0x1e77ffff.
+        #[inline(always)]
+        pub const fn set_AHB_PCIE_RC_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: PCIe RC Aperture, 0x60000000-0x7fffffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCIE_RC_APERTURE(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: PCIe RC Aperture, 0x60000000-0x7fffffff.
+        #[inline(always)]
+        pub const fn set_PCIE_RC_APERTURE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: ACRYM, 0x1e710000-0x1e71ffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ACRYM(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: ACRYM, 0x1e710000-0x1e71ffff.
+        #[inline(always)]
+        pub const fn set_ACRYM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: GP MPU Memory, 0x18800000-0x1883ffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GP_MPU_MEMORY(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: GP MPU Memory, 0x18800000-0x1883ffff.
+        #[inline(always)]
+        pub const fn set_GP_MPU_MEMORY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: HOST2BMC, 0x1e7e0000-0x1e7effff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST2BMC(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: HOST2BMC, 0x1e7e0000-0x1e7effff.
+        #[inline(always)]
+        pub const fn set_HOST2BMC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: PCIe Security, 0x1e7f0000-0x1e7f3fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCIE_SECURITY(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: PCIe Security, 0x1e7f0000-0x1e7f3fff.
+        #[inline(always)]
+        pub const fn set_PCIE_SECURITY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+    }
+    impl Default for AHBC_RANGES1 {
+        #[inline(always)]
+        fn default() -> AHBC_RANGES1 {
+            AHBC_RANGES1(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_RANGES1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_RANGES1")
+                .field("AHBC_PART_1", &self.AHBC_PART_1())
+                .field("AHBC_PART_2", &self.AHBC_PART_2())
+                .field("RVAS_LMEM", &self.RVAS_LMEM())
+                .field("SRAM_PART_1", &self.SRAM_PART_1())
+                .field("SRAM_PART_2", &self.SRAM_PART_2())
+                .field("SRAM_PART_3", &self.SRAM_PART_3())
+                .field("SRAM_REGISTER", &self.SRAM_REGISTER())
+                .field("RVAS", &self.RVAS())
+                .field("MAC1_MAC2", &self.MAC1_MAC2())
+                .field("USB1_UHCI", &self.USB1_UHCI())
+                .field("USB2_VHUB", &self.USB2_VHUB())
+                .field("VIC_PART_1", &self.VIC_PART_1())
+                .field("VIDEO_ENGINE", &self.VIDEO_ENGINE())
+                .field("ENGINE_2D", &self.ENGINE_2D())
+                .field("EMMC", &self.EMMC())
+                .field("FW_SPI", &self.FW_SPI())
+                .field("SDRAM_MEMORY", &self.SDRAM_MEMORY())
+                .field("DP_MPU_MEMORY", &self.DP_MPU_MEMORY())
+                .field("EHCI", &self.EHCI())
+                .field("CM3_MEMORY", &self.CM3_MEMORY())
+                .field("HACE", &self.HACE())
+                .field("AHB_PCIE_RC_BRIDGE", &self.AHB_PCIE_RC_BRIDGE())
+                .field("PCIE_RC_APERTURE", &self.PCIE_RC_APERTURE())
+                .field("ACRYM", &self.ACRYM())
+                .field("GP_MPU_MEMORY", &self.GP_MPU_MEMORY())
+                .field("HOST2BMC", &self.HOST2BMC())
+                .field("PCIE_SECURITY", &self.PCIE_SECURITY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_RANGES1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_RANGES1 {{ AHBC_PART_1: {=bool:?}, AHBC_PART_2: {=bool:?}, RVAS_LMEM: {=bool:?}, SRAM_PART_1: {=bool:?}, SRAM_PART_2: {=bool:?}, SRAM_PART_3: {=bool:?}, SRAM_REGISTER: {=bool:?}, RVAS: {=bool:?}, MAC1_MAC2: {=bool:?}, USB1_UHCI: {=bool:?}, USB2_VHUB: {=bool:?}, VIC_PART_1: {=bool:?}, VIDEO_ENGINE: {=bool:?}, ENGINE_2D: {=bool:?}, EMMC: {=bool:?}, FW_SPI: {=bool:?}, SDRAM_MEMORY: {=bool:?}, DP_MPU_MEMORY: {=bool:?}, EHCI: {=bool:?}, CM3_MEMORY: {=bool:?}, HACE: {=bool:?}, AHB_PCIE_RC_BRIDGE: {=bool:?}, PCIE_RC_APERTURE: {=bool:?}, ACRYM: {=bool:?}, GP_MPU_MEMORY: {=bool:?}, HOST2BMC: {=bool:?}, PCIE_SECURITY: {=bool:?} }}",
+                self.AHBC_PART_1(), self.AHBC_PART_2(), self.RVAS_LMEM(), self
+                .SRAM_PART_1(), self.SRAM_PART_2(), self.SRAM_PART_3(), self
+                .SRAM_REGISTER(), self.RVAS(), self.MAC1_MAC2(), self.USB1_UHCI(), self
+                .USB2_VHUB(), self.VIC_PART_1(), self.VIDEO_ENGINE(), self.ENGINE_2D(),
+                self.EMMC(), self.FW_SPI(), self.SDRAM_MEMORY(), self.DP_MPU_MEMORY(),
+                self.EHCI(), self.CM3_MEMORY(), self.HACE(), self.AHB_PCIE_RC_BRIDGE(),
+                self.PCIE_RC_APERTURE(), self.ACRYM(), self.GP_MPU_MEMORY(), self
+                .HOST2BMC(), self.PCIE_SECURITY()
+            )
+        }
+    }
+    ///Address ranges, part 2. 1 = the protection of the register is on for the range.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_RANGES2(pub u32);
+    impl AHBC_RANGES2 {
+        ///Bit \[0\]: ARM Coresight Interface, 0x14000000-0x14ffffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ARM_CORESIGHT_INTERFACE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: ARM Coresight Interface, 0x14000000-0x14ffffff.
+        #[inline(always)]
+        pub const fn set_ARM_CORESIGHT_INTERFACE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: MMC, 0x1e6e0000-0x1e6e07ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MMC(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: MMC, 0x1e6e0000-0x1e6e07ff.
+        #[inline(always)]
+        pub const fn set_MMC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: USB 1.1 HID, 0x1e6e1000-0x1e6e107f.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USB_1_1_HID(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: USB 1.1 HID, 0x1e6e1000-0x1e6e107f.
+        #[inline(always)]
+        pub const fn set_USB_1_1_HID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: SCU part 1, 0x1e6e2000-0x1e6e2fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCU_PART_1(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: SCU part 1, 0x1e6e2000-0x1e6e2fff.
+        #[inline(always)]
+        pub const fn set_SCU_PART_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: ACRY, 0x1e6fa000-0x1e6fa07f.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ACRY(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: ACRY, 0x1e6fa000-0x1e6fa07f.
+        #[inline(always)]
+        pub const fn set_ACRY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: JTAG Master 1, 0x1e6e4000-0x1e6e40ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn JTAG_MASTER_1(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: JTAG Master 1, 0x1e6e4000-0x1e6e40ff.
+        #[inline(always)]
+        pub const fn set_JTAG_MASTER_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: DP, 0x1e6eb000-0x1e6eb1ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DP(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: DP, 0x1e6eb000-0x1e6eb1ff.
+        #[inline(always)]
+        pub const fn set_DP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: VGA, 0x1e6ec000-0x1e6ecfff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: VGA, 0x1e6ec000-0x1e6ecfff.
+        #[inline(always)]
+        pub const fn set_VGA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: GFX, 0x1e6e6000-0x1e6e6fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GFX(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: GFX, 0x1e6e6000-0x1e6e6fff.
+        #[inline(always)]
+        pub const fn set_GFX(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: XDMA, 0x1e6e7000-0x1e6e7fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn XDMA(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: XDMA, 0x1e6e7000-0x1e6e7fff.
+        #[inline(always)]
+        pub const fn set_XDMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: MCTP, 0x1e6e8000-0x1e6e8fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MCTP(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: MCTP, 0x1e6e8000-0x1e6e8fff.
+        #[inline(always)]
+        pub const fn set_MCTP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: PCIe Bridge/Device Controller, 0x1e6ed000-0x1e6ed1ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCIE_BRIDGE_DEVICE_CONTROLLER(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: PCIe Bridge/Device Controller, 0x1e6ed000-0x1e6ed1ff.
+        #[inline(always)]
+        pub const fn set_PCIE_BRIDGE_DEVICE_CONTROLLER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Internal Bridge Controller part 1, 0x1e6f3000-0x1e6f307f.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTERNAL_BRIDGE_CONTROLLER_PART_1(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Internal Bridge Controller part 1, 0x1e6f3000-0x1e6f307f.
+        #[inline(always)]
+        pub const fn set_INTERNAL_BRIDGE_CONTROLLER_PART_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: eMMC Boot Controller, 0x1e6f5000-0x1e6f50ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EMMC_BOOT_CONTROLLER(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: eMMC Boot Controller, 0x1e6f5000-0x1e6f50ff.
+        #[inline(always)]
+        pub const fn set_EMMC_BOOT_CONTROLLER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: PCIe RC Controller, 0x1e6ed200-0x1e6ed3ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCIE_RC_CONTROLLER(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: PCIe RC Controller, 0x1e6ed200-0x1e6ed3ff.
+        #[inline(always)]
+        pub const fn set_PCIE_RC_CONTROLLER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: APB to PCIe RC Bridge, 0x1e6e7000-0x1e6e7fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn APB_TO_PCIE_RC_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: APB to PCIe RC Bridge, 0x1e6e7000-0x1e6e7fff.
+        #[inline(always)]
+        pub const fn set_APB_TO_PCIE_RC_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: PCIe RC XDMA, 0x1e6f8000-0x1e6f8fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCIE_RC_XDMA(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: PCIe RC XDMA, 0x1e6f8000-0x1e6f8fff.
+        #[inline(always)]
+        pub const fn set_PCIE_RC_XDMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: PCIe RC MCTP, 0x1e6f9000-0x1e6f9fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCIE_RC_MCTP(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: PCIe RC MCTP, 0x1e6f9000-0x1e6f9fff.
+        #[inline(always)]
+        pub const fn set_PCIE_RC_MCTP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Secure Boot MPU part 2, 0x1e6f2800-0x1e6f2fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SECURE_BOOT_MPU_PART_2(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Secure Boot MPU part 2, 0x1e6f2800-0x1e6f2fff.
+        #[inline(always)]
+        pub const fn set_SECURE_BOOT_MPU_PART_2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: 1.8V GPIO, 0x1e780800-0x1e780fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIO_1V8(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: 1.8V GPIO, 0x1e780800-0x1e780fff.
+        #[inline(always)]
+        pub const fn set_GPIO_1V8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: RTC, 0x1e781000-0x1e781fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RTC(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: RTC, 0x1e781000-0x1e781fff.
+        #[inline(always)]
+        pub const fn set_RTC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Timer, 0x1e782000-0x1e782fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMER(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Timer, 0x1e782000-0x1e782fff.
+        #[inline(always)]
+        pub const fn set_TIMER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: UART5, 0x1e784000-0x1e784fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART5(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: UART5, 0x1e784000-0x1e784fff.
+        #[inline(always)]
+        pub const fn set_UART5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: UART DMA part 2, 0x1e79e800-0x1e79efff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART_DMA_PART_2(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: UART DMA part 2, 0x1e79e800-0x1e79efff.
+        #[inline(always)]
+        pub const fn set_UART_DMA_PART_2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: UART5 debug, 0x1e79f000-0x1e79f7ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART5_DEBUG(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: UART5 debug, 0x1e79f000-0x1e79f7ff.
+        #[inline(always)]
+        pub const fn set_UART5_DEBUG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: WDT Mirror, 0x1e785800-0x1e7859ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT_MIRROR(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: WDT Mirror, 0x1e785800-0x1e7859ff.
+        #[inline(always)]
+        pub const fn set_WDT_MIRROR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: APB to PCIe Bridge/Device Bridge, 0x1e6ec000-0x1e6ecfff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn APB_PCIE_DEV_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: APB to PCIe Bridge/Device Bridge, 0x1e6ec000-0x1e6ecfff.
+        #[inline(always)]
+        pub const fn set_APB_PCIE_DEV_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: VUART over PCIe, 0x1e6e7800-0x1e6e7fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VUART_OVER_PCIE(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: VUART over PCIe, 0x1e6e7800-0x1e6e7fff.
+        #[inline(always)]
+        pub const fn set_VUART_OVER_PCIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: PUART over PCIe, 0x1e6e8800-0x1e6e8fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PUART_OVER_PCIE(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: PUART over PCIe, 0x1e6e8800-0x1e6e8fff.
+        #[inline(always)]
+        pub const fn set_PUART_OVER_PCIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for AHBC_RANGES2 {
+        #[inline(always)]
+        fn default() -> AHBC_RANGES2 {
+            AHBC_RANGES2(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_RANGES2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_RANGES2")
+                .field("ARM_CORESIGHT_INTERFACE", &self.ARM_CORESIGHT_INTERFACE())
+                .field("MMC", &self.MMC())
+                .field("USB_1_1_HID", &self.USB_1_1_HID())
+                .field("SCU_PART_1", &self.SCU_PART_1())
+                .field("ACRY", &self.ACRY())
+                .field("JTAG_MASTER_1", &self.JTAG_MASTER_1())
+                .field("DP", &self.DP())
+                .field("VGA", &self.VGA())
+                .field("GFX", &self.GFX())
+                .field("XDMA", &self.XDMA())
+                .field("MCTP", &self.MCTP())
+                .field(
+                    "PCIE_BRIDGE_DEVICE_CONTROLLER",
+                    &self.PCIE_BRIDGE_DEVICE_CONTROLLER(),
+                )
+                .field(
+                    "INTERNAL_BRIDGE_CONTROLLER_PART_1",
+                    &self.INTERNAL_BRIDGE_CONTROLLER_PART_1(),
+                )
+                .field("EMMC_BOOT_CONTROLLER", &self.EMMC_BOOT_CONTROLLER())
+                .field("PCIE_RC_CONTROLLER", &self.PCIE_RC_CONTROLLER())
+                .field("APB_TO_PCIE_RC_BRIDGE", &self.APB_TO_PCIE_RC_BRIDGE())
+                .field("PCIE_RC_XDMA", &self.PCIE_RC_XDMA())
+                .field("PCIE_RC_MCTP", &self.PCIE_RC_MCTP())
+                .field("SECURE_BOOT_MPU_PART_2", &self.SECURE_BOOT_MPU_PART_2())
+                .field("GPIO_1V8", &self.GPIO_1V8())
+                .field("RTC", &self.RTC())
+                .field("TIMER", &self.TIMER())
+                .field("UART5", &self.UART5())
+                .field("UART_DMA_PART_2", &self.UART_DMA_PART_2())
+                .field("UART5_DEBUG", &self.UART5_DEBUG())
+                .field("WDT_MIRROR", &self.WDT_MIRROR())
+                .field("APB_PCIE_DEV_BRIDGE", &self.APB_PCIE_DEV_BRIDGE())
+                .field("VUART_OVER_PCIE", &self.VUART_OVER_PCIE())
+                .field("PUART_OVER_PCIE", &self.PUART_OVER_PCIE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_RANGES2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_RANGES2 {{ ARM_CORESIGHT_INTERFACE: {=bool:?}, MMC: {=bool:?}, USB_1_1_HID: {=bool:?}, SCU_PART_1: {=bool:?}, ACRY: {=bool:?}, JTAG_MASTER_1: {=bool:?}, DP: {=bool:?}, VGA: {=bool:?}, GFX: {=bool:?}, XDMA: {=bool:?}, MCTP: {=bool:?}, PCIE_BRIDGE_DEVICE_CONTROLLER: {=bool:?}, INTERNAL_BRIDGE_CONTROLLER_PART_1: {=bool:?}, EMMC_BOOT_CONTROLLER: {=bool:?}, PCIE_RC_CONTROLLER: {=bool:?}, APB_TO_PCIE_RC_BRIDGE: {=bool:?}, PCIE_RC_XDMA: {=bool:?}, PCIE_RC_MCTP: {=bool:?}, SECURE_BOOT_MPU_PART_2: {=bool:?}, GPIO_1V8: {=bool:?}, RTC: {=bool:?}, TIMER: {=bool:?}, UART5: {=bool:?}, UART_DMA_PART_2: {=bool:?}, UART5_DEBUG: {=bool:?}, WDT_MIRROR: {=bool:?}, APB_PCIE_DEV_BRIDGE: {=bool:?}, VUART_OVER_PCIE: {=bool:?}, PUART_OVER_PCIE: {=bool:?} }}",
+                self.ARM_CORESIGHT_INTERFACE(), self.MMC(), self.USB_1_1_HID(), self
+                .SCU_PART_1(), self.ACRY(), self.JTAG_MASTER_1(), self.DP(), self.VGA(),
+                self.GFX(), self.XDMA(), self.MCTP(), self
+                .PCIE_BRIDGE_DEVICE_CONTROLLER(), self
+                .INTERNAL_BRIDGE_CONTROLLER_PART_1(), self.EMMC_BOOT_CONTROLLER(), self
+                .PCIE_RC_CONTROLLER(), self.APB_TO_PCIE_RC_BRIDGE(), self.PCIE_RC_XDMA(),
+                self.PCIE_RC_MCTP(), self.SECURE_BOOT_MPU_PART_2(), self.GPIO_1V8(), self
+                .RTC(), self.TIMER(), self.UART5(), self.UART_DMA_PART_2(), self
+                .UART5_DEBUG(), self.WDT_MIRROR(), self.APB_PCIE_DEV_BRIDGE(), self
+                .VUART_OVER_PCIE(), self.PUART_OVER_PCIE()
+            )
+        }
+    }
+    ///Address ranges, part 3. 1 = the protection of the register is on for the range.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_RANGES3(pub u32);
+    impl AHBC_RANGES3 {
+        ///Bit \[1\]: AHB Bus to LPC Bus Bridge, 0x16000000-0x17ffffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHB_BUS_TO_LPC_BUS_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: AHB Bus to LPC Bus Bridge, 0x16000000-0x17ffffff.
+        #[inline(always)]
+        pub const fn set_AHB_BUS_TO_LPC_BUS_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: MII, 0x1e650000-0x1e65007f.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MII(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: MII, 0x1e650000-0x1e65007f.
+        #[inline(always)]
+        pub const fn set_MII(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: MAC3, starting at 0x1e670000.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: MAC3, starting at 0x1e670000.
+        #[inline(always)]
+        pub const fn set_MAC3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: MAC4, 0x1e690000-0x1e6903ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAC4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: MAC4, 0x1e690000-0x1e6903ff.
+        #[inline(always)]
+        pub const fn set_MAC4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: SPI controllers, 0x1e630000-0x1e63ffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPI_CONTROLLERS(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: SPI controllers, 0x1e630000-0x1e63ffff.
+        #[inline(always)]
+        pub const fn set_SPI_CONTROLLERS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[7\]: SPI1 Memory, 0x30000000-0x3fffffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPI1_MEMORY(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: SPI1 Memory, 0x30000000-0x3fffffff.
+        #[inline(always)]
+        pub const fn set_SPI1_MEMORY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: SPI2 Memory, 0x50000000-0x5fffffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPI2_MEMORY(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: SPI2 Memory, 0x50000000-0x5fffffff.
+        #[inline(always)]
+        pub const fn set_SPI2_MEMORY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: SD/SDIO, 0x1e740000-0x1e74ffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SD_SDIO(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: SD/SDIO, 0x1e740000-0x1e74ffff.
+        #[inline(always)]
+        pub const fn set_SD_SDIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: I3C HDMA, 0x1e651000-0x1e651fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_HDMA(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: I3C HDMA, 0x1e651000-0x1e651fff.
+        #[inline(always)]
+        pub const fn set_I3C_HDMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: PWM/TACHO, 0x1e610000-0x1e6101ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PWM_TACHO(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: PWM/TACHO, 0x1e610000-0x1e6101ff.
+        #[inline(always)]
+        pub const fn set_PWM_TACHO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: FSI AHB, 0x1e7d0000-0x1e7dffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FSI_AHB(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: FSI AHB, 0x1e7d0000-0x1e7dffff.
+        #[inline(always)]
+        pub const fn set_FSI_AHB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: AST MCU Memory, 0x19000000-0x1903ffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AST_MCU_MEMORY(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: AST MCU Memory, 0x19000000-0x1903ffff.
+        #[inline(always)]
+        pub const fn set_AST_MCU_MEMORY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: VIC part 2, 0x1e6c8000-0x1e6cffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VIC_PART_2(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: VIC part 2, 0x1e6c8000-0x1e6cffff.
+        #[inline(always)]
+        pub const fn set_VIC_PART_2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: SCU part 2, 0x1e6e2000-0x1e6e2fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCU_PART_2(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: SCU part 2, 0x1e6e2000-0x1e6e2fff.
+        #[inline(always)]
+        pub const fn set_SCU_PART_2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: ADC, 0x1e6e9000-0x1e6e9fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: ADC, 0x1e6e9000-0x1e6e9fff.
+        #[inline(always)]
+        pub const fn set_ADC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[18\]: ESPI, 0x1e6ee000-0x1e6eefff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ESPI(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: ESPI, 0x1e6ee000-0x1e6eefff.
+        #[inline(always)]
+        pub const fn set_ESPI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: BSRAM, 0x1e6ef000-0x1e6effff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BSRAM(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: BSRAM, 0x1e6ef000-0x1e6effff.
+        #[inline(always)]
+        pub const fn set_BSRAM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Secure Boot MPU part 1, 0x1e6f2000-0x1e6f27ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SECURE_BOOT_MPU_PART_1(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Secure Boot MPU part 1, 0x1e6f2000-0x1e6f27ff.
+        #[inline(always)]
+        pub const fn set_SECURE_BOOT_MPU_PART_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: ESPI Master, 0x1e6fb000-0x1e6fbfff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ESPI_MASTER(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: ESPI Master, 0x1e6fb000-0x1e6fbfff.
+        #[inline(always)]
+        pub const fn set_ESPI_MASTER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Internal Bridge Controller part 2, 0x1e6f3800-0x1e6f387f.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTERNAL_BRIDGE_CONTROLLER_PART_2(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Internal Bridge Controller part 2, 0x1e6f3800-0x1e6f387f.
+        #[inline(always)]
+        pub const fn set_INTERNAL_BRIDGE_CONTROLLER_PART_2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: JTAG Master 2, 0x1e6e4100-0x1e6e41ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn JTAG_MASTER_2(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: JTAG Master 2, 0x1e6e4100-0x1e6e41ff.
+        #[inline(always)]
+        pub const fn set_JTAG_MASTER_2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: GPIO, 0x1e780000-0x1e7807ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn GPIO(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: GPIO, 0x1e780000-0x1e7807ff.
+        #[inline(always)]
+        pub const fn set_GPIO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: UART1, 0x1e783000-0x1e783fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART1(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: UART1, 0x1e783000-0x1e783fff.
+        #[inline(always)]
+        pub const fn set_UART1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: UART2, 0x1e78d000-0x1e78dfff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART2(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: UART2, 0x1e78d000-0x1e78dfff.
+        #[inline(always)]
+        pub const fn set_UART2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: UART3, 0x1e78e000-0x1e78efff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART3(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: UART3, 0x1e78e000-0x1e78efff.
+        #[inline(always)]
+        pub const fn set_UART3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: UART4, 0x1e78f000-0x1e78ffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART4(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: UART4, 0x1e78f000-0x1e78ffff.
+        #[inline(always)]
+        pub const fn set_UART4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: UART6, 0x1e790000-0x1e7900ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART6(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: UART6, 0x1e790000-0x1e7900ff.
+        #[inline(always)]
+        pub const fn set_UART6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: UART7, 0x1e790100-0x1e7901ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART7(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: UART7, 0x1e790100-0x1e7901ff.
+        #[inline(always)]
+        pub const fn set_UART7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: UART8, 0x1e790200-0x1e7902ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART8(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: UART8, 0x1e790200-0x1e7902ff.
+        #[inline(always)]
+        pub const fn set_UART8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for AHBC_RANGES3 {
+        #[inline(always)]
+        fn default() -> AHBC_RANGES3 {
+            AHBC_RANGES3(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_RANGES3 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_RANGES3")
+                .field("AHB_BUS_TO_LPC_BUS_BRIDGE", &self.AHB_BUS_TO_LPC_BUS_BRIDGE())
+                .field("MII", &self.MII())
+                .field("MAC3", &self.MAC3())
+                .field("MAC4", &self.MAC4())
+                .field("SPI_CONTROLLERS", &self.SPI_CONTROLLERS())
+                .field("SPI1_MEMORY", &self.SPI1_MEMORY())
+                .field("SPI2_MEMORY", &self.SPI2_MEMORY())
+                .field("SD_SDIO", &self.SD_SDIO())
+                .field("I3C_HDMA", &self.I3C_HDMA())
+                .field("PWM_TACHO", &self.PWM_TACHO())
+                .field("FSI_AHB", &self.FSI_AHB())
+                .field("AST_MCU_MEMORY", &self.AST_MCU_MEMORY())
+                .field("VIC_PART_2", &self.VIC_PART_2())
+                .field("SCU_PART_2", &self.SCU_PART_2())
+                .field("ADC", &self.ADC())
+                .field("ESPI", &self.ESPI())
+                .field("BSRAM", &self.BSRAM())
+                .field("SECURE_BOOT_MPU_PART_1", &self.SECURE_BOOT_MPU_PART_1())
+                .field("ESPI_MASTER", &self.ESPI_MASTER())
+                .field(
+                    "INTERNAL_BRIDGE_CONTROLLER_PART_2",
+                    &self.INTERNAL_BRIDGE_CONTROLLER_PART_2(),
+                )
+                .field("JTAG_MASTER_2", &self.JTAG_MASTER_2())
+                .field("GPIO", &self.GPIO())
+                .field("UART1", &self.UART1())
+                .field("UART2", &self.UART2())
+                .field("UART3", &self.UART3())
+                .field("UART4", &self.UART4())
+                .field("UART6", &self.UART6())
+                .field("UART7", &self.UART7())
+                .field("UART8", &self.UART8())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_RANGES3 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_RANGES3 {{ AHB_BUS_TO_LPC_BUS_BRIDGE: {=bool:?}, MII: {=bool:?}, MAC3: {=bool:?}, MAC4: {=bool:?}, SPI_CONTROLLERS: {=bool:?}, SPI1_MEMORY: {=bool:?}, SPI2_MEMORY: {=bool:?}, SD_SDIO: {=bool:?}, I3C_HDMA: {=bool:?}, PWM_TACHO: {=bool:?}, FSI_AHB: {=bool:?}, AST_MCU_MEMORY: {=bool:?}, VIC_PART_2: {=bool:?}, SCU_PART_2: {=bool:?}, ADC: {=bool:?}, ESPI: {=bool:?}, BSRAM: {=bool:?}, SECURE_BOOT_MPU_PART_1: {=bool:?}, ESPI_MASTER: {=bool:?}, INTERNAL_BRIDGE_CONTROLLER_PART_2: {=bool:?}, JTAG_MASTER_2: {=bool:?}, GPIO: {=bool:?}, UART1: {=bool:?}, UART2: {=bool:?}, UART3: {=bool:?}, UART4: {=bool:?}, UART6: {=bool:?}, UART7: {=bool:?}, UART8: {=bool:?} }}",
+                self.AHB_BUS_TO_LPC_BUS_BRIDGE(), self.MII(), self.MAC3(), self.MAC4(),
+                self.SPI_CONTROLLERS(), self.SPI1_MEMORY(), self.SPI2_MEMORY(), self
+                .SD_SDIO(), self.I3C_HDMA(), self.PWM_TACHO(), self.FSI_AHB(), self
+                .AST_MCU_MEMORY(), self.VIC_PART_2(), self.SCU_PART_2(), self.ADC(), self
+                .ESPI(), self.BSRAM(), self.SECURE_BOOT_MPU_PART_1(), self.ESPI_MASTER(),
+                self.INTERNAL_BRIDGE_CONTROLLER_PART_2(), self.JTAG_MASTER_2(), self
+                .GPIO(), self.UART1(), self.UART2(), self.UART3(), self.UART4(), self
+                .UART6(), self.UART7(), self.UART8()
+            )
+        }
+    }
+    ///Address ranges, part 4. 1 = the protection of the register is on for the range.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_RANGES4(pub u32);
+    impl AHBC_RANGES4 {
+        ///Bit \[0\]: UART9, 0x1e790300-0x1e7903ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART9(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: UART9, 0x1e790300-0x1e7903ff.
+        #[inline(always)]
+        pub const fn set_UART9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: UART10, 0x1e790400-0x1e7904ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART10(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: UART10, 0x1e790400-0x1e7904ff.
+        #[inline(always)]
+        pub const fn set_UART10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: UART11, 0x1e790500-0x1e7905ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART11(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: UART11, 0x1e790500-0x1e7905ff.
+        #[inline(always)]
+        pub const fn set_UART11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: UART12, 0x1e790600-0x1e7906ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART12(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: UART12, 0x1e790600-0x1e7906ff.
+        #[inline(always)]
+        pub const fn set_UART12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: UART13, 0x1e790700-0x1e7907ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART13(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: UART13, 0x1e790700-0x1e7907ff.
+        #[inline(always)]
+        pub const fn set_UART13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: UART DMA part 1, 0x1e79e000-0x1e79e7ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART_DMA_PART_1(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: UART DMA part 1, 0x1e79e000-0x1e79e7ff.
+        #[inline(always)]
+        pub const fn set_UART_DMA_PART_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: UART1 debug, 0x1e79f800-0x1e79ffff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART1_DEBUG(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: UART1 debug, 0x1e79f800-0x1e79ffff.
+        #[inline(always)]
+        pub const fn set_UART1_DEBUG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: WDT, 0x1e785000-0x1e7851ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WDT(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: WDT, 0x1e785000-0x1e7851ff.
+        #[inline(always)]
+        pub const fn set_WDT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: VUART, 0x1e787000-0x1e7877ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VUART(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: VUART, 0x1e787000-0x1e7877ff.
+        #[inline(always)]
+        pub const fn set_VUART(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: PUART, 0x1e788000-0x1e7887ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PUART(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: PUART, 0x1e788000-0x1e7887ff.
+        #[inline(always)]
+        pub const fn set_PUART(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: LPC, 0x1e789000-0x1e7897ff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LPC(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: LPC, 0x1e789000-0x1e7897ff.
+        #[inline(always)]
+        pub const fn set_LPC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: I2C, 0x1e78a000-0x1e78afff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2C(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: I2C, 0x1e78a000-0x1e78afff.
+        #[inline(always)]
+        pub const fn set_I2C(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: PECI, 0x1e78b000-0x1e78bfff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PECI(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: PECI, 0x1e78b000-0x1e78bfff.
+        #[inline(always)]
+        pub const fn set_PECI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: FSI, 0x1e79b000-0x1e79bfff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FSI(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: FSI, 0x1e79b000-0x1e79bfff.
+        #[inline(always)]
+        pub const fn set_FSI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: I3C global register, 0x1e7a0000-0x1e7a0fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_GLOBAL_REGISTER(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: I3C global register, 0x1e7a0000-0x1e7a0fff.
+        #[inline(always)]
+        pub const fn set_I3C_GLOBAL_REGISTER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[16\]: I3C 1 register, 0x1e7a2000-0x1e7a2fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_1_REGISTER(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: I3C 1 register, 0x1e7a2000-0x1e7a2fff.
+        #[inline(always)]
+        pub const fn set_I3C_1_REGISTER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: I3C 2 register, 0x1e7a3000-0x1e7a3fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_2_REGISTER(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: I3C 2 register, 0x1e7a3000-0x1e7a3fff.
+        #[inline(always)]
+        pub const fn set_I3C_2_REGISTER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: I3C 3 register, 0x1e7a4000-0x1e7a4fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_3_REGISTER(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: I3C 3 register, 0x1e7a4000-0x1e7a4fff.
+        #[inline(always)]
+        pub const fn set_I3C_3_REGISTER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: I3C 4 register, 0x1e7a5000-0x1e7a5fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_4_REGISTER(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: I3C 4 register, 0x1e7a5000-0x1e7a5fff.
+        #[inline(always)]
+        pub const fn set_I3C_4_REGISTER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: I3C 5 register, 0x1e7a6000-0x1e7a6fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_5_REGISTER(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: I3C 5 register, 0x1e7a6000-0x1e7a6fff.
+        #[inline(always)]
+        pub const fn set_I3C_5_REGISTER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: I3C 6 register, 0x1e7a7000-0x1e7a7fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I3C_6_REGISTER(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: I3C 6 register, 0x1e7a7000-0x1e7a7fff.
+        #[inline(always)]
+        pub const fn set_I3C_6_REGISTER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: I2CS, 0x1e7a8000-0x1e7a8fff.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I2CS(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: I2CS, 0x1e7a8000-0x1e7a8fff.
+        #[inline(always)]
+        pub const fn set_I2CS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+    }
+    impl Default for AHBC_RANGES4 {
+        #[inline(always)]
+        fn default() -> AHBC_RANGES4 {
+            AHBC_RANGES4(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_RANGES4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_RANGES4")
+                .field("UART9", &self.UART9())
+                .field("UART10", &self.UART10())
+                .field("UART11", &self.UART11())
+                .field("UART12", &self.UART12())
+                .field("UART13", &self.UART13())
+                .field("UART_DMA_PART_1", &self.UART_DMA_PART_1())
+                .field("UART1_DEBUG", &self.UART1_DEBUG())
+                .field("WDT", &self.WDT())
+                .field("VUART", &self.VUART())
+                .field("PUART", &self.PUART())
+                .field("LPC", &self.LPC())
+                .field("I2C", &self.I2C())
+                .field("PECI", &self.PECI())
+                .field("FSI", &self.FSI())
+                .field("I3C_GLOBAL_REGISTER", &self.I3C_GLOBAL_REGISTER())
+                .field("I3C_1_REGISTER", &self.I3C_1_REGISTER())
+                .field("I3C_2_REGISTER", &self.I3C_2_REGISTER())
+                .field("I3C_3_REGISTER", &self.I3C_3_REGISTER())
+                .field("I3C_4_REGISTER", &self.I3C_4_REGISTER())
+                .field("I3C_5_REGISTER", &self.I3C_5_REGISTER())
+                .field("I3C_6_REGISTER", &self.I3C_6_REGISTER())
+                .field("I2CS", &self.I2CS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_RANGES4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_RANGES4 {{ UART9: {=bool:?}, UART10: {=bool:?}, UART11: {=bool:?}, UART12: {=bool:?}, UART13: {=bool:?}, UART_DMA_PART_1: {=bool:?}, UART1_DEBUG: {=bool:?}, WDT: {=bool:?}, VUART: {=bool:?}, PUART: {=bool:?}, LPC: {=bool:?}, I2C: {=bool:?}, PECI: {=bool:?}, FSI: {=bool:?}, I3C_GLOBAL_REGISTER: {=bool:?}, I3C_1_REGISTER: {=bool:?}, I3C_2_REGISTER: {=bool:?}, I3C_3_REGISTER: {=bool:?}, I3C_4_REGISTER: {=bool:?}, I3C_5_REGISTER: {=bool:?}, I3C_6_REGISTER: {=bool:?}, I2CS: {=bool:?} }}",
+                self.UART9(), self.UART10(), self.UART11(), self.UART12(), self.UART13(),
+                self.UART_DMA_PART_1(), self.UART1_DEBUG(), self.WDT(), self.VUART(),
+                self.PUART(), self.LPC(), self.I2C(), self.PECI(), self.FSI(), self
+                .I3C_GLOBAL_REGISTER(), self.I3C_1_REGISTER(), self.I3C_2_REGISTER(),
+                self.I3C_3_REGISTER(), self.I3C_4_REGISTER(), self.I3C_5_REGISTER(), self
+                .I3C_6_REGISTER(), self.I2CS()
+            )
+        }
+    }
+    ///Address remapping. Key protected.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_REMAP(pub u32);
+    impl AHBC_REMAP {
+        ///Bit \[0\]: Map the low 256 MiB (0x00000000 to 0x0FFFFFFF) to the embedded SRAM at 0x10000000: 0 = off, 1 = on. Used by secure boot.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BOOT_REMAP(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Map the low 256 MiB (0x00000000 to 0x0FFFFFFF) to the embedded SRAM at 0x10000000: 0 = off, 1 = on. Used by secure boot.
+        #[inline(always)]
+        pub const fn set_BOOT_REMAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Mapping of the low 256 MiB (0x00000000 to 0x0FFFFFFF) to the SPI flash window: 0 = on, 1 = off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BSPI_REMAP_DIS(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Mapping of the low 256 MiB (0x00000000 to 0x0FFFFFFF) to the SPI flash window: 0 = on, 1 = off.
+        #[inline(always)]
+        pub const fn set_BSPI_REMAP_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[5\]: Map 0x60000000 to 0x7FFFFFFF to the PCIe root complex memory window: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCIE_RC_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Map 0x60000000 to 0x7FFFFFFF to the PCIe root complex memory window: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_PCIE_RC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Map the address range above 4 GiB to the PCIe root complex memory window: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCIE_RC_EXT_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Map the address range above 4 GiB to the PCIe root complex memory window: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_PCIE_RC_EXT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+    }
+    impl Default for AHBC_REMAP {
+        #[inline(always)]
+        fn default() -> AHBC_REMAP {
+            AHBC_REMAP(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_REMAP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_REMAP")
+                .field("BOOT_REMAP", &self.BOOT_REMAP())
+                .field("BSPI_REMAP_DIS", &self.BSPI_REMAP_DIS())
+                .field("PCIE_RC_EN", &self.PCIE_RC_EN())
+                .field("PCIE_RC_EXT_EN", &self.PCIE_RC_EXT_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_REMAP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_REMAP {{ BOOT_REMAP: {=bool:?}, BSPI_REMAP_DIS: {=bool:?}, PCIE_RC_EN: {=bool:?}, PCIE_RC_EXT_EN: {=bool:?} }}",
+                self.BOOT_REMAP(), self.BSPI_REMAP_DIS(), self.PCIE_RC_EN(), self
+                .PCIE_RC_EXT_EN()
+            )
+        }
+    }
+    ///Reset source of the registers. Bits can only be set, not cleared, until that reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_RESET_SEL(pub u32);
+    impl AHBC_RESET_SEL {
+        ///Bit \[0\]: Reset of the registers from 0x00 to 0xC4: 0 = AHB bus reset, 1 = Cortex-A7 reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHBC_RESET_SEL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Reset of the registers from 0x00 to 0xC4: 0 = AHB bus reset, 1 = Cortex-A7 reset.
+        #[inline(always)]
+        pub const fn set_AHBC_RESET_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Reset of the registers from 0x200 to 0x3B8: 0 = AHB bus reset, 1 = Cortex-A7 reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TZ_RESET_SEL(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Reset of the registers from 0x200 to 0x3B8: 0 = AHB bus reset, 1 = Cortex-A7 reset.
+        #[inline(always)]
+        pub const fn set_TZ_RESET_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+    }
+    impl Default for AHBC_RESET_SEL {
+        #[inline(always)]
+        fn default() -> AHBC_RESET_SEL {
+            AHBC_RESET_SEL(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_RESET_SEL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_RESET_SEL")
+                .field("AHBC_RESET_SEL", &self.AHBC_RESET_SEL())
+                .field("TZ_RESET_SEL", &self.TZ_RESET_SEL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_RESET_SEL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_RESET_SEL {{ AHBC_RESET_SEL: {=bool:?}, TZ_RESET_SEL: {=bool:?} }}",
+                self.AHBC_RESET_SEL(), self.TZ_RESET_SEL()
+            )
+        }
+    }
+    ///Watching of the SCU unlock writes.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_SCU_SNOOP(pub u32);
+    impl AHBC_SCU_SNOOP {
+        ///Bit \[0\]: Snooping of the SCU000 and SCU010 writes: 0 = on, 1 = off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SNOOP_DIS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Snooping of the SCU000 and SCU010 writes: 0 = on, 1 = off.
+        #[inline(always)]
+        pub const fn set_SNOOP_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for AHBC_SCU_SNOOP {
+        #[inline(always)]
+        fn default() -> AHBC_SCU_SNOOP {
+            AHBC_SCU_SNOOP(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_SCU_SNOOP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_SCU_SNOOP")
+                .field("SNOOP_DIS", &self.SNOOP_DIS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_SCU_SNOOP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "AHBC_SCU_SNOOP {{ SNOOP_DIS: {=bool:?} }}", self.SNOOP_DIS()
+            )
+        }
+    }
+    ///Locks the software interrupt registers against the wrong CPU.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_SWVIC_LOCK(pub u32);
+    impl AHBC_SWVIC_LOCK {
+        ///Bit \[0\]: 1 = the Cortex-A7 cannot reach the Cortex-M3 set and clear registers (0x18, 0x1C) and the Cortex-M3 cannot reach the Cortex-A7 ones (0x28, 0x2C).
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = the Cortex-A7 cannot reach the Cortex-M3 set and clear registers (0x18, 0x1C) and the Cortex-M3 cannot reach the Cortex-A7 ones (0x28, 0x2C).
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for AHBC_SWVIC_LOCK {
+        #[inline(always)]
+        fn default() -> AHBC_SWVIC_LOCK {
+            AHBC_SWVIC_LOCK(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_SWVIC_LOCK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_SWVIC_LOCK").field("LOCK", &self.LOCK()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_SWVIC_LOCK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "AHBC_SWVIC_LOCK {{ LOCK: {=bool:?} }}", self.LOCK())
+        }
+    }
+    ///Switches targets of the bus off, so that they cannot hold it. Key protected. The watchdog sets the bit of a target that kept the bus busy for too long.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_TARGET_DISABLE(pub u32);
+    impl AHBC_TARGET_DISABLE {
+        ///Bit \[0\]: Switch off the target: RVAS local memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_RVAS_LMEM(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Switch off the target: RVAS local memory.
+        #[inline(always)]
+        pub const fn set_DIS_RVAS_LMEM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Switch off the target: SRAM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_SRAM(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Switch off the target: SRAM.
+        #[inline(always)]
+        pub const fn set_DIS_SRAM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Switch off the target: remote video (RVAS).
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_RVAS(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Switch off the target: remote video (RVAS).
+        #[inline(always)]
+        pub const fn set_DIS_RVAS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Switch off the target: Ethernet MAC 1 and 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_MAC(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Switch off the target: Ethernet MAC 1 and 2.
+        #[inline(always)]
+        pub const fn set_DIS_MAC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Switch off the target: USB host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_USB_HOST(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Switch off the target: USB host.
+        #[inline(always)]
+        pub const fn set_DIS_USB_HOST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Switch off the target: USB 2.0 port 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_USB2_PORT1(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Switch off the target: USB 2.0 port 1.
+        #[inline(always)]
+        pub const fn set_DIS_USB2_PORT1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Switch off the target: software interrupt controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_SWVIC(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Switch off the target: software interrupt controller.
+        #[inline(always)]
+        pub const fn set_DIS_SWVIC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Switch off the target: APB bridge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_APB_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Switch off the target: APB bridge.
+        #[inline(always)]
+        pub const fn set_DIS_APB_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Switch off the target: video engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_VIDEO(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Switch off the target: video engine.
+        #[inline(always)]
+        pub const fn set_DIS_VIDEO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Switch off the target: 2D engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_ENGINE_2D(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Switch off the target: 2D engine.
+        #[inline(always)]
+        pub const fn set_DIS_ENGINE_2D(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Switch off the target: eMMC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_EMMC(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Switch off the target: eMMC.
+        #[inline(always)]
+        pub const fn set_DIS_EMMC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Switch off the target: firmware flash.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_FLASH(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Switch off the target: firmware flash.
+        #[inline(always)]
+        pub const fn set_DIS_FLASH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Switch off the target: AHB to DRAM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_DRAM(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Switch off the target: AHB to DRAM.
+        #[inline(always)]
+        pub const fn set_DIS_DRAM(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Switch off the target: DisplayPort MCU, second bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_DP_MCU_B(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Switch off the target: DisplayPort MCU, second bit.
+        #[inline(always)]
+        pub const fn set_DIS_DP_MCU_B(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Switch off the target: APB targets, part 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_APB_1(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Switch off the target: APB targets, part 1.
+        #[inline(always)]
+        pub const fn set_DIS_APB_1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Switch off the target: USB 2.0 EHCI host on PCIe.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_EHCI(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Switch off the target: USB 2.0 EHCI host on PCIe.
+        #[inline(always)]
+        pub const fn set_DIS_EHCI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Switch off the target: Cortex-M3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_CM3(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Switch off the target: Cortex-M3.
+        #[inline(always)]
+        pub const fn set_DIS_CM3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Switch off the target: hash and crypto engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_HACE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Switch off the target: hash and crypto engine.
+        #[inline(always)]
+        pub const fn set_DIS_HACE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Switch off the target: AHB to PCIe root complex bridge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_PCIE_RC_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Switch off the target: AHB to PCIe root complex bridge.
+        #[inline(always)]
+        pub const fn set_DIS_PCIE_RC_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Switch off the target: PCIe root complex memory window.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_PCIE_RC_APERTURE(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Switch off the target: PCIe root complex memory window.
+        #[inline(always)]
+        pub const fn set_DIS_PCIE_RC_APERTURE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Switch off the target: ECC/RSA engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_ACRY(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Switch off the target: ECC/RSA engine.
+        #[inline(always)]
+        pub const fn set_DIS_ACRY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Switch off the target: DisplayPort MCU, first bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_DP_MCU_A(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Switch off the target: DisplayPort MCU, first bit.
+        #[inline(always)]
+        pub const fn set_DIS_DP_MCU_A(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Switch off the target: host to BMC bridge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_H2B_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Switch off the target: host to BMC bridge.
+        #[inline(always)]
+        pub const fn set_DIS_H2B_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Switch off the target: PCIe security controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_PCIE_SECURITY(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Switch off the target: PCIe security controller.
+        #[inline(always)]
+        pub const fn set_DIS_PCIE_SECURITY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+    }
+    impl Default for AHBC_TARGET_DISABLE {
+        #[inline(always)]
+        fn default() -> AHBC_TARGET_DISABLE {
+            AHBC_TARGET_DISABLE(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_TARGET_DISABLE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_TARGET_DISABLE")
+                .field("DIS_RVAS_LMEM", &self.DIS_RVAS_LMEM())
+                .field("DIS_SRAM", &self.DIS_SRAM())
+                .field("DIS_RVAS", &self.DIS_RVAS())
+                .field("DIS_MAC", &self.DIS_MAC())
+                .field("DIS_USB_HOST", &self.DIS_USB_HOST())
+                .field("DIS_USB2_PORT1", &self.DIS_USB2_PORT1())
+                .field("DIS_SWVIC", &self.DIS_SWVIC())
+                .field("DIS_APB_BRIDGE", &self.DIS_APB_BRIDGE())
+                .field("DIS_VIDEO", &self.DIS_VIDEO())
+                .field("DIS_ENGINE_2D", &self.DIS_ENGINE_2D())
+                .field("DIS_EMMC", &self.DIS_EMMC())
+                .field("DIS_FLASH", &self.DIS_FLASH())
+                .field("DIS_DRAM", &self.DIS_DRAM())
+                .field("DIS_DP_MCU_B", &self.DIS_DP_MCU_B())
+                .field("DIS_APB_1", &self.DIS_APB_1())
+                .field("DIS_EHCI", &self.DIS_EHCI())
+                .field("DIS_CM3", &self.DIS_CM3())
+                .field("DIS_HACE", &self.DIS_HACE())
+                .field("DIS_PCIE_RC_BRIDGE", &self.DIS_PCIE_RC_BRIDGE())
+                .field("DIS_PCIE_RC_APERTURE", &self.DIS_PCIE_RC_APERTURE())
+                .field("DIS_ACRY", &self.DIS_ACRY())
+                .field("DIS_DP_MCU_A", &self.DIS_DP_MCU_A())
+                .field("DIS_H2B_BRIDGE", &self.DIS_H2B_BRIDGE())
+                .field("DIS_PCIE_SECURITY", &self.DIS_PCIE_SECURITY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_TARGET_DISABLE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_TARGET_DISABLE {{ DIS_RVAS_LMEM: {=bool:?}, DIS_SRAM: {=bool:?}, DIS_RVAS: {=bool:?}, DIS_MAC: {=bool:?}, DIS_USB_HOST: {=bool:?}, DIS_USB2_PORT1: {=bool:?}, DIS_SWVIC: {=bool:?}, DIS_APB_BRIDGE: {=bool:?}, DIS_VIDEO: {=bool:?}, DIS_ENGINE_2D: {=bool:?}, DIS_EMMC: {=bool:?}, DIS_FLASH: {=bool:?}, DIS_DRAM: {=bool:?}, DIS_DP_MCU_B: {=bool:?}, DIS_APB_1: {=bool:?}, DIS_EHCI: {=bool:?}, DIS_CM3: {=bool:?}, DIS_HACE: {=bool:?}, DIS_PCIE_RC_BRIDGE: {=bool:?}, DIS_PCIE_RC_APERTURE: {=bool:?}, DIS_ACRY: {=bool:?}, DIS_DP_MCU_A: {=bool:?}, DIS_H2B_BRIDGE: {=bool:?}, DIS_PCIE_SECURITY: {=bool:?} }}",
+                self.DIS_RVAS_LMEM(), self.DIS_SRAM(), self.DIS_RVAS(), self.DIS_MAC(),
+                self.DIS_USB_HOST(), self.DIS_USB2_PORT1(), self.DIS_SWVIC(), self
+                .DIS_APB_BRIDGE(), self.DIS_VIDEO(), self.DIS_ENGINE_2D(), self
+                .DIS_EMMC(), self.DIS_FLASH(), self.DIS_DRAM(), self.DIS_DP_MCU_B(), self
+                .DIS_APB_1(), self.DIS_EHCI(), self.DIS_CM3(), self.DIS_HACE(), self
+                .DIS_PCIE_RC_BRIDGE(), self.DIS_PCIE_RC_APERTURE(), self.DIS_ACRY(), self
+                .DIS_DP_MCU_A(), self.DIS_H2B_BRIDGE(), self.DIS_PCIE_SECURITY()
+            )
+        }
+    }
+    ///End of the region.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_TZREGION_END(pub u32);
+    impl AHBC_TZREGION_END {
+        ///Bits \[31:12\]: End address bits 31:12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 12usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[31:12\]: End address bits 31:12.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 12usize))
+                | (((val as u32) & 0x000f_ffff) << 12usize);
+        }
+    }
+    impl Default for AHBC_TZREGION_END {
+        #[inline(always)]
+        fn default() -> AHBC_TZREGION_END {
+            AHBC_TZREGION_END(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_TZREGION_END {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_TZREGION_END").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_TZREGION_END {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "AHBC_TZREGION_END {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Masters that may use the region.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_TZREGION_MASTER(pub u32);
+    impl AHBC_TZREGION_MASTER {
+        ///Bit \[0\]: 1 = DRAM request port 0 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = DRAM request port 0 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = DRAM request port 1 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ1(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = DRAM request port 1 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = DRAM request port 2 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ2(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = DRAM request port 2 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = DRAM request port 3 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ3(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = DRAM request port 3 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = DRAM request port 4 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ4(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = DRAM request port 4 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = DRAM request port 5 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ5(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = DRAM request port 5 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = DRAM request port 6 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ6(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = DRAM request port 6 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = DRAM request port 7 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ7(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = DRAM request port 7 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = DRAM request port 8 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ8(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = DRAM request port 8 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = DRAM request port 9 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ9(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = DRAM request port 9 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = DRAM request port 10 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ10(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = DRAM request port 10 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: 1 = DRAM request port 11 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ11(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = DRAM request port 11 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: 1 = DRAM request port 12 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ12(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = DRAM request port 12 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = DRAM request port 13 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ13(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = DRAM request port 13 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 1 = DRAM request port 14 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ14(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = DRAM request port 14 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ14(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = DRAM request port 15 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ15(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = DRAM request port 15 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ15(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: 1 = DRAM request port 16 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ16(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 1 = DRAM request port 16 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ16(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: 1 = DRAM request port 17 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ17(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 1 = DRAM request port 17 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ17(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: 1 = DRAM request port 18 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ18(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: 1 = DRAM request port 18 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ18(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: 1 = DRAM request port 19 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ19(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: 1 = DRAM request port 19 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ19(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: 1 = DRAM request port 20 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ20(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = DRAM request port 20 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ20(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: 1 = DRAM request port 21 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ21(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: 1 = DRAM request port 21 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ21(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: 1 = DRAM request port 22 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ22(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: 1 = DRAM request port 22 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ22(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: 1 = DRAM request port 23 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ23(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: 1 = DRAM request port 23 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ23(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: 1 = DRAM request port 24 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ24(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 1 = DRAM request port 24 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ24(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: 1 = DRAM request port 25 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ25(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: 1 = DRAM request port 25 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ25(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: 1 = DRAM request port 26 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ26(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: 1 = DRAM request port 26 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ26(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: 1 = DRAM request port 27 may access the region.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REQ27(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: 1 = DRAM request port 27 may access the region.
+        #[inline(always)]
+        pub const fn set_REQ27(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+    }
+    impl Default for AHBC_TZREGION_MASTER {
+        #[inline(always)]
+        fn default() -> AHBC_TZREGION_MASTER {
+            AHBC_TZREGION_MASTER(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_TZREGION_MASTER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_TZREGION_MASTER")
+                .field("REQ0", &self.REQ0())
+                .field("REQ1", &self.REQ1())
+                .field("REQ2", &self.REQ2())
+                .field("REQ3", &self.REQ3())
+                .field("REQ4", &self.REQ4())
+                .field("REQ5", &self.REQ5())
+                .field("REQ6", &self.REQ6())
+                .field("REQ7", &self.REQ7())
+                .field("REQ8", &self.REQ8())
+                .field("REQ9", &self.REQ9())
+                .field("REQ10", &self.REQ10())
+                .field("REQ11", &self.REQ11())
+                .field("REQ12", &self.REQ12())
+                .field("REQ13", &self.REQ13())
+                .field("REQ14", &self.REQ14())
+                .field("REQ15", &self.REQ15())
+                .field("REQ16", &self.REQ16())
+                .field("REQ17", &self.REQ17())
+                .field("REQ18", &self.REQ18())
+                .field("REQ19", &self.REQ19())
+                .field("REQ20", &self.REQ20())
+                .field("REQ21", &self.REQ21())
+                .field("REQ22", &self.REQ22())
+                .field("REQ23", &self.REQ23())
+                .field("REQ24", &self.REQ24())
+                .field("REQ25", &self.REQ25())
+                .field("REQ26", &self.REQ26())
+                .field("REQ27", &self.REQ27())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_TZREGION_MASTER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_TZREGION_MASTER {{ REQ0: {=bool:?}, REQ1: {=bool:?}, REQ2: {=bool:?}, REQ3: {=bool:?}, REQ4: {=bool:?}, REQ5: {=bool:?}, REQ6: {=bool:?}, REQ7: {=bool:?}, REQ8: {=bool:?}, REQ9: {=bool:?}, REQ10: {=bool:?}, REQ11: {=bool:?}, REQ12: {=bool:?}, REQ13: {=bool:?}, REQ14: {=bool:?}, REQ15: {=bool:?}, REQ16: {=bool:?}, REQ17: {=bool:?}, REQ18: {=bool:?}, REQ19: {=bool:?}, REQ20: {=bool:?}, REQ21: {=bool:?}, REQ22: {=bool:?}, REQ23: {=bool:?}, REQ24: {=bool:?}, REQ25: {=bool:?}, REQ26: {=bool:?}, REQ27: {=bool:?} }}",
+                self.REQ0(), self.REQ1(), self.REQ2(), self.REQ3(), self.REQ4(), self
+                .REQ5(), self.REQ6(), self.REQ7(), self.REQ8(), self.REQ9(), self
+                .REQ10(), self.REQ11(), self.REQ12(), self.REQ13(), self.REQ14(), self
+                .REQ15(), self.REQ16(), self.REQ17(), self.REQ18(), self.REQ19(), self
+                .REQ20(), self.REQ21(), self.REQ22(), self.REQ23(), self.REQ24(), self
+                .REQ25(), self.REQ26(), self.REQ27()
+            )
+        }
+    }
+    ///Start of the region.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_TZREGION_START(pub u32);
+    impl AHBC_TZREGION_START {
+        ///Bit \[0\]: 1 = the region is protected.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = the region is protected.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[31:12\]: Start address bits 31:12, so the region begins on a 4 KiB boundary.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 12usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[31:12\]: Start address bits 31:12, so the region begins on a 4 KiB boundary.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 12usize))
+                | (((val as u32) & 0x000f_ffff) << 12usize);
+        }
+    }
+    impl Default for AHBC_TZREGION_START {
+        #[inline(always)]
+        fn default() -> AHBC_TZREGION_START {
+            AHBC_TZREGION_START(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_TZREGION_START {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_TZREGION_START")
+                .field("EN", &self.EN())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_TZREGION_START {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "AHBC_TZREGION_START {{ EN: {=bool:?}, ADDR: {=u32:?} }}", self.EN(),
+                self.ADDR()
+            )
+        }
+    }
+    ///Takes the secure privilege away from bus masters. Locked by TZ_WP.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_TZ_MASTER_SECURE_DIS(pub u32);
+    impl AHBC_TZ_MASTER_SECURE_DIS {
+        ///Bit \[2\]: Remove the secure privilege of: PCIe to AHB bridge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_PCIE_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Remove the secure privilege of: PCIe to AHB bridge.
+        #[inline(always)]
+        pub const fn set_DIS_PCIE_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Remove the secure privilege of: UART debug.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_UART_DEBUG(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Remove the secure privilege of: UART debug.
+        #[inline(always)]
+        pub const fn set_DIS_UART_DEBUG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Remove the secure privilege of: eMMC controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_EMMC(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Remove the secure privilege of: eMMC controller.
+        #[inline(always)]
+        pub const fn set_DIS_EMMC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Remove the secure privilege of: general purpose MPU.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_GP_MPU(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Remove the secure privilege of: general purpose MPU.
+        #[inline(always)]
+        pub const fn set_DIS_GP_MPU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Remove the secure privilege of: Cortex-M3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_CM3(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Remove the secure privilege of: Cortex-M3.
+        #[inline(always)]
+        pub const fn set_DIS_CM3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\]: Remove the secure privilege of: 80 port DMA from PCIe.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_PORT80_PCIE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Remove the secure privilege of: 80 port DMA from PCIe.
+        #[inline(always)]
+        pub const fn set_DIS_PORT80_PCIE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Remove the secure privilege of: DisplayPort MPU.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_DP_MPU(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Remove the secure privilege of: DisplayPort MPU.
+        #[inline(always)]
+        pub const fn set_DIS_DP_MPU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[18\]: Remove the secure privilege of: SD controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_SD(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Remove the secure privilege of: SD controller.
+        #[inline(always)]
+        pub const fn set_DIS_SD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Remove the secure privilege of: LPC to AHB bridge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_LPC_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Remove the secure privilege of: LPC to AHB bridge.
+        #[inline(always)]
+        pub const fn set_DIS_LPC_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Remove the secure privilege of: boot SPI DMA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_BOOT_SPI_DMA(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Remove the secure privilege of: boot SPI DMA.
+        #[inline(always)]
+        pub const fn set_DIS_BOOT_SPI_DMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Remove the secure privilege of: SPI DMA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_SPI_DMA(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Remove the secure privilege of: SPI DMA.
+        #[inline(always)]
+        pub const fn set_DIS_SPI_DMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Remove the secure privilege of: 80 port DMA from LPC or eSPI.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_PORT80_LPC(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Remove the secure privilege of: 80 port DMA from LPC or eSPI.
+        #[inline(always)]
+        pub const fn set_DIS_PORT80_LPC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Remove the secure privilege of: eSPI to AHB bridge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_ESPI_BRIDGE(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Remove the secure privilege of: eSPI to AHB bridge.
+        #[inline(always)]
+        pub const fn set_DIS_ESPI_BRIDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Remove the secure privilege of: UART DMA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_UART_DMA(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Remove the secure privilege of: UART DMA.
+        #[inline(always)]
+        pub const fn set_DIS_UART_DMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[26\]: Remove the secure privilege of: secure boot MPU.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_SECBOOT_MPU(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Remove the secure privilege of: secure boot MPU.
+        #[inline(always)]
+        pub const fn set_DIS_SECBOOT_MPU(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Remove the secure privilege of: I3C DMA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIS_I3C_DMA(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Remove the secure privilege of: I3C DMA.
+        #[inline(always)]
+        pub const fn set_DIS_I3C_DMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+    }
+    impl Default for AHBC_TZ_MASTER_SECURE_DIS {
+        #[inline(always)]
+        fn default() -> AHBC_TZ_MASTER_SECURE_DIS {
+            AHBC_TZ_MASTER_SECURE_DIS(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_TZ_MASTER_SECURE_DIS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_TZ_MASTER_SECURE_DIS")
+                .field("DIS_PCIE_BRIDGE", &self.DIS_PCIE_BRIDGE())
+                .field("DIS_UART_DEBUG", &self.DIS_UART_DEBUG())
+                .field("DIS_EMMC", &self.DIS_EMMC())
+                .field("DIS_GP_MPU", &self.DIS_GP_MPU())
+                .field("DIS_CM3", &self.DIS_CM3())
+                .field("DIS_PORT80_PCIE", &self.DIS_PORT80_PCIE())
+                .field("DIS_DP_MPU", &self.DIS_DP_MPU())
+                .field("DIS_SD", &self.DIS_SD())
+                .field("DIS_LPC_BRIDGE", &self.DIS_LPC_BRIDGE())
+                .field("DIS_BOOT_SPI_DMA", &self.DIS_BOOT_SPI_DMA())
+                .field("DIS_SPI_DMA", &self.DIS_SPI_DMA())
+                .field("DIS_PORT80_LPC", &self.DIS_PORT80_LPC())
+                .field("DIS_ESPI_BRIDGE", &self.DIS_ESPI_BRIDGE())
+                .field("DIS_UART_DMA", &self.DIS_UART_DMA())
+                .field("DIS_SECBOOT_MPU", &self.DIS_SECBOOT_MPU())
+                .field("DIS_I3C_DMA", &self.DIS_I3C_DMA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_TZ_MASTER_SECURE_DIS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_TZ_MASTER_SECURE_DIS {{ DIS_PCIE_BRIDGE: {=bool:?}, DIS_UART_DEBUG: {=bool:?}, DIS_EMMC: {=bool:?}, DIS_GP_MPU: {=bool:?}, DIS_CM3: {=bool:?}, DIS_PORT80_PCIE: {=bool:?}, DIS_DP_MPU: {=bool:?}, DIS_SD: {=bool:?}, DIS_LPC_BRIDGE: {=bool:?}, DIS_BOOT_SPI_DMA: {=bool:?}, DIS_SPI_DMA: {=bool:?}, DIS_PORT80_LPC: {=bool:?}, DIS_ESPI_BRIDGE: {=bool:?}, DIS_UART_DMA: {=bool:?}, DIS_SECBOOT_MPU: {=bool:?}, DIS_I3C_DMA: {=bool:?} }}",
+                self.DIS_PCIE_BRIDGE(), self.DIS_UART_DEBUG(), self.DIS_EMMC(), self
+                .DIS_GP_MPU(), self.DIS_CM3(), self.DIS_PORT80_PCIE(), self.DIS_DP_MPU(),
+                self.DIS_SD(), self.DIS_LPC_BRIDGE(), self.DIS_BOOT_SPI_DMA(), self
+                .DIS_SPI_DMA(), self.DIS_PORT80_LPC(), self.DIS_ESPI_BRIDGE(), self
+                .DIS_UART_DMA(), self.DIS_SECBOOT_MPU(), self.DIS_I3C_DMA()
+            )
+        }
+    }
+    ///Write locks for the TrustZone registers. Each bit can only be set, not cleared, until the reset chosen in RESET_SEL.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_TZ_WP(pub u32);
+    impl AHBC_TZ_WP {
+        ///Bit \[0\]: Lock REGION_ACCESS1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_ACCESS1(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Lock REGION_ACCESS1.
+        #[inline(always)]
+        pub const fn set_LOCK_ACCESS1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Lock REGION_ACCESS2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_ACCESS2(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Lock REGION_ACCESS2.
+        #[inline(always)]
+        pub const fn set_LOCK_ACCESS2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Lock REGION_ACCESS3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_ACCESS3(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Lock REGION_ACCESS3.
+        #[inline(always)]
+        pub const fn set_LOCK_ACCESS3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Lock REGION_ACCESS4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_ACCESS4(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Lock REGION_ACCESS4.
+        #[inline(always)]
+        pub const fn set_LOCK_ACCESS4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Lock REGION_WRITE1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_WRITE1(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Lock REGION_WRITE1.
+        #[inline(always)]
+        pub const fn set_LOCK_WRITE1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Lock REGION_WRITE2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_WRITE2(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Lock REGION_WRITE2.
+        #[inline(always)]
+        pub const fn set_LOCK_WRITE2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Lock REGION_WRITE3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_WRITE3(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Lock REGION_WRITE3.
+        #[inline(always)]
+        pub const fn set_LOCK_WRITE3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Lock REGION_WRITE4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_WRITE4(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Lock REGION_WRITE4.
+        #[inline(always)]
+        pub const fn set_LOCK_WRITE4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Lock TZ_ACCESS1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_ACCESS1(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Lock TZ_ACCESS1.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_ACCESS1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Lock TZ_ACCESS2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_ACCESS2(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Lock TZ_ACCESS2.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_ACCESS2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Lock TZ_ACCESS3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_ACCESS3(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Lock TZ_ACCESS3.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_ACCESS3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Lock TZ_ACCESS4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_ACCESS4(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Lock TZ_ACCESS4.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_ACCESS4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Lock TZ_WRITE1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_WRITE1(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Lock TZ_WRITE1.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_WRITE1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Lock TZ_WRITE2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_WRITE2(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Lock TZ_WRITE2.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_WRITE2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Lock TZ_WRITE3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_WRITE3(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Lock TZ_WRITE3.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_WRITE3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Lock TZ_WRITE4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_WRITE4(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Lock TZ_WRITE4.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_WRITE4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Lock start, end and master registers of memory region 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_REGION1(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Lock start, end and master registers of memory region 1.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_REGION1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Lock start, end and master registers of memory region 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_REGION2(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Lock start, end and master registers of memory region 2.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_REGION2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Lock start, end and master registers of memory region 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_REGION3(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Lock start, end and master registers of memory region 3.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_REGION3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Lock start, end and master registers of memory region 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_REGION4(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Lock start, end and master registers of memory region 4.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_REGION4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Lock start, end and master registers of memory region 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_REGION5(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Lock start, end and master registers of memory region 5.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_REGION5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Lock start, end and master registers of memory region 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_REGION6(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Lock start, end and master registers of memory region 6.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_REGION6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Lock start, end and master registers of memory region 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_REGION7(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Lock start, end and master registers of memory region 7.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_REGION7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Lock start, end and master registers of memory region 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_REGION8(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Lock start, end and master registers of memory region 8.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_REGION8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Lock start, end and master registers of memory region 9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_REGION9(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Lock start, end and master registers of memory region 9.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_REGION9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Lock start, end and master registers of memory region 10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_REGION10(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Lock start, end and master registers of memory region 10.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_REGION10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Lock start, end and master registers of memory region 11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_REGION11(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Lock start, end and master registers of memory region 11.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_REGION11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Lock start, end and master registers of memory region 12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_REGION12(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Lock start, end and master registers of memory region 12.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_REGION12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Lock TZ_MASTER_SECURE_DIS.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_TZ_MASTER_SECURE_DIS(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Lock TZ_MASTER_SECURE_DIS.
+        #[inline(always)]
+        pub const fn set_LOCK_TZ_MASTER_SECURE_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Lock RESET_SEL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_RESET_SEL(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Lock RESET_SEL.
+        #[inline(always)]
+        pub const fn set_LOCK_RESET_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: Lock the register at offset 0x3C4, which does not exist in the register list.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK_3C4(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Lock the register at offset 0x3C4, which does not exist in the register list.
+        #[inline(always)]
+        pub const fn set_LOCK_3C4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+    }
+    impl Default for AHBC_TZ_WP {
+        #[inline(always)]
+        fn default() -> AHBC_TZ_WP {
+            AHBC_TZ_WP(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_TZ_WP {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_TZ_WP")
+                .field("LOCK_ACCESS1", &self.LOCK_ACCESS1())
+                .field("LOCK_ACCESS2", &self.LOCK_ACCESS2())
+                .field("LOCK_ACCESS3", &self.LOCK_ACCESS3())
+                .field("LOCK_ACCESS4", &self.LOCK_ACCESS4())
+                .field("LOCK_WRITE1", &self.LOCK_WRITE1())
+                .field("LOCK_WRITE2", &self.LOCK_WRITE2())
+                .field("LOCK_WRITE3", &self.LOCK_WRITE3())
+                .field("LOCK_WRITE4", &self.LOCK_WRITE4())
+                .field("LOCK_TZ_ACCESS1", &self.LOCK_TZ_ACCESS1())
+                .field("LOCK_TZ_ACCESS2", &self.LOCK_TZ_ACCESS2())
+                .field("LOCK_TZ_ACCESS3", &self.LOCK_TZ_ACCESS3())
+                .field("LOCK_TZ_ACCESS4", &self.LOCK_TZ_ACCESS4())
+                .field("LOCK_TZ_WRITE1", &self.LOCK_TZ_WRITE1())
+                .field("LOCK_TZ_WRITE2", &self.LOCK_TZ_WRITE2())
+                .field("LOCK_TZ_WRITE3", &self.LOCK_TZ_WRITE3())
+                .field("LOCK_TZ_WRITE4", &self.LOCK_TZ_WRITE4())
+                .field("LOCK_TZ_REGION1", &self.LOCK_TZ_REGION1())
+                .field("LOCK_TZ_REGION2", &self.LOCK_TZ_REGION2())
+                .field("LOCK_TZ_REGION3", &self.LOCK_TZ_REGION3())
+                .field("LOCK_TZ_REGION4", &self.LOCK_TZ_REGION4())
+                .field("LOCK_TZ_REGION5", &self.LOCK_TZ_REGION5())
+                .field("LOCK_TZ_REGION6", &self.LOCK_TZ_REGION6())
+                .field("LOCK_TZ_REGION7", &self.LOCK_TZ_REGION7())
+                .field("LOCK_TZ_REGION8", &self.LOCK_TZ_REGION8())
+                .field("LOCK_TZ_REGION9", &self.LOCK_TZ_REGION9())
+                .field("LOCK_TZ_REGION10", &self.LOCK_TZ_REGION10())
+                .field("LOCK_TZ_REGION11", &self.LOCK_TZ_REGION11())
+                .field("LOCK_TZ_REGION12", &self.LOCK_TZ_REGION12())
+                .field("LOCK_TZ_MASTER_SECURE_DIS", &self.LOCK_TZ_MASTER_SECURE_DIS())
+                .field("LOCK_RESET_SEL", &self.LOCK_RESET_SEL())
+                .field("LOCK_3C4", &self.LOCK_3C4())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_TZ_WP {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "AHBC_TZ_WP {{ LOCK_ACCESS1: {=bool:?}, LOCK_ACCESS2: {=bool:?}, LOCK_ACCESS3: {=bool:?}, LOCK_ACCESS4: {=bool:?}, LOCK_WRITE1: {=bool:?}, LOCK_WRITE2: {=bool:?}, LOCK_WRITE3: {=bool:?}, LOCK_WRITE4: {=bool:?}, LOCK_TZ_ACCESS1: {=bool:?}, LOCK_TZ_ACCESS2: {=bool:?}, LOCK_TZ_ACCESS3: {=bool:?}, LOCK_TZ_ACCESS4: {=bool:?}, LOCK_TZ_WRITE1: {=bool:?}, LOCK_TZ_WRITE2: {=bool:?}, LOCK_TZ_WRITE3: {=bool:?}, LOCK_TZ_WRITE4: {=bool:?}, LOCK_TZ_REGION1: {=bool:?}, LOCK_TZ_REGION2: {=bool:?}, LOCK_TZ_REGION3: {=bool:?}, LOCK_TZ_REGION4: {=bool:?}, LOCK_TZ_REGION5: {=bool:?}, LOCK_TZ_REGION6: {=bool:?}, LOCK_TZ_REGION7: {=bool:?}, LOCK_TZ_REGION8: {=bool:?}, LOCK_TZ_REGION9: {=bool:?}, LOCK_TZ_REGION10: {=bool:?}, LOCK_TZ_REGION11: {=bool:?}, LOCK_TZ_REGION12: {=bool:?}, LOCK_TZ_MASTER_SECURE_DIS: {=bool:?}, LOCK_RESET_SEL: {=bool:?}, LOCK_3C4: {=bool:?} }}",
+                self.LOCK_ACCESS1(), self.LOCK_ACCESS2(), self.LOCK_ACCESS3(), self
+                .LOCK_ACCESS4(), self.LOCK_WRITE1(), self.LOCK_WRITE2(), self
+                .LOCK_WRITE3(), self.LOCK_WRITE4(), self.LOCK_TZ_ACCESS1(), self
+                .LOCK_TZ_ACCESS2(), self.LOCK_TZ_ACCESS3(), self.LOCK_TZ_ACCESS4(), self
+                .LOCK_TZ_WRITE1(), self.LOCK_TZ_WRITE2(), self.LOCK_TZ_WRITE3(), self
+                .LOCK_TZ_WRITE4(), self.LOCK_TZ_REGION1(), self.LOCK_TZ_REGION2(), self
+                .LOCK_TZ_REGION3(), self.LOCK_TZ_REGION4(), self.LOCK_TZ_REGION5(), self
+                .LOCK_TZ_REGION6(), self.LOCK_TZ_REGION7(), self.LOCK_TZ_REGION8(), self
+                .LOCK_TZ_REGION9(), self.LOCK_TZ_REGION10(), self.LOCK_TZ_REGION11(),
+                self.LOCK_TZ_REGION12(), self.LOCK_TZ_MASTER_SECURE_DIS(), self
+                .LOCK_RESET_SEL(), self.LOCK_3C4()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct AHBC_VALUE32(pub u32);
+    impl AHBC_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for AHBC_VALUE32 {
+        #[inline(always)]
+        fn default() -> AHBC_VALUE32 {
+            AHBC_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for AHBC_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("AHBC_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for AHBC_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "AHBC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Size of the log buffer.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum AHBC_LOG_SIZE {
+        ///4 KiB.
+        SIZE_4K = 0x0,
+        ///8 KiB.
+        SIZE_8K = 0x01,
+        ///16 KiB.
+        SIZE_16K = 0x02,
+        ///32 KiB.
+        SIZE_32K = 0x03,
+        ///128 KiB.
+        SIZE_128K = 0x04,
+        ///256 KiB.
+        SIZE_256K = 0x05,
+        ///512 KiB.
+        SIZE_512K = 0x06,
+        ///1 MiB.
+        SIZE_1M = 0x07,
+    }
+    impl AHBC_LOG_SIZE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> AHBC_LOG_SIZE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for AHBC_LOG_SIZE {
+        #[inline(always)]
+        fn from(val: u8) -> AHBC_LOG_SIZE {
+            AHBC_LOG_SIZE::from_bits(val)
+        }
+    }
+    impl From<AHBC_LOG_SIZE> for u8 {
+        #[inline(always)]
+        fn from(val: AHBC_LOG_SIZE) -> u8 {
+            AHBC_LOG_SIZE::to_bits(val)
+        }
+    }
+    ///Recorded part of the watched word.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum AHBC_POLL_SIZE {
+        ///Byte, bits 7:0.
+        BYTE0 = 0x0,
+        ///Byte, bits 15:8.
+        BYTE1 = 0x01,
+        ///Byte, bits 23:16.
+        BYTE2 = 0x02,
+        ///Byte, bits 31:24.
+        BYTE3 = 0x03,
+        ///Half word, bits 15:0.
+        HALF_LOW = 0x04,
+        ///Half word, bits 31:16.
+        HALF_HIGH = 0x05,
+        ///Whole word.
+        WORD = 0x06,
+        ///Whole word, same as 6.
+        WORD_ALT = 0x07,
+    }
+    impl AHBC_POLL_SIZE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> AHBC_POLL_SIZE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for AHBC_POLL_SIZE {
+        #[inline(always)]
+        fn from(val: u8) -> AHBC_POLL_SIZE {
+            AHBC_POLL_SIZE::from_bits(val)
+        }
+    }
+    impl From<AHBC_POLL_SIZE> for u8 {
+        #[inline(always)]
+        fn from(val: AHBC_POLL_SIZE) -> u8 {
+            AHBC_POLL_SIZE::to_bits(val)
+        }
+    }
+}
 pub mod common {
     use core::marker::PhantomData;
     #[derive(Copy, Clone, PartialEq, Eq)]

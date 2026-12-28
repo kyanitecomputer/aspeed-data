@@ -119,4 +119,9 @@ peripherals:
     address: 0x1E690000
     description: "Ethernet MAC 4"
 
+  - name:    AHBC
+    block:   ahbc_ast2600_v1::AHBC
+    address: 0x1E600000
+    description: "AHB bus controller"
+
 interrupts: []

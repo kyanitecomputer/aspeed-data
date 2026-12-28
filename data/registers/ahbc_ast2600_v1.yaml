@@ -1,0 +1,1701 @@
+# AST2600 AHB bus controller at 0x1E600000: bus arbitration, address remapping, bus watchdog, bus command recorder and TrustZone access filters.
+# Registers marked key protected only accept writes while KEY holds the unlock value.
+
+block/AHBC:
+  description: >
+    AHB bus controller: arbiter, address remap, bus-lock watchdog, command
+    recorder and access protection of address ranges.
+  items:
+    - name: KEY
+      description: >
+        Protection key. Write 0xAEED1A03 to unlock the key protected registers
+        (PRIORITY, INT_CTRL bits 15:0, TARGET_DISABLE, REMAP, WDT_RELOAD). Any
+        other value locks them again. Reset 0.
+      byte_offset: 0x0
+      fieldset: AHBC_VALUE32
+
+    - name: LOG_CTRL
+      description: >
+        Bus command recorder: watches one address and writes what it sees to a
+        log buffer in memory. Reset 0.
+      byte_offset: 0x40
+      fieldset: AHBC_LOG_CTRL
+
+    - name: LOG_BASE
+      description: >
+        Start of the log buffer, which also holds the write position. Write it
+        only while POLL_EN is 0. Undefined after reset.
+      byte_offset: 0x44
+      fieldset: AHBC_LOG_BASE
+
+    - name: POLL_ADDR
+      description: >
+        Address to watch, word aligned. Write it only while POLL_EN is 0.
+        Undefined after reset.
+      byte_offset: 0x48
+      fieldset: AHBC_POLL_ADDR
+
+    - name: FIFO_STATUS
+      description: >
+        State of the hardware FIFO of the recorder. Reset 0.
+      byte_offset: 0x4c
+      access: Read
+      fieldset: AHBC_FIFO_STATUS
+
+    - name: FIFO_MERGE
+      description: >
+        Bytes collected so far for the next FIFO word. Undefined after reset.
+      byte_offset: 0x5c
+      access: Read
+      fieldset: AHBC_VALUE32
+
+    - name: FIFO
+      description: >
+        Stages of the recorder FIFO, 0 to 7. Undefined after reset.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x60
+      access: Read
+      fieldset: AHBC_VALUE32
+
+    - name: PRIORITY
+      description: >
+        Arbiter level of each bus master. Key protected. Masters at the higher
+        level win over those at the lower level, inside a level they take
+        turns. Reset 0x1.
+      byte_offset: 0x80
+      fieldset: AHBC_PRIORITY
+
+    - name: INT_CTRL
+      description: >
+        Bus lock interrupt. Bits 15:0 are key protected. Reset 0.
+      byte_offset: 0x84
+      fieldset: AHBC_INT_CTRL
+
+    - name: TARGET_DISABLE
+      description: >
+        Switches targets of the bus off, so that they cannot hold it. Key
+        protected. The watchdog sets the bit of a target that kept the bus
+        busy for too long. Reset 0.
+      byte_offset: 0x88
+      fieldset: AHBC_TARGET_DISABLE
+
+    - name: REMAP
+      description: >
+        Address remapping. Key protected. Reset 0.
+      byte_offset: 0x8c
+      fieldset: AHBC_REMAP
+
+    - name: WDT_COUNT
+      description: >
+        Bus watchdog counter, in HCLK cycles. It counts down while the bus is
+        busy and reloads from WDT_RELOAD when the bus is idle. At 0 the target
+        that holds the bus is switched off in TARGET_DISABLE. Reset 0xC000.
+      byte_offset: 0x90
+      access: Read
+      fieldset: AHBC_VALUE32
+
+    - name: WDT_RELOAD
+      description: >
+        Reload value of the bus watchdog, 15:0. 0 turns the watchdog off. Key
+        protected. Reset 0xC000.
+      byte_offset: 0x94
+      fieldset: AHBC_VALUE32
+
+    - name: SCU_SNOOP
+      description: >
+        Watching of the SCU unlock writes. Reset 0.
+      byte_offset: 0x9c
+      fieldset: AHBC_SCU_SNOOP
+
+    - name: FLUSH_EN
+      description: >
+        Flush control of the internal bus pipelines. Keep 0. Reset 0.
+      byte_offset: 0xc0
+      fieldset: AHBC_VALUE32
+
+    - name: SWVIC_LOCK
+      description: >
+        Locks the software interrupt registers against the wrong CPU. Reset 0.
+      byte_offset: 0xc4
+      fieldset: AHBC_SWVIC_LOCK
+
+    - name: TZ_MASTER_SECURE_DIS
+      description: >
+        Takes the secure privilege away from bus masters. Locked by TZ_WP.
+        Reset 0.
+      byte_offset: 0x200
+      fieldset: AHBC_TZ_MASTER_SECURE_DIS
+
+    - name: TZ_WP
+      description: >
+        Write locks for the TrustZone registers. Each bit can only be set, not
+        cleared, until the reset chosen in RESET_SEL. Reset 0.
+      byte_offset: 0x204
+      fieldset: AHBC_TZ_WP
+
+    - name: RESET_SEL
+      description: >
+        Reset source of the registers. Bits can only be set, not cleared,
+        until that reset. Reset 0.
+      byte_offset: 0x208
+      fieldset: AHBC_RESET_SEL
+
+    - name: REGION_ACCESS1
+      description: >
+        Blocks access to address ranges, part 1. Locked by TZ_WP. Reset 0.
+      byte_offset: 0x240
+      fieldset: AHBC_RANGES1
+
+    - name: REGION_ACCESS2
+      description: >
+        Blocks access to address ranges, part 2. Locked by TZ_WP. Reset 0.
+      byte_offset: 0x244
+      fieldset: AHBC_RANGES2
+
+    - name: REGION_ACCESS3
+      description: >
+        Blocks access to address ranges, part 3. Locked by TZ_WP. Reset 0.
+      byte_offset: 0x248
+      fieldset: AHBC_RANGES3
+
+    - name: REGION_ACCESS4
+      description: >
+        Blocks access to address ranges, part 4. Locked by TZ_WP. Reset 0.
+      byte_offset: 0x24c
+      fieldset: AHBC_RANGES4
+
+    - name: REGION_WRITE1
+      description: >
+        Blocks writes to address ranges, part 1. Locked by TZ_WP. Reset 0.
+      byte_offset: 0x250
+      fieldset: AHBC_RANGES1
+
+    - name: REGION_WRITE2
+      description: >
+        Blocks writes to address ranges, part 2. Locked by TZ_WP. Reset 0.
+      byte_offset: 0x254
+      fieldset: AHBC_RANGES2
+
+    - name: REGION_WRITE3
+      description: >
+        Blocks writes to address ranges, part 3. Locked by TZ_WP. Reset 0.
+      byte_offset: 0x258
+      fieldset: AHBC_RANGES3
+
+    - name: REGION_WRITE4
+      description: >
+        Blocks writes to address ranges, part 4. Locked by TZ_WP. Reset 0.
+      byte_offset: 0x25c
+      fieldset: AHBC_RANGES4
+
+    - name: TZ_ACCESS1
+      description: >
+        TrustZone: blocks access to address ranges, part 1. Locked by TZ_WP.
+        Reset 0.
+      byte_offset: 0x280
+      fieldset: AHBC_RANGES1
+
+    - name: TZ_ACCESS2
+      description: >
+        TrustZone: blocks access to address ranges, part 2. Locked by TZ_WP.
+        Reset 0.
+      byte_offset: 0x284
+      fieldset: AHBC_RANGES2
+
+    - name: TZ_ACCESS3
+      description: >
+        TrustZone: blocks access to address ranges, part 3. Locked by TZ_WP.
+        Reset 0.
+      byte_offset: 0x288
+      fieldset: AHBC_RANGES3
+
+    - name: TZ_ACCESS4
+      description: >
+        TrustZone: blocks access to address ranges, part 4. Locked by TZ_WP.
+        Reset 0.
+      byte_offset: 0x28c
+      fieldset: AHBC_RANGES4
+
+    - name: TZ_WRITE1
+      description: >
+        TrustZone: blocks writes to address ranges, part 1. Locked by TZ_WP.
+        Reset 0.
+      byte_offset: 0x290
+      fieldset: AHBC_RANGES1
+
+    - name: TZ_WRITE2
+      description: >
+        TrustZone: blocks writes to address ranges, part 2. Locked by TZ_WP.
+        Reset 0.
+      byte_offset: 0x294
+      fieldset: AHBC_RANGES2
+
+    - name: TZ_WRITE3
+      description: >
+        TrustZone: blocks writes to address ranges, part 3. Locked by TZ_WP.
+        Reset 0.
+      byte_offset: 0x298
+      fieldset: AHBC_RANGES3
+
+    - name: TZ_WRITE4
+      description: >
+        TrustZone: blocks writes to address ranges, part 4. Locked by TZ_WP.
+        Reset 0.
+      byte_offset: 0x29c
+      fieldset: AHBC_RANGES4
+
+    - name: TZREGION
+      description: >
+        Memory regions of the DRAM protection.
+      array:
+        len: 12
+        stride: 0x10
+      byte_offset: 0x300
+      block: AHBC_TZREGION
+
+block/AHBC_TZREGION:
+  description: >
+    Memory region of the DRAM protection. Twelve of these sit 0x10 apart, from
+    0x300 of the controller, the registers are locked by TZ_WP.
+  items:
+    - name: START
+      description: >
+        Start of the region. Reset 0.
+      byte_offset: 0x0
+      fieldset: AHBC_TZREGION_START
+
+    - name: END
+      description: >
+        End of the region. Reset 0.
+      byte_offset: 0x4
+      fieldset: AHBC_TZREGION_END
+
+    - name: MASTER
+      description: >
+        Masters that may use the region. Reset 0.
+      byte_offset: 0x8
+      fieldset: AHBC_TZREGION_MASTER
+
+fieldset/AHBC_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/AHBC_RANGES1:
+  description: >
+    Address ranges, part 1. 1 = the protection of the register is on for the
+    range.
+  fields:
+    - name: AHBC_PART_1
+      description: >
+        Bit [0]: AHBC part 1, 0x1e600000-0x1e6000ff.
+      bit_offset: 0
+      bit_size: 1
+    - name: AHBC_PART_2
+      description: >
+        Bit [1]: AHBC part 2, 0x1e600000-0x1e607fff.
+      bit_offset: 1
+      bit_size: 1
+    - name: RVAS_LMEM
+      description: >
+        Bit [2]: RVAS LMEM, 0x1e7c0000-0x1e7c1fff.
+      bit_offset: 2
+      bit_size: 1
+    - name: SRAM_PART_1
+      description: >
+        Bit [3]: SRAM part 1, 0x10000000-0x1000ffff.
+      bit_offset: 3
+      bit_size: 1
+    - name: SRAM_PART_2
+      description: >
+        Bit [4]: SRAM part 2, 0x10010000-0x10015fff.
+      bit_offset: 4
+      bit_size: 1
+    - name: SRAM_PART_3
+      description: >
+        Bit [5]: SRAM part 3, 0x10016000-0x1001ffff.
+      bit_offset: 5
+      bit_size: 1
+    - name: SRAM_REGISTER
+      description: >
+        Bit [6]: SRAM register, 0x1e720000-0x1e73ffff.
+      bit_offset: 6
+      bit_size: 1
+    - name: RVAS
+      description: >
+        Bit [7]: RVAS, 0x1e7c8000-0x1e7cffff.
+      bit_offset: 7
+      bit_size: 1
+    - name: MAC1_MAC2
+      description: >
+        Bit [8]: MAC1 / MAC2, 0x1e660000-0x1e6603ff and 0x1e680000-0x1e6803ff.
+      bit_offset: 8
+      bit_size: 1
+    - name: USB1_UHCI
+      description: >
+        Bit [9]: USB1.1 UHCI Host Controller, 0x1e6b0000-0x1e6bffff.
+      bit_offset: 9
+      bit_size: 1
+    - name: USB2_VHUB
+      description: >
+        Bit [10]: USB2.0 Virtual Hub, 0x1e6a0000-0x1e6a01ff.
+      bit_offset: 10
+      bit_size: 1
+    - name: VIC_PART_1
+      description: >
+        Bit [11]: VIC part 1, 0x1e6c0000-0x1e6c7000.
+      bit_offset: 11
+      bit_size: 1
+    - name: VIDEO_ENGINE
+      description: >
+        Bit [12]: Video Engine, 0x1e700000-0x1e70ffff.
+      bit_offset: 12
+      bit_size: 1
+    - name: ENGINE_2D
+      description: >
+        Bit [13]: 2D Engine, 0x1e760000-0x1e7601ff.
+      bit_offset: 13
+      bit_size: 1
+    - name: EMMC
+      description: >
+        Bit [14]: eMMC, 0x1e750000-0x1e75ffff.
+      bit_offset: 14
+      bit_size: 1
+    - name: FW_SPI
+      description: >
+        Bit [15]: Firmware SPI / Firmware SPI Memory, 0x1e620000-0x1e62ffff
+        and 0x20000000-0x2fffffff.
+      bit_offset: 15
+      bit_size: 1
+    - name: SDRAM_MEMORY
+      description: >
+        Bit [16]: SDRAM Memory, 0x80000000-0xffffffff.
+      bit_offset: 16
+      bit_size: 1
+    - name: DP_MPU_MEMORY
+      description: >
+        Bit [17]: DP MPU Memory, 0x18000000-0x1803ffff.
+      bit_offset: 17
+      bit_size: 1
+    - name: EHCI
+      description: >
+        Bit [18]: EHCI Controller, 0x1e6a2000-0x1e6a21ff.
+      bit_offset: 18
+      bit_size: 1
+    - name: CM3_MEMORY
+      description: >
+        Bit [19]: CM3 Memory, 0x1a000000-0x1a03ffff.
+      bit_offset: 19
+      bit_size: 1
+    - name: HACE
+      description: >
+        Bit [20]: HACE, 0x1e6d0000-0x1e6d00ff.
+      bit_offset: 20
+      bit_size: 1
+    - name: AHB_PCIE_RC_BRIDGE
+      description: >
+        Bit [21]: AHB to PCIe RC Bridge, 0x1e770000-0x1e77ffff.
+      bit_offset: 21
+      bit_size: 1
+    - name: PCIE_RC_APERTURE
+      description: >
+        Bit [22]: PCIe RC Aperture, 0x60000000-0x7fffffff.
+      bit_offset: 22
+      bit_size: 1
+    - name: ACRYM
+      description: >
+        Bit [23]: ACRYM, 0x1e710000-0x1e71ffff.
+      bit_offset: 23
+      bit_size: 1
+    - name: GP_MPU_MEMORY
+      description: >
+        Bit [24]: GP MPU Memory, 0x18800000-0x1883ffff.
+      bit_offset: 24
+      bit_size: 1
+    - name: HOST2BMC
+      description: >
+        Bit [25]: HOST2BMC, 0x1e7e0000-0x1e7effff.
+      bit_offset: 25
+      bit_size: 1
+    - name: PCIE_SECURITY
+      description: >
+        Bit [26]: PCIe Security, 0x1e7f0000-0x1e7f3fff.
+      bit_offset: 26
+      bit_size: 1
+
+fieldset/AHBC_RANGES2:
+  description: >
+    Address ranges, part 2. 1 = the protection of the register is on for the
+    range.
+  fields:
+    - name: ARM_CORESIGHT_INTERFACE
+      description: >
+        Bit [0]: ARM Coresight Interface, 0x14000000-0x14ffffff.
+      bit_offset: 0
+      bit_size: 1
+    - name: MMC
+      description: >
+        Bit [1]: MMC, 0x1e6e0000-0x1e6e07ff.
+      bit_offset: 1
+      bit_size: 1
+    - name: USB_1_1_HID
+      description: >
+        Bit [2]: USB 1.1 HID, 0x1e6e1000-0x1e6e107f.
+      bit_offset: 2
+      bit_size: 1
+    - name: SCU_PART_1
+      description: >
+        Bit [3]: SCU part 1, 0x1e6e2000-0x1e6e2fff.
+      bit_offset: 3
+      bit_size: 1
+    - name: ACRY
+      description: >
+        Bit [4]: ACRY, 0x1e6fa000-0x1e6fa07f.
+      bit_offset: 4
+      bit_size: 1
+    - name: JTAG_MASTER_1
+      description: >
+        Bit [5]: JTAG Master 1, 0x1e6e4000-0x1e6e40ff.
+      bit_offset: 5
+      bit_size: 1
+    - name: DP
+      description: >
+        Bit [6]: DP, 0x1e6eb000-0x1e6eb1ff.
+      bit_offset: 6
+      bit_size: 1
+    - name: VGA
+      description: >
+        Bit [7]: VGA, 0x1e6ec000-0x1e6ecfff.
+      bit_offset: 7
+      bit_size: 1
+    - name: GFX
+      description: >
+        Bit [8]: GFX, 0x1e6e6000-0x1e6e6fff.
+      bit_offset: 8
+      bit_size: 1
+    - name: XDMA
+      description: >
+        Bit [9]: XDMA, 0x1e6e7000-0x1e6e7fff.
+      bit_offset: 9
+      bit_size: 1
+    - name: MCTP
+      description: >
+        Bit [10]: MCTP, 0x1e6e8000-0x1e6e8fff.
+      bit_offset: 10
+      bit_size: 1
+    - name: PCIE_BRIDGE_DEVICE_CONTROLLER
+      description: >
+        Bit [11]: PCIe Bridge/Device Controller, 0x1e6ed000-0x1e6ed1ff.
+      bit_offset: 11
+      bit_size: 1
+    - name: INTERNAL_BRIDGE_CONTROLLER_PART_1
+      description: >
+        Bit [12]: Internal Bridge Controller part 1, 0x1e6f3000-0x1e6f307f.
+      bit_offset: 12
+      bit_size: 1
+    - name: EMMC_BOOT_CONTROLLER
+      description: >
+        Bit [13]: eMMC Boot Controller, 0x1e6f5000-0x1e6f50ff.
+      bit_offset: 13
+      bit_size: 1
+    - name: PCIE_RC_CONTROLLER
+      description: >
+        Bit [14]: PCIe RC Controller, 0x1e6ed200-0x1e6ed3ff.
+      bit_offset: 14
+      bit_size: 1
+    - name: APB_TO_PCIE_RC_BRIDGE
+      description: >
+        Bit [15]: APB to PCIe RC Bridge, 0x1e6e7000-0x1e6e7fff.
+      bit_offset: 15
+      bit_size: 1
+    - name: PCIE_RC_XDMA
+      description: >
+        Bit [16]: PCIe RC XDMA, 0x1e6f8000-0x1e6f8fff.
+      bit_offset: 16
+      bit_size: 1
+    - name: PCIE_RC_MCTP
+      description: >
+        Bit [17]: PCIe RC MCTP, 0x1e6f9000-0x1e6f9fff.
+      bit_offset: 17
+      bit_size: 1
+    - name: SECURE_BOOT_MPU_PART_2
+      description: >
+        Bit [18]: Secure Boot MPU part 2, 0x1e6f2800-0x1e6f2fff.
+      bit_offset: 18
+      bit_size: 1
+    - name: GPIO_1V8
+      description: >
+        Bit [19]: 1.8V GPIO, 0x1e780800-0x1e780fff.
+      bit_offset: 19
+      bit_size: 1
+    - name: RTC
+      description: >
+        Bit [20]: RTC, 0x1e781000-0x1e781fff.
+      bit_offset: 20
+      bit_size: 1
+    - name: TIMER
+      description: >
+        Bit [21]: Timer, 0x1e782000-0x1e782fff.
+      bit_offset: 21
+      bit_size: 1
+    - name: UART5
+      description: >
+        Bit [22]: UART5, 0x1e784000-0x1e784fff.
+      bit_offset: 22
+      bit_size: 1
+    - name: UART_DMA_PART_2
+      description: >
+        Bit [23]: UART DMA part 2, 0x1e79e800-0x1e79efff.
+      bit_offset: 23
+      bit_size: 1
+    - name: UART5_DEBUG
+      description: >
+        Bit [24]: UART5 debug, 0x1e79f000-0x1e79f7ff.
+      bit_offset: 24
+      bit_size: 1
+    - name: WDT_MIRROR
+      description: >
+        Bit [25]: WDT Mirror, 0x1e785800-0x1e7859ff.
+      bit_offset: 25
+      bit_size: 1
+    - name: APB_PCIE_DEV_BRIDGE
+      description: >
+        Bit [26]: APB to PCIe Bridge/Device Bridge, 0x1e6ec000-0x1e6ecfff.
+      bit_offset: 26
+      bit_size: 1
+    - name: VUART_OVER_PCIE
+      description: >
+        Bit [27]: VUART over PCIe, 0x1e6e7800-0x1e6e7fff.
+      bit_offset: 27
+      bit_size: 1
+    - name: PUART_OVER_PCIE
+      description: >
+        Bit [28]: PUART over PCIe, 0x1e6e8800-0x1e6e8fff.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/AHBC_RANGES3:
+  description: >
+    Address ranges, part 3. 1 = the protection of the register is on for the
+    range.
+  fields:
+    - name: AHB_BUS_TO_LPC_BUS_BRIDGE
+      description: >
+        Bit [1]: AHB Bus to LPC Bus Bridge, 0x16000000-0x17ffffff.
+      bit_offset: 1
+      bit_size: 1
+    - name: MII
+      description: >
+        Bit [2]: MII, 0x1e650000-0x1e65007f.
+      bit_offset: 2
+      bit_size: 1
+    - name: MAC3
+      description: >
+        Bit [3]: MAC3, starting at 0x1e670000.
+      bit_offset: 3
+      bit_size: 1
+    - name: MAC4
+      description: >
+        Bit [4]: MAC4, 0x1e690000-0x1e6903ff.
+      bit_offset: 4
+      bit_size: 1
+    - name: SPI_CONTROLLERS
+      description: >
+        Bit [5]: SPI controllers, 0x1e630000-0x1e63ffff.
+      bit_offset: 5
+      bit_size: 1
+    - name: SPI1_MEMORY
+      description: >
+        Bit [7]: SPI1 Memory, 0x30000000-0x3fffffff.
+      bit_offset: 7
+      bit_size: 1
+    - name: SPI2_MEMORY
+      description: >
+        Bit [8]: SPI2 Memory, 0x50000000-0x5fffffff.
+      bit_offset: 8
+      bit_size: 1
+    - name: SD_SDIO
+      description: >
+        Bit [9]: SD/SDIO, 0x1e740000-0x1e74ffff.
+      bit_offset: 9
+      bit_size: 1
+    - name: I3C_HDMA
+      description: >
+        Bit [10]: I3C HDMA, 0x1e651000-0x1e651fff.
+      bit_offset: 10
+      bit_size: 1
+    - name: PWM_TACHO
+      description: >
+        Bit [11]: PWM/TACHO, 0x1e610000-0x1e6101ff.
+      bit_offset: 11
+      bit_size: 1
+    - name: FSI_AHB
+      description: >
+        Bit [12]: FSI AHB, 0x1e7d0000-0x1e7dffff.
+      bit_offset: 12
+      bit_size: 1
+    - name: AST_MCU_MEMORY
+      description: >
+        Bit [13]: AST MCU Memory, 0x19000000-0x1903ffff.
+      bit_offset: 13
+      bit_size: 1
+    - name: VIC_PART_2
+      description: >
+        Bit [14]: VIC part 2, 0x1e6c8000-0x1e6cffff.
+      bit_offset: 14
+      bit_size: 1
+    - name: SCU_PART_2
+      description: >
+        Bit [15]: SCU part 2, 0x1e6e2000-0x1e6e2fff.
+      bit_offset: 15
+      bit_size: 1
+    - name: ADC
+      description: >
+        Bit [16]: ADC, 0x1e6e9000-0x1e6e9fff.
+      bit_offset: 16
+      bit_size: 1
+    - name: ESPI
+      description: >
+        Bit [18]: ESPI, 0x1e6ee000-0x1e6eefff.
+      bit_offset: 18
+      bit_size: 1
+    - name: BSRAM
+      description: >
+        Bit [19]: BSRAM, 0x1e6ef000-0x1e6effff.
+      bit_offset: 19
+      bit_size: 1
+    - name: SECURE_BOOT_MPU_PART_1
+      description: >
+        Bit [20]: Secure Boot MPU part 1, 0x1e6f2000-0x1e6f27ff.
+      bit_offset: 20
+      bit_size: 1
+    - name: ESPI_MASTER
+      description: >
+        Bit [21]: ESPI Master, 0x1e6fb000-0x1e6fbfff.
+      bit_offset: 21
+      bit_size: 1
+    - name: INTERNAL_BRIDGE_CONTROLLER_PART_2
+      description: >
+        Bit [22]: Internal Bridge Controller part 2, 0x1e6f3800-0x1e6f387f.
+      bit_offset: 22
+      bit_size: 1
+    - name: JTAG_MASTER_2
+      description: >
+        Bit [23]: JTAG Master 2, 0x1e6e4100-0x1e6e41ff.
+      bit_offset: 23
+      bit_size: 1
+    - name: GPIO
+      description: >
+        Bit [24]: GPIO, 0x1e780000-0x1e7807ff.
+      bit_offset: 24
+      bit_size: 1
+    - name: UART1
+      description: >
+        Bit [25]: UART1, 0x1e783000-0x1e783fff.
+      bit_offset: 25
+      bit_size: 1
+    - name: UART2
+      description: >
+        Bit [26]: UART2, 0x1e78d000-0x1e78dfff.
+      bit_offset: 26
+      bit_size: 1
+    - name: UART3
+      description: >
+        Bit [27]: UART3, 0x1e78e000-0x1e78efff.
+      bit_offset: 27
+      bit_size: 1
+    - name: UART4
+      description: >
+        Bit [28]: UART4, 0x1e78f000-0x1e78ffff.
+      bit_offset: 28
+      bit_size: 1
+    - name: UART6
+      description: >
+        Bit [29]: UART6, 0x1e790000-0x1e7900ff.
+      bit_offset: 29
+      bit_size: 1
+    - name: UART7
+      description: >
+        Bit [30]: UART7, 0x1e790100-0x1e7901ff.
+      bit_offset: 30
+      bit_size: 1
+    - name: UART8
+      description: >
+        Bit [31]: UART8, 0x1e790200-0x1e7902ff.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/AHBC_RANGES4:
+  description: >
+    Address ranges, part 4. 1 = the protection of the register is on for the
+    range.
+  fields:
+    - name: UART9
+      description: >
+        Bit [0]: UART9, 0x1e790300-0x1e7903ff.
+      bit_offset: 0
+      bit_size: 1
+    - name: UART10
+      description: >
+        Bit [1]: UART10, 0x1e790400-0x1e7904ff.
+      bit_offset: 1
+      bit_size: 1
+    - name: UART11
+      description: >
+        Bit [2]: UART11, 0x1e790500-0x1e7905ff.
+      bit_offset: 2
+      bit_size: 1
+    - name: UART12
+      description: >
+        Bit [3]: UART12, 0x1e790600-0x1e7906ff.
+      bit_offset: 3
+      bit_size: 1
+    - name: UART13
+      description: >
+        Bit [4]: UART13, 0x1e790700-0x1e7907ff.
+      bit_offset: 4
+      bit_size: 1
+    - name: UART_DMA_PART_1
+      description: >
+        Bit [5]: UART DMA part 1, 0x1e79e000-0x1e79e7ff.
+      bit_offset: 5
+      bit_size: 1
+    - name: UART1_DEBUG
+      description: >
+        Bit [6]: UART1 debug, 0x1e79f800-0x1e79ffff.
+      bit_offset: 6
+      bit_size: 1
+    - name: WDT
+      description: >
+        Bit [7]: WDT, 0x1e785000-0x1e7851ff.
+      bit_offset: 7
+      bit_size: 1
+    - name: VUART
+      description: >
+        Bit [8]: VUART, 0x1e787000-0x1e7877ff.
+      bit_offset: 8
+      bit_size: 1
+    - name: PUART
+      description: >
+        Bit [9]: PUART, 0x1e788000-0x1e7887ff.
+      bit_offset: 9
+      bit_size: 1
+    - name: LPC
+      description: >
+        Bit [10]: LPC, 0x1e789000-0x1e7897ff.
+      bit_offset: 10
+      bit_size: 1
+    - name: I2C
+      description: >
+        Bit [11]: I2C, 0x1e78a000-0x1e78afff.
+      bit_offset: 11
+      bit_size: 1
+    - name: PECI
+      description: >
+        Bit [12]: PECI, 0x1e78b000-0x1e78bfff.
+      bit_offset: 12
+      bit_size: 1
+    - name: FSI
+      description: >
+        Bit [13]: FSI, 0x1e79b000-0x1e79bfff.
+      bit_offset: 13
+      bit_size: 1
+    - name: I3C_GLOBAL_REGISTER
+      description: >
+        Bit [14]: I3C global register, 0x1e7a0000-0x1e7a0fff.
+      bit_offset: 14
+      bit_size: 1
+    - name: I3C_1_REGISTER
+      description: >
+        Bit [16]: I3C 1 register, 0x1e7a2000-0x1e7a2fff.
+      bit_offset: 16
+      bit_size: 1
+    - name: I3C_2_REGISTER
+      description: >
+        Bit [17]: I3C 2 register, 0x1e7a3000-0x1e7a3fff.
+      bit_offset: 17
+      bit_size: 1
+    - name: I3C_3_REGISTER
+      description: >
+        Bit [18]: I3C 3 register, 0x1e7a4000-0x1e7a4fff.
+      bit_offset: 18
+      bit_size: 1
+    - name: I3C_4_REGISTER
+      description: >
+        Bit [19]: I3C 4 register, 0x1e7a5000-0x1e7a5fff.
+      bit_offset: 19
+      bit_size: 1
+    - name: I3C_5_REGISTER
+      description: >
+        Bit [20]: I3C 5 register, 0x1e7a6000-0x1e7a6fff.
+      bit_offset: 20
+      bit_size: 1
+    - name: I3C_6_REGISTER
+      description: >
+        Bit [21]: I3C 6 register, 0x1e7a7000-0x1e7a7fff.
+      bit_offset: 21
+      bit_size: 1
+    - name: I2CS
+      description: >
+        Bit [22]: I2CS, 0x1e7a8000-0x1e7a8fff.
+      bit_offset: 22
+      bit_size: 1
+
+fieldset/AHBC_LOG_CTRL:
+  description: >
+    Bus command recorder: watches one address and writes what it sees to a log
+    buffer in memory.
+  fields:
+    - name: POLL_EN
+      description: >
+        Bit [0]: 1 = record. Writing 0 resets the FIFO.
+      bit_offset: 0
+      bit_size: 1
+    - name: POLL_MODE
+      description: >
+        Bit [1]: Command to watch: 0 = reads, 1 = writes.
+      bit_offset: 1
+      bit_size: 1
+    - name: FLUSH
+      description: >
+        Bit [2]: Write 1 to move the data waiting in the hardware FIFO to the
+        log buffer. A last item that is not a full 32-bit word stays behind.
+      bit_offset: 2
+      bit_size: 1
+    - name: POLL_SIZE
+      description: >
+        Bits [6:4]: Which part of the watched word is recorded.
+      bit_offset: 4
+      bit_size: 3
+      enum: AHBC_POLL_SIZE
+    - name: BUF_SIZE
+      description: >
+        Bits [10:8]: Size of the log buffer.
+      bit_offset: 8
+      bit_size: 3
+      enum: AHBC_LOG_SIZE
+
+fieldset/AHBC_LOG_BASE:
+  description: >
+    Start of the log buffer, which also holds the write position. Write it
+    only while POLL_EN is 0.
+  fields:
+    - name: WRAPPED
+      description: >
+        Bit [0] (write 1 to clear): The buffer was filled once and writing
+        started again from its start. Write 1 to clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: PTR
+      description: >
+        Bits [31:2]: Buffer address in the upper bits, the position of the
+        next write in the lower bits. The split depends on LOG_CTRL.BUF_SIZE:
+        a 4 KiB buffer keeps the address in 31:12 and the position in 11:2,
+        each doubling of the size moves the split up by one bit. The new data
+        goes to the position, so the last data written is just below it.
+      bit_offset: 2
+      bit_size: 30
+
+fieldset/AHBC_POLL_ADDR:
+  description: >
+    Address to watch, word aligned. Write it only while POLL_EN is 0.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:2]: Address bits 31:2.
+      bit_offset: 2
+      bit_size: 30
+
+fieldset/AHBC_FIFO_STATUS:
+  description: >
+    State of the hardware FIFO of the recorder.
+  fields:
+    - name: MERGE_IDX
+      description: >
+        Bits [1:0] (read-only): Number of bytes in the merge register.
+      bit_offset: 0
+      bit_size: 2
+    - name: RPTR
+      description: >
+        Bits [6:4] (read-only): Stage that is read next.
+      bit_offset: 4
+      bit_size: 3
+    - name: WPTR
+      description: >
+        Bits [10:8] (read-only): Stage that is written next.
+      bit_offset: 8
+      bit_size: 3
+    - name: LEN
+      description: >
+        Bits [15:12] (read-only): Number of stages in use.
+      bit_offset: 12
+      bit_size: 4
+
+fieldset/AHBC_PRIORITY:
+  description: >
+    Arbiter level of each bus master. Key protected. Masters at the higher
+    level win over those at the lower level, inside a level they take turns.
+  fields:
+    - name: AHBC
+      description: >
+        Bit [0]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 0
+      bit_size: 1
+    - name: ARM_CPU
+      description: >
+        Bit [1]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 1
+      bit_size: 1
+    - name: PCIE_BRIDGE
+      description: >
+        Bit [2]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 2
+      bit_size: 1
+    - name: LPC_BRIDGE
+      description: >
+        Bit [3]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 3
+      bit_size: 1
+    - name: FLASH_DMA
+      description: >
+        Bit [4]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 4
+      bit_size: 1
+    - name: SPI_SLAVE_BRIDGE
+      description: >
+        Bit [5]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 5
+      bit_size: 1
+    - name: COPROCESSOR
+      description: >
+        Bit [6]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 6
+      bit_size: 1
+    - name: ESPI
+      description: >
+        Bit [7]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 7
+      bit_size: 1
+    - name: UART_DMA
+      description: >
+        Bit [8]: Level of this master: 0 = lower, 1 = higher.
+      bit_offset: 8
+      bit_size: 1
+    - name: MASTER9
+      description: >
+        Bit [9]: Level of a tenth master. The list of masters stops at bit 8:
+        0 = lower, 1 = higher.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/AHBC_INT_CTRL:
+  description: >
+    Bus lock interrupt. Bits 15:0 are key protected.
+  fields:
+    - name: BUS_LOCK_EN
+      description: >
+        Bit [0]: Raise the interrupt when BUS_LOCK_STATUS is set.
+      bit_offset: 0
+      bit_size: 1
+    - name: BUS_LOCK_STATUS
+      description: >
+        Bit [16] (write 1 to clear): A target held the bus until the watchdog
+        gave up. Write 1 to clear.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/AHBC_TARGET_DISABLE:
+  description: >
+    Switches targets of the bus off, so that they cannot hold it. Key
+    protected. The watchdog sets the bit of a target that kept the bus busy
+    for too long.
+  fields:
+    - name: DIS_RVAS_LMEM
+      description: >
+        Bit [0]: Switch off the target: RVAS local memory.
+      bit_offset: 0
+      bit_size: 1
+    - name: DIS_SRAM
+      description: >
+        Bit [1]: Switch off the target: SRAM.
+      bit_offset: 1
+      bit_size: 1
+    - name: DIS_RVAS
+      description: >
+        Bit [2]: Switch off the target: remote video (RVAS).
+      bit_offset: 2
+      bit_size: 1
+    - name: DIS_MAC
+      description: >
+        Bit [3]: Switch off the target: Ethernet MAC 1 and 2.
+      bit_offset: 3
+      bit_size: 1
+    - name: DIS_USB_HOST
+      description: >
+        Bit [4]: Switch off the target: USB host.
+      bit_offset: 4
+      bit_size: 1
+    - name: DIS_USB2_PORT1
+      description: >
+        Bit [5]: Switch off the target: USB 2.0 port 1.
+      bit_offset: 5
+      bit_size: 1
+    - name: DIS_SWVIC
+      description: >
+        Bit [6]: Switch off the target: software interrupt controller.
+      bit_offset: 6
+      bit_size: 1
+    - name: DIS_APB_BRIDGE
+      description: >
+        Bit [7]: Switch off the target: APB bridge.
+      bit_offset: 7
+      bit_size: 1
+    - name: DIS_VIDEO
+      description: >
+        Bit [8]: Switch off the target: video engine.
+      bit_offset: 8
+      bit_size: 1
+    - name: DIS_ENGINE_2D
+      description: >
+        Bit [9]: Switch off the target: 2D engine.
+      bit_offset: 9
+      bit_size: 1
+    - name: DIS_EMMC
+      description: >
+        Bit [10]: Switch off the target: eMMC.
+      bit_offset: 10
+      bit_size: 1
+    - name: DIS_FLASH
+      description: >
+        Bit [11]: Switch off the target: firmware flash.
+      bit_offset: 11
+      bit_size: 1
+    - name: DIS_DRAM
+      description: >
+        Bit [12]: Switch off the target: AHB to DRAM.
+      bit_offset: 12
+      bit_size: 1
+    - name: DIS_DP_MCU_B
+      description: >
+        Bit [13]: Switch off the target: DisplayPort MCU, second bit.
+      bit_offset: 13
+      bit_size: 1
+    - name: DIS_APB_1
+      description: >
+        Bit [14]: Switch off the target: APB targets, part 1.
+      bit_offset: 14
+      bit_size: 1
+    - name: DIS_EHCI
+      description: >
+        Bit [15]: Switch off the target: USB 2.0 EHCI host on PCIe.
+      bit_offset: 15
+      bit_size: 1
+    - name: DIS_CM3
+      description: >
+        Bit [16]: Switch off the target: Cortex-M3.
+      bit_offset: 16
+      bit_size: 1
+    - name: DIS_HACE
+      description: >
+        Bit [17]: Switch off the target: hash and crypto engine.
+      bit_offset: 17
+      bit_size: 1
+    - name: DIS_PCIE_RC_BRIDGE
+      description: >
+        Bit [18]: Switch off the target: AHB to PCIe root complex bridge.
+      bit_offset: 18
+      bit_size: 1
+    - name: DIS_PCIE_RC_APERTURE
+      description: >
+        Bit [19]: Switch off the target: PCIe root complex memory window.
+      bit_offset: 19
+      bit_size: 1
+    - name: DIS_ACRY
+      description: >
+        Bit [20]: Switch off the target: ECC/RSA engine.
+      bit_offset: 20
+      bit_size: 1
+    - name: DIS_DP_MCU_A
+      description: >
+        Bit [21]: Switch off the target: DisplayPort MCU, first bit.
+      bit_offset: 21
+      bit_size: 1
+    - name: DIS_H2B_BRIDGE
+      description: >
+        Bit [22]: Switch off the target: host to BMC bridge.
+      bit_offset: 22
+      bit_size: 1
+    - name: DIS_PCIE_SECURITY
+      description: >
+        Bit [23]: Switch off the target: PCIe security controller.
+      bit_offset: 23
+      bit_size: 1
+
+fieldset/AHBC_REMAP:
+  description: >
+    Address remapping. Key protected.
+  fields:
+    - name: BOOT_REMAP
+      description: >
+        Bit [0]: Map the low 256 MiB (0x00000000 to 0x0FFFFFFF) to the
+        embedded SRAM at 0x10000000: 0 = off, 1 = on. Used by secure boot.
+      bit_offset: 0
+      bit_size: 1
+    - name: BSPI_REMAP_DIS
+      description: >
+        Bit [1]: Mapping of the low 256 MiB (0x00000000 to 0x0FFFFFFF) to the
+        SPI flash window: 0 = on, 1 = off.
+      bit_offset: 1
+      bit_size: 1
+    - name: PCIE_RC_EN
+      description: >
+        Bit [5]: Map 0x60000000 to 0x7FFFFFFF to the PCIe root complex memory
+        window: 0 = off, 1 = on.
+      bit_offset: 5
+      bit_size: 1
+    - name: PCIE_RC_EXT_EN
+      description: >
+        Bit [6]: Map the address range above 4 GiB to the PCIe root complex
+        memory window: 0 = off, 1 = on.
+      bit_offset: 6
+      bit_size: 1
+
+fieldset/AHBC_SCU_SNOOP:
+  description: >
+    Watching of the SCU unlock writes.
+  fields:
+    - name: SNOOP_DIS
+      description: >
+        Bit [0]: Snooping of the SCU000 and SCU010 writes: 0 = on, 1 = off.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/AHBC_SWVIC_LOCK:
+  description: >
+    Locks the software interrupt registers against the wrong CPU.
+  fields:
+    - name: LOCK
+      description: >
+        Bit [0]: 1 = the Cortex-A7 cannot reach the Cortex-M3 set and clear
+        registers (0x18, 0x1C) and the Cortex-M3 cannot reach the Cortex-A7
+        ones (0x28, 0x2C).
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/AHBC_TZ_MASTER_SECURE_DIS:
+  description: >
+    Takes the secure privilege away from bus masters. Locked by TZ_WP.
+  fields:
+    - name: DIS_PCIE_BRIDGE
+      description: >
+        Bit [2]: Remove the secure privilege of: PCIe to AHB bridge.
+      bit_offset: 2
+      bit_size: 1
+    - name: DIS_UART_DEBUG
+      description: >
+        Bit [3]: Remove the secure privilege of: UART debug.
+      bit_offset: 3
+      bit_size: 1
+    - name: DIS_EMMC
+      description: >
+        Bit [4]: Remove the secure privilege of: eMMC controller.
+      bit_offset: 4
+      bit_size: 1
+    - name: DIS_GP_MPU
+      description: >
+        Bit [5]: Remove the secure privilege of: general purpose MPU.
+      bit_offset: 5
+      bit_size: 1
+    - name: DIS_CM3
+      description: >
+        Bit [6]: Remove the secure privilege of: Cortex-M3.
+      bit_offset: 6
+      bit_size: 1
+    - name: DIS_PORT80_PCIE
+      description: >
+        Bit [8]: Remove the secure privilege of: 80 port DMA from PCIe.
+      bit_offset: 8
+      bit_size: 1
+    - name: DIS_DP_MPU
+      description: >
+        Bit [9]: Remove the secure privilege of: DisplayPort MPU.
+      bit_offset: 9
+      bit_size: 1
+    - name: DIS_SD
+      description: >
+        Bit [18]: Remove the secure privilege of: SD controller.
+      bit_offset: 18
+      bit_size: 1
+    - name: DIS_LPC_BRIDGE
+      description: >
+        Bit [19]: Remove the secure privilege of: LPC to AHB bridge.
+      bit_offset: 19
+      bit_size: 1
+    - name: DIS_BOOT_SPI_DMA
+      description: >
+        Bit [20]: Remove the secure privilege of: boot SPI DMA.
+      bit_offset: 20
+      bit_size: 1
+    - name: DIS_SPI_DMA
+      description: >
+        Bit [21]: Remove the secure privilege of: SPI DMA.
+      bit_offset: 21
+      bit_size: 1
+    - name: DIS_PORT80_LPC
+      description: >
+        Bit [22]: Remove the secure privilege of: 80 port DMA from LPC or
+        eSPI.
+      bit_offset: 22
+      bit_size: 1
+    - name: DIS_ESPI_BRIDGE
+      description: >
+        Bit [23]: Remove the secure privilege of: eSPI to AHB bridge.
+      bit_offset: 23
+      bit_size: 1
+    - name: DIS_UART_DMA
+      description: >
+        Bit [24]: Remove the secure privilege of: UART DMA.
+      bit_offset: 24
+      bit_size: 1
+    - name: DIS_SECBOOT_MPU
+      description: >
+        Bit [26]: Remove the secure privilege of: secure boot MPU.
+      bit_offset: 26
+      bit_size: 1
+    - name: DIS_I3C_DMA
+      description: >
+        Bit [27]: Remove the secure privilege of: I3C DMA.
+      bit_offset: 27
+      bit_size: 1
+
+fieldset/AHBC_TZ_WP:
+  description: >
+    Write locks for the TrustZone registers. Each bit can only be set, not
+    cleared, until the reset chosen in RESET_SEL.
+  fields:
+    - name: LOCK_ACCESS1
+      description: >
+        Bit [0]: Lock REGION_ACCESS1.
+      bit_offset: 0
+      bit_size: 1
+    - name: LOCK_ACCESS2
+      description: >
+        Bit [1]: Lock REGION_ACCESS2.
+      bit_offset: 1
+      bit_size: 1
+    - name: LOCK_ACCESS3
+      description: >
+        Bit [2]: Lock REGION_ACCESS3.
+      bit_offset: 2
+      bit_size: 1
+    - name: LOCK_ACCESS4
+      description: >
+        Bit [3]: Lock REGION_ACCESS4.
+      bit_offset: 3
+      bit_size: 1
+    - name: LOCK_WRITE1
+      description: >
+        Bit [4]: Lock REGION_WRITE1.
+      bit_offset: 4
+      bit_size: 1
+    - name: LOCK_WRITE2
+      description: >
+        Bit [5]: Lock REGION_WRITE2.
+      bit_offset: 5
+      bit_size: 1
+    - name: LOCK_WRITE3
+      description: >
+        Bit [6]: Lock REGION_WRITE3.
+      bit_offset: 6
+      bit_size: 1
+    - name: LOCK_WRITE4
+      description: >
+        Bit [7]: Lock REGION_WRITE4.
+      bit_offset: 7
+      bit_size: 1
+    - name: LOCK_TZ_ACCESS1
+      description: >
+        Bit [8]: Lock TZ_ACCESS1.
+      bit_offset: 8
+      bit_size: 1
+    - name: LOCK_TZ_ACCESS2
+      description: >
+        Bit [9]: Lock TZ_ACCESS2.
+      bit_offset: 9
+      bit_size: 1
+    - name: LOCK_TZ_ACCESS3
+      description: >
+        Bit [10]: Lock TZ_ACCESS3.
+      bit_offset: 10
+      bit_size: 1
+    - name: LOCK_TZ_ACCESS4
+      description: >
+        Bit [11]: Lock TZ_ACCESS4.
+      bit_offset: 11
+      bit_size: 1
+    - name: LOCK_TZ_WRITE1
+      description: >
+        Bit [12]: Lock TZ_WRITE1.
+      bit_offset: 12
+      bit_size: 1
+    - name: LOCK_TZ_WRITE2
+      description: >
+        Bit [13]: Lock TZ_WRITE2.
+      bit_offset: 13
+      bit_size: 1
+    - name: LOCK_TZ_WRITE3
+      description: >
+        Bit [14]: Lock TZ_WRITE3.
+      bit_offset: 14
+      bit_size: 1
+    - name: LOCK_TZ_WRITE4
+      description: >
+        Bit [15]: Lock TZ_WRITE4.
+      bit_offset: 15
+      bit_size: 1
+    - name: LOCK_TZ_REGION1
+      description: >
+        Bit [16]: Lock start, end and master registers of memory region 1.
+      bit_offset: 16
+      bit_size: 1
+    - name: LOCK_TZ_REGION2
+      description: >
+        Bit [17]: Lock start, end and master registers of memory region 2.
+      bit_offset: 17
+      bit_size: 1
+    - name: LOCK_TZ_REGION3
+      description: >
+        Bit [18]: Lock start, end and master registers of memory region 3.
+      bit_offset: 18
+      bit_size: 1
+    - name: LOCK_TZ_REGION4
+      description: >
+        Bit [19]: Lock start, end and master registers of memory region 4.
+      bit_offset: 19
+      bit_size: 1
+    - name: LOCK_TZ_REGION5
+      description: >
+        Bit [20]: Lock start, end and master registers of memory region 5.
+      bit_offset: 20
+      bit_size: 1
+    - name: LOCK_TZ_REGION6
+      description: >
+        Bit [21]: Lock start, end and master registers of memory region 6.
+      bit_offset: 21
+      bit_size: 1
+    - name: LOCK_TZ_REGION7
+      description: >
+        Bit [22]: Lock start, end and master registers of memory region 7.
+      bit_offset: 22
+      bit_size: 1
+    - name: LOCK_TZ_REGION8
+      description: >
+        Bit [23]: Lock start, end and master registers of memory region 8.
+      bit_offset: 23
+      bit_size: 1
+    - name: LOCK_TZ_REGION9
+      description: >
+        Bit [24]: Lock start, end and master registers of memory region 9.
+      bit_offset: 24
+      bit_size: 1
+    - name: LOCK_TZ_REGION10
+      description: >
+        Bit [25]: Lock start, end and master registers of memory region 10.
+      bit_offset: 25
+      bit_size: 1
+    - name: LOCK_TZ_REGION11
+      description: >
+        Bit [26]: Lock start, end and master registers of memory region 11.
+      bit_offset: 26
+      bit_size: 1
+    - name: LOCK_TZ_REGION12
+      description: >
+        Bit [27]: Lock start, end and master registers of memory region 12.
+      bit_offset: 27
+      bit_size: 1
+    - name: LOCK_TZ_MASTER_SECURE_DIS
+      description: >
+        Bit [28]: Lock TZ_MASTER_SECURE_DIS.
+      bit_offset: 28
+      bit_size: 1
+    - name: LOCK_RESET_SEL
+      description: >
+        Bit [29]: Lock RESET_SEL.
+      bit_offset: 29
+      bit_size: 1
+    - name: LOCK_3C4
+      description: >
+        Bit [30]: Lock the register at offset 0x3C4, which does not exist in
+        the register list.
+      bit_offset: 30
+      bit_size: 1
+
+fieldset/AHBC_RESET_SEL:
+  description: >
+    Reset source of the registers. Bits can only be set, not cleared, until
+    that reset.
+  fields:
+    - name: AHBC_RESET_SEL
+      description: >
+        Bit [0]: Reset of the registers from 0x00 to 0xC4: 0 = AHB bus reset,
+        1 = Cortex-A7 reset.
+      bit_offset: 0
+      bit_size: 1
+    - name: TZ_RESET_SEL
+      description: >
+        Bit [1]: Reset of the registers from 0x200 to 0x3B8: 0 = AHB bus
+        reset, 1 = Cortex-A7 reset.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/AHBC_TZREGION_START:
+  description: >
+    Start of the region.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: 1 = the region is protected.
+      bit_offset: 0
+      bit_size: 1
+    - name: ADDR
+      description: >
+        Bits [31:12]: Start address bits 31:12, so the region begins on a 4
+        KiB boundary.
+      bit_offset: 12
+      bit_size: 20
+
+fieldset/AHBC_TZREGION_END:
+  description: >
+    End of the region.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:12]: End address bits 31:12.
+      bit_offset: 12
+      bit_size: 20
+
+fieldset/AHBC_TZREGION_MASTER:
+  description: >
+    Masters that may use the region.
+  fields:
+    - name: REQ0
+      description: >
+        Bit [0]: 1 = DRAM request port 0 may access the region.
+      bit_offset: 0
+      bit_size: 1
+    - name: REQ1
+      description: >
+        Bit [1]: 1 = DRAM request port 1 may access the region.
+      bit_offset: 1
+      bit_size: 1
+    - name: REQ2
+      description: >
+        Bit [2]: 1 = DRAM request port 2 may access the region.
+      bit_offset: 2
+      bit_size: 1
+    - name: REQ3
+      description: >
+        Bit [3]: 1 = DRAM request port 3 may access the region.
+      bit_offset: 3
+      bit_size: 1
+    - name: REQ4
+      description: >
+        Bit [4]: 1 = DRAM request port 4 may access the region.
+      bit_offset: 4
+      bit_size: 1
+    - name: REQ5
+      description: >
+        Bit [5]: 1 = DRAM request port 5 may access the region.
+      bit_offset: 5
+      bit_size: 1
+    - name: REQ6
+      description: >
+        Bit [6]: 1 = DRAM request port 6 may access the region.
+      bit_offset: 6
+      bit_size: 1
+    - name: REQ7
+      description: >
+        Bit [7]: 1 = DRAM request port 7 may access the region.
+      bit_offset: 7
+      bit_size: 1
+    - name: REQ8
+      description: >
+        Bit [8]: 1 = DRAM request port 8 may access the region.
+      bit_offset: 8
+      bit_size: 1
+    - name: REQ9
+      description: >
+        Bit [9]: 1 = DRAM request port 9 may access the region.
+      bit_offset: 9
+      bit_size: 1
+    - name: REQ10
+      description: >
+        Bit [10]: 1 = DRAM request port 10 may access the region.
+      bit_offset: 10
+      bit_size: 1
+    - name: REQ11
+      description: >
+        Bit [11]: 1 = DRAM request port 11 may access the region.
+      bit_offset: 11
+      bit_size: 1
+    - name: REQ12
+      description: >
+        Bit [12]: 1 = DRAM request port 12 may access the region.
+      bit_offset: 12
+      bit_size: 1
+    - name: REQ13
+      description: >
+        Bit [13]: 1 = DRAM request port 13 may access the region.
+      bit_offset: 13
+      bit_size: 1
+    - name: REQ14
+      description: >
+        Bit [14]: 1 = DRAM request port 14 may access the region.
+      bit_offset: 14
+      bit_size: 1
+    - name: REQ15
+      description: >
+        Bit [15]: 1 = DRAM request port 15 may access the region.
+      bit_offset: 15
+      bit_size: 1
+    - name: REQ16
+      description: >
+        Bit [16]: 1 = DRAM request port 16 may access the region.
+      bit_offset: 16
+      bit_size: 1
+    - name: REQ17
+      description: >
+        Bit [17]: 1 = DRAM request port 17 may access the region.
+      bit_offset: 17
+      bit_size: 1
+    - name: REQ18
+      description: >
+        Bit [18]: 1 = DRAM request port 18 may access the region.
+      bit_offset: 18
+      bit_size: 1
+    - name: REQ19
+      description: >
+        Bit [19]: 1 = DRAM request port 19 may access the region.
+      bit_offset: 19
+      bit_size: 1
+    - name: REQ20
+      description: >
+        Bit [20]: 1 = DRAM request port 20 may access the region.
+      bit_offset: 20
+      bit_size: 1
+    - name: REQ21
+      description: >
+        Bit [21]: 1 = DRAM request port 21 may access the region.
+      bit_offset: 21
+      bit_size: 1
+    - name: REQ22
+      description: >
+        Bit [22]: 1 = DRAM request port 22 may access the region.
+      bit_offset: 22
+      bit_size: 1
+    - name: REQ23
+      description: >
+        Bit [23]: 1 = DRAM request port 23 may access the region.
+      bit_offset: 23
+      bit_size: 1
+    - name: REQ24
+      description: >
+        Bit [24]: 1 = DRAM request port 24 may access the region.
+      bit_offset: 24
+      bit_size: 1
+    - name: REQ25
+      description: >
+        Bit [25]: 1 = DRAM request port 25 may access the region.
+      bit_offset: 25
+      bit_size: 1
+    - name: REQ26
+      description: >
+        Bit [26]: 1 = DRAM request port 26 may access the region.
+      bit_offset: 26
+      bit_size: 1
+    - name: REQ27
+      description: >
+        Bit [27]: 1 = DRAM request port 27 may access the region.
+      bit_offset: 27
+      bit_size: 1
+
+enum/AHBC_LOG_SIZE:
+  description: >
+    Size of the log buffer.
+  bit_size: 3
+  variants:
+    - name: SIZE_4K
+      description: >
+        4 KiB.
+      value: 0
+    - name: SIZE_8K
+      description: >
+        8 KiB.
+      value: 1
+    - name: SIZE_16K
+      description: >
+        16 KiB.
+      value: 2
+    - name: SIZE_32K
+      description: >
+        32 KiB.
+      value: 3
+    - name: SIZE_128K
+      description: >
+        128 KiB.
+      value: 4
+    - name: SIZE_256K
+      description: >
+        256 KiB.
+      value: 5
+    - name: SIZE_512K
+      description: >
+        512 KiB.
+      value: 6
+    - name: SIZE_1M
+      description: >
+        1 MiB.
+      value: 7
+
+enum/AHBC_POLL_SIZE:
+  description: >
+    Recorded part of the watched word.
+  bit_size: 3
+  variants:
+    - name: BYTE0
+      description: >
+        Byte, bits 7:0.
+      value: 0
+    - name: BYTE1
+      description: >
+        Byte, bits 15:8.
+      value: 1
+    - name: BYTE2
+      description: >
+        Byte, bits 23:16.
+      value: 2
+    - name: BYTE3
+      description: >
+        Byte, bits 31:24.
+      value: 3
+    - name: HALF_LOW
+      description: >
+        Half word, bits 15:0.
+      value: 4
+    - name: HALF_HIGH
+      description: >
+        Half word, bits 31:16.
+      value: 5
+    - name: WORD
+      description: >
+        Whole word.
+      value: 6
+    - name: WORD_ALT
+      description: >
+        Whole word, same as 6.
+      value: 7
