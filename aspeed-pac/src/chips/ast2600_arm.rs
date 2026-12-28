@@ -138,6 +138,10 @@ pub const SDHCI: sdhci_ast2600_v1::SDHCI = unsafe {
 pub const EMMC: emmc_ast2600_v1::EMMC = unsafe {
     emmc_ast2600_v1::EMMC::from_ptr(0x1e75_0000usize as _)
 };
+///AHB to PCIe bridge
+pub const H2X: h2x_ast2600_v1::H2X = unsafe {
+    h2x_ast2600_v1::H2X::from_ptr(0x1e77_0000usize as _)
+};
 ///Real time clock
 pub const RTC: rtc_ast2600_v1::RTC = unsafe {
     rtc_ast2600_v1::RTC::from_ptr(0x1e78_1000usize as _)
@@ -17557,6 +17561,2092 @@ pub mod gfx_ast2600_v1 {
         #[inline(always)]
         fn from(val: GFX_FORMAT) -> u8 {
             GFX_FORMAT::to_bits(val)
+        }
+    }
+}
+pub mod h2x_ast2600_v1 {
+    ///Bridge that sends PCIe requests built by software and maps AHB address windows directly to PCIe. Receives requests and interrupts of both root complexes.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for H2X {}
+    unsafe impl Sync for H2X {}
+    impl H2X {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Bridge control. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<H2X_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Interrupt enable. Reset 0.
+        #[inline(always)]
+        pub const fn INTR_EN(
+            self,
+        ) -> crate::common::Reg<H2X_INTR_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Transmit idle flag. Reset 0.
+        #[inline(always)]
+        pub const fn TX_STATUS(
+            self,
+        ) -> crate::common::Reg<H2X_TX_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Data read by the last read request. Reset 0.
+        #[inline(always)]
+        pub const fn RD_DATA(self) -> crate::common::Reg<H2X_RD_DATA, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Transmit descriptor, bits 127:96. Reset 0.
+        #[inline(always)]
+        pub const fn TX_DESC_W3(
+            self,
+        ) -> crate::common::Reg<H2X_TX_DESC_W3, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Transmit descriptor, bits 95:64. Reset 0.
+        #[inline(always)]
+        pub const fn TX_DESC_W2(
+            self,
+        ) -> crate::common::Reg<H2X_TX_DESC_W2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Transmit descriptor, bits 63:32. Reset 0.
+        #[inline(always)]
+        pub const fn TX_DESC_W1(
+            self,
+        ) -> crate::common::Reg<H2X_TX_DESC_W1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Transmit descriptor, bits 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn TX_DESC_W0(
+            self,
+        ) -> crate::common::Reg<H2X_TX_DESC_W0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Data of a transmitted write. Reset 0.
+        #[inline(always)]
+        pub const fn TX_DATA(self) -> crate::common::Reg<H2X_TX_DATA, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Transmit trigger and status of the bridge. Reset 0.
+        #[inline(always)]
+        pub const fn TX_CTRL(
+            self,
+        ) -> crate::common::Reg<H2X_TX_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Device and vendor ID of the bridge. Reset 0x26001A03.
+        #[inline(always)]
+        pub const fn CFG_ID(self) -> crate::common::Reg<H2X_CFG_ID, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Command and status of the bridge. Reset 0x00000006.
+        #[inline(always)]
+        pub const fn CFG_CMD_STATUS(
+            self,
+        ) -> crate::common::Reg<H2X_CFG_CMD_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Class code and revision of the bridge. Reset 0x06000000.
+        #[inline(always)]
+        pub const fn CFG_CLASS_REV(
+            self,
+        ) -> crate::common::Reg<H2X_CFG_CLASS_REV, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Subsystem ID and subsystem vendor ID of the bridge. Reset 0x26001A03.
+        #[inline(always)]
+        pub const fn CFG_SUBSYS_ID(
+            self,
+        ) -> crate::common::Reg<H2X_CFG_SUBSYS_ID, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Direct window for 32-bit AHB addresses. Reset 0.
+        #[inline(always)]
+        pub const fn DIRECT32_MASK(
+            self,
+        ) -> crate::common::Reg<H2X_DIRECT32_MASK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Direct window for 32-bit AHB addresses, PCIe address bits 63:32. Reset 0.
+        #[inline(always)]
+        pub const fn DIRECT32_REMAP_HI(
+            self,
+        ) -> crate::common::Reg<H2X_DIRECT32_REMAP_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Direct window for 32-bit AHB addresses, mask of address bits 63:32. Reset 0.
+        #[inline(always)]
+        pub const fn DIRECT32_MASK_HI(
+            self,
+        ) -> crate::common::Reg<H2X_DIRECT32_MASK_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
+            }
+        }
+        ///Direct window for 40-bit AHB addresses. Reset 0.
+        #[inline(always)]
+        pub const fn DIRECT40_MASK(
+            self,
+        ) -> crate::common::Reg<H2X_DIRECT40_MASK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///Direct window for 40-bit AHB addresses, PCIe address bits 63:32. Reset 0.
+        #[inline(always)]
+        pub const fn DIRECT40_REMAP_HI(
+            self,
+        ) -> crate::common::Reg<H2X_DIRECT40_REMAP_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///Direct window for 40-bit AHB addresses, mask of address bits 63:32. Reset 0.
+        #[inline(always)]
+        pub const fn DIRECT40_MASK_HI(
+            self,
+        ) -> crate::common::Reg<H2X_DIRECT40_MASK_HI, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
+            }
+        }
+        ///Timeout of direct accesses. Reset 0.
+        #[inline(always)]
+        pub const fn DIRECT_TIMEOUT(
+            self,
+        ) -> crate::common::Reg<H2X_DIRECT_TIMEOUT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+        ///Receive control of one root complex. Reset 0.
+        #[inline(always)]
+        pub const fn RX_CTRL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<H2X_RX_CTRL, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x80usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Interrupt enables of one root complex. Reset 0.
+        #[inline(always)]
+        pub const fn RX_INTR_EN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<H2X_RX_INTR_EN, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x84usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Interrupt status of one root complex. Reset 0.
+        #[inline(always)]
+        pub const fn RX_INTR_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<H2X_RX_INTR_STATUS, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x88usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Data of the received request, of one root complex. Reset 0.
+        #[inline(always)]
+        pub const fn RX_DATA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<H2X_RX_DATA, crate::common::R> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x8cusize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Received descriptor bits 127:96 of one root complex. Reset 0.
+        #[inline(always)]
+        pub const fn RX_DESC_W3(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<H2X_RX_DESC_W3, crate::common::R> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x90usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Received descriptor bits 95:64 of one root complex. Reset 0.
+        #[inline(always)]
+        pub const fn RX_DESC_W2(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<H2X_RX_DESC_W2, crate::common::R> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x94usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Received descriptor bits 63:32 of one root complex. Reset 0.
+        #[inline(always)]
+        pub const fn RX_DESC_W1(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<H2X_RX_DESC_W1, crate::common::R> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x98usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Received descriptor bits 31:0 of one root complex. Reset 0.
+        #[inline(always)]
+        pub const fn RX_DESC_W0(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<H2X_RX_DESC_W0, crate::common::R> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x9cusize + n * 64usize) as _,
+                )
+            }
+        }
+        ///MSI enables of one root complex, vectors 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn MSI_EN_LO(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<H2X_MSI_EN_LO, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xa0usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///MSI enables of one root complex, vectors 63:32. Reset 0.
+        #[inline(always)]
+        pub const fn MSI_EN_HI(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<H2X_MSI_EN_HI, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xa4usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///MSI status of one root complex, vectors 31:0. Reset 0.
+        #[inline(always)]
+        pub const fn MSI_STATUS_LO(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<H2X_MSI_STATUS_LO, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xa8usize + n * 64usize) as _,
+                )
+            }
+        }
+        ///MSI status of one root complex, vectors 63:32. Reset 0.
+        #[inline(always)]
+        pub const fn MSI_STATUS_HI(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<H2X_MSI_STATUS_HI, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xacusize + n * 64usize) as _,
+                )
+            }
+        }
+        ///Tag used for direct requests to one root complex. Reset 0.
+        #[inline(always)]
+        pub const fn DIRECT_TX_TAG(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<H2X_DIRECT_TX_TAG, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xbcusize + n * 64usize) as _,
+                )
+            }
+        }
+    }
+    ///Class code and revision of the bridge.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_CFG_CLASS_REV(pub u32);
+    impl H2X_CFG_CLASS_REV {
+        ///Bits \[7:0\]: Revision ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REV(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Revision ID.
+        #[inline(always)]
+        pub const fn set_REV(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[31:8\]: Class code.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLASS(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:8\]: Class code.
+        #[inline(always)]
+        pub const fn set_CLASS(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 8usize))
+                | (((val as u32) & 0x00ff_ffff) << 8usize);
+        }
+    }
+    impl Default for H2X_CFG_CLASS_REV {
+        #[inline(always)]
+        fn default() -> H2X_CFG_CLASS_REV {
+            H2X_CFG_CLASS_REV(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_CFG_CLASS_REV {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_CFG_CLASS_REV")
+                .field("REV", &self.REV())
+                .field("CLASS", &self.CLASS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_CFG_CLASS_REV {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "H2X_CFG_CLASS_REV {{ REV: {=u8:?}, CLASS: {=u32:?} }}", self.REV(),
+                self.CLASS()
+            )
+        }
+    }
+    ///Command and status of the bridge.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_CFG_CMD_STATUS(pub u32);
+    impl H2X_CFG_CMD_STATUS {
+        ///Bits \[15:0\]: Command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMMAND(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Command.
+        #[inline(always)]
+        pub const fn set_COMMAND(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Status.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATUS(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Status.
+        #[inline(always)]
+        pub const fn set_STATUS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for H2X_CFG_CMD_STATUS {
+        #[inline(always)]
+        fn default() -> H2X_CFG_CMD_STATUS {
+            H2X_CFG_CMD_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_CFG_CMD_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_CFG_CMD_STATUS")
+                .field("COMMAND", &self.COMMAND())
+                .field("STATUS", &self.STATUS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_CFG_CMD_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "H2X_CFG_CMD_STATUS {{ COMMAND: {=u16:?}, STATUS: {=u16:?} }}", self
+                .COMMAND(), self.STATUS()
+            )
+        }
+    }
+    ///Device and vendor ID of the bridge.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_CFG_ID(pub u32);
+    impl H2X_CFG_ID {
+        ///Bits \[15:0\]: Vendor ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VID(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Vendor ID.
+        #[inline(always)]
+        pub const fn set_VID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Device ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DID(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Device ID.
+        #[inline(always)]
+        pub const fn set_DID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for H2X_CFG_ID {
+        #[inline(always)]
+        fn default() -> H2X_CFG_ID {
+            H2X_CFG_ID(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_CFG_ID {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_CFG_ID")
+                .field("VID", &self.VID())
+                .field("DID", &self.DID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_CFG_ID {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "H2X_CFG_ID {{ VID: {=u16:?}, DID: {=u16:?} }}", self.VID(), self
+                .DID()
+            )
+        }
+    }
+    ///Subsystem ID and subsystem vendor ID of the bridge.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_CFG_SUBSYS_ID(pub u32);
+    impl H2X_CFG_SUBSYS_ID {
+        ///Bits \[15:0\]: Subsystem vendor ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SVID(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Subsystem vendor ID.
+        #[inline(always)]
+        pub const fn set_SVID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Subsystem ID.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SID(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Subsystem ID.
+        #[inline(always)]
+        pub const fn set_SID(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for H2X_CFG_SUBSYS_ID {
+        #[inline(always)]
+        fn default() -> H2X_CFG_SUBSYS_ID {
+            H2X_CFG_SUBSYS_ID(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_CFG_SUBSYS_ID {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_CFG_SUBSYS_ID")
+                .field("SVID", &self.SVID())
+                .field("SID", &self.SID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_CFG_SUBSYS_ID {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "H2X_CFG_SUBSYS_ID {{ SVID: {=u16:?}, SID: {=u16:?} }}", self.SVID(),
+                self.SID()
+            )
+        }
+    }
+    ///Bridge control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_CTRL(pub u32);
+    impl H2X_CTRL {
+        ///Bit \[0\]: Enable the PCIe host bridge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the PCIe host bridge.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\]: Clear the receive buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLR_RX(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Clear the receive buffer.
+        #[inline(always)]
+        pub const fn set_CLR_RX(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+    }
+    impl Default for H2X_CTRL {
+        #[inline(always)]
+        fn default() -> H2X_CTRL {
+            H2X_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_CTRL")
+                .field("EN", &self.EN())
+                .field("CLR_RX", &self.CLR_RX())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "H2X_CTRL {{ EN: {=bool:?}, CLR_RX: {=bool:?} }}", self.EN(), self
+                .CLR_RX()
+            )
+        }
+    }
+    ///Direct window for 32-bit AHB addresses.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_DIRECT32_MASK(pub u32);
+    impl H2X_DIRECT32_MASK {
+        ///Bits \[15:4\]: Replacement for the masked AHB address bits. These 12 bits are labelled as address bits 31:20.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REMAP(&self) -> u16 {
+            let val = (self.0 >> 4usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[15:4\]: Replacement for the masked AHB address bits. These 12 bits are labelled as address bits 31:20.
+        #[inline(always)]
+        pub const fn set_REMAP(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 4usize))
+                | (((val as u32) & 0x0fff) << 4usize);
+        }
+        ///Bits \[31:20\]: Mask of AHB address bits 31:20 that select the window.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASK(&self) -> u16 {
+            let val = (self.0 >> 20usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[31:20\]: Mask of AHB address bits 31:20 that select the window.
+        #[inline(always)]
+        pub const fn set_MASK(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 20usize))
+                | (((val as u32) & 0x0fff) << 20usize);
+        }
+    }
+    impl Default for H2X_DIRECT32_MASK {
+        #[inline(always)]
+        fn default() -> H2X_DIRECT32_MASK {
+            H2X_DIRECT32_MASK(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_DIRECT32_MASK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_DIRECT32_MASK")
+                .field("REMAP", &self.REMAP())
+                .field("MASK", &self.MASK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_DIRECT32_MASK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "H2X_DIRECT32_MASK {{ REMAP: {=u16:?}, MASK: {=u16:?} }}", self
+                .REMAP(), self.MASK()
+            )
+        }
+    }
+    ///Direct window for 32-bit AHB addresses, mask of address bits 63:32.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_DIRECT32_MASK_HI(pub u32);
+    impl H2X_DIRECT32_MASK_HI {
+        ///Bits \[31:0\]: Mask of address bits 63:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASK(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Mask of address bits 63:32.
+        #[inline(always)]
+        pub const fn set_MASK(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_DIRECT32_MASK_HI {
+        #[inline(always)]
+        fn default() -> H2X_DIRECT32_MASK_HI {
+            H2X_DIRECT32_MASK_HI(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_DIRECT32_MASK_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_DIRECT32_MASK_HI").field("MASK", &self.MASK()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_DIRECT32_MASK_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_DIRECT32_MASK_HI {{ MASK: {=u32:?} }}", self.MASK())
+        }
+    }
+    ///Direct window for 32-bit AHB addresses, PCIe address bits 63:32.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_DIRECT32_REMAP_HI(pub u32);
+    impl H2X_DIRECT32_REMAP_HI {
+        ///Bits \[31:0\]: Address bits 63:32 that replace the upper bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REMAP(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address bits 63:32 that replace the upper bits.
+        #[inline(always)]
+        pub const fn set_REMAP(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_DIRECT32_REMAP_HI {
+        #[inline(always)]
+        fn default() -> H2X_DIRECT32_REMAP_HI {
+            H2X_DIRECT32_REMAP_HI(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_DIRECT32_REMAP_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_DIRECT32_REMAP_HI")
+                .field("REMAP", &self.REMAP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_DIRECT32_REMAP_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_DIRECT32_REMAP_HI {{ REMAP: {=u32:?} }}", self.REMAP())
+        }
+    }
+    ///Direct window for 40-bit AHB addresses.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_DIRECT40_MASK(pub u32);
+    impl H2X_DIRECT40_MASK {
+        ///Bits \[15:4\]: Replacement for the masked AHB address bits. These 12 bits are labelled as address bits 31:20.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REMAP(&self) -> u16 {
+            let val = (self.0 >> 4usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[15:4\]: Replacement for the masked AHB address bits. These 12 bits are labelled as address bits 31:20.
+        #[inline(always)]
+        pub const fn set_REMAP(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 4usize))
+                | (((val as u32) & 0x0fff) << 4usize);
+        }
+        ///Bits \[31:20\]: Mask of AHB address bits 31:20 that select the window.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASK(&self) -> u16 {
+            let val = (self.0 >> 20usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[31:20\]: Mask of AHB address bits 31:20 that select the window.
+        #[inline(always)]
+        pub const fn set_MASK(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 20usize))
+                | (((val as u32) & 0x0fff) << 20usize);
+        }
+    }
+    impl Default for H2X_DIRECT40_MASK {
+        #[inline(always)]
+        fn default() -> H2X_DIRECT40_MASK {
+            H2X_DIRECT40_MASK(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_DIRECT40_MASK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_DIRECT40_MASK")
+                .field("REMAP", &self.REMAP())
+                .field("MASK", &self.MASK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_DIRECT40_MASK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "H2X_DIRECT40_MASK {{ REMAP: {=u16:?}, MASK: {=u16:?} }}", self
+                .REMAP(), self.MASK()
+            )
+        }
+    }
+    ///Direct window for 40-bit AHB addresses, mask of address bits 63:32.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_DIRECT40_MASK_HI(pub u32);
+    impl H2X_DIRECT40_MASK_HI {
+        ///Bits \[31:0\]: Mask of address bits 63:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASK(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Mask of address bits 63:32.
+        #[inline(always)]
+        pub const fn set_MASK(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_DIRECT40_MASK_HI {
+        #[inline(always)]
+        fn default() -> H2X_DIRECT40_MASK_HI {
+            H2X_DIRECT40_MASK_HI(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_DIRECT40_MASK_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_DIRECT40_MASK_HI").field("MASK", &self.MASK()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_DIRECT40_MASK_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_DIRECT40_MASK_HI {{ MASK: {=u32:?} }}", self.MASK())
+        }
+    }
+    ///Direct window for 40-bit AHB addresses, PCIe address bits 63:32.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_DIRECT40_REMAP_HI(pub u32);
+    impl H2X_DIRECT40_REMAP_HI {
+        ///Bits \[31:0\]: Address bits 63:32 that replace the upper bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn REMAP(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Address bits 63:32 that replace the upper bits.
+        #[inline(always)]
+        pub const fn set_REMAP(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_DIRECT40_REMAP_HI {
+        #[inline(always)]
+        fn default() -> H2X_DIRECT40_REMAP_HI {
+            H2X_DIRECT40_REMAP_HI(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_DIRECT40_REMAP_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_DIRECT40_REMAP_HI")
+                .field("REMAP", &self.REMAP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_DIRECT40_REMAP_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_DIRECT40_REMAP_HI {{ REMAP: {=u32:?} }}", self.REMAP())
+        }
+    }
+    ///Timeout of direct accesses.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_DIRECT_TIMEOUT(pub u32);
+    impl H2X_DIRECT_TIMEOUT {
+        ///Bits \[3:0\]: Timeout selection.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Timeout selection.
+        #[inline(always)]
+        pub const fn set_TIMEOUT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+    }
+    impl Default for H2X_DIRECT_TIMEOUT {
+        #[inline(always)]
+        fn default() -> H2X_DIRECT_TIMEOUT {
+            H2X_DIRECT_TIMEOUT(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_DIRECT_TIMEOUT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_DIRECT_TIMEOUT")
+                .field("TIMEOUT", &self.TIMEOUT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_DIRECT_TIMEOUT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_DIRECT_TIMEOUT {{ TIMEOUT: {=u8:?} }}", self.TIMEOUT())
+        }
+    }
+    ///Tag used for direct requests to one root complex.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_DIRECT_TX_TAG(pub u32);
+    impl H2X_DIRECT_TX_TAG {
+        ///Bits \[7:0\]: PCIe tag.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAG(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: PCIe tag.
+        #[inline(always)]
+        pub const fn set_TAG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for H2X_DIRECT_TX_TAG {
+        #[inline(always)]
+        fn default() -> H2X_DIRECT_TX_TAG {
+            H2X_DIRECT_TX_TAG(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_DIRECT_TX_TAG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_DIRECT_TX_TAG").field("TAG", &self.TAG()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_DIRECT_TX_TAG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_DIRECT_TX_TAG {{ TAG: {=u8:?} }}", self.TAG())
+        }
+    }
+    ///Interrupt enable.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_INTR_EN(pub u32);
+    impl H2X_INTR_EN {
+        ///Bit \[0\]: Enable the interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the interrupt.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for H2X_INTR_EN {
+        #[inline(always)]
+        fn default() -> H2X_INTR_EN {
+            H2X_INTR_EN(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_INTR_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_INTR_EN").field("EN", &self.EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_INTR_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_INTR_EN {{ EN: {=bool:?} }}", self.EN())
+        }
+    }
+    ///MSI enables of one root complex, vectors 63:32.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_MSI_EN_HI(pub u32);
+    impl H2X_MSI_EN_HI {
+        ///Bits \[31:0\]: One bit per vector.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: One bit per vector.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_MSI_EN_HI {
+        #[inline(always)]
+        fn default() -> H2X_MSI_EN_HI {
+            H2X_MSI_EN_HI(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_MSI_EN_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_MSI_EN_HI").field("EN", &self.EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_MSI_EN_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_MSI_EN_HI {{ EN: {=u32:?} }}", self.EN())
+        }
+    }
+    ///MSI enables of one root complex, vectors 31:0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_MSI_EN_LO(pub u32);
+    impl H2X_MSI_EN_LO {
+        ///Bits \[31:0\]: One bit per vector.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: One bit per vector.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_MSI_EN_LO {
+        #[inline(always)]
+        fn default() -> H2X_MSI_EN_LO {
+            H2X_MSI_EN_LO(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_MSI_EN_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_MSI_EN_LO").field("EN", &self.EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_MSI_EN_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_MSI_EN_LO {{ EN: {=u32:?} }}", self.EN())
+        }
+    }
+    ///MSI status of one root complex, vectors 63:32.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_MSI_STATUS_HI(pub u32);
+    impl H2X_MSI_STATUS_HI {
+        ///Bits \[31:0\]: One bit per vector.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATUS(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: One bit per vector.
+        #[inline(always)]
+        pub const fn set_STATUS(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_MSI_STATUS_HI {
+        #[inline(always)]
+        fn default() -> H2X_MSI_STATUS_HI {
+            H2X_MSI_STATUS_HI(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_MSI_STATUS_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_MSI_STATUS_HI").field("STATUS", &self.STATUS()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_MSI_STATUS_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_MSI_STATUS_HI {{ STATUS: {=u32:?} }}", self.STATUS())
+        }
+    }
+    ///MSI status of one root complex, vectors 31:0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_MSI_STATUS_LO(pub u32);
+    impl H2X_MSI_STATUS_LO {
+        ///Bits \[31:0\]: One bit per vector.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATUS(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: One bit per vector.
+        #[inline(always)]
+        pub const fn set_STATUS(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_MSI_STATUS_LO {
+        #[inline(always)]
+        fn default() -> H2X_MSI_STATUS_LO {
+            H2X_MSI_STATUS_LO(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_MSI_STATUS_LO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_MSI_STATUS_LO").field("STATUS", &self.STATUS()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_MSI_STATUS_LO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_MSI_STATUS_LO {{ STATUS: {=u32:?} }}", self.STATUS())
+        }
+    }
+    ///Data read by the last read request.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_RD_DATA(pub u32);
+    impl H2X_RD_DATA {
+        ///Bits \[31:0\]: Read data of the bridge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Read data of the bridge.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_RD_DATA {
+        #[inline(always)]
+        fn default() -> H2X_RD_DATA {
+            H2X_RD_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_RD_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_RD_DATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_RD_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_RD_DATA {{ DATA: {=u32:?} }}", self.DATA())
+        }
+    }
+    ///Receive control of one root complex.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_RX_CTRL(pub u32);
+    impl H2X_RX_CTRL {
+        ///Bit \[0\]: Enable the root complex.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RC_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the root complex.
+        #[inline(always)]
+        pub const fn set_RC_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Enable receiving from the root complex.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Enable receiving from the root complex.
+        #[inline(always)]
+        pub const fn set_RX_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Hold the receive path until firmware has dealt with the received TLP.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_WAIT_CLEAN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Hold the receive path until firmware has dealt with the received TLP.
+        #[inline(always)]
+        pub const fn set_RX_WAIT_CLEAN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Keep only received TLPs whose tag equals RX_TAG.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAG_ONLY(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Keep only received TLPs whose tag equals RX_TAG.
+        #[inline(always)]
+        pub const fn set_TAG_ONLY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Unlock the receive buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_UNLOCK(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Unlock the receive buffer.
+        #[inline(always)]
+        pub const fn set_RX_UNLOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Enable the legacy 1 MB address range.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEGACY_1M_EN(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Enable the legacy 1 MB address range.
+        #[inline(always)]
+        pub const fn set_LEGACY_1M_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Enable MSI on receive.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_MSI_EN(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Enable MSI on receive.
+        #[inline(always)]
+        pub const fn set_RX_MSI_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: MSI selection for received requests. Labelled with the number 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_MSI_SEL(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: MSI selection for received requests. Labelled with the number 0.
+        #[inline(always)]
+        pub const fn set_RX_MSI_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Linear address selection for received requests. Labelled with the number 31.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_LINEAR_SEL(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Linear address selection for received requests. Labelled with the number 31.
+        #[inline(always)]
+        pub const fn set_RX_LINEAR_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Enable DMA for received packets.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DMA_EN(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Enable DMA for received packets.
+        #[inline(always)]
+        pub const fn set_RX_DMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bits \[23:16\]: Tag to match when TAG_ONLY is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_TAG(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Tag to match when TAG_ONLY is set.
+        #[inline(always)]
+        pub const fn set_RX_TAG(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for H2X_RX_CTRL {
+        #[inline(always)]
+        fn default() -> H2X_RX_CTRL {
+            H2X_RX_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_RX_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_RX_CTRL")
+                .field("RC_EN", &self.RC_EN())
+                .field("RX_EN", &self.RX_EN())
+                .field("RX_WAIT_CLEAN", &self.RX_WAIT_CLEAN())
+                .field("TAG_ONLY", &self.TAG_ONLY())
+                .field("RX_UNLOCK", &self.RX_UNLOCK())
+                .field("LEGACY_1M_EN", &self.LEGACY_1M_EN())
+                .field("RX_MSI_EN", &self.RX_MSI_EN())
+                .field("RX_MSI_SEL", &self.RX_MSI_SEL())
+                .field("RX_LINEAR_SEL", &self.RX_LINEAR_SEL())
+                .field("RX_DMA_EN", &self.RX_DMA_EN())
+                .field("RX_TAG", &self.RX_TAG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_RX_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "H2X_RX_CTRL {{ RC_EN: {=bool:?}, RX_EN: {=bool:?}, RX_WAIT_CLEAN: {=bool:?}, TAG_ONLY: {=bool:?}, RX_UNLOCK: {=bool:?}, LEGACY_1M_EN: {=bool:?}, RX_MSI_EN: {=bool:?}, RX_MSI_SEL: {=bool:?}, RX_LINEAR_SEL: {=bool:?}, RX_DMA_EN: {=bool:?}, RX_TAG: {=u8:?} }}",
+                self.RC_EN(), self.RX_EN(), self.RX_WAIT_CLEAN(), self.TAG_ONLY(), self
+                .RX_UNLOCK(), self.LEGACY_1M_EN(), self.RX_MSI_EN(), self.RX_MSI_SEL(),
+                self.RX_LINEAR_SEL(), self.RX_DMA_EN(), self.RX_TAG()
+            )
+        }
+    }
+    ///Data of the received request, of one root complex.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_RX_DATA(pub u32);
+    impl H2X_RX_DATA {
+        ///Bits \[31:0\]: Read data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Read data.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_RX_DATA {
+        #[inline(always)]
+        fn default() -> H2X_RX_DATA {
+            H2X_RX_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_RX_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_RX_DATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_RX_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_RX_DATA {{ DATA: {=u32:?} }}", self.DATA())
+        }
+    }
+    ///Received descriptor bits 31:0 of one root complex.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_RX_DESC_W0(pub u32);
+    impl H2X_RX_DESC_W0 {
+        ///Bits \[31:0\]: Descriptor word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DESC(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Descriptor word.
+        #[inline(always)]
+        pub const fn set_DESC(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_RX_DESC_W0 {
+        #[inline(always)]
+        fn default() -> H2X_RX_DESC_W0 {
+            H2X_RX_DESC_W0(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_RX_DESC_W0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_RX_DESC_W0").field("DESC", &self.DESC()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_RX_DESC_W0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_RX_DESC_W0 {{ DESC: {=u32:?} }}", self.DESC())
+        }
+    }
+    ///Received descriptor bits 63:32 of one root complex.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_RX_DESC_W1(pub u32);
+    impl H2X_RX_DESC_W1 {
+        ///Bits \[31:0\]: Descriptor word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DESC(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Descriptor word.
+        #[inline(always)]
+        pub const fn set_DESC(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_RX_DESC_W1 {
+        #[inline(always)]
+        fn default() -> H2X_RX_DESC_W1 {
+            H2X_RX_DESC_W1(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_RX_DESC_W1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_RX_DESC_W1").field("DESC", &self.DESC()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_RX_DESC_W1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_RX_DESC_W1 {{ DESC: {=u32:?} }}", self.DESC())
+        }
+    }
+    ///Received descriptor bits 95:64 of one root complex.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_RX_DESC_W2(pub u32);
+    impl H2X_RX_DESC_W2 {
+        ///Bits \[31:0\]: Descriptor word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DESC(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Descriptor word.
+        #[inline(always)]
+        pub const fn set_DESC(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_RX_DESC_W2 {
+        #[inline(always)]
+        fn default() -> H2X_RX_DESC_W2 {
+            H2X_RX_DESC_W2(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_RX_DESC_W2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_RX_DESC_W2").field("DESC", &self.DESC()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_RX_DESC_W2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_RX_DESC_W2 {{ DESC: {=u32:?} }}", self.DESC())
+        }
+    }
+    ///Received descriptor bits 127:96 of one root complex.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_RX_DESC_W3(pub u32);
+    impl H2X_RX_DESC_W3 {
+        ///Bits \[31:0\]: Descriptor word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DESC(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Descriptor word.
+        #[inline(always)]
+        pub const fn set_DESC(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_RX_DESC_W3 {
+        #[inline(always)]
+        fn default() -> H2X_RX_DESC_W3 {
+            H2X_RX_DESC_W3(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_RX_DESC_W3 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_RX_DESC_W3").field("DESC", &self.DESC()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_RX_DESC_W3 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_RX_DESC_W3 {{ DESC: {=u32:?} }}", self.DESC())
+        }
+    }
+    ///Interrupt enables of one root complex.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_RX_INTR_EN(pub u32);
+    impl H2X_RX_INTR_EN {
+        ///Bit \[0\]: Enable the INTA interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTA(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the INTA interrupt.
+        #[inline(always)]
+        pub const fn set_INTA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Enable the INTB interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTB(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Enable the INTB interrupt.
+        #[inline(always)]
+        pub const fn set_INTB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Enable the INTC interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTC(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Enable the INTC interrupt.
+        #[inline(always)]
+        pub const fn set_INTC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Enable the INTD interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTD(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Enable the INTD interrupt.
+        #[inline(always)]
+        pub const fn set_INTD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Enable the interrupt when a packet was received.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DONE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Enable the interrupt when a packet was received.
+        #[inline(always)]
+        pub const fn set_RX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Enable the interrupt for an RX completion with unsupported request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CPL_UR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Enable the interrupt for an RX completion with unsupported request.
+        #[inline(always)]
+        pub const fn set_CPL_UR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Enable the interrupt for an RX completion with completer abort.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CPL_CA(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Enable the interrupt for an RX completion with completer abort.
+        #[inline(always)]
+        pub const fn set_CPL_CA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+    }
+    impl Default for H2X_RX_INTR_EN {
+        #[inline(always)]
+        fn default() -> H2X_RX_INTR_EN {
+            H2X_RX_INTR_EN(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_RX_INTR_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_RX_INTR_EN")
+                .field("INTA", &self.INTA())
+                .field("INTB", &self.INTB())
+                .field("INTC", &self.INTC())
+                .field("INTD", &self.INTD())
+                .field("RX_DONE", &self.RX_DONE())
+                .field("CPL_UR", &self.CPL_UR())
+                .field("CPL_CA", &self.CPL_CA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_RX_INTR_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "H2X_RX_INTR_EN {{ INTA: {=bool:?}, INTB: {=bool:?}, INTC: {=bool:?}, INTD: {=bool:?}, RX_DONE: {=bool:?}, CPL_UR: {=bool:?}, CPL_CA: {=bool:?} }}",
+                self.INTA(), self.INTB(), self.INTC(), self.INTD(), self.RX_DONE(), self
+                .CPL_UR(), self.CPL_CA()
+            )
+        }
+    }
+    ///Interrupt status of one root complex.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_RX_INTR_STATUS(pub u32);
+    impl H2X_RX_INTR_STATUS {
+        ///Bit \[0\] (read-only): INTA is active.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTA(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): INTA is active.
+        #[inline(always)]
+        pub const fn set_INTA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): INTB is active.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTB(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): INTB is active.
+        #[inline(always)]
+        pub const fn set_INTB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): INTC is active.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTC(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): INTC is active.
+        #[inline(always)]
+        pub const fn set_INTC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): INTD is active.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTD(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): INTD is active.
+        #[inline(always)]
+        pub const fn set_INTD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Receive done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DONE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Receive done.
+        #[inline(always)]
+        pub const fn set_RX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Direct request got a completion with unsupported request.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CPL_UR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Direct request got a completion with unsupported request.
+        #[inline(always)]
+        pub const fn set_CPL_UR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Direct request got a completion with completer abort.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CPL_CA(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Direct request got a completion with completer abort.
+        #[inline(always)]
+        pub const fn set_CPL_CA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+    }
+    impl Default for H2X_RX_INTR_STATUS {
+        #[inline(always)]
+        fn default() -> H2X_RX_INTR_STATUS {
+            H2X_RX_INTR_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_RX_INTR_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_RX_INTR_STATUS")
+                .field("INTA", &self.INTA())
+                .field("INTB", &self.INTB())
+                .field("INTC", &self.INTC())
+                .field("INTD", &self.INTD())
+                .field("RX_DONE", &self.RX_DONE())
+                .field("CPL_UR", &self.CPL_UR())
+                .field("CPL_CA", &self.CPL_CA())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_RX_INTR_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "H2X_RX_INTR_STATUS {{ INTA: {=bool:?}, INTB: {=bool:?}, INTC: {=bool:?}, INTD: {=bool:?}, RX_DONE: {=bool:?}, CPL_UR: {=bool:?}, CPL_CA: {=bool:?} }}",
+                self.INTA(), self.INTB(), self.INTC(), self.INTD(), self.RX_DONE(), self
+                .CPL_UR(), self.CPL_CA()
+            )
+        }
+    }
+    ///Transmit trigger and status of the bridge.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_TX_CTRL(pub u32);
+    impl H2X_TX_CTRL {
+        ///Bit \[0\] (write-only): Start sending the descriptor and data written before.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_TRIGGER(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Start sending the descriptor and data written before.
+        #[inline(always)]
+        pub const fn set_TX_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[25:24\] (read-only): Status of the transmission.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_STATUS(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[25:24\] (read-only): Status of the transmission.
+        #[inline(always)]
+        pub const fn set_TX_STATUS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 24usize)) | (((val as u32) & 0x03) << 24usize);
+        }
+        ///Bit \[26\] (read-only): A packet was received from RC-L.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RC_L_RX_DONE(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (read-only): A packet was received from RC-L.
+        #[inline(always)]
+        pub const fn set_RC_L_RX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (read-only): A packet was received from RC-H.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RC_H_RX_DONE(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (read-only): A packet was received from RC-H.
+        #[inline(always)]
+        pub const fn set_RC_H_RX_DONE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[31\] (read-only): Transmit side is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_IDLE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): Transmit side is idle.
+        #[inline(always)]
+        pub const fn set_TX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for H2X_TX_CTRL {
+        #[inline(always)]
+        fn default() -> H2X_TX_CTRL {
+            H2X_TX_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_TX_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_TX_CTRL")
+                .field("TX_TRIGGER", &self.TX_TRIGGER())
+                .field("TX_STATUS", &self.TX_STATUS())
+                .field("RC_L_RX_DONE", &self.RC_L_RX_DONE())
+                .field("RC_H_RX_DONE", &self.RC_H_RX_DONE())
+                .field("TX_IDLE", &self.TX_IDLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_TX_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "H2X_TX_CTRL {{ TX_TRIGGER: {=bool:?}, TX_STATUS: {=u8:?}, RC_L_RX_DONE: {=bool:?}, RC_H_RX_DONE: {=bool:?}, TX_IDLE: {=bool:?} }}",
+                self.TX_TRIGGER(), self.TX_STATUS(), self.RC_L_RX_DONE(), self
+                .RC_H_RX_DONE(), self.TX_IDLE()
+            )
+        }
+    }
+    ///Data of a transmitted write.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_TX_DATA(pub u32);
+    impl H2X_TX_DATA {
+        ///Bits \[31:0\]: Write data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Write data.
+        #[inline(always)]
+        pub const fn set_DATA(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_TX_DATA {
+        #[inline(always)]
+        fn default() -> H2X_TX_DATA {
+            H2X_TX_DATA(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_TX_DATA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_TX_DATA").field("DATA", &self.DATA()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_TX_DATA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_TX_DATA {{ DATA: {=u32:?} }}", self.DATA())
+        }
+    }
+    ///Transmit descriptor, bits 31:0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_TX_DESC_W0(pub u32);
+    impl H2X_TX_DESC_W0 {
+        ///Bits \[31:0\]: Descriptor word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DESC(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Descriptor word.
+        #[inline(always)]
+        pub const fn set_DESC(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_TX_DESC_W0 {
+        #[inline(always)]
+        fn default() -> H2X_TX_DESC_W0 {
+            H2X_TX_DESC_W0(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_TX_DESC_W0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_TX_DESC_W0").field("DESC", &self.DESC()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_TX_DESC_W0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_TX_DESC_W0 {{ DESC: {=u32:?} }}", self.DESC())
+        }
+    }
+    ///Transmit descriptor, bits 63:32.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_TX_DESC_W1(pub u32);
+    impl H2X_TX_DESC_W1 {
+        ///Bits \[31:0\]: Descriptor word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DESC(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Descriptor word.
+        #[inline(always)]
+        pub const fn set_DESC(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_TX_DESC_W1 {
+        #[inline(always)]
+        fn default() -> H2X_TX_DESC_W1 {
+            H2X_TX_DESC_W1(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_TX_DESC_W1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_TX_DESC_W1").field("DESC", &self.DESC()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_TX_DESC_W1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_TX_DESC_W1 {{ DESC: {=u32:?} }}", self.DESC())
+        }
+    }
+    ///Transmit descriptor, bits 95:64.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_TX_DESC_W2(pub u32);
+    impl H2X_TX_DESC_W2 {
+        ///Bits \[31:0\]: Descriptor word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DESC(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Descriptor word.
+        #[inline(always)]
+        pub const fn set_DESC(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_TX_DESC_W2 {
+        #[inline(always)]
+        fn default() -> H2X_TX_DESC_W2 {
+            H2X_TX_DESC_W2(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_TX_DESC_W2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_TX_DESC_W2").field("DESC", &self.DESC()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_TX_DESC_W2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_TX_DESC_W2 {{ DESC: {=u32:?} }}", self.DESC())
+        }
+    }
+    ///Transmit descriptor, bits 127:96.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_TX_DESC_W3(pub u32);
+    impl H2X_TX_DESC_W3 {
+        ///Bits \[31:0\]: Descriptor word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DESC(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\]: Descriptor word.
+        #[inline(always)]
+        pub const fn set_DESC(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for H2X_TX_DESC_W3 {
+        #[inline(always)]
+        fn default() -> H2X_TX_DESC_W3 {
+            H2X_TX_DESC_W3(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_TX_DESC_W3 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_TX_DESC_W3").field("DESC", &self.DESC()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_TX_DESC_W3 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_TX_DESC_W3 {{ DESC: {=u32:?} }}", self.DESC())
+        }
+    }
+    ///Transmit idle flag.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct H2X_TX_STATUS(pub u32);
+    impl H2X_TX_STATUS {
+        ///Bit \[0\] (write 1 to clear): TX idle status. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_IDLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): TX idle status. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_TX_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for H2X_TX_STATUS {
+        #[inline(always)]
+        fn default() -> H2X_TX_STATUS {
+            H2X_TX_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for H2X_TX_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("H2X_TX_STATUS").field("TX_IDLE", &self.TX_IDLE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for H2X_TX_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "H2X_TX_STATUS {{ TX_IDLE: {=bool:?} }}", self.TX_IDLE())
         }
     }
 }

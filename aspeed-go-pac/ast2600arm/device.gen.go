@@ -93,4 +93,6 @@ const (
 	ADC0Base = 0x1e6e9000
 	// ADC channels 8 to 15
 	ADC1Base = 0x1e6e9100
+	// AHB to PCIe bridge
+	H2XBase = 0x1e770000
 )
