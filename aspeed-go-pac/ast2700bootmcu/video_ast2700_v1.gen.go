@@ -4,408 +4,1068 @@ package ast2700bootmcu
 
 import "src.kyanite.computer/aspeed-go/reg"
 
-// Video: AST2700 video capture/compression engine register block.
+// Video: Video engine, first register set: screen capture, change detection, scaling, JPEG and proprietary compression, optional RC4/AES stream encryption.
 type Video struct {
 	Base uintptr
 }
 
-// ReadProtectionKey reads PROTECTION_KEY: Write 0x1a038aa8 to unlock protected registers.
-func (p Video) ReadProtectionKey() uint32 { return reg.Read32(p.Base) }
+// ReadProtectionKey reads PROTECTION_KEY: Register lock. Writing 0x1A038AA8 unlocks all other registers, any other value locks them. Reads 1 when unlocked, 0 when locked. Wait 1 us after reset before unlocking. Reset 0.
+func (p Video) ReadProtectionKey() VideoValue32 { return VideoValue32(reg.Read32(p.Base)) }
 
 // WriteProtectionKey writes PROTECTION_KEY.
-func (p Video) WriteProtectionKey(v uint32) { reg.Write32(p.Base, v) }
+func (p Video) WriteProtectionKey(v VideoValue32) { reg.Write32(p.Base, uint32(v)) }
 
-// ReadSeqCtrl reads SEQ_CTRL.
+// ReadSeqCtrl reads SEQ_CTRL: Capture and compression control. Start capture only when CAP_IDLE is 1, compression only when COMP_IDLE is 1. Bits 5:3 and 1 together choose the mode: 000 and 1 = capture only, 010 and 0 = compression only, 110 and 1 = capture and compress one frame, 011 and 0 = multi-JPEG, 111 and 1 = continuous stream with the proprietary format. Reset 0.
 func (p Video) ReadSeqCtrl() SeqCtrl { return SeqCtrl(reg.Read32(p.Base + 0x4)) }
 
 // WriteSeqCtrl writes SEQ_CTRL.
 func (p Video) WriteSeqCtrl(v SeqCtrl) { reg.Write32(p.Base+0x4, uint32(v)) }
 
-// ReadCtrl reads CTRL.
+// ReadCtrl reads CTRL: Video source, format and timing. Reset 0.
 func (p Video) ReadCtrl() VideoCtrl { return VideoCtrl(reg.Read32(p.Base + 0x8)) }
 
 // WriteCtrl writes CTRL.
 func (p Video) WriteCtrl(v VideoCtrl) { reg.Write32(p.Base+0x8, uint32(v)) }
 
-// ReadTgs0 reads TGS0: Timing generation horizontal/direct-fetch base setting.
+// ReadTgs0 reads TGS0: Horizontal timing generator, used when the capture reads a stream (DIRECT_FETCH = 0). In direct fetch mode the register means something else: bits 31:3 are address bits 31:3 of the VGA frame buffer and bits 2:0 are address bits 34:32. Undefined after reset.
 func (p Video) ReadTgs0() Tgs { return Tgs(reg.Read32(p.Base + 0xc)) }
 
 // WriteTgs0 writes TGS0.
 func (p Video) WriteTgs0(v Tgs) { reg.Write32(p.Base+0xc, uint32(v)) }
 
-// ReadTgs1 reads TGS1: Timing generation vertical/direct-fetch offset setting.
+// ReadTgs1 reads TGS1: Vertical timing generator, used when the capture reads a stream (DIRECT_FETCH = 0). In direct fetch mode the register means something else: bits 31:16 set the minimum fetch time of one 64 pixel segment in memory clock cycles, and bits 13:3 the line offset of the frame buffer (address bits 27:3). Undefined after reset.
 func (p Video) ReadTgs1() Tgs { return Tgs(reg.Read32(p.Base + 0x10)) }
 
 // WriteTgs1 writes TGS1.
 func (p Video) WriteTgs1(v Tgs) { reg.Write32(p.Base+0x10, uint32(v)) }
 
-// ReadScalingFactor reads SCALING_FACTOR.
-func (p Video) ReadScalingFactor() ScalingFactor { return ScalingFactor(reg.Read32(p.Base + 0x14)) }
+// ReadScalingFactor reads SCALING_FACTOR: Down scaling. 0x1000 means no scaling. Output size = input size * 0x1000 / factor, so the factor must be at least 0x1000. Undefined after reset.
+func (p Video) ReadScalingFactor() VideoScalingFactor {
+	return VideoScalingFactor(reg.Read32(p.Base + 0x14))
+}
 
 // WriteScalingFactor writes SCALING_FACTOR.
-func (p Video) WriteScalingFactor(v ScalingFactor) { reg.Write32(p.Base+0x14, uint32(v)) }
+func (p Video) WriteScalingFactor(v VideoScalingFactor) { reg.Write32(p.Base+0x14, uint32(v)) }
 
-// ReadScalingFilter reads SCALING_FILTER n, 0 to 3: Scaling filter parameter registers 0..3.
-func (p Video) ReadScalingFilter(n int) uint32 { return reg.Read32(p.Base + 0x18 + index(n, 4)*0x4) }
+// ReadScalingFilter reads SCALING_FILTER n, 0 to 3: Scaling filter weights of one output row of the 4x2 pixel neighbourhood. Element n holds the weights F(n)0 to F(n)3. Undefined after reset.
+func (p Video) ReadScalingFilter(n int) ScalingTaps {
+	return ScalingTaps(reg.Read32(p.Base + 0x18 + index(n, 4)*0x4))
+}
 
 // WriteScalingFilter writes SCALING_FILTER n, 0 to 3.
-func (p Video) WriteScalingFilter(n int, v uint32) { reg.Write32(p.Base+0x18+index(n, 4)*0x4, v) }
+func (p Video) WriteScalingFilter(n int, v ScalingTaps) {
+	reg.Write32(p.Base+0x18+index(n, 4)*0x4, uint32(v))
+}
 
-// ReadBcdCtrl reads BCD_CTRL.
+// ReadBcdCtrl reads BCD_CTRL: Block change detection. Only the upper 16 bits are undefined after reset, the low 16 bits are 0. Undefined after reset.
 func (p Video) ReadBcdCtrl() BcdCtrl { return BcdCtrl(reg.Read32(p.Base + 0x2c)) }
 
 // WriteBcdCtrl writes BCD_CTRL.
 func (p Video) WriteBcdCtrl(v BcdCtrl) { reg.Write32(p.Base+0x2c, uint32(v)) }
 
-// ReadCapWindow reads CAP_WINDOW.
+// ReadCapWindow reads CAP_WINDOW: Part of the source frame that is captured. Undefined after reset.
 func (p Video) ReadCapWindow() Window { return Window(reg.Read32(p.Base + 0x30)) }
 
 // WriteCapWindow writes CAP_WINDOW.
 func (p Video) WriteCapWindow(v Window) { reg.Write32(p.Base+0x30, uint32(v)) }
 
-// ReadCompWindow reads COMP_WINDOW.
+// ReadCompWindow reads COMP_WINDOW: Part of the captured frame that is compressed. Undefined after reset.
 func (p Video) ReadCompWindow() Window { return Window(reg.Read32(p.Base + 0x34)) }
 
 // WriteCompWindow writes COMP_WINDOW.
 func (p Video) WriteCompWindow(v Window) { reg.Write32(p.Base+0x34, uint32(v)) }
 
-// ReadCompProcOffset reads COMP_PROC_OFFSET.
-func (p Video) ReadCompProcOffset() uint32 { return reg.Read32(p.Base + 0x38) }
-
-// WriteCompProcOffset writes COMP_PROC_OFFSET.
-func (p Video) WriteCompProcOffset(v uint32) { reg.Write32(p.Base+0x38, v) }
-
-// ReadCompOffset reads COMP_OFFSET.
-func (p Video) ReadCompOffset() uint32 { return reg.Read32(p.Base + 0x3c) }
-
-// WriteCompOffset writes COMP_OFFSET.
-func (p Video) WriteCompOffset(v uint32) { reg.Write32(p.Base+0x3c, v) }
-
-// ReadJpegAddr reads JPEG_ADDR.
-func (p Video) ReadJpegAddr() uint32 { return reg.Read32(p.Base + 0x40) }
-
-// WriteJpegAddr writes JPEG_ADDR.
-func (p Video) WriteJpegAddr(v uint32) { reg.Write32(p.Base+0x40, v) }
-
-// ReadSrc0Addr reads SRC0_ADDR.
-func (p Video) ReadSrc0Addr() uint32 { return reg.Read32(p.Base + 0x44) }
-
-// WriteSrc0Addr writes SRC0_ADDR.
-func (p Video) WriteSrc0Addr(v uint32) { reg.Write32(p.Base+0x44, v) }
-
-// ReadSrcScanlineOffset reads SRC_SCANLINE_OFFSET.
-func (p Video) ReadSrcScanlineOffset() uint32 { return reg.Read32(p.Base + 0x48) }
-
-// WriteSrcScanlineOffset writes SRC_SCANLINE_OFFSET.
-func (p Video) WriteSrcScanlineOffset(v uint32) { reg.Write32(p.Base+0x48, v) }
-
-// ReadSrc1Addr reads SRC1_ADDR.
-func (p Video) ReadSrc1Addr() uint32 { return reg.Read32(p.Base + 0x4c) }
-
-// WriteSrc1Addr writes SRC1_ADDR.
-func (p Video) WriteSrc1Addr(v uint32) { reg.Write32(p.Base+0x4c, v) }
-
-// ReadBcdAddr reads BCD_ADDR.
-func (p Video) ReadBcdAddr() uint32 { return reg.Read32(p.Base + 0x50) }
-
-// WriteBcdAddr writes BCD_ADDR.
-func (p Video) WriteBcdAddr(v uint32) { reg.Write32(p.Base+0x50, v) }
-
-// ReadCompAddr reads COMP_ADDR.
-func (p Video) ReadCompAddr() uint32 { return reg.Read32(p.Base + 0x54) }
-
-// WriteCompAddr writes COMP_ADDR.
-func (p Video) WriteCompAddr(v uint32) { reg.Write32(p.Base+0x54, v) }
-
-// ReadStreamBufSize reads STREAM_BUF_SIZE.
-func (p Video) ReadStreamBufSize() StreamBufSize { return StreamBufSize(reg.Read32(p.Base + 0x58)) }
-
-// WriteStreamBufSize writes STREAM_BUF_SIZE.
-func (p Video) WriteStreamBufSize(v StreamBufSize) { reg.Write32(p.Base+0x58, uint32(v)) }
-
-// ReadCompWriteOffsetReadBack reads COMP_WRITE_OFFSET_READ_BACK.
-func (p Video) ReadCompWriteOffsetReadBack() uint32 { return reg.Read32(p.Base + 0x5c) }
-
-// ReadCompCtrl reads COMP_CTRL.
-func (p Video) ReadCompCtrl() CompCtrl { return CompCtrl(reg.Read32(p.Base + 0x60)) }
-
-// WriteCompCtrl writes COMP_CTRL.
-func (p Video) WriteCompCtrl(v CompCtrl) { reg.Write32(p.Base+0x60, uint32(v)) }
-
-// ReadJpegEffectiveBitCtrl reads JPEG_EFFECTIVE_BIT_CTRL.
-func (p Video) ReadJpegEffectiveBitCtrl() uint32 { return reg.Read32(p.Base + 0x64) }
-
-// WriteJpegEffectiveBitCtrl writes JPEG_EFFECTIVE_BIT_CTRL.
-func (p Video) WriteJpegEffectiveBitCtrl(v uint32) { reg.Write32(p.Base+0x64, v) }
-
-// ReadQuantizationValue reads QUANTIZATION_VALUE.
-func (p Video) ReadQuantizationValue() uint32 { return reg.Read32(p.Base + 0x68) }
-
-// WriteQuantizationValue writes QUANTIZATION_VALUE.
-func (p Video) WriteQuantizationValue(v uint32) { reg.Write32(p.Base+0x68, v) }
-
-// ReadCbAddr reads CB_ADDR.
-func (p Video) ReadCbAddr() uint32 { return reg.Read32(p.Base + 0x6c) }
-
-// WriteCbAddr writes CB_ADDR.
-func (p Video) WriteCbAddr(v uint32) { reg.Write32(p.Base+0x6c, v) }
-
-// ReadCompTotalSizeReadBack reads COMP_TOTAL_SIZE_READ_BACK.
-func (p Video) ReadCompTotalSizeReadBack() uint32 { return reg.Read32(p.Base + 0x70) }
-
-// ReadCompBlockCountReadBack reads COMP_BLOCK_COUNT_READ_BACK.
-func (p Video) ReadCompBlockCountReadBack() uint32 { return reg.Read32(p.Base + 0x74) }
-
-// ReadFrameEndOffsetReadBack reads FRAME_END_OFFSET_READ_BACK.
-func (p Video) ReadFrameEndOffsetReadBack() uint32 { return reg.Read32(p.Base + 0x78) }
-
-// ReadCompFrameCountReadBack reads COMP_FRAME_COUNT_READ_BACK.
-func (p Video) ReadCompFrameCountReadBack() uint32 { return reg.Read32(p.Base + 0x7c) }
-
-// WriteCompFrameCountReadBack writes COMP_FRAME_COUNT_READ_BACK.
-func (p Video) WriteCompFrameCountReadBack(v uint32) { reg.Write32(p.Base+0x7c, v) }
-
-// ReadUserHeaderParam reads USER_HEADER_PARAM.
-func (p Video) ReadUserHeaderParam() uint32 { return reg.Read32(p.Base + 0x80) }
-
-// WriteUserHeaderParam writes USER_HEADER_PARAM.
-func (p Video) WriteUserHeaderParam(v uint32) { reg.Write32(p.Base+0x80, v) }
-
-// ReadCompSizeReadBack reads COMP_SIZE_READ_BACK.
-func (p Video) ReadCompSizeReadBack() uint32 { return reg.Read32(p.Base + 0x84) }
-
-// ReadSrcLrEdgeDet reads SRC_LR_EDGE_DET.
-func (p Video) ReadSrcLrEdgeDet() SrcLrEdgeDet { return SrcLrEdgeDet(reg.Read32(p.Base + 0x90)) }
-
-// WriteSrcLrEdgeDet writes SRC_LR_EDGE_DET.
-func (p Video) WriteSrcLrEdgeDet(v SrcLrEdgeDet) { reg.Write32(p.Base+0x90, uint32(v)) }
-
-// ReadSrcTbEdgeDet reads SRC_TB_EDGE_DET.
-func (p Video) ReadSrcTbEdgeDet() SrcTbEdgeDet { return SrcTbEdgeDet(reg.Read32(p.Base + 0x94)) }
-
-// WriteSrcTbEdgeDet writes SRC_TB_EDGE_DET.
-func (p Video) WriteSrcTbEdgeDet(v SrcTbEdgeDet) { reg.Write32(p.Base+0x94, uint32(v)) }
-
-// ReadModeDetectStatus reads MODE_DETECT_STATUS.
-func (p Video) ReadModeDetectStatus() ModeDetectStatus {
-	return ModeDetectStatus(reg.Read32(p.Base + 0x98))
+// ReadCompProcOffset reads COMP_PROC_OFFSET: Stream buffer offset up to which software has accepted data (and not yet freed it). Reset 0.
+func (p Video) ReadCompProcOffset() VideoCompProcOffset {
+	return VideoCompProcOffset(reg.Read32(p.Base + 0x38))
 }
 
-// WriteModeDetectStatus writes MODE_DETECT_STATUS.
-func (p Video) WriteModeDetectStatus(v ModeDetectStatus) { reg.Write32(p.Base+0x98, uint32(v)) }
+// WriteCompProcOffset writes COMP_PROC_OFFSET.
+func (p Video) WriteCompProcOffset(v VideoCompProcOffset) { reg.Write32(p.Base+0x38, uint32(v)) }
 
-// ReadSyncStatus reads SYNC_STATUS.
-func (p Video) ReadSyncStatus() SyncStatus { return SyncStatus(reg.Read32(p.Base + 0x9c)) }
+// ReadCompOffset reads COMP_OFFSET: Stream buffer read pointer of software. Reset 0.
+func (p Video) ReadCompOffset() VideoCompOffset { return VideoCompOffset(reg.Read32(p.Base + 0x3c)) }
 
-// WriteSyncStatus writes SYNC_STATUS.
-func (p Video) WriteSyncStatus(v SyncStatus) { reg.Write32(p.Base+0x9c, uint32(v)) }
+// WriteCompOffset writes COMP_OFFSET.
+func (p Video) WriteCompOffset(v VideoCompOffset) { reg.Write32(p.Base+0x3c, uint32(v)) }
 
-// ReadHTotalPixels reads H_TOTAL_PIXELS.
-func (p Video) ReadHTotalPixels() uint32 { return reg.Read32(p.Base + 0xa0) }
+// ReadJpegAddr reads JPEG_ADDR: Buffer with the JPEG headers. Holds 12 headers 1 KB apart, one for each luminance table choice in COMP_CTRL, or the software frame header, see EXT_CTRL2. Undefined after reset.
+func (p Video) ReadJpegAddr() VideoJpegAddr { return VideoJpegAddr(reg.Read32(p.Base + 0x40)) }
 
-// WriteHTotalPixels writes H_TOTAL_PIXELS.
-func (p Video) WriteHTotalPixels(v uint32) { reg.Write32(p.Base+0xa0, v) }
+// WriteJpegAddr writes JPEG_ADDR.
+func (p Video) WriteJpegAddr(v VideoJpegAddr) { reg.Write32(p.Base+0x40, uint32(v)) }
 
-// ReadExtModeDetectCtrl1 reads EXT_MODE_DETECT_CTRL1.
-func (p Video) ReadExtModeDetectCtrl1() uint32 { return reg.Read32(p.Base + 0xa4) }
+// ReadSrc0Addr reads SRC0_ADDR: First video source buffer. Capture and compression use two buffers for double buffering. Undefined after reset.
+func (p Video) ReadSrc0Addr() VideoSrc0Addr { return VideoSrc0Addr(reg.Read32(p.Base + 0x44)) }
+
+// WriteSrc0Addr writes SRC0_ADDR.
+func (p Video) WriteSrc0Addr(v VideoSrc0Addr) { reg.Write32(p.Base+0x44, uint32(v)) }
+
+// ReadSrcScanlineOffset reads SRC_SCANLINE_OFFSET: Distance from one line to the next in both source buffers: pixels per line, rounded up to a multiple of 8, times 4 bytes. Undefined after reset.
+func (p Video) ReadSrcScanlineOffset() VideoSrcScanlineOffset {
+	return VideoSrcScanlineOffset(reg.Read32(p.Base + 0x48))
+}
+
+// WriteSrcScanlineOffset writes SRC_SCANLINE_OFFSET.
+func (p Video) WriteSrcScanlineOffset(v VideoSrcScanlineOffset) { reg.Write32(p.Base+0x48, uint32(v)) }
+
+// ReadSrc1Addr reads SRC1_ADDR: Second video source buffer. Undefined after reset.
+func (p Video) ReadSrc1Addr() VideoSrc1Addr { return VideoSrc1Addr(reg.Read32(p.Base + 0x4c)) }
+
+// WriteSrc1Addr writes SRC1_ADDR.
+func (p Video) WriteSrc1Addr(v VideoSrc1Addr) { reg.Write32(p.Base+0x4c, uint32(v)) }
+
+// ReadBcdAddr reads BCD_ADDR: Buffer for the change flags, 4 bits per block. Clear it before the first use. Undefined after reset.
+func (p Video) ReadBcdAddr() VideoBcdAddr { return VideoBcdAddr(reg.Read32(p.Base + 0x50)) }
+
+// WriteBcdAddr writes BCD_ADDR.
+func (p Video) WriteBcdAddr(v VideoBcdAddr) { reg.Write32(p.Base+0x50, uint32(v)) }
+
+// ReadCompAddr reads COMP_ADDR: Buffer for the compressed stream. Undefined after reset.
+func (p Video) ReadCompAddr() VideoCompAddr { return VideoCompAddr(reg.Read32(p.Base + 0x54)) }
+
+// WriteCompAddr writes COMP_ADDR.
+func (p Video) WriteCompAddr(v VideoCompAddr) { reg.Write32(p.Base+0x54, uint32(v)) }
+
+// ReadStreamBufSize reads STREAM_BUF_SIZE: Size of the stream buffer as packets of equal size. Undefined after reset.
+func (p Video) ReadStreamBufSize() VideoStreamBufSize {
+	return VideoStreamBufSize(reg.Read32(p.Base + 0x58))
+}
+
+// WriteStreamBufSize writes STREAM_BUF_SIZE.
+func (p Video) WriteStreamBufSize(v VideoStreamBufSize) { reg.Write32(p.Base+0x58, uint32(v)) }
+
+// ReadCompWriteOffsetReadBack reads COMP_WRITE_OFFSET_READ_BACK: Offset in the stream buffer where the engine writes next. Reset 0.
+func (p Video) ReadCompWriteOffsetReadBack() VideoCompWriteOffsetReadBack {
+	return VideoCompWriteOffsetReadBack(reg.Read32(p.Base + 0x5c))
+}
+
+// ReadCompCtrl reads COMP_CTRL: Compression settings. Bits 19 and 0 must be written 1, the other unnamed bits 0. Reset 0.
+func (p Video) ReadCompCtrl() VideoCompCtrl { return VideoCompCtrl(reg.Read32(p.Base + 0x60)) }
+
+// WriteCompCtrl writes COMP_CTRL.
+func (p Video) WriteCompCtrl(v VideoCompCtrl) { reg.Write32(p.Base+0x60, uint32(v)) }
+
+// ReadJpegEffectiveBitCtrl reads JPEG_EFFECTIVE_BIT_CTRL: Reduction of the resolution of the JPEG input data. Reset 0.
+func (p Video) ReadJpegEffectiveBitCtrl() VideoJpegEffectiveBitCtrl {
+	return VideoJpegEffectiveBitCtrl(reg.Read32(p.Base + 0x64))
+}
+
+// WriteJpegEffectiveBitCtrl writes JPEG_EFFECTIVE_BIT_CTRL.
+func (p Video) WriteJpegEffectiveBitCtrl(v VideoJpegEffectiveBitCtrl) {
+	reg.Write32(p.Base+0x64, uint32(v))
+}
+
+// ReadQuantizationValue reads QUANTIZATION_VALUE: Quantization factors, fixed point with 1 integer bit and 14 fraction bits. Undefined after reset.
+func (p Video) ReadQuantizationValue() VideoQuantizationValue {
+	return VideoQuantizationValue(reg.Read32(p.Base + 0x68))
+}
+
+// WriteQuantizationValue writes QUANTIZATION_VALUE.
+func (p Video) WriteQuantizationValue(v VideoQuantizationValue) { reg.Write32(p.Base+0x68, uint32(v)) }
+
+// ReadCbAddr reads CB_ADDR: Copy buffer that holds the first compressed data, used when BCD_CTRL.EN_CB is set. Undefined after reset.
+func (p Video) ReadCbAddr() VideoCbAddr { return VideoCbAddr(reg.Read32(p.Base + 0x6c)) }
+
+// WriteCbAddr writes CB_ADDR.
+func (p Video) WriteCbAddr(v VideoCbAddr) { reg.Write32(p.Base+0x6c, uint32(v)) }
+
+// ReadCompTotalSizeReadBack reads COMP_TOTAL_SIZE_READ_BACK: Size of the stream of the last frame. Reset 0.
+func (p Video) ReadCompTotalSizeReadBack() VideoCompTotalSizeReadBack {
+	return VideoCompTotalSizeReadBack(reg.Read32(p.Base + 0x70))
+}
+
+// ReadCompBlockCountReadBack reads COMP_BLOCK_COUNT_READ_BACK: Block counters of the last frame (16x16 blocks in YUV420). Undefined after reset.
+func (p Video) ReadCompBlockCountReadBack() VideoCompBlockCountReadBack {
+	return VideoCompBlockCountReadBack(reg.Read32(p.Base + 0x74))
+}
+
+// ReadFrameEndOffsetReadBack reads FRAME_END_OFFSET_READ_BACK: End of the last frame in the stream buffer, relative to COMP_ADDR. Reset 0.
+func (p Video) ReadFrameEndOffsetReadBack() VideoFrameEndOffsetReadBack {
+	return VideoFrameEndOffsetReadBack(reg.Read32(p.Base + 0x78))
+}
+
+// ReadCompFrameCountReadBack reads COMP_FRAME_COUNT_READ_BACK: Number of frames compressed so far. Any write clears it. Reset 0.
+func (p Video) ReadCompFrameCountReadBack() VideoValue32 {
+	return VideoValue32(reg.Read32(p.Base + 0x7c))
+}
+
+// WriteCompFrameCountReadBack writes COMP_FRAME_COUNT_READ_BACK.
+func (p Video) WriteCompFrameCountReadBack(v VideoValue32) { reg.Write32(p.Base+0x7c, uint32(v)) }
+
+// ReadUserHeaderParam reads USER_HEADER_PARAM: Value that goes into the header of every frame of the proprietary format. Undefined after reset.
+func (p Video) ReadUserHeaderParam() VideoUserHeaderParam {
+	return VideoUserHeaderParam(reg.Read32(p.Base + 0x80))
+}
+
+// WriteUserHeaderParam writes USER_HEADER_PARAM.
+func (p Video) WriteUserHeaderParam(v VideoUserHeaderParam) { reg.Write32(p.Base+0x80, uint32(v)) }
+
+// ReadCompSizeReadBack reads COMP_SIZE_READ_BACK: Size of the JPEG result in bytes. Reset 0.
+func (p Video) ReadCompSizeReadBack() VideoValue32 { return VideoValue32(reg.Read32(p.Base + 0x84)) }
+
+// ReadFreeRunLo reads FREE_RUN_LO: Low 32 bits of a 48-bit free running counter that ticks at 25 MHz and restarts with SRST#. Read the high part with FREE_RUN_HI, the pair is not read atomically. Reset 0.
+func (p Video) ReadFreeRunLo() VideoValue32 { return VideoValue32(reg.Read32(p.Base + 0x88)) }
+
+// ReadFreeRunHi reads FREE_RUN_HI: Upper 16 bits (47:32) of the free running counter. Reset 0.
+func (p Video) ReadFreeRunHi() VideoFreeRunHi { return VideoFreeRunHi(reg.Read32(p.Base + 0x8c)) }
+
+// ReadSrcLrEdgeDet reads SRC_LR_EDGE_DET: Detected left and right edge of the external video source. Undefined after reset.
+func (p Video) ReadSrcLrEdgeDet() VideoSrcLrEdgeDet {
+	return VideoSrcLrEdgeDet(reg.Read32(p.Base + 0x90))
+}
+
+// ReadSrcTbEdgeDet reads SRC_TB_EDGE_DET: Detected top and bottom edge of the external video source. Undefined after reset.
+func (p Video) ReadSrcTbEdgeDet() VideoSrcTbEdgeDet {
+	return VideoSrcTbEdgeDet(reg.Read32(p.Base + 0x94))
+}
+
+// ReadModeDetectStatus reads MODE_DETECT_STATUS: Result of the mode detection. Undefined after reset.
+func (p Video) ReadModeDetectStatus() VideoModeDetectStatus {
+	return VideoModeDetectStatus(reg.Read32(p.Base + 0x98))
+}
+
+// ReadSyncStatus reads SYNC_STATUS: End of the sync pulses of the external video source. Undefined after reset.
+func (p Video) ReadSyncStatus() VideoSyncStatus { return VideoSyncStatus(reg.Read32(p.Base + 0x9c)) }
+
+// ReadHTotalPixels reads H_TOTAL_PIXELS: Total pixels per line of the external video source. Undefined after reset.
+func (p Video) ReadHTotalPixels() VideoHTotalPixels {
+	return VideoHTotalPixels(reg.Read32(p.Base + 0xa0))
+}
+
+// ReadExtModeDetectCtrl1 reads EXT_MODE_DETECT_CTRL1: Mode detection and internal timing generator settings. Reset 0.
+func (p Video) ReadExtModeDetectCtrl1() VideoExtModeDetectCtrl1 {
+	return VideoExtModeDetectCtrl1(reg.Read32(p.Base + 0xa4))
+}
 
 // WriteExtModeDetectCtrl1 writes EXT_MODE_DETECT_CTRL1.
-func (p Video) WriteExtModeDetectCtrl1(v uint32) { reg.Write32(p.Base+0xa4, v) }
+func (p Video) WriteExtModeDetectCtrl1(v VideoExtModeDetectCtrl1) {
+	reg.Write32(p.Base+0xa4, uint32(v))
+}
 
-// ReadExtCtrl1 reads EXT_CTRL1.
-func (p Video) ReadExtCtrl1() uint32 { return reg.Read32(p.Base + 0xa8) }
+// ReadExtCtrl1 reads EXT_CTRL1: Additional control. Reset 0.
+func (p Video) ReadExtCtrl1() VideoExtCtrl1 { return VideoExtCtrl1(reg.Read32(p.Base + 0xa8)) }
 
 // WriteExtCtrl1 writes EXT_CTRL1.
-func (p Video) WriteExtCtrl1(v uint32) { reg.Write32(p.Base+0xa8, v) }
+func (p Video) WriteExtCtrl1(v VideoExtCtrl1) { reg.Write32(p.Base+0xa8, uint32(v)) }
 
-// ReadDirectAccessTiming1 reads DIRECT_ACCESS_TIMING1.
-func (p Video) ReadDirectAccessTiming1() uint32 { return reg.Read32(p.Base + 0xac) }
+// ReadDirectAccessTiming1 reads DIRECT_ACCESS_TIMING1: Virtual timing of direct fetch, part 1. Reset 0.
+func (p Video) ReadDirectAccessTiming1() VideoDirectAccessTiming1 {
+	return VideoDirectAccessTiming1(reg.Read32(p.Base + 0xac))
+}
 
 // WriteDirectAccessTiming1 writes DIRECT_ACCESS_TIMING1.
-func (p Video) WriteDirectAccessTiming1(v uint32) { reg.Write32(p.Base+0xac, v) }
+func (p Video) WriteDirectAccessTiming1(v VideoDirectAccessTiming1) {
+	reg.Write32(p.Base+0xac, uint32(v))
+}
 
-// ReadDirectAccessTiming2 reads DIRECT_ACCESS_TIMING2.
-func (p Video) ReadDirectAccessTiming2() uint32 { return reg.Read32(p.Base + 0xb0) }
+// ReadDirectAccessTiming2 reads DIRECT_ACCESS_TIMING2: Virtual timing of direct fetch, part 2. Reset 0.
+func (p Video) ReadDirectAccessTiming2() VideoDirectAccessTiming2 {
+	return VideoDirectAccessTiming2(reg.Read32(p.Base + 0xb0))
+}
 
 // WriteDirectAccessTiming2 writes DIRECT_ACCESS_TIMING2.
-func (p Video) WriteDirectAccessTiming2(v uint32) { reg.Write32(p.Base+0xb0, v) }
+func (p Video) WriteDirectAccessTiming2(v VideoDirectAccessTiming2) {
+	reg.Write32(p.Base+0xb0, uint32(v))
+}
 
-// ReadExtCtrl2 reads EXT_CTRL2.
-func (p Video) ReadExtCtrl2() uint32 { return reg.Read32(p.Base + 0xb4) }
+// ReadExtCtrl2 reads EXT_CTRL2: Header sizes and formats. Reset 0x288.
+func (p Video) ReadExtCtrl2() VideoExtCtrl2 { return VideoExtCtrl2(reg.Read32(p.Base + 0xb4)) }
 
 // WriteExtCtrl2 writes EXT_CTRL2.
-func (p Video) WriteExtCtrl2(v uint32) { reg.Write32(p.Base+0xb4, v) }
+func (p Video) WriteExtCtrl2(v VideoExtCtrl2) { reg.Write32(p.Base+0xb4, uint32(v)) }
 
-// ReadSrcLrEdgeDet4k2k reads SRC_LR_EDGE_DET_4K2K.
-func (p Video) ReadSrcLrEdgeDet4k2k() SrcLrEdgeDet { return SrcLrEdgeDet(reg.Read32(p.Base + 0xb8)) }
+// ReadSrcLrEdgeDet4k2k reads SRC_LR_EDGE_DET_4K2K: Left and right edge for large frames, like SRC_LR_EDGE_DET with wider fields. Undefined after reset.
+func (p Video) ReadSrcLrEdgeDet4k2k() VideoSrcLrEdgeDet4k2k {
+	return VideoSrcLrEdgeDet4k2k(reg.Read32(p.Base + 0xb8))
+}
 
-// WriteSrcLrEdgeDet4k2k writes SRC_LR_EDGE_DET_4K2K.
-func (p Video) WriteSrcLrEdgeDet4k2k(v SrcLrEdgeDet) { reg.Write32(p.Base+0xb8, uint32(v)) }
-
-// ReadModeDetectStatus4k2k reads MODE_DETECT_STATUS_4K2K.
-func (p Video) ReadModeDetectStatus4k2k() ModeDetectStatus {
-	return ModeDetectStatus(reg.Read32(p.Base + 0xbc))
+// ReadModeDetectStatus4k2k reads MODE_DETECT_STATUS_4K2K: Counters of the mode detection for large frames. A read gives the detected value, a write sets the start value of the watchdog. Write whole words only and read back to check. Undefined after reset.
+func (p Video) ReadModeDetectStatus4k2k() VideoModeDetectStatus4k2k {
+	return VideoModeDetectStatus4k2k(reg.Read32(p.Base + 0xbc))
 }
 
 // WriteModeDetectStatus4k2k writes MODE_DETECT_STATUS_4K2K.
-func (p Video) WriteModeDetectStatus4k2k(v ModeDetectStatus) { reg.Write32(p.Base+0xbc, uint32(v)) }
-
-// ReadEngineStatus reads ENGINE_STATUS n, 0 to 3: Video engine status readback registers 1..4.
-func (p Video) ReadEngineStatus(n int) uint32 { return reg.Read32(p.Base + 0xc0 + index(n, 4)*0x4) }
-
-// ReadExtraModeDetectStatus reads EXTRA_MODE_DETECT_STATUS.
-func (p Video) ReadExtraModeDetectStatus() uint32 { return reg.Read32(p.Base + 0xd0) }
-
-// ReadBcdBoundingBox1 reads BCD_BOUNDING_BOX1.
-func (p Video) ReadBcdBoundingBox1() uint32 { return reg.Read32(p.Base + 0xd4) }
-
-// ReadBcdBoundingBox2 reads BCD_BOUNDING_BOX2.
-func (p Video) ReadBcdBoundingBox2() uint32 { return reg.Read32(p.Base + 0xd8) }
-
-// ReadMgmtSeqCtrl reads MGMT_SEQ_CTRL: Management compression sequence control.
-func (p Video) ReadMgmtSeqCtrl() SeqCtrl { return SeqCtrl(reg.Read32(p.Base + 0x204)) }
-
-// WriteMgmtSeqCtrl writes MGMT_SEQ_CTRL.
-func (p Video) WriteMgmtSeqCtrl(v SeqCtrl) { reg.Write32(p.Base+0x204, uint32(v)) }
-
-// ReadMgmtCtrl reads MGMT_CTRL: Management compression control.
-func (p Video) ReadMgmtCtrl() VideoCtrl { return VideoCtrl(reg.Read32(p.Base + 0x208)) }
-
-// WriteMgmtCtrl writes MGMT_CTRL.
-func (p Video) WriteMgmtCtrl(v VideoCtrl) { reg.Write32(p.Base+0x208, uint32(v)) }
-
-// ReadMgmtCompProcOffset reads MGMT_COMP_PROC_OFFSET.
-func (p Video) ReadMgmtCompProcOffset() uint32 { return reg.Read32(p.Base + 0x238) }
-
-// WriteMgmtCompProcOffset writes MGMT_COMP_PROC_OFFSET.
-func (p Video) WriteMgmtCompProcOffset(v uint32) { reg.Write32(p.Base+0x238, v) }
-
-// ReadMgmtCompOffset reads MGMT_COMP_OFFSET.
-func (p Video) ReadMgmtCompOffset() uint32 { return reg.Read32(p.Base + 0x23c) }
-
-// WriteMgmtCompOffset writes MGMT_COMP_OFFSET.
-func (p Video) WriteMgmtCompOffset(v uint32) { reg.Write32(p.Base+0x23c, v) }
-
-// ReadMgmtSrc0Addr reads MGMT_SRC0_ADDR.
-func (p Video) ReadMgmtSrc0Addr() uint32 { return reg.Read32(p.Base + 0x244) }
-
-// WriteMgmtSrc0Addr writes MGMT_SRC0_ADDR.
-func (p Video) WriteMgmtSrc0Addr(v uint32) { reg.Write32(p.Base+0x244, v) }
-
-// ReadMgmtSrcScanlineOffset reads MGMT_SRC_SCANLINE_OFFSET.
-func (p Video) ReadMgmtSrcScanlineOffset() uint32 { return reg.Read32(p.Base + 0x248) }
-
-// WriteMgmtSrcScanlineOffset writes MGMT_SRC_SCANLINE_OFFSET.
-func (p Video) WriteMgmtSrcScanlineOffset(v uint32) { reg.Write32(p.Base+0x248, v) }
-
-// ReadMgmtSrc1Addr reads MGMT_SRC1_ADDR.
-func (p Video) ReadMgmtSrc1Addr() uint32 { return reg.Read32(p.Base + 0x24c) }
-
-// WriteMgmtSrc1Addr writes MGMT_SRC1_ADDR.
-func (p Video) WriteMgmtSrc1Addr(v uint32) { reg.Write32(p.Base+0x24c, v) }
-
-// ReadMgmtBcdAddr reads MGMT_BCD_ADDR.
-func (p Video) ReadMgmtBcdAddr() uint32 { return reg.Read32(p.Base + 0x250) }
-
-// WriteMgmtBcdAddr writes MGMT_BCD_ADDR.
-func (p Video) WriteMgmtBcdAddr(v uint32) { reg.Write32(p.Base+0x250, v) }
-
-// ReadMgmtCompAddr reads MGMT_COMP_ADDR.
-func (p Video) ReadMgmtCompAddr() uint32 { return reg.Read32(p.Base + 0x254) }
-
-// WriteMgmtCompAddr writes MGMT_COMP_ADDR.
-func (p Video) WriteMgmtCompAddr(v uint32) { reg.Write32(p.Base+0x254, v) }
-
-// ReadMgmtCompCtrl reads MGMT_COMP_CTRL.
-func (p Video) ReadMgmtCompCtrl() CompCtrl { return CompCtrl(reg.Read32(p.Base + 0x260)) }
-
-// WriteMgmtCompCtrl writes MGMT_COMP_CTRL.
-func (p Video) WriteMgmtCompCtrl(v CompCtrl) { reg.Write32(p.Base+0x260, uint32(v)) }
-
-// ReadMgmtQuantizationValue reads MGMT_QUANTIZATION_VALUE.
-func (p Video) ReadMgmtQuantizationValue() uint32 { return reg.Read32(p.Base + 0x268) }
-
-// WriteMgmtQuantizationValue writes MGMT_QUANTIZATION_VALUE.
-func (p Video) WriteMgmtQuantizationValue(v uint32) { reg.Write32(p.Base+0x268, v) }
-
-// ReadMgmtCompTotalSizeReadBack reads MGMT_COMP_TOTAL_SIZE_READ_BACK.
-func (p Video) ReadMgmtCompTotalSizeReadBack() uint32 { return reg.Read32(p.Base + 0x270) }
-
-// ReadMgmtFrameEndOffsetReadBack reads MGMT_FRAME_END_OFFSET_READ_BACK.
-func (p Video) ReadMgmtFrameEndOffsetReadBack() uint32 { return reg.Read32(p.Base + 0x278) }
-
-// ReadMgmtUserHeaderParam reads MGMT_USER_HEADER_PARAM.
-func (p Video) ReadMgmtUserHeaderParam() uint32 { return reg.Read32(p.Base + 0x280) }
-
-// WriteMgmtUserHeaderParam writes MGMT_USER_HEADER_PARAM.
-func (p Video) WriteMgmtUserHeaderParam(v uint32) { reg.Write32(p.Base+0x280, v) }
-
-// ReadGlobalCtrl reads GLOBAL_CTRL: Video control and SRAM table mapping.
-func (p Video) ReadGlobalCtrl() GlobalCtrl { return GlobalCtrl(reg.Read32(p.Base + 0x300)) }
-
-// WriteGlobalCtrl writes GLOBAL_CTRL.
-func (p Video) WriteGlobalCtrl(v GlobalCtrl) { reg.Write32(p.Base+0x300, uint32(v)) }
-
-// ReadInterruptCtrl reads INTERRUPT_CTRL.
-func (p Video) ReadInterruptCtrl() Interrupt { return Interrupt(reg.Read32(p.Base + 0x304)) }
-
-// WriteInterruptCtrl writes INTERRUPT_CTRL.
-func (p Video) WriteInterruptCtrl(v Interrupt) { reg.Write32(p.Base+0x304, uint32(v)) }
-
-// ReadInterruptStatus reads INTERRUPT_STATUS.
-func (p Video) ReadInterruptStatus() Interrupt { return Interrupt(reg.Read32(p.Base + 0x308)) }
-
-// WriteInterruptStatus writes INTERRUPT_STATUS.
-func (p Video) WriteInterruptStatus(v Interrupt) { reg.Write32(p.Base+0x308, uint32(v)) }
-
-// ReadModeDetect reads MODE_DETECT.
-func (p Video) ReadModeDetect() ModeDetect { return ModeDetect(reg.Read32(p.Base + 0x30c)) }
-
-// WriteModeDetect writes MODE_DETECT.
-func (p Video) WriteModeDetect(v ModeDetect) { reg.Write32(p.Base+0x30c, uint32(v)) }
-
-// ReadMemRestrictStart reads MEM_RESTRICT_START.
-func (p Video) ReadMemRestrictStart() uint32 { return reg.Read32(p.Base + 0x310) }
-
-// WriteMemRestrictStart writes MEM_RESTRICT_START.
-func (p Video) WriteMemRestrictStart(v uint32) { reg.Write32(p.Base+0x310, v) }
-
-// ReadMemRestrictEnd reads MEM_RESTRICT_END.
-func (p Video) ReadMemRestrictEnd() uint32 { return reg.Read32(p.Base + 0x314) }
-
-// WriteMemRestrictEnd writes MEM_RESTRICT_END.
-func (p Video) WriteMemRestrictEnd(v uint32) { reg.Write32(p.Base+0x314, v) }
-
-// ReadMemRestrictStart2 reads MEM_RESTRICT_START2.
-func (p Video) ReadMemRestrictStart2() uint32 { return reg.Read32(p.Base + 0x318) }
-
-// WriteMemRestrictStart2 writes MEM_RESTRICT_START2.
-func (p Video) WriteMemRestrictStart2(v uint32) { reg.Write32(p.Base+0x318, v) }
-
-// ReadDataTruncation reads DATA_TRUNCATION.
-func (p Video) ReadDataTruncation() DataTruncation { return DataTruncation(reg.Read32(p.Base + 0x328)) }
-
-// WriteDataTruncation writes DATA_TRUNCATION.
-func (p Video) WriteDataTruncation(v DataTruncation) { reg.Write32(p.Base+0x328, uint32(v)) }
-
-// ReadWatchdogReadBack reads WATCHDOG_READ_BACK.
-func (p Video) ReadWatchdogReadBack() uint32 { return reg.Read32(p.Base + 0x33c) }
-
-// ReadVGAScratchRemap reads VGA_SCRATCH_REMAP n, 0 to 9: VGA scratch remap readback registers.
-func (p Video) ReadVGAScratchRemap(n int) uint32 {
-	return reg.Read32(p.Base + 0x340 + index(n, 10)*0x4)
+func (p Video) WriteModeDetectStatus4k2k(v VideoModeDetectStatus4k2k) {
+	reg.Write32(p.Base+0xbc, uint32(v))
 }
 
-// ReadTableSRAM reads TABLE_SRAM n, 0 to 127: Quantization/Huffman table SRAM window selected by GLOBAL_CTRL.
-func (p Video) ReadTableSRAM(n int) uint32 { return reg.Read32(p.Base + 0x400 + index(n, 128)*0x4) }
+// ReadEngineStatus reads ENGINE_STATUS n, 0 to 3: Internal state, for debugging. In element 0 bits 31:10 are the status and bits 9:0 the state. Undefined after reset.
+func (p Video) ReadEngineStatus(n int) VideoValue32 {
+	return VideoValue32(reg.Read32(p.Base + 0xc0 + index(n, 4)*0x4))
+}
+
+// ReadExtraModeDetectStatus reads EXTRA_MODE_DETECT_STATUS: Period of VSYNC in 25 MHz clocks, valid when MODE_DETECT_STATUS.V_STABLE is 1, all ones if no VSYNC. Tells 59.94 Hz and 60 Hz apart. Undefined after reset.
+func (p Video) ReadExtraModeDetectStatus() VideoExtraModeDetectStatus {
+	return VideoExtraModeDetectStatus(reg.Read32(p.Base + 0xd0))
+}
+
+// ReadBcdBoundingBox1 reads BCD_BOUNDING_BOX1: Bounding box of the changed blocks, horizontal, in macroblocks. Undefined after reset.
+func (p Video) ReadBcdBoundingBox1() VideoBcdBoundingBox1 {
+	return VideoBcdBoundingBox1(reg.Read32(p.Base + 0xd4))
+}
+
+// ReadBcdBoundingBox2 reads BCD_BOUNDING_BOX2: Bounding box of the changed blocks, vertical, in macroblocks. Undefined after reset.
+func (p Video) ReadBcdBoundingBox2() VideoBcdBoundingBox2 {
+	return VideoBcdBoundingBox2(reg.Read32(p.Base + 0xd8))
+}
+
+// ReadMgmtSeqCtrl reads MGMT_SEQ_CTRL: Control of the management channel: one extra capture and compression of a single frame. Reset 0.
+func (p Video) ReadMgmtSeqCtrl() VideoMgmtSeqCtrl {
+	return VideoMgmtSeqCtrl(reg.Read32(p.Base + 0x204))
+}
+
+// WriteMgmtSeqCtrl writes MGMT_SEQ_CTRL.
+func (p Video) WriteMgmtSeqCtrl(v VideoMgmtSeqCtrl) { reg.Write32(p.Base+0x204, uint32(v)) }
+
+// ReadMgmtCtrl reads MGMT_CTRL: Management capture settings. Reset 0.
+func (p Video) ReadMgmtCtrl() VideoMgmtCtrl { return VideoMgmtCtrl(reg.Read32(p.Base + 0x208)) }
+
+// WriteMgmtCtrl writes MGMT_CTRL.
+func (p Video) WriteMgmtCtrl(v VideoMgmtCtrl) { reg.Write32(p.Base+0x208, uint32(v)) }
+
+// ReadMgmtCompProcOffset reads MGMT_COMP_PROC_OFFSET: Like COMP_PROC_OFFSET for the management stream. Reset 0.
+func (p Video) ReadMgmtCompProcOffset() VideoMgmtCompProcOffset {
+	return VideoMgmtCompProcOffset(reg.Read32(p.Base + 0x238))
+}
+
+// WriteMgmtCompProcOffset writes MGMT_COMP_PROC_OFFSET.
+func (p Video) WriteMgmtCompProcOffset(v VideoMgmtCompProcOffset) {
+	reg.Write32(p.Base+0x238, uint32(v))
+}
+
+// ReadMgmtCompOffset reads MGMT_COMP_OFFSET: Like COMP_OFFSET for the management stream. Reset 0.
+func (p Video) ReadMgmtCompOffset() VideoMgmtCompOffset {
+	return VideoMgmtCompOffset(reg.Read32(p.Base + 0x23c))
+}
+
+// WriteMgmtCompOffset writes MGMT_COMP_OFFSET.
+func (p Video) WriteMgmtCompOffset(v VideoMgmtCompOffset) { reg.Write32(p.Base+0x23c, uint32(v)) }
+
+// ReadMgmtSrc0Addr reads MGMT_SRC0_ADDR: Source buffer of the management compression, usually the same as SRC0_ADDR or SRC1_ADDR. Undefined after reset.
+func (p Video) ReadMgmtSrc0Addr() VideoMgmtSrc0Addr {
+	return VideoMgmtSrc0Addr(reg.Read32(p.Base + 0x244))
+}
+
+// WriteMgmtSrc0Addr writes MGMT_SRC0_ADDR.
+func (p Video) WriteMgmtSrc0Addr(v VideoMgmtSrc0Addr) { reg.Write32(p.Base+0x244, uint32(v)) }
+
+// ReadMgmtSrcScanlineOffset reads MGMT_SRC_SCANLINE_OFFSET: Line distance of the management source buffers, coded like SRC_SCANLINE_OFFSET. Undefined after reset.
+func (p Video) ReadMgmtSrcScanlineOffset() VideoMgmtSrcScanlineOffset {
+	return VideoMgmtSrcScanlineOffset(reg.Read32(p.Base + 0x248))
+}
+
+// WriteMgmtSrcScanlineOffset writes MGMT_SRC_SCANLINE_OFFSET.
+func (p Video) WriteMgmtSrcScanlineOffset(v VideoMgmtSrcScanlineOffset) {
+	reg.Write32(p.Base+0x248, uint32(v))
+}
+
+// ReadMgmtSrc1Addr reads MGMT_SRC1_ADDR: Second source buffer of the management channel. Undefined after reset.
+func (p Video) ReadMgmtSrc1Addr() VideoMgmtSrc1Addr {
+	return VideoMgmtSrc1Addr(reg.Read32(p.Base + 0x24c))
+}
+
+// WriteMgmtSrc1Addr writes MGMT_SRC1_ADDR.
+func (p Video) WriteMgmtSrc1Addr(v VideoMgmtSrc1Addr) { reg.Write32(p.Base+0x24c, uint32(v)) }
+
+// ReadMgmtBcdAddr reads MGMT_BCD_ADDR: Flag buffer of the management channel. Undefined after reset.
+func (p Video) ReadMgmtBcdAddr() VideoMgmtBcdAddr {
+	return VideoMgmtBcdAddr(reg.Read32(p.Base + 0x250))
+}
+
+// WriteMgmtBcdAddr writes MGMT_BCD_ADDR.
+func (p Video) WriteMgmtBcdAddr(v VideoMgmtBcdAddr) { reg.Write32(p.Base+0x250, uint32(v)) }
+
+// ReadMgmtCompAddr reads MGMT_COMP_ADDR: Stream buffer of the management channel. Undefined after reset.
+func (p Video) ReadMgmtCompAddr() VideoMgmtCompAddr {
+	return VideoMgmtCompAddr(reg.Read32(p.Base + 0x254))
+}
+
+// WriteMgmtCompAddr writes MGMT_COMP_ADDR.
+func (p Video) WriteMgmtCompAddr(v VideoMgmtCompAddr) { reg.Write32(p.Base+0x254, uint32(v)) }
+
+// ReadMgmtCompCtrl reads MGMT_COMP_CTRL: Compression settings of the management channel. The unnamed bits must be written 0, except bit 0 which can be either. Reset 0.
+func (p Video) ReadMgmtCompCtrl() VideoMgmtCompCtrl {
+	return VideoMgmtCompCtrl(reg.Read32(p.Base + 0x260))
+}
+
+// WriteMgmtCompCtrl writes MGMT_COMP_CTRL.
+func (p Video) WriteMgmtCompCtrl(v VideoMgmtCompCtrl) { reg.Write32(p.Base+0x260, uint32(v)) }
+
+// ReadMgmtQuantizationValue reads MGMT_QUANTIZATION_VALUE: Quantization factors of the management channel, coded like QUANTIZATION_VALUE. Undefined after reset.
+func (p Video) ReadMgmtQuantizationValue() VideoMgmtQuantizationValue {
+	return VideoMgmtQuantizationValue(reg.Read32(p.Base + 0x268))
+}
+
+// WriteMgmtQuantizationValue writes MGMT_QUANTIZATION_VALUE.
+func (p Video) WriteMgmtQuantizationValue(v VideoMgmtQuantizationValue) {
+	reg.Write32(p.Base+0x268, uint32(v))
+}
+
+// ReadMgmtCompTotalSizeReadBack reads MGMT_COMP_TOTAL_SIZE_READ_BACK: Size of the management stream. Reset 0.
+func (p Video) ReadMgmtCompTotalSizeReadBack() VideoMgmtCompTotalSizeReadBack {
+	return VideoMgmtCompTotalSizeReadBack(reg.Read32(p.Base + 0x270))
+}
+
+// ReadMgmtFrameEndOffsetReadBack reads MGMT_FRAME_END_OFFSET_READ_BACK: End of the management frame in its stream buffer. Undefined after reset.
+func (p Video) ReadMgmtFrameEndOffsetReadBack() VideoMgmtFrameEndOffsetReadBack {
+	return VideoMgmtFrameEndOffsetReadBack(reg.Read32(p.Base + 0x278))
+}
+
+// ReadMgmtUserHeaderParam reads MGMT_USER_HEADER_PARAM: Value that goes into the header of every management frame of the proprietary format. Undefined after reset.
+func (p Video) ReadMgmtUserHeaderParam() VideoMgmtUserHeaderParam {
+	return VideoMgmtUserHeaderParam(reg.Read32(p.Base + 0x280))
+}
+
+// WriteMgmtUserHeaderParam writes MGMT_USER_HEADER_PARAM.
+func (p Video) WriteMgmtUserHeaderParam(v VideoMgmtUserHeaderParam) {
+	reg.Write32(p.Base+0x280, uint32(v))
+}
+
+// ReadGlobalCtrl reads GLOBAL_CTRL: Crypto, formats and decode. In the first register set it also selects the table window. Reset 0.
+func (p Video) ReadGlobalCtrl() VideoGlobalCtrl { return VideoGlobalCtrl(reg.Read32(p.Base + 0x300)) }
+
+// WriteGlobalCtrl writes GLOBAL_CTRL.
+func (p Video) WriteGlobalCtrl(v VideoGlobalCtrl) { reg.Write32(p.Base+0x300, uint32(v)) }
+
+// ReadInterruptCtrl reads INTERRUPT_CTRL: Interrupt enables. Reset 0.
+func (p Video) ReadInterruptCtrl() InterruptEn { return InterruptEn(reg.Read32(p.Base + 0x304)) }
+
+// WriteInterruptCtrl writes INTERRUPT_CTRL.
+func (p Video) WriteInterruptCtrl(v InterruptEn) { reg.Write32(p.Base+0x304, uint32(v)) }
+
+// ReadInterruptStatus reads INTERRUPT_STATUS: Interrupt flags, same bits as INTERRUPT_CTRL. Write 1 to clear. Reset 0.
+func (p Video) ReadInterruptStatus() InterruptFlags {
+	return InterruptFlags(reg.Read32(p.Base + 0x308))
+}
+
+// WriteInterruptStatus writes INTERRUPT_STATUS.
+func (p Video) WriteInterruptStatus(v InterruptFlags) { reg.Write32(p.Base+0x308, uint32(v)) }
+
+// ReadModeDetect reads MODE_DETECT: Tuning of the mode detection. Undefined after reset.
+func (p Video) ReadModeDetect() VideoModeDetect { return VideoModeDetect(reg.Read32(p.Base + 0x30c)) }
+
+// WriteModeDetect writes MODE_DETECT.
+func (p Video) WriteModeDetect(v VideoModeDetect) { reg.Write32(p.Base+0x30c, uint32(v)) }
+
+// ReadMemRestrictStart reads MEM_RESTRICT_START: Start of the DRAM area the engine may write to. Other writes are dropped. Reset 0.
+func (p Video) ReadMemRestrictStart() VideoMemRestrictStart {
+	return VideoMemRestrictStart(reg.Read32(p.Base + 0x310))
+}
+
+// WriteMemRestrictStart writes MEM_RESTRICT_START.
+func (p Video) WriteMemRestrictStart(v VideoMemRestrictStart) { reg.Write32(p.Base+0x310, uint32(v)) }
+
+// ReadMemRestrictEnd reads MEM_RESTRICT_END: End of the DRAM area the engine may write to. Reset 0x0FFF0000.
+func (p Video) ReadMemRestrictEnd() VideoMemRestrictEnd {
+	return VideoMemRestrictEnd(reg.Read32(p.Base + 0x314))
+}
+
+// WriteMemRestrictEnd writes MEM_RESTRICT_END.
+func (p Video) WriteMemRestrictEnd(v VideoMemRestrictEnd) { reg.Write32(p.Base+0x314, uint32(v)) }
+
+// ReadMemRestrictStart2 reads MEM_RESTRICT_START2: Second start address for the writable DRAM area. Reset 0.
+func (p Video) ReadMemRestrictStart2() VideoMemRestrictStart2 {
+	return VideoMemRestrictStart2(reg.Read32(p.Base + 0x318))
+}
+
+// WriteMemRestrictStart2 writes MEM_RESTRICT_START2.
+func (p Video) WriteMemRestrictStart2(v VideoMemRestrictStart2) { reg.Write32(p.Base+0x318, uint32(v)) }
+
+// ReadDataTruncation reads DATA_TRUNCATION: Number of low bits removed from each colour channel of the input, 0 to 7. Undefined after reset.
+func (p Video) ReadDataTruncation() VideoDataTruncation {
+	return VideoDataTruncation(reg.Read32(p.Base + 0x328))
+}
+
+// WriteDataTruncation writes DATA_TRUNCATION.
+func (p Video) WriteDataTruncation(v VideoDataTruncation) { reg.Write32(p.Base+0x328, uint32(v)) }
+
+// ReadWatchdogReadBack reads WATCHDOG_READ_BACK: Mode detection watchdog timer. Undefined after reset.
+func (p Video) ReadWatchdogReadBack() VideoWatchdogReadBack {
+	return VideoWatchdogReadBack(reg.Read32(p.Base + 0x33c))
+}
+
+// ReadVGACursorCfg reads VGA_CURSOR_CFG: Copy of VGA cursor settings. Undefined after reset.
+func (p Video) ReadVGACursorCfg() VideoVGACursorCfg {
+	return VideoVGACursorCfg(reg.Read32(p.Base + 0x340))
+}
+
+// ReadVGACursorPos reads VGA_CURSOR_POS: Copy of the VGA cursor position. Undefined after reset.
+func (p Video) ReadVGACursorPos() VideoVGACursorPos {
+	return VideoVGACursorPos(reg.Read32(p.Base + 0x344))
+}
+
+// ReadVGACursorAddr reads VGA_CURSOR_ADDR: Copy of the address of the cursor pattern. Undefined after reset.
+func (p Video) ReadVGACursorAddr() VideoVGACursorAddr {
+	return VideoVGACursorAddr(reg.Read32(p.Base + 0x348))
+}
+
+// ReadVGACr8c reads VGA_CR8C: Copy of the VGA scratch registers CR8C to CR8F. Undefined after reset.
+func (p Video) ReadVGACr8c() VideoVGACr8c { return VideoVGACr8c(reg.Read32(p.Base + 0x34c)) }
+
+// ReadVGACr90 reads VGA_CR90: Copy of the VGA scratch registers CR90 to CR93. Undefined after reset.
+func (p Video) ReadVGACr90() VideoVGACr90 { return VideoVGACr90(reg.Read32(p.Base + 0x350)) }
+
+// ReadVGACr94 reads VGA_CR94: Copy of the VGA scratch registers CR94 to CR97. Undefined after reset.
+func (p Video) ReadVGACr94() VideoVGACr94 { return VideoVGACr94(reg.Read32(p.Base + 0x354)) }
+
+// ReadVGACr98 reads VGA_CR98: Copy of the VGA scratch registers CR98 to CR9B. Undefined after reset.
+func (p Video) ReadVGACr98() VideoVGACr98 { return VideoVGACr98(reg.Read32(p.Base + 0x358)) }
+
+// ReadVGACr9c reads VGA_CR9C: Copy of the VGA scratch registers CR9C to CR9E and of VGA state bits. Undefined after reset.
+func (p Video) ReadVGACr9c() VideoVGACr9c { return VideoVGACr9c(reg.Read32(p.Base + 0x35c)) }
+
+// ReadVGAHTiming reads VGA_H_TIMING: Copy of the horizontal timing of the VGA. Undefined after reset.
+func (p Video) ReadVGAHTiming() VideoVGAHTiming { return VideoVGAHTiming(reg.Read32(p.Base + 0x360)) }
+
+// ReadVGAVTiming reads VGA_V_TIMING: Copy of the vertical timing of the VGA. Undefined after reset.
+func (p Video) ReadVGAVTiming() VideoVGAVTiming { return VideoVGAVTiming(reg.Read32(p.Base + 0x364)) }
+
+// ReadTableSRAM reads TABLE_SRAM n, 0 to 127: Window into a table memory, chosen by GLOBAL_CTRL.TABLE_ADDR_MAPPING. 1: the quantization tables. Undefined after reset.
+func (p Video) ReadTableSRAM(n int) VideoValue32 {
+	return VideoValue32(reg.Read32(p.Base + 0x400 + index(n, 128)*0x4))
+}
 
 // WriteTableSRAM writes TABLE_SRAM n, 0 to 127.
-func (p Video) WriteTableSRAM(n int, v uint32) { reg.Write32(p.Base+0x400+index(n, 128)*0x4, v) }
+func (p Video) WriteTableSRAM(n int, v VideoValue32) {
+	reg.Write32(p.Base+0x400+index(n, 128)*0x4, uint32(v))
+}
 
-// BcdCtrl.
+// Video1: Video engine, second register set. Same registers as VIDEO, but without the table window TABLE_SRAM, without GLOBAL_CTRL.TABLE_ADDR_MAPPING and RC4_TEST_MODE.
+type Video1 struct {
+	Base uintptr
+}
+
+// ReadProtectionKey reads PROTECTION_KEY: Register lock. Writing 0x1A038AA8 unlocks all other registers, any other value locks them. Reads 1 when unlocked, 0 when locked. Wait 1 us after reset before unlocking. Reset 0.
+func (p Video1) ReadProtectionKey() VideoValue32 { return VideoValue32(reg.Read32(p.Base)) }
+
+// WriteProtectionKey writes PROTECTION_KEY.
+func (p Video1) WriteProtectionKey(v VideoValue32) { reg.Write32(p.Base, uint32(v)) }
+
+// ReadSeqCtrl reads SEQ_CTRL: Capture and compression control. Start capture only when CAP_IDLE is 1, compression only when COMP_IDLE is 1. Bits 5:3 and 1 together choose the mode: 000 and 1 = capture only, 010 and 0 = compression only, 110 and 1 = capture and compress one frame, 011 and 0 = multi-JPEG, 111 and 1 = continuous stream with the proprietary format. Reset 0.
+func (p Video1) ReadSeqCtrl() SeqCtrl { return SeqCtrl(reg.Read32(p.Base + 0x4)) }
+
+// WriteSeqCtrl writes SEQ_CTRL.
+func (p Video1) WriteSeqCtrl(v SeqCtrl) { reg.Write32(p.Base+0x4, uint32(v)) }
+
+// ReadCtrl reads CTRL: Video source, format and timing. Reset 0.
+func (p Video1) ReadCtrl() Video1Ctrl { return Video1Ctrl(reg.Read32(p.Base + 0x8)) }
+
+// WriteCtrl writes CTRL.
+func (p Video1) WriteCtrl(v Video1Ctrl) { reg.Write32(p.Base+0x8, uint32(v)) }
+
+// ReadTgs0 reads TGS0: Horizontal timing generator, used when the capture reads a stream (DIRECT_FETCH = 0). In direct fetch mode the register means something else: bits 31:3 are address bits 31:3 of the VGA frame buffer and bits 2:0 are address bits 34:32. Undefined after reset.
+func (p Video1) ReadTgs0() Tgs { return Tgs(reg.Read32(p.Base + 0xc)) }
+
+// WriteTgs0 writes TGS0.
+func (p Video1) WriteTgs0(v Tgs) { reg.Write32(p.Base+0xc, uint32(v)) }
+
+// ReadTgs1 reads TGS1: Vertical timing generator, used when the capture reads a stream (DIRECT_FETCH = 0). In direct fetch mode the register means something else: bits 31:16 set the minimum fetch time of one 64 pixel segment in memory clock cycles, and bits 13:3 the line offset of the frame buffer (address bits 27:3). Undefined after reset.
+func (p Video1) ReadTgs1() Tgs { return Tgs(reg.Read32(p.Base + 0x10)) }
+
+// WriteTgs1 writes TGS1.
+func (p Video1) WriteTgs1(v Tgs) { reg.Write32(p.Base+0x10, uint32(v)) }
+
+// ReadScalingFactor reads SCALING_FACTOR: Down scaling. 0x1000 means no scaling. Output size = input size * 0x1000 / factor, so the factor must be at least 0x1000. Undefined after reset.
+func (p Video1) ReadScalingFactor() Video1ScalingFactor {
+	return Video1ScalingFactor(reg.Read32(p.Base + 0x14))
+}
+
+// WriteScalingFactor writes SCALING_FACTOR.
+func (p Video1) WriteScalingFactor(v Video1ScalingFactor) { reg.Write32(p.Base+0x14, uint32(v)) }
+
+// ReadScalingFilter reads SCALING_FILTER n, 0 to 3: Scaling filter weights of one output row of the 4x2 pixel neighbourhood. Element n holds the weights F(n)0 to F(n)3. Undefined after reset.
+func (p Video1) ReadScalingFilter(n int) ScalingTaps {
+	return ScalingTaps(reg.Read32(p.Base + 0x18 + index(n, 4)*0x4))
+}
+
+// WriteScalingFilter writes SCALING_FILTER n, 0 to 3.
+func (p Video1) WriteScalingFilter(n int, v ScalingTaps) {
+	reg.Write32(p.Base+0x18+index(n, 4)*0x4, uint32(v))
+}
+
+// ReadBcdCtrl reads BCD_CTRL: Block change detection. Only the upper 16 bits are undefined after reset, the low 16 bits are 0. Undefined after reset.
+func (p Video1) ReadBcdCtrl() BcdCtrl { return BcdCtrl(reg.Read32(p.Base + 0x2c)) }
+
+// WriteBcdCtrl writes BCD_CTRL.
+func (p Video1) WriteBcdCtrl(v BcdCtrl) { reg.Write32(p.Base+0x2c, uint32(v)) }
+
+// ReadCapWindow reads CAP_WINDOW: Part of the source frame that is captured. Undefined after reset.
+func (p Video1) ReadCapWindow() Window { return Window(reg.Read32(p.Base + 0x30)) }
+
+// WriteCapWindow writes CAP_WINDOW.
+func (p Video1) WriteCapWindow(v Window) { reg.Write32(p.Base+0x30, uint32(v)) }
+
+// ReadCompWindow reads COMP_WINDOW: Part of the captured frame that is compressed. Undefined after reset.
+func (p Video1) ReadCompWindow() Window { return Window(reg.Read32(p.Base + 0x34)) }
+
+// WriteCompWindow writes COMP_WINDOW.
+func (p Video1) WriteCompWindow(v Window) { reg.Write32(p.Base+0x34, uint32(v)) }
+
+// ReadCompProcOffset reads COMP_PROC_OFFSET: Stream buffer offset up to which software has accepted data (and not yet freed it). Reset 0.
+func (p Video1) ReadCompProcOffset() Video1CompProcOffset {
+	return Video1CompProcOffset(reg.Read32(p.Base + 0x38))
+}
+
+// WriteCompProcOffset writes COMP_PROC_OFFSET.
+func (p Video1) WriteCompProcOffset(v Video1CompProcOffset) { reg.Write32(p.Base+0x38, uint32(v)) }
+
+// ReadCompOffset reads COMP_OFFSET: Stream buffer read pointer of software. Reset 0.
+func (p Video1) ReadCompOffset() Video1CompOffset { return Video1CompOffset(reg.Read32(p.Base + 0x3c)) }
+
+// WriteCompOffset writes COMP_OFFSET.
+func (p Video1) WriteCompOffset(v Video1CompOffset) { reg.Write32(p.Base+0x3c, uint32(v)) }
+
+// ReadJpegAddr reads JPEG_ADDR: Buffer with the JPEG headers. Holds 12 headers 1 KB apart, one for each luminance table choice in COMP_CTRL, or the software frame header, see EXT_CTRL2. Undefined after reset.
+func (p Video1) ReadJpegAddr() Video1JpegAddr { return Video1JpegAddr(reg.Read32(p.Base + 0x40)) }
+
+// WriteJpegAddr writes JPEG_ADDR.
+func (p Video1) WriteJpegAddr(v Video1JpegAddr) { reg.Write32(p.Base+0x40, uint32(v)) }
+
+// ReadSrc0Addr reads SRC0_ADDR: First video source buffer. Capture and compression use two buffers for double buffering. Undefined after reset.
+func (p Video1) ReadSrc0Addr() Video1Src0Addr { return Video1Src0Addr(reg.Read32(p.Base + 0x44)) }
+
+// WriteSrc0Addr writes SRC0_ADDR.
+func (p Video1) WriteSrc0Addr(v Video1Src0Addr) { reg.Write32(p.Base+0x44, uint32(v)) }
+
+// ReadSrcScanlineOffset reads SRC_SCANLINE_OFFSET: Distance from one line to the next in both source buffers: pixels per line, rounded up to a multiple of 8, times 4 bytes. Undefined after reset.
+func (p Video1) ReadSrcScanlineOffset() Video1SrcScanlineOffset {
+	return Video1SrcScanlineOffset(reg.Read32(p.Base + 0x48))
+}
+
+// WriteSrcScanlineOffset writes SRC_SCANLINE_OFFSET.
+func (p Video1) WriteSrcScanlineOffset(v Video1SrcScanlineOffset) {
+	reg.Write32(p.Base+0x48, uint32(v))
+}
+
+// ReadSrc1Addr reads SRC1_ADDR: Second video source buffer. Undefined after reset.
+func (p Video1) ReadSrc1Addr() Video1Src1Addr { return Video1Src1Addr(reg.Read32(p.Base + 0x4c)) }
+
+// WriteSrc1Addr writes SRC1_ADDR.
+func (p Video1) WriteSrc1Addr(v Video1Src1Addr) { reg.Write32(p.Base+0x4c, uint32(v)) }
+
+// ReadBcdAddr reads BCD_ADDR: Buffer for the change flags, 4 bits per block. Clear it before the first use. Undefined after reset.
+func (p Video1) ReadBcdAddr() Video1BcdAddr { return Video1BcdAddr(reg.Read32(p.Base + 0x50)) }
+
+// WriteBcdAddr writes BCD_ADDR.
+func (p Video1) WriteBcdAddr(v Video1BcdAddr) { reg.Write32(p.Base+0x50, uint32(v)) }
+
+// ReadCompAddr reads COMP_ADDR: Buffer for the compressed stream. Undefined after reset.
+func (p Video1) ReadCompAddr() Video1CompAddr { return Video1CompAddr(reg.Read32(p.Base + 0x54)) }
+
+// WriteCompAddr writes COMP_ADDR.
+func (p Video1) WriteCompAddr(v Video1CompAddr) { reg.Write32(p.Base+0x54, uint32(v)) }
+
+// ReadStreamBufSize reads STREAM_BUF_SIZE: Size of the stream buffer as packets of equal size. Undefined after reset.
+func (p Video1) ReadStreamBufSize() Video1StreamBufSize {
+	return Video1StreamBufSize(reg.Read32(p.Base + 0x58))
+}
+
+// WriteStreamBufSize writes STREAM_BUF_SIZE.
+func (p Video1) WriteStreamBufSize(v Video1StreamBufSize) { reg.Write32(p.Base+0x58, uint32(v)) }
+
+// ReadCompWriteOffsetReadBack reads COMP_WRITE_OFFSET_READ_BACK: Offset in the stream buffer where the engine writes next. Reset 0.
+func (p Video1) ReadCompWriteOffsetReadBack() Video1CompWriteOffsetReadBack {
+	return Video1CompWriteOffsetReadBack(reg.Read32(p.Base + 0x5c))
+}
+
+// ReadCompCtrl reads COMP_CTRL: Compression settings. Bits 19 and 0 must be written 1, the other unnamed bits 0. Reset 0.
+func (p Video1) ReadCompCtrl() Video1CompCtrl { return Video1CompCtrl(reg.Read32(p.Base + 0x60)) }
+
+// WriteCompCtrl writes COMP_CTRL.
+func (p Video1) WriteCompCtrl(v Video1CompCtrl) { reg.Write32(p.Base+0x60, uint32(v)) }
+
+// ReadJpegEffectiveBitCtrl reads JPEG_EFFECTIVE_BIT_CTRL: Reduction of the resolution of the JPEG input data. Reset 0.
+func (p Video1) ReadJpegEffectiveBitCtrl() Video1JpegEffectiveBitCtrl {
+	return Video1JpegEffectiveBitCtrl(reg.Read32(p.Base + 0x64))
+}
+
+// WriteJpegEffectiveBitCtrl writes JPEG_EFFECTIVE_BIT_CTRL.
+func (p Video1) WriteJpegEffectiveBitCtrl(v Video1JpegEffectiveBitCtrl) {
+	reg.Write32(p.Base+0x64, uint32(v))
+}
+
+// ReadQuantizationValue reads QUANTIZATION_VALUE: Quantization factors, fixed point with 1 integer bit and 14 fraction bits. Undefined after reset.
+func (p Video1) ReadQuantizationValue() Video1QuantizationValue {
+	return Video1QuantizationValue(reg.Read32(p.Base + 0x68))
+}
+
+// WriteQuantizationValue writes QUANTIZATION_VALUE.
+func (p Video1) WriteQuantizationValue(v Video1QuantizationValue) {
+	reg.Write32(p.Base+0x68, uint32(v))
+}
+
+// ReadCbAddr reads CB_ADDR: Copy buffer that holds the first compressed data, used when BCD_CTRL.EN_CB is set. Undefined after reset.
+func (p Video1) ReadCbAddr() Video1CbAddr { return Video1CbAddr(reg.Read32(p.Base + 0x6c)) }
+
+// WriteCbAddr writes CB_ADDR.
+func (p Video1) WriteCbAddr(v Video1CbAddr) { reg.Write32(p.Base+0x6c, uint32(v)) }
+
+// ReadCompTotalSizeReadBack reads COMP_TOTAL_SIZE_READ_BACK: Size of the stream of the last frame. Reset 0.
+func (p Video1) ReadCompTotalSizeReadBack() Video1CompTotalSizeReadBack {
+	return Video1CompTotalSizeReadBack(reg.Read32(p.Base + 0x70))
+}
+
+// ReadCompBlockCountReadBack reads COMP_BLOCK_COUNT_READ_BACK: Block counters of the last frame (16x16 blocks in YUV420). Undefined after reset.
+func (p Video1) ReadCompBlockCountReadBack() Video1CompBlockCountReadBack {
+	return Video1CompBlockCountReadBack(reg.Read32(p.Base + 0x74))
+}
+
+// ReadFrameEndOffsetReadBack reads FRAME_END_OFFSET_READ_BACK: End of the last frame in the stream buffer, relative to COMP_ADDR. Reset 0.
+func (p Video1) ReadFrameEndOffsetReadBack() Video1FrameEndOffsetReadBack {
+	return Video1FrameEndOffsetReadBack(reg.Read32(p.Base + 0x78))
+}
+
+// ReadCompFrameCountReadBack reads COMP_FRAME_COUNT_READ_BACK: Number of frames compressed so far. Any write clears it. Reset 0.
+func (p Video1) ReadCompFrameCountReadBack() VideoValue32 {
+	return VideoValue32(reg.Read32(p.Base + 0x7c))
+}
+
+// WriteCompFrameCountReadBack writes COMP_FRAME_COUNT_READ_BACK.
+func (p Video1) WriteCompFrameCountReadBack(v VideoValue32) { reg.Write32(p.Base+0x7c, uint32(v)) }
+
+// ReadUserHeaderParam reads USER_HEADER_PARAM: Value that goes into the header of every frame of the proprietary format. Undefined after reset.
+func (p Video1) ReadUserHeaderParam() Video1UserHeaderParam {
+	return Video1UserHeaderParam(reg.Read32(p.Base + 0x80))
+}
+
+// WriteUserHeaderParam writes USER_HEADER_PARAM.
+func (p Video1) WriteUserHeaderParam(v Video1UserHeaderParam) { reg.Write32(p.Base+0x80, uint32(v)) }
+
+// ReadCompSizeReadBack reads COMP_SIZE_READ_BACK: Size of the JPEG result in bytes. Reset 0.
+func (p Video1) ReadCompSizeReadBack() VideoValue32 { return VideoValue32(reg.Read32(p.Base + 0x84)) }
+
+// ReadFreeRunLo reads FREE_RUN_LO: Low 32 bits of a 48-bit free running counter that ticks at 25 MHz and restarts with SRST#. Read the high part with FREE_RUN_HI, the pair is not read atomically. Reset 0.
+func (p Video1) ReadFreeRunLo() VideoValue32 { return VideoValue32(reg.Read32(p.Base + 0x88)) }
+
+// ReadFreeRunHi reads FREE_RUN_HI: Upper 16 bits (47:32) of the free running counter. Reset 0.
+func (p Video1) ReadFreeRunHi() Video1FreeRunHi { return Video1FreeRunHi(reg.Read32(p.Base + 0x8c)) }
+
+// ReadSrcLrEdgeDet reads SRC_LR_EDGE_DET: Detected left and right edge of the external video source. Undefined after reset.
+func (p Video1) ReadSrcLrEdgeDet() Video1SrcLrEdgeDet {
+	return Video1SrcLrEdgeDet(reg.Read32(p.Base + 0x90))
+}
+
+// ReadSrcTbEdgeDet reads SRC_TB_EDGE_DET: Detected top and bottom edge of the external video source. Undefined after reset.
+func (p Video1) ReadSrcTbEdgeDet() Video1SrcTbEdgeDet {
+	return Video1SrcTbEdgeDet(reg.Read32(p.Base + 0x94))
+}
+
+// ReadModeDetectStatus reads MODE_DETECT_STATUS: Result of the mode detection. Undefined after reset.
+func (p Video1) ReadModeDetectStatus() Video1ModeDetectStatus {
+	return Video1ModeDetectStatus(reg.Read32(p.Base + 0x98))
+}
+
+// ReadSyncStatus reads SYNC_STATUS: End of the sync pulses of the external video source. Undefined after reset.
+func (p Video1) ReadSyncStatus() Video1SyncStatus { return Video1SyncStatus(reg.Read32(p.Base + 0x9c)) }
+
+// ReadHTotalPixels reads H_TOTAL_PIXELS: Total pixels per line of the external video source. Undefined after reset.
+func (p Video1) ReadHTotalPixels() Video1HTotalPixels {
+	return Video1HTotalPixels(reg.Read32(p.Base + 0xa0))
+}
+
+// ReadExtModeDetectCtrl1 reads EXT_MODE_DETECT_CTRL1: Mode detection and internal timing generator settings. Reset 0.
+func (p Video1) ReadExtModeDetectCtrl1() Video1ExtModeDetectCtrl1 {
+	return Video1ExtModeDetectCtrl1(reg.Read32(p.Base + 0xa4))
+}
+
+// WriteExtModeDetectCtrl1 writes EXT_MODE_DETECT_CTRL1.
+func (p Video1) WriteExtModeDetectCtrl1(v Video1ExtModeDetectCtrl1) {
+	reg.Write32(p.Base+0xa4, uint32(v))
+}
+
+// ReadExtCtrl1 reads EXT_CTRL1: Additional control. Reset 0.
+func (p Video1) ReadExtCtrl1() Video1ExtCtrl1 { return Video1ExtCtrl1(reg.Read32(p.Base + 0xa8)) }
+
+// WriteExtCtrl1 writes EXT_CTRL1.
+func (p Video1) WriteExtCtrl1(v Video1ExtCtrl1) { reg.Write32(p.Base+0xa8, uint32(v)) }
+
+// ReadDirectAccessTiming1 reads DIRECT_ACCESS_TIMING1: Virtual timing of direct fetch, part 1. Reset 0.
+func (p Video1) ReadDirectAccessTiming1() Video1DirectAccessTiming1 {
+	return Video1DirectAccessTiming1(reg.Read32(p.Base + 0xac))
+}
+
+// WriteDirectAccessTiming1 writes DIRECT_ACCESS_TIMING1.
+func (p Video1) WriteDirectAccessTiming1(v Video1DirectAccessTiming1) {
+	reg.Write32(p.Base+0xac, uint32(v))
+}
+
+// ReadDirectAccessTiming2 reads DIRECT_ACCESS_TIMING2: Virtual timing of direct fetch, part 2. Reset 0.
+func (p Video1) ReadDirectAccessTiming2() Video1DirectAccessTiming2 {
+	return Video1DirectAccessTiming2(reg.Read32(p.Base + 0xb0))
+}
+
+// WriteDirectAccessTiming2 writes DIRECT_ACCESS_TIMING2.
+func (p Video1) WriteDirectAccessTiming2(v Video1DirectAccessTiming2) {
+	reg.Write32(p.Base+0xb0, uint32(v))
+}
+
+// ReadExtCtrl2 reads EXT_CTRL2: Header sizes and formats. Reset 0x288.
+func (p Video1) ReadExtCtrl2() Video1ExtCtrl2 { return Video1ExtCtrl2(reg.Read32(p.Base + 0xb4)) }
+
+// WriteExtCtrl2 writes EXT_CTRL2.
+func (p Video1) WriteExtCtrl2(v Video1ExtCtrl2) { reg.Write32(p.Base+0xb4, uint32(v)) }
+
+// ReadSrcLrEdgeDet4k2k reads SRC_LR_EDGE_DET_4K2K: Left and right edge for large frames, like SRC_LR_EDGE_DET with wider fields. Undefined after reset.
+func (p Video1) ReadSrcLrEdgeDet4k2k() Video1SrcLrEdgeDet4k2k {
+	return Video1SrcLrEdgeDet4k2k(reg.Read32(p.Base + 0xb8))
+}
+
+// ReadModeDetectStatus4k2k reads MODE_DETECT_STATUS_4K2K: Counters of the mode detection for large frames. A read gives the detected value, a write sets the start value of the watchdog. Write whole words only and read back to check. Undefined after reset.
+func (p Video1) ReadModeDetectStatus4k2k() Video1ModeDetectStatus4k2k {
+	return Video1ModeDetectStatus4k2k(reg.Read32(p.Base + 0xbc))
+}
+
+// WriteModeDetectStatus4k2k writes MODE_DETECT_STATUS_4K2K.
+func (p Video1) WriteModeDetectStatus4k2k(v Video1ModeDetectStatus4k2k) {
+	reg.Write32(p.Base+0xbc, uint32(v))
+}
+
+// ReadEngineStatus reads ENGINE_STATUS n, 0 to 3: Internal state, for debugging. In element 0 bits 31:10 are the status and bits 9:0 the state. Undefined after reset.
+func (p Video1) ReadEngineStatus(n int) VideoValue32 {
+	return VideoValue32(reg.Read32(p.Base + 0xc0 + index(n, 4)*0x4))
+}
+
+// ReadExtraModeDetectStatus reads EXTRA_MODE_DETECT_STATUS: Period of VSYNC in 25 MHz clocks, valid when MODE_DETECT_STATUS.V_STABLE is 1, all ones if no VSYNC. Tells 59.94 Hz and 60 Hz apart. Undefined after reset.
+func (p Video1) ReadExtraModeDetectStatus() Video1ExtraModeDetectStatus {
+	return Video1ExtraModeDetectStatus(reg.Read32(p.Base + 0xd0))
+}
+
+// ReadBcdBoundingBox1 reads BCD_BOUNDING_BOX1: Bounding box of the changed blocks, horizontal, in macroblocks. Undefined after reset.
+func (p Video1) ReadBcdBoundingBox1() Video1BcdBoundingBox1 {
+	return Video1BcdBoundingBox1(reg.Read32(p.Base + 0xd4))
+}
+
+// ReadBcdBoundingBox2 reads BCD_BOUNDING_BOX2: Bounding box of the changed blocks, vertical, in macroblocks. Undefined after reset.
+func (p Video1) ReadBcdBoundingBox2() Video1BcdBoundingBox2 {
+	return Video1BcdBoundingBox2(reg.Read32(p.Base + 0xd8))
+}
+
+// ReadMgmtSeqCtrl reads MGMT_SEQ_CTRL: Control of the management channel: one extra capture and compression of a single frame. Reset 0.
+func (p Video1) ReadMgmtSeqCtrl() Video1MgmtSeqCtrl {
+	return Video1MgmtSeqCtrl(reg.Read32(p.Base + 0x204))
+}
+
+// WriteMgmtSeqCtrl writes MGMT_SEQ_CTRL.
+func (p Video1) WriteMgmtSeqCtrl(v Video1MgmtSeqCtrl) { reg.Write32(p.Base+0x204, uint32(v)) }
+
+// ReadMgmtCtrl reads MGMT_CTRL: Management capture settings. Reset 0.
+func (p Video1) ReadMgmtCtrl() Video1MgmtCtrl { return Video1MgmtCtrl(reg.Read32(p.Base + 0x208)) }
+
+// WriteMgmtCtrl writes MGMT_CTRL.
+func (p Video1) WriteMgmtCtrl(v Video1MgmtCtrl) { reg.Write32(p.Base+0x208, uint32(v)) }
+
+// ReadMgmtCompProcOffset reads MGMT_COMP_PROC_OFFSET: Like COMP_PROC_OFFSET for the management stream. Reset 0.
+func (p Video1) ReadMgmtCompProcOffset() Video1MgmtCompProcOffset {
+	return Video1MgmtCompProcOffset(reg.Read32(p.Base + 0x238))
+}
+
+// WriteMgmtCompProcOffset writes MGMT_COMP_PROC_OFFSET.
+func (p Video1) WriteMgmtCompProcOffset(v Video1MgmtCompProcOffset) {
+	reg.Write32(p.Base+0x238, uint32(v))
+}
+
+// ReadMgmtCompOffset reads MGMT_COMP_OFFSET: Like COMP_OFFSET for the management stream. Reset 0.
+func (p Video1) ReadMgmtCompOffset() Video1MgmtCompOffset {
+	return Video1MgmtCompOffset(reg.Read32(p.Base + 0x23c))
+}
+
+// WriteMgmtCompOffset writes MGMT_COMP_OFFSET.
+func (p Video1) WriteMgmtCompOffset(v Video1MgmtCompOffset) { reg.Write32(p.Base+0x23c, uint32(v)) }
+
+// ReadMgmtSrc0Addr reads MGMT_SRC0_ADDR: Source buffer of the management compression, usually the same as SRC0_ADDR or SRC1_ADDR. Undefined after reset.
+func (p Video1) ReadMgmtSrc0Addr() Video1MgmtSrc0Addr {
+	return Video1MgmtSrc0Addr(reg.Read32(p.Base + 0x244))
+}
+
+// WriteMgmtSrc0Addr writes MGMT_SRC0_ADDR.
+func (p Video1) WriteMgmtSrc0Addr(v Video1MgmtSrc0Addr) { reg.Write32(p.Base+0x244, uint32(v)) }
+
+// ReadMgmtSrcScanlineOffset reads MGMT_SRC_SCANLINE_OFFSET: Line distance of the management source buffers, coded like SRC_SCANLINE_OFFSET. Undefined after reset.
+func (p Video1) ReadMgmtSrcScanlineOffset() Video1MgmtSrcScanlineOffset {
+	return Video1MgmtSrcScanlineOffset(reg.Read32(p.Base + 0x248))
+}
+
+// WriteMgmtSrcScanlineOffset writes MGMT_SRC_SCANLINE_OFFSET.
+func (p Video1) WriteMgmtSrcScanlineOffset(v Video1MgmtSrcScanlineOffset) {
+	reg.Write32(p.Base+0x248, uint32(v))
+}
+
+// ReadMgmtSrc1Addr reads MGMT_SRC1_ADDR: Second source buffer of the management channel. Undefined after reset.
+func (p Video1) ReadMgmtSrc1Addr() Video1MgmtSrc1Addr {
+	return Video1MgmtSrc1Addr(reg.Read32(p.Base + 0x24c))
+}
+
+// WriteMgmtSrc1Addr writes MGMT_SRC1_ADDR.
+func (p Video1) WriteMgmtSrc1Addr(v Video1MgmtSrc1Addr) { reg.Write32(p.Base+0x24c, uint32(v)) }
+
+// ReadMgmtBcdAddr reads MGMT_BCD_ADDR: Flag buffer of the management channel. Undefined after reset.
+func (p Video1) ReadMgmtBcdAddr() Video1MgmtBcdAddr {
+	return Video1MgmtBcdAddr(reg.Read32(p.Base + 0x250))
+}
+
+// WriteMgmtBcdAddr writes MGMT_BCD_ADDR.
+func (p Video1) WriteMgmtBcdAddr(v Video1MgmtBcdAddr) { reg.Write32(p.Base+0x250, uint32(v)) }
+
+// ReadMgmtCompAddr reads MGMT_COMP_ADDR: Stream buffer of the management channel. Undefined after reset.
+func (p Video1) ReadMgmtCompAddr() Video1MgmtCompAddr {
+	return Video1MgmtCompAddr(reg.Read32(p.Base + 0x254))
+}
+
+// WriteMgmtCompAddr writes MGMT_COMP_ADDR.
+func (p Video1) WriteMgmtCompAddr(v Video1MgmtCompAddr) { reg.Write32(p.Base+0x254, uint32(v)) }
+
+// ReadMgmtCompCtrl reads MGMT_COMP_CTRL: Compression settings of the management channel. The unnamed bits must be written 0, except bit 0 which can be either. Reset 0.
+func (p Video1) ReadMgmtCompCtrl() Video1MgmtCompCtrl {
+	return Video1MgmtCompCtrl(reg.Read32(p.Base + 0x260))
+}
+
+// WriteMgmtCompCtrl writes MGMT_COMP_CTRL.
+func (p Video1) WriteMgmtCompCtrl(v Video1MgmtCompCtrl) { reg.Write32(p.Base+0x260, uint32(v)) }
+
+// ReadMgmtQuantizationValue reads MGMT_QUANTIZATION_VALUE: Quantization factors of the management channel, coded like QUANTIZATION_VALUE. Undefined after reset.
+func (p Video1) ReadMgmtQuantizationValue() Video1MgmtQuantizationValue {
+	return Video1MgmtQuantizationValue(reg.Read32(p.Base + 0x268))
+}
+
+// WriteMgmtQuantizationValue writes MGMT_QUANTIZATION_VALUE.
+func (p Video1) WriteMgmtQuantizationValue(v Video1MgmtQuantizationValue) {
+	reg.Write32(p.Base+0x268, uint32(v))
+}
+
+// ReadMgmtCompTotalSizeReadBack reads MGMT_COMP_TOTAL_SIZE_READ_BACK: Size of the management stream. Reset 0.
+func (p Video1) ReadMgmtCompTotalSizeReadBack() Video1MgmtCompTotalSizeReadBack {
+	return Video1MgmtCompTotalSizeReadBack(reg.Read32(p.Base + 0x270))
+}
+
+// ReadMgmtFrameEndOffsetReadBack reads MGMT_FRAME_END_OFFSET_READ_BACK: End of the management frame in its stream buffer. Undefined after reset.
+func (p Video1) ReadMgmtFrameEndOffsetReadBack() Video1MgmtFrameEndOffsetReadBack {
+	return Video1MgmtFrameEndOffsetReadBack(reg.Read32(p.Base + 0x278))
+}
+
+// ReadMgmtUserHeaderParam reads MGMT_USER_HEADER_PARAM: Value that goes into the header of every management frame of the proprietary format. Undefined after reset.
+func (p Video1) ReadMgmtUserHeaderParam() Video1MgmtUserHeaderParam {
+	return Video1MgmtUserHeaderParam(reg.Read32(p.Base + 0x280))
+}
+
+// WriteMgmtUserHeaderParam writes MGMT_USER_HEADER_PARAM.
+func (p Video1) WriteMgmtUserHeaderParam(v Video1MgmtUserHeaderParam) {
+	reg.Write32(p.Base+0x280, uint32(v))
+}
+
+// ReadGlobalCtrl reads GLOBAL_CTRL: Crypto, formats and decode. In the first register set it also selects the table window. Reset 0.
+func (p Video1) ReadGlobalCtrl() Video1GlobalCtrl {
+	return Video1GlobalCtrl(reg.Read32(p.Base + 0x300))
+}
+
+// WriteGlobalCtrl writes GLOBAL_CTRL.
+func (p Video1) WriteGlobalCtrl(v Video1GlobalCtrl) { reg.Write32(p.Base+0x300, uint32(v)) }
+
+// ReadInterruptCtrl reads INTERRUPT_CTRL: Interrupt enables. Reset 0.
+func (p Video1) ReadInterruptCtrl() InterruptEn { return InterruptEn(reg.Read32(p.Base + 0x304)) }
+
+// WriteInterruptCtrl writes INTERRUPT_CTRL.
+func (p Video1) WriteInterruptCtrl(v InterruptEn) { reg.Write32(p.Base+0x304, uint32(v)) }
+
+// ReadInterruptStatus reads INTERRUPT_STATUS: Interrupt flags, same bits as INTERRUPT_CTRL. Write 1 to clear. Reset 0.
+func (p Video1) ReadInterruptStatus() InterruptFlags {
+	return InterruptFlags(reg.Read32(p.Base + 0x308))
+}
+
+// WriteInterruptStatus writes INTERRUPT_STATUS.
+func (p Video1) WriteInterruptStatus(v InterruptFlags) { reg.Write32(p.Base+0x308, uint32(v)) }
+
+// ReadModeDetect reads MODE_DETECT: Tuning of the mode detection. Undefined after reset.
+func (p Video1) ReadModeDetect() Video1ModeDetect {
+	return Video1ModeDetect(reg.Read32(p.Base + 0x30c))
+}
+
+// WriteModeDetect writes MODE_DETECT.
+func (p Video1) WriteModeDetect(v Video1ModeDetect) { reg.Write32(p.Base+0x30c, uint32(v)) }
+
+// ReadMemRestrictStart reads MEM_RESTRICT_START: Start of the DRAM area the engine may write to. Other writes are dropped. Reset 0.
+func (p Video1) ReadMemRestrictStart() Video1MemRestrictStart {
+	return Video1MemRestrictStart(reg.Read32(p.Base + 0x310))
+}
+
+// WriteMemRestrictStart writes MEM_RESTRICT_START.
+func (p Video1) WriteMemRestrictStart(v Video1MemRestrictStart) { reg.Write32(p.Base+0x310, uint32(v)) }
+
+// ReadMemRestrictEnd reads MEM_RESTRICT_END: End of the DRAM area the engine may write to. Reset 0x0FFF0000.
+func (p Video1) ReadMemRestrictEnd() Video1MemRestrictEnd {
+	return Video1MemRestrictEnd(reg.Read32(p.Base + 0x314))
+}
+
+// WriteMemRestrictEnd writes MEM_RESTRICT_END.
+func (p Video1) WriteMemRestrictEnd(v Video1MemRestrictEnd) { reg.Write32(p.Base+0x314, uint32(v)) }
+
+// ReadMemRestrictStart2 reads MEM_RESTRICT_START2: Second start address for the writable DRAM area. Reset 0.
+func (p Video1) ReadMemRestrictStart2() Video1MemRestrictStart2 {
+	return Video1MemRestrictStart2(reg.Read32(p.Base + 0x318))
+}
+
+// WriteMemRestrictStart2 writes MEM_RESTRICT_START2.
+func (p Video1) WriteMemRestrictStart2(v Video1MemRestrictStart2) {
+	reg.Write32(p.Base+0x318, uint32(v))
+}
+
+// ReadDataTruncation reads DATA_TRUNCATION: Number of low bits removed from each colour channel of the input, 0 to 7. Undefined after reset.
+func (p Video1) ReadDataTruncation() Video1DataTruncation {
+	return Video1DataTruncation(reg.Read32(p.Base + 0x328))
+}
+
+// WriteDataTruncation writes DATA_TRUNCATION.
+func (p Video1) WriteDataTruncation(v Video1DataTruncation) { reg.Write32(p.Base+0x328, uint32(v)) }
+
+// ReadWatchdogReadBack reads WATCHDOG_READ_BACK: Mode detection watchdog timer. Undefined after reset.
+func (p Video1) ReadWatchdogReadBack() Video1WatchdogReadBack {
+	return Video1WatchdogReadBack(reg.Read32(p.Base + 0x33c))
+}
+
+// ReadVGACursorCfg reads VGA_CURSOR_CFG: Copy of VGA cursor settings. Undefined after reset.
+func (p Video1) ReadVGACursorCfg() Video1VGACursorCfg {
+	return Video1VGACursorCfg(reg.Read32(p.Base + 0x340))
+}
+
+// ReadVGACursorPos reads VGA_CURSOR_POS: Copy of the VGA cursor position. Undefined after reset.
+func (p Video1) ReadVGACursorPos() Video1VGACursorPos {
+	return Video1VGACursorPos(reg.Read32(p.Base + 0x344))
+}
+
+// ReadVGACursorAddr reads VGA_CURSOR_ADDR: Copy of the address of the cursor pattern. Undefined after reset.
+func (p Video1) ReadVGACursorAddr() Video1VGACursorAddr {
+	return Video1VGACursorAddr(reg.Read32(p.Base + 0x348))
+}
+
+// ReadVGACr8c reads VGA_CR8C: Copy of the VGA scratch registers CR8C to CR8F. Undefined after reset.
+func (p Video1) ReadVGACr8c() Video1VGACr8c { return Video1VGACr8c(reg.Read32(p.Base + 0x34c)) }
+
+// ReadVGACr90 reads VGA_CR90: Copy of the VGA scratch registers CR90 to CR93. Undefined after reset.
+func (p Video1) ReadVGACr90() Video1VGACr90 { return Video1VGACr90(reg.Read32(p.Base + 0x350)) }
+
+// ReadVGACr94 reads VGA_CR94: Copy of the VGA scratch registers CR94 to CR97. Undefined after reset.
+func (p Video1) ReadVGACr94() Video1VGACr94 { return Video1VGACr94(reg.Read32(p.Base + 0x354)) }
+
+// ReadVGACr98 reads VGA_CR98: Copy of the VGA scratch registers CR98 to CR9B. Undefined after reset.
+func (p Video1) ReadVGACr98() Video1VGACr98 { return Video1VGACr98(reg.Read32(p.Base + 0x358)) }
+
+// ReadVGACr9c reads VGA_CR9C: Copy of the VGA scratch registers CR9C to CR9E and of VGA state bits. Undefined after reset.
+func (p Video1) ReadVGACr9c() Video1VGACr9c { return Video1VGACr9c(reg.Read32(p.Base + 0x35c)) }
+
+// ReadVGAHTiming reads VGA_H_TIMING: Copy of the horizontal timing of the VGA. Undefined after reset.
+func (p Video1) ReadVGAHTiming() Video1VGAHTiming {
+	return Video1VGAHTiming(reg.Read32(p.Base + 0x360))
+}
+
+// ReadVGAVTiming reads VGA_V_TIMING: Copy of the vertical timing of the VGA. Undefined after reset.
+func (p Video1) ReadVGAVTiming() Video1VGAVTiming {
+	return Video1VGAVTiming(reg.Read32(p.Base + 0x364))
+}
+
+// BcdCtrl: Block change detection.
 type BcdCtrl uint32
 
-// EnBcd returns EN_BCD.
+// EnBcd returns bit [0]: Detect changed blocks and send only those. Proprietary format only.
 func (v BcdCtrl) EnBcd() bool { return v&1 != 0 }
 
 // WithEnBcd returns v with another EnBcd.
@@ -416,7 +1076,7 @@ func (v BcdCtrl) WithEnBcd(on bool) BcdCtrl {
 	return v &^ 1
 }
 
-// EnAbcd returns EN_ABCD.
+// EnAbcd returns bit [1]: Analog and dither noise filter for change detection. Needs EN_BCD and the proprietary format.
 func (v BcdCtrl) EnAbcd() bool { return v&(1<<1) != 0 }
 
 // WithEnAbcd returns v with another EnAbcd.
@@ -427,7 +1087,7 @@ func (v BcdCtrl) WithEnAbcd(on bool) BcdCtrl {
 	return v &^ (1 << 1)
 }
 
-// EnCb returns EN_CB.
+// EnCb returns bit [2]: 1 = use the copy buffer for exact detection in encode mode, at the price of more copying.
 func (v BcdCtrl) EnCb() bool { return v&(1<<2) != 0 }
 
 // WithEnCb returns v with another EnCb.
@@ -438,743 +1098,353 @@ func (v BcdCtrl) WithEnCb(on bool) BcdCtrl {
 	return v &^ (1 << 2)
 }
 
-// Thr returns THR.
+// HqDelay returns bits [4:3]: Frames (0 to 3) a changed block of high quality is held back before it is sent.
+func (v BcdCtrl) HqDelay() uint8 { return uint8(v >> 3 & 0x3) }
+
+// WithHqDelay returns v with another HqDelay.
+func (v BcdCtrl) WithHqDelay(x uint8) BcdCtrl { return v&^(0x3<<3) | BcdCtrl(x)&0x3<<3 }
+
+// BestDelay returns bits [7:5]: Frames (0 to 7) a changed block of best quality is held back before it is sent.
+func (v BcdCtrl) BestDelay() uint8 { return uint8(v >> 5 & 0x7) }
+
+// WithBestDelay returns v with another BestDelay.
+func (v BcdCtrl) WithBestDelay(x uint8) BcdCtrl { return v&^(0x7<<5) | BcdCtrl(x)&0x7<<5 }
+
+// Thr returns bits [23:16]: Tolerance of the change detection, same meaning for normal sources.
 func (v BcdCtrl) Thr() uint8 { return uint8(v >> 16 & 0xff) }
 
 // WithThr returns v with another Thr.
 func (v BcdCtrl) WithThr(x uint8) BcdCtrl { return v&^(0xff<<16) | BcdCtrl(x)&0xff<<16 }
 
-// AbcdThr returns ABCD_THR.
+// AbcdThr returns bits [31:24]: Tolerance of the analog change detection: blocks that change at most this much count as unchanged.
 func (v BcdCtrl) AbcdThr() uint8 { return uint8(v >> 24 & 0xff) }
 
 // WithAbcdThr returns v with another AbcdThr.
 func (v BcdCtrl) WithAbcdThr(x uint8) BcdCtrl { return v&^(0xff<<24) | BcdCtrl(x)&0xff<<24 }
 
-// CompCtrl.
-type CompCtrl uint32
-
-// VqDctOnly returns VQ_DCT_ONLY.
-func (v CompCtrl) VqDctOnly() bool { return v&1 != 0 }
-
-// WithVqDctOnly returns v with another VqDctOnly.
-func (v CompCtrl) WithVqDctOnly(on bool) CompCtrl {
-	if on {
-		return v | 1
-	}
-	return v &^ 1
-}
-
-// Vq4color returns VQ_4COLOR.
-func (v CompCtrl) Vq4color() bool { return v&(1<<1) != 0 }
-
-// WithVq4color returns v with another Vq4color.
-func (v CompCtrl) WithVq4color(on bool) CompCtrl {
-	if on {
-		return v | 1<<1
-	}
-	return v &^ (1 << 1)
-}
-
-// Quantize returns QUANTIZE.
-func (v CompCtrl) Quantize() bool { return v&(1<<2) != 0 }
-
-// WithQuantize returns v with another Quantize.
-func (v CompCtrl) WithQuantize(on bool) CompCtrl {
-	if on {
-		return v | 1<<2
-	}
-	return v &^ (1 << 2)
-}
-
-// EnBq returns EN_BQ.
-func (v CompCtrl) EnBq() bool { return v&(1<<4) != 0 }
-
-// WithEnBq returns v with another EnBq.
-func (v CompCtrl) WithEnBq(on bool) CompCtrl {
-	if on {
-		return v | 1<<4
-	}
-	return v &^ (1 << 4)
-}
-
-// EnCrypto returns EN_CRYPTO.
-func (v CompCtrl) EnCrypto() bool { return v&(1<<5) != 0 }
-
-// WithEnCrypto returns v with another EnCrypto.
-func (v CompCtrl) WithEnCrypto(on bool) CompCtrl {
-	if on {
-		return v | 1<<5
-	}
-	return v &^ (1 << 5)
-}
-
-// DctChr returns DCT_CHR.
-func (v CompCtrl) DctChr() uint8 { return uint8(v >> 6 & 0x1f) }
-
-// WithDctChr returns v with another DctChr.
-func (v CompCtrl) WithDctChr(x uint8) CompCtrl { return v&^(0x1f<<6) | CompCtrl(x)&0x1f<<6 }
-
-// DctLum returns DCT_LUM.
-func (v CompCtrl) DctLum() uint8 { return uint8(v >> 11 & 0x1f) }
-
-// WithDctLum returns v with another DctLum.
-func (v CompCtrl) WithDctLum(x uint8) CompCtrl { return v&^(0x1f<<11) | CompCtrl(x)&0x1f<<11 }
-
-// EnHq returns EN_HQ.
-func (v CompCtrl) EnHq() bool { return v&(1<<16) != 0 }
-
-// WithEnHq returns v with another EnHq.
-func (v CompCtrl) WithEnHq(on bool) CompCtrl {
-	if on {
-		return v | 1<<16
-	}
-	return v &^ (1 << 16)
-}
-
-// Rsvd returns RSVD.
-func (v CompCtrl) Rsvd() bool { return v&(1<<19) != 0 }
-
-// WithRsvd returns v with another Rsvd.
-func (v CompCtrl) WithRsvd(on bool) CompCtrl {
-	if on {
-		return v | 1<<19
-	}
-	return v &^ (1 << 19)
-}
-
-// Encode returns ENCODE.
-func (v CompCtrl) Encode() uint8 { return uint8(v >> 20 & 0x3) }
-
-// WithEncode returns v with another Encode.
-func (v CompCtrl) WithEncode(x uint8) CompCtrl { return v&^(0x3<<20) | CompCtrl(x)&0x3<<20 }
-
-// HqDctChr returns HQ_DCT_CHR.
-func (v CompCtrl) HqDctChr() uint8 { return uint8(v >> 22 & 0x1f) }
-
-// WithHqDctChr returns v with another HqDctChr.
-func (v CompCtrl) WithHqDctChr(x uint8) CompCtrl { return v&^(0x1f<<22) | CompCtrl(x)&0x1f<<22 }
-
-// HqDctLum returns HQ_DCT_LUM.
-func (v CompCtrl) HqDctLum() uint8 { return uint8(v >> 27 & 0x1f) }
-
-// WithHqDctLum returns v with another HqDctLum.
-func (v CompCtrl) WithHqDctLum(x uint8) CompCtrl { return v&^(0x1f<<27) | CompCtrl(x)&0x1f<<27 }
-
-// VideoCtrl.
-type VideoCtrl uint32
-
-// HsyncPol returns HSYNC_POL.
-func (v VideoCtrl) HsyncPol() bool { return v&1 != 0 }
-
-// WithHsyncPol returns v with another HsyncPol.
-func (v VideoCtrl) WithHsyncPol(on bool) VideoCtrl {
-	if on {
-		return v | 1
-	}
-	return v &^ 1
-}
-
-// VsyncPol returns VSYNC_POL.
-func (v VideoCtrl) VsyncPol() bool { return v&(1<<1) != 0 }
-
-// WithVsyncPol returns v with another VsyncPol.
-func (v VideoCtrl) WithVsyncPol(on bool) VideoCtrl {
-	if on {
-		return v | 1<<1
-	}
-	return v &^ (1 << 1)
-}
-
-// Source returns SOURCE.
-func (v VideoCtrl) Source() bool { return v&(1<<2) != 0 }
-
-// WithSource returns v with another Source.
-func (v VideoCtrl) WithSource(on bool) VideoCtrl {
-	if on {
-		return v | 1<<2
-	}
-	return v &^ (1 << 2)
-}
-
-// IntDe returns INT_DE.
-func (v VideoCtrl) IntDe() bool { return v&(1<<4) != 0 }
-
-// WithIntDe returns v with another IntDe.
-func (v VideoCtrl) WithIntDe(on bool) VideoCtrl {
-	if on {
-		return v | 1<<4
-	}
-	return v &^ (1 << 4)
-}
-
-// DirectFetch returns DIRECT_FETCH.
-func (v VideoCtrl) DirectFetch() bool { return v&(1<<5) != 0 }
-
-// WithDirectFetch returns v with another DirectFetch.
-func (v VideoCtrl) WithDirectFetch(on bool) VideoCtrl {
-	if on {
-		return v | 1<<5
-	}
-	return v &^ (1 << 5)
-}
-
-// CaptureFmt returns CAPTURE_FMT.
-func (v VideoCtrl) CaptureFmt() uint8 { return uint8(v >> 6 & 0x3) }
-
-// WithCaptureFmt returns v with another CaptureFmt.
-func (v VideoCtrl) WithCaptureFmt(x uint8) VideoCtrl { return v&^(0x3<<6) | VideoCtrl(x)&0x3<<6 }
-
-// AutoOrCursor returns AUTO_OR_CURSOR.
-func (v VideoCtrl) AutoOrCursor() bool { return v&(1<<8) != 0 }
-
-// WithAutoOrCursor returns v with another AutoOrCursor.
-func (v VideoCtrl) WithAutoOrCursor(on bool) VideoCtrl {
-	if on {
-		return v | 1<<8
-	}
-	return v &^ (1 << 8)
-}
-
-// ClkDelay returns CLK_DELAY.
-func (v VideoCtrl) ClkDelay() uint8 { return uint8(v >> 9 & 0x7) }
-
-// WithClkDelay returns v with another ClkDelay.
-func (v VideoCtrl) WithClkDelay(x uint8) VideoCtrl { return v&^(0x7<<9) | VideoCtrl(x)&0x7<<9 }
-
-// ClkInverse returns CLK_INVERSE.
-func (v VideoCtrl) ClkInverse() bool { return v&(1<<11) != 0 }
-
-// WithClkInverse returns v with another ClkInverse.
-func (v VideoCtrl) WithClkInverse(on bool) VideoCtrl {
-	if on {
-		return v | 1<<11
-	}
-	return v &^ (1 << 11)
-}
-
-// Interlace returns INTERLACE.
-func (v VideoCtrl) Interlace() bool { return v&(1<<14) != 0 }
-
-// WithInterlace returns v with another Interlace.
-func (v VideoCtrl) WithInterlace(on bool) VideoCtrl {
-	if on {
-		return v | 1<<14
-	}
-	return v &^ (1 << 14)
-}
-
-// HsyncPolCtrl returns HSYNC_POL_CTRL.
-func (v VideoCtrl) HsyncPolCtrl() bool { return v&(1<<15) != 0 }
-
-// WithHsyncPolCtrl returns v with another HsyncPolCtrl.
-func (v VideoCtrl) WithHsyncPolCtrl(on bool) VideoCtrl {
-	if on {
-		return v | 1<<15
-	}
-	return v &^ (1 << 15)
-}
-
-// Frc returns FRC.
-func (v VideoCtrl) Frc() uint8 { return uint8(v >> 16 & 0xff) }
-
-// WithFrc returns v with another Frc.
-func (v VideoCtrl) WithFrc(x uint8) VideoCtrl { return v&^(0xff<<16) | VideoCtrl(x)&0xff<<16 }
-
-// EnCompareOnly returns EN_COMPARE_ONLY.
-func (v VideoCtrl) EnCompareOnly() bool { return v&(1<<31) != 0 }
-
-// WithEnCompareOnly returns v with another EnCompareOnly.
-func (v VideoCtrl) WithEnCompareOnly(on bool) VideoCtrl {
-	if on {
-		return v | 1<<31
-	}
-	return v &^ (1 << 31)
-}
-
-// DataTruncation.
-type DataTruncation uint32
-
-// BReduction returns B_REDUCTION.
-func (v DataTruncation) BReduction() uint8 { return uint8(v & 0x7) }
-
-// WithBReduction returns v with another BReduction.
-func (v DataTruncation) WithBReduction(x uint8) DataTruncation { return v&^0x7 | DataTruncation(x)&0x7 }
-
-// GReduction returns G_REDUCTION.
-func (v DataTruncation) GReduction() uint8 { return uint8(v >> 3 & 0x7) }
-
-// WithGReduction returns v with another GReduction.
-func (v DataTruncation) WithGReduction(x uint8) DataTruncation {
-	return v&^(0x7<<3) | DataTruncation(x)&0x7<<3
-}
-
-// RReduction returns R_REDUCTION.
-func (v DataTruncation) RReduction() uint8 { return uint8(v >> 6 & 0x7) }
-
-// WithRReduction returns v with another RReduction.
-func (v DataTruncation) WithRReduction(x uint8) DataTruncation {
-	return v&^(0x7<<6) | DataTruncation(x)&0x7<<6
-}
-
-// GlobalCtrl.
-type GlobalCtrl uint32
-
-// DelayInternalVsync returns DELAY_INTERNAL_VSYNC.
-func (v GlobalCtrl) DelayInternalVsync() uint8 { return uint8(v >> 2 & 0x3) }
-
-// WithDelayInternalVsync returns v with another DelayInternalVsync.
-func (v GlobalCtrl) WithDelayInternalVsync(x uint8) GlobalCtrl {
-	return v&^(0x3<<2) | GlobalCtrl(x)&0x3<<2
-}
-
-// Rc4InitialReset returns RC4_INITIAL_RESET.
-func (v GlobalCtrl) Rc4InitialReset() bool { return v&(1<<8) != 0 }
-
-// WithRc4InitialReset returns v with another Rc4InitialReset.
-func (v GlobalCtrl) WithRc4InitialReset(on bool) GlobalCtrl {
-	if on {
-		return v | 1<<8
-	}
-	return v &^ (1 << 8)
-}
-
-// Rc4TestMode returns RC4_TEST_MODE.
-func (v GlobalCtrl) Rc4TestMode() bool { return v&(1<<9) != 0 }
-
-// WithRc4TestMode returns v with another Rc4TestMode.
-func (v GlobalCtrl) WithRc4TestMode(on bool) GlobalCtrl {
-	if on {
-		return v | 1<<9
-	}
-	return v &^ (1 << 9)
-}
-
-// CompFbAddrMode returns COMP_FB_ADDR_MODE.
-func (v GlobalCtrl) CompFbAddrMode() uint8 { return uint8(v >> 10 & 0x3) }
-
-// WithCompFbAddrMode returns v with another CompFbAddrMode.
-func (v GlobalCtrl) WithCompFbAddrMode(x uint8) GlobalCtrl {
-	return v&^(0x3<<10) | GlobalCtrl(x)&0x3<<10
-}
-
-// CaptureFbAddrMode returns CAPTURE_FB_ADDR_MODE.
-func (v GlobalCtrl) CaptureFbAddrMode() uint8 { return uint8(v >> 12 & 0x3) }
-
-// WithCaptureFbAddrMode returns v with another CaptureFbAddrMode.
-func (v GlobalCtrl) WithCaptureFbAddrMode(x uint8) GlobalCtrl {
-	return v&^(0x3<<12) | GlobalCtrl(x)&0x3<<12
-}
-
-// Rc4VectorReadMode returns RC4_VECTOR_READ_MODE.
-func (v GlobalCtrl) Rc4VectorReadMode() bool { return v&(1<<14) != 0 }
-
-// WithRc4VectorReadMode returns v with another Rc4VectorReadMode.
-func (v GlobalCtrl) WithRc4VectorReadMode(on bool) GlobalCtrl {
-	if on {
-		return v | 1<<14
-	}
-	return v &^ (1 << 14)
-}
-
-// CryptoStatusSwReset returns CRYPTO_STATUS_SW_RESET.
-func (v GlobalCtrl) CryptoStatusSwReset() bool { return v&(1<<15) != 0 }
-
-// WithCryptoStatusSwReset returns v with another CryptoStatusSwReset.
-func (v GlobalCtrl) WithCryptoStatusSwReset(on bool) GlobalCtrl {
-	if on {
-		return v | 1<<15
-	}
-	return v &^ (1 << 15)
-}
-
-// FastCryptoMode returns FAST_CRYPTO_MODE.
-func (v GlobalCtrl) FastCryptoMode() bool { return v&(1<<16) != 0 }
-
-// WithFastCryptoMode returns v with another FastCryptoMode.
-func (v GlobalCtrl) WithFastCryptoMode(on bool) GlobalCtrl {
-	if on {
-		return v | 1<<16
-	}
-	return v &^ (1 << 16)
-}
-
-// CryptoMode returns CRYPTO_MODE.
-func (v GlobalCtrl) CryptoMode() bool { return v&(1<<17) != 0 }
-
-// WithCryptoMode returns v with another CryptoMode.
-func (v GlobalCtrl) WithCryptoMode(on bool) GlobalCtrl {
-	if on {
-		return v | 1<<17
-	}
-	return v &^ (1 << 17)
-}
-
-// ProgrammableQuantTableEn returns PROGRAMMABLE_QUANT_TABLE_EN.
-func (v GlobalCtrl) ProgrammableQuantTableEn() bool { return v&(1<<18) != 0 }
-
-// WithProgrammableQuantTableEn returns v with another ProgrammableQuantTableEn.
-func (v GlobalCtrl) WithProgrammableQuantTableEn(on bool) GlobalCtrl {
-	if on {
-		return v | 1<<18
-	}
-	return v &^ (1 << 18)
-}
-
-// ProgrammableHuffmanTableEn returns PROGRAMMABLE_HUFFMAN_TABLE_EN.
-func (v GlobalCtrl) ProgrammableHuffmanTableEn() bool { return v&(1<<19) != 0 }
-
-// WithProgrammableHuffmanTableEn returns v with another ProgrammableHuffmanTableEn.
-func (v GlobalCtrl) WithProgrammableHuffmanTableEn(on bool) GlobalCtrl {
-	if on {
-		return v | 1<<19
-	}
-	return v &^ (1 << 19)
-}
-
-// VerticalBorderAutoMask returns VERTICAL_BORDER_AUTO_MASK.
-func (v GlobalCtrl) VerticalBorderAutoMask() bool { return v&(1<<23) != 0 }
-
-// WithVerticalBorderAutoMask returns v with another VerticalBorderAutoMask.
-func (v GlobalCtrl) WithVerticalBorderAutoMask(on bool) GlobalCtrl {
-	if on {
-		return v | 1<<23
-	}
-	return v &^ (1 << 23)
-}
-
-// DecodeRotateSel returns DECODE_ROTATE_SEL.
-func (v GlobalCtrl) DecodeRotateSel() uint8 { return uint8(v >> 24 & 0x7) }
-
-// WithDecodeRotateSel returns v with another DecodeRotateSel.
-func (v GlobalCtrl) WithDecodeRotateSel(x uint8) GlobalCtrl {
-	return v&^(0x7<<24) | GlobalCtrl(x)&0x7<<24
-}
-
-// DecodeOutputRgb returns DECODE_OUTPUT_RGB.
-func (v GlobalCtrl) DecodeOutputRgb() bool { return v&(1<<27) != 0 }
-
-// WithDecodeOutputRgb returns v with another DecodeOutputRgb.
-func (v GlobalCtrl) WithDecodeOutputRgb(on bool) GlobalCtrl {
-	if on {
-		return v | 1<<27
-	}
-	return v &^ (1 << 27)
-}
-
-// CaptureLinearRgbFormat returns CAPTURE_LINEAR_RGB_FORMAT.
-func (v GlobalCtrl) CaptureLinearRgbFormat() uint8 { return uint8(v >> 28 & 0x3) }
-
-// WithCaptureLinearRgbFormat returns v with another CaptureLinearRgbFormat.
-func (v GlobalCtrl) WithCaptureLinearRgbFormat(x uint8) GlobalCtrl {
-	return v&^(0x3<<28) | GlobalCtrl(x)&0x3<<28
-}
-
-// TableAddrMapping returns TABLE_ADDR_MAPPING.
-func (v GlobalCtrl) TableAddrMapping() uint8 { return uint8(v >> 30 & 0x3) }
-
-// WithTableAddrMapping returns v with another TableAddrMapping.
-func (v GlobalCtrl) WithTableAddrMapping(x uint8) GlobalCtrl {
-	return v&^(0x3<<30) | GlobalCtrl(x)&0x3<<30
-}
-
-// Interrupt.
-type Interrupt uint32
-
-// ModeDetectWd returns MODE_DETECT_WD.
-func (v Interrupt) ModeDetectWd() bool { return v&1 != 0 }
+// InterruptEn: Interrupt enables.
+type InterruptEn uint32
+
+// ModeDetectWd returns bit [0]: Mode detection watchdog lost lock.
+func (v InterruptEn) ModeDetectWd() bool { return v&1 != 0 }
 
 // WithModeDetectWd returns v with another ModeDetectWd.
-func (v Interrupt) WithModeDetectWd(on bool) Interrupt {
+func (v InterruptEn) WithModeDetectWd(on bool) InterruptEn {
 	if on {
 		return v | 1
 	}
 	return v &^ 1
 }
 
-// CaptureComplete returns CAPTURE_COMPLETE.
-func (v Interrupt) CaptureComplete() bool { return v&(1<<1) != 0 }
+// CaptureComplete returns bit [1]: Frame capture complete.
+func (v InterruptEn) CaptureComplete() bool { return v&(1<<1) != 0 }
 
 // WithCaptureComplete returns v with another CaptureComplete.
-func (v Interrupt) WithCaptureComplete(on bool) Interrupt {
+func (v InterruptEn) WithCaptureComplete(on bool) InterruptEn {
 	if on {
 		return v | 1<<1
 	}
 	return v &^ (1 << 1)
 }
 
-// CompReady returns COMP_READY.
-func (v Interrupt) CompReady() bool { return v&(1<<2) != 0 }
+// CompReady returns bit [2]: Compression packet ready.
+func (v InterruptEn) CompReady() bool { return v&(1<<2) != 0 }
 
 // WithCompReady returns v with another CompReady.
-func (v Interrupt) WithCompReady(on bool) Interrupt {
+func (v InterruptEn) WithCompReady(on bool) InterruptEn {
 	if on {
 		return v | 1<<2
 	}
 	return v &^ (1 << 2)
 }
 
-// CompComplete returns COMP_COMPLETE.
-func (v Interrupt) CompComplete() bool { return v&(1<<3) != 0 }
+// CompComplete returns bit [3]: Compression complete.
+func (v InterruptEn) CompComplete() bool { return v&(1<<3) != 0 }
 
 // WithCompComplete returns v with another CompComplete.
-func (v Interrupt) WithCompComplete(on bool) Interrupt {
+func (v InterruptEn) WithCompComplete(on bool) InterruptEn {
 	if on {
 		return v | 1<<3
 	}
 	return v &^ (1 << 3)
 }
 
-// ModeDetect returns MODE_DETECT.
-func (v Interrupt) ModeDetect() bool { return v&(1<<4) != 0 }
+// ModeDetect returns bit [4]: Mode detection ready.
+func (v InterruptEn) ModeDetect() bool { return v&(1<<4) != 0 }
 
 // WithModeDetect returns v with another ModeDetect.
-func (v Interrupt) WithModeDetect(on bool) Interrupt {
+func (v InterruptEn) WithModeDetect(on bool) InterruptEn {
 	if on {
 		return v | 1<<4
 	}
 	return v &^ (1 << 4)
 }
 
-// FrameComplete returns FRAME_COMPLETE.
-func (v Interrupt) FrameComplete() bool { return v&(1<<5) != 0 }
+// FrameComplete returns bit [5]: Frame complete.
+func (v InterruptEn) FrameComplete() bool { return v&(1<<5) != 0 }
 
 // WithFrameComplete returns v with another FrameComplete.
-func (v Interrupt) WithFrameComplete(on bool) Interrupt {
+func (v InterruptEn) WithFrameComplete(on bool) InterruptEn {
 	if on {
 		return v | 1<<5
 	}
 	return v &^ (1 << 5)
 }
 
-// DecodeErr returns DECODE_ERR.
-func (v Interrupt) DecodeErr() bool { return v&(1<<6) != 0 }
+// DecodeErr returns bit [6]: Decode stream error.
+func (v InterruptEn) DecodeErr() bool { return v&(1<<6) != 0 }
 
 // WithDecodeErr returns v with another DecodeErr.
-func (v Interrupt) WithDecodeErr(on bool) Interrupt {
+func (v InterruptEn) WithDecodeErr(on bool) InterruptEn {
 	if on {
 		return v | 1<<6
 	}
 	return v &^ (1 << 6)
 }
 
-// HaltReady returns HALT_READY.
-func (v Interrupt) HaltReady() bool { return v&(1<<8) != 0 }
+// HaltReady returns bit [8]: Engine halted.
+func (v InterruptEn) HaltReady() bool { return v&(1<<8) != 0 }
 
 // WithHaltReady returns v with another HaltReady.
-func (v Interrupt) WithHaltReady(on bool) Interrupt {
+func (v InterruptEn) WithHaltReady(on bool) InterruptEn {
 	if on {
 		return v | 1<<8
 	}
 	return v &^ (1 << 8)
 }
 
-// HangWd returns HANG_WD.
-func (v Interrupt) HangWd() bool { return v&(1<<9) != 0 }
+// HangWd returns bit [9]: Engine hang watchdog.
+func (v InterruptEn) HangWd() bool { return v&(1<<9) != 0 }
 
 // WithHangWd returns v with another HangWd.
-func (v Interrupt) WithHangWd(on bool) Interrupt {
+func (v InterruptEn) WithHangWd(on bool) InterruptEn {
 	if on {
 		return v | 1<<9
 	}
 	return v &^ (1 << 9)
 }
 
-// StreamDesc returns STREAM_DESC.
-func (v Interrupt) StreamDesc() bool { return v&(1<<10) != 0 }
+// StreamDesc returns bit [10]: Stream descriptor.
+func (v InterruptEn) StreamDesc() bool { return v&(1<<10) != 0 }
 
 // WithStreamDesc returns v with another StreamDesc.
-func (v Interrupt) WithStreamDesc(on bool) Interrupt {
+func (v InterruptEn) WithStreamDesc(on bool) InterruptEn {
 	if on {
 		return v | 1<<10
 	}
 	return v &^ (1 << 10)
 }
 
-// VsyncDesc returns VSYNC_DESC.
-func (v Interrupt) VsyncDesc() bool { return v&(1<<11) != 0 }
+// VsyncDesc returns bit [11]: VSYNC descriptor.
+func (v InterruptEn) VsyncDesc() bool { return v&(1<<11) != 0 }
 
 // WithVsyncDesc returns v with another VsyncDesc.
-func (v Interrupt) WithVsyncDesc(on bool) Interrupt {
+func (v InterruptEn) WithVsyncDesc(on bool) InterruptEn {
 	if on {
 		return v | 1<<11
 	}
 	return v &^ (1 << 11)
 }
 
-// MgmtCaptureComplete returns MGMT_CAPTURE_COMPLETE.
-func (v Interrupt) MgmtCaptureComplete() bool { return v&(1<<16) != 0 }
+// MgmtCaptureComplete returns bit [16]: Management frame capture complete.
+func (v InterruptEn) MgmtCaptureComplete() bool { return v&(1<<16) != 0 }
 
 // WithMgmtCaptureComplete returns v with another MgmtCaptureComplete.
-func (v Interrupt) WithMgmtCaptureComplete(on bool) Interrupt {
+func (v InterruptEn) WithMgmtCaptureComplete(on bool) InterruptEn {
 	if on {
 		return v | 1<<16
 	}
 	return v &^ (1 << 16)
 }
 
-// MgmtCompComplete returns MGMT_COMP_COMPLETE.
-func (v Interrupt) MgmtCompComplete() bool { return v&(1<<17) != 0 }
+// MgmtCompComplete returns bit [17]: Management compression complete.
+func (v InterruptEn) MgmtCompComplete() bool { return v&(1<<17) != 0 }
 
 // WithMgmtCompComplete returns v with another MgmtCompComplete.
-func (v Interrupt) WithMgmtCompComplete(on bool) Interrupt {
+func (v InterruptEn) WithMgmtCompComplete(on bool) InterruptEn {
 	if on {
 		return v | 1<<17
 	}
 	return v &^ (1 << 17)
 }
 
-// ModeDetect.
-type ModeDetect uint32
+// InterruptFlags: Interrupt flags.
+type InterruptFlags uint32
 
-// EdgThrod returns EDG_THROD.
-func (v ModeDetect) EdgThrod() uint8 { return uint8(v >> 8 & 0xff) }
+// ModeDetectWd returns bit [0] (write 1 to clear): Mode detection watchdog lost lock.
+func (v InterruptFlags) ModeDetectWd() bool { return v&1 != 0 }
 
-// WithEdgThrod returns v with another EdgThrod.
-func (v ModeDetect) WithEdgThrod(x uint8) ModeDetect { return v&^(0xff<<8) | ModeDetect(x)&0xff<<8 }
-
-// VerStable returns VER_STABLE.
-func (v ModeDetect) VerStable() uint8 { return uint8(v >> 16 & 0xf) }
-
-// WithVerStable returns v with another VerStable.
-func (v ModeDetect) WithVerStable(x uint8) ModeDetect { return v&^(0xf<<16) | ModeDetect(x)&0xf<<16 }
-
-// HorStable returns HOR_STABLE.
-func (v ModeDetect) HorStable() uint8 { return uint8(v >> 20 & 0xf) }
-
-// WithHorStable returns v with another HorStable.
-func (v ModeDetect) WithHorStable(x uint8) ModeDetect { return v&^(0xf<<20) | ModeDetect(x)&0xf<<20 }
-
-// VerToler returns VER_TOLER.
-func (v ModeDetect) VerToler() uint8 { return uint8(v >> 24 & 0xf) }
-
-// WithVerToler returns v with another VerToler.
-func (v ModeDetect) WithVerToler(x uint8) ModeDetect { return v&^(0xf<<24) | ModeDetect(x)&0xf<<24 }
-
-// HorToler returns HOR_TOLER.
-func (v ModeDetect) HorToler() uint8 { return uint8(v >> 28 & 0xf) }
-
-// WithHorToler returns v with another HorToler.
-func (v ModeDetect) WithHorToler(x uint8) ModeDetect { return v&^(0xf<<28) | ModeDetect(x)&0xf<<28 }
-
-// ModeDetectStatus.
-type ModeDetectStatus uint32
-
-// HPeriod returns H_PERIOD.
-func (v ModeDetectStatus) HPeriod() uint16 { return uint16(v & 0xfff) }
-
-// WithHPeriod returns v with another HPeriod.
-func (v ModeDetectStatus) WithHPeriod(x uint16) ModeDetectStatus {
-	return v&^0xfff | ModeDetectStatus(x)&0xfff
-}
-
-// ExtsrcADC returns EXTSRC_ADC.
-func (v ModeDetectStatus) ExtsrcADC() bool { return v&(1<<12) != 0 }
-
-// WithExtsrcADC returns v with another ExtsrcADC.
-func (v ModeDetectStatus) WithExtsrcADC(on bool) ModeDetectStatus {
+// WithModeDetectWd returns v with another ModeDetectWd.
+func (v InterruptFlags) WithModeDetectWd(on bool) InterruptFlags {
 	if on {
-		return v | 1<<12
+		return v | 1
 	}
-	return v &^ (1 << 12)
+	return v &^ 1
 }
 
-// HStable returns H_STABLE.
-func (v ModeDetectStatus) HStable() bool { return v&(1<<13) != 0 }
+// CaptureComplete returns bit [1] (write 1 to clear): Frame capture complete.
+func (v InterruptFlags) CaptureComplete() bool { return v&(1<<1) != 0 }
 
-// WithHStable returns v with another HStable.
-func (v ModeDetectStatus) WithHStable(on bool) ModeDetectStatus {
+// WithCaptureComplete returns v with another CaptureComplete.
+func (v InterruptFlags) WithCaptureComplete(on bool) InterruptFlags {
 	if on {
-		return v | 1<<13
+		return v | 1<<1
 	}
-	return v &^ (1 << 13)
+	return v &^ (1 << 1)
 }
 
-// VStable returns V_STABLE.
-func (v ModeDetectStatus) VStable() bool { return v&(1<<14) != 0 }
+// CompReady returns bit [2] (write 1 to clear): Compression packet ready.
+func (v InterruptFlags) CompReady() bool { return v&(1<<2) != 0 }
 
-// WithVStable returns v with another VStable.
-func (v ModeDetectStatus) WithVStable(on bool) ModeDetectStatus {
+// WithCompReady returns v with another CompReady.
+func (v InterruptFlags) WithCompReady(on bool) InterruptFlags {
 	if on {
-		return v | 1<<14
+		return v | 1<<2
 	}
-	return v &^ (1 << 14)
+	return v &^ (1 << 2)
 }
 
-// VLines returns V_LINES.
-func (v ModeDetectStatus) VLines() uint16 { return uint16(v >> 16 & 0xfff) }
+// CompComplete returns bit [3] (write 1 to clear): Compression complete.
+func (v InterruptFlags) CompComplete() bool { return v&(1<<3) != 0 }
 
-// WithVLines returns v with another VLines.
-func (v ModeDetectStatus) WithVLines(x uint16) ModeDetectStatus {
-	return v&^(0xfff<<16) | ModeDetectStatus(x)&0xfff<<16
-}
-
-// Vsync returns VSYNC.
-func (v ModeDetectStatus) Vsync() bool { return v&(1<<28) != 0 }
-
-// WithVsync returns v with another Vsync.
-func (v ModeDetectStatus) WithVsync(on bool) ModeDetectStatus {
+// WithCompComplete returns v with another CompComplete.
+func (v InterruptFlags) WithCompComplete(on bool) InterruptFlags {
 	if on {
-		return v | 1<<28
+		return v | 1<<3
 	}
-	return v &^ (1 << 28)
+	return v &^ (1 << 3)
 }
 
-// Hsync returns HSYNC.
-func (v ModeDetectStatus) Hsync() bool { return v&(1<<29) != 0 }
+// ModeDetect returns bit [4] (write 1 to clear): Mode detection ready.
+func (v InterruptFlags) ModeDetect() bool { return v&(1<<4) != 0 }
 
-// WithHsync returns v with another Hsync.
-func (v ModeDetectStatus) WithHsync(on bool) ModeDetectStatus {
+// WithModeDetect returns v with another ModeDetect.
+func (v InterruptFlags) WithModeDetect(on bool) InterruptFlags {
 	if on {
-		return v | 1<<29
+		return v | 1<<4
 	}
-	return v &^ (1 << 29)
+	return v &^ (1 << 4)
 }
 
-// VsyncRdy returns VSYNC_RDY.
-func (v ModeDetectStatus) VsyncRdy() bool { return v&(1<<30) != 0 }
+// FrameComplete returns bit [5] (write 1 to clear): Frame complete.
+func (v InterruptFlags) FrameComplete() bool { return v&(1<<5) != 0 }
 
-// WithVsyncRdy returns v with another VsyncRdy.
-func (v ModeDetectStatus) WithVsyncRdy(on bool) ModeDetectStatus {
+// WithFrameComplete returns v with another FrameComplete.
+func (v InterruptFlags) WithFrameComplete(on bool) InterruptFlags {
 	if on {
-		return v | 1<<30
+		return v | 1<<5
 	}
-	return v &^ (1 << 30)
+	return v &^ (1 << 5)
 }
 
-// HsyncRdy returns HSYNC_RDY.
-func (v ModeDetectStatus) HsyncRdy() bool { return v&(1<<31) != 0 }
+// DecodeErr returns bit [6] (write 1 to clear): Decode stream error.
+func (v InterruptFlags) DecodeErr() bool { return v&(1<<6) != 0 }
 
-// WithHsyncRdy returns v with another HsyncRdy.
-func (v ModeDetectStatus) WithHsyncRdy(on bool) ModeDetectStatus {
+// WithDecodeErr returns v with another DecodeErr.
+func (v InterruptFlags) WithDecodeErr(on bool) InterruptFlags {
 	if on {
-		return v | 1<<31
+		return v | 1<<6
 	}
-	return v &^ (1 << 31)
+	return v &^ (1 << 6)
 }
 
-// ScalingFactor.
-type ScalingFactor uint32
+// HaltReady returns bit [8] (write 1 to clear): Engine halted.
+func (v InterruptFlags) HaltReady() bool { return v&(1<<8) != 0 }
 
-// Horizontal returns HORIZONTAL.
-func (v ScalingFactor) Horizontal() uint16 { return uint16(v & 0xffff) }
-
-// WithHorizontal returns v with another Horizontal.
-func (v ScalingFactor) WithHorizontal(x uint16) ScalingFactor {
-	return v&^0xffff | ScalingFactor(x)&0xffff
+// WithHaltReady returns v with another HaltReady.
+func (v InterruptFlags) WithHaltReady(on bool) InterruptFlags {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
 }
 
-// Vertical returns VERTICAL.
-func (v ScalingFactor) Vertical() uint16 { return uint16(v >> 16 & 0xffff) }
+// HangWd returns bit [9] (write 1 to clear): Engine hang watchdog.
+func (v InterruptFlags) HangWd() bool { return v&(1<<9) != 0 }
 
-// WithVertical returns v with another Vertical.
-func (v ScalingFactor) WithVertical(x uint16) ScalingFactor {
-	return v&^(0xffff<<16) | ScalingFactor(x)&0xffff<<16
+// WithHangWd returns v with another HangWd.
+func (v InterruptFlags) WithHangWd(on bool) InterruptFlags {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
 }
 
-// SeqCtrl.
+// StreamDesc returns bit [10] (write 1 to clear): Stream descriptor.
+func (v InterruptFlags) StreamDesc() bool { return v&(1<<10) != 0 }
+
+// WithStreamDesc returns v with another StreamDesc.
+func (v InterruptFlags) WithStreamDesc(on bool) InterruptFlags {
+	if on {
+		return v | 1<<10
+	}
+	return v &^ (1 << 10)
+}
+
+// VsyncDesc returns bit [11] (write 1 to clear): VSYNC descriptor.
+func (v InterruptFlags) VsyncDesc() bool { return v&(1<<11) != 0 }
+
+// WithVsyncDesc returns v with another VsyncDesc.
+func (v InterruptFlags) WithVsyncDesc(on bool) InterruptFlags {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// MgmtCaptureComplete returns bit [16] (write 1 to clear): Management frame capture complete.
+func (v InterruptFlags) MgmtCaptureComplete() bool { return v&(1<<16) != 0 }
+
+// WithMgmtCaptureComplete returns v with another MgmtCaptureComplete.
+func (v InterruptFlags) WithMgmtCaptureComplete(on bool) InterruptFlags {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// MgmtCompComplete returns bit [17] (write 1 to clear): Management compression complete.
+func (v InterruptFlags) MgmtCompComplete() bool { return v&(1<<17) != 0 }
+
+// WithMgmtCompComplete returns v with another MgmtCompComplete.
+func (v InterruptFlags) WithMgmtCompComplete(on bool) InterruptFlags {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// ScalingTaps: Four signed filter weights, 2's complement with 5 fraction bits. Presets for factor 1: 0x00200000, for 0.5 to 1: 0x00101000, below 0.5: 0x08080808, written to all four registers.
+type ScalingTaps uint32
+
+// Tap0 returns bits [7:0]: Weight 0.
+func (v ScalingTaps) Tap0() uint8 { return uint8(v & 0xff) }
+
+// WithTap0 returns v with another Tap0.
+func (v ScalingTaps) WithTap0(x uint8) ScalingTaps { return v&^0xff | ScalingTaps(x)&0xff }
+
+// Tap1 returns bits [15:8]: Weight 1.
+func (v ScalingTaps) Tap1() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithTap1 returns v with another Tap1.
+func (v ScalingTaps) WithTap1(x uint8) ScalingTaps { return v&^(0xff<<8) | ScalingTaps(x)&0xff<<8 }
+
+// Tap2 returns bits [23:16]: Weight 2.
+func (v ScalingTaps) Tap2() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithTap2 returns v with another Tap2.
+func (v ScalingTaps) WithTap2(x uint8) ScalingTaps { return v&^(0xff<<16) | ScalingTaps(x)&0xff<<16 }
+
+// Tap3 returns bits [31:24]: Weight 3.
+func (v ScalingTaps) Tap3() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithTap3 returns v with another Tap3.
+func (v ScalingTaps) WithTap3(x uint8) ScalingTaps { return v&^(0xff<<24) | ScalingTaps(x)&0xff<<24 }
+
+// SeqCtrl: Sequence control.
 type SeqCtrl uint32
 
-// TrigModeDet returns TRIG_MODE_DET.
+// TrigModeDet returns bit [0]: Mode detection: 0 to 1 starts it.
 func (v SeqCtrl) TrigModeDet() bool { return v&1 != 0 }
 
 // WithTrigModeDet returns v with another TrigModeDet.
@@ -1185,7 +1455,7 @@ func (v SeqCtrl) WithTrigModeDet(on bool) SeqCtrl {
 	return v &^ 1
 }
 
-// TrigCapture returns TRIG_CAPTURE.
+// TrigCapture returns bit [1]: Capture: 0 to 1 starts it. Set to 0 again to stop after the current frame in multi-frame mode.
 func (v SeqCtrl) TrigCapture() bool { return v&(1<<1) != 0 }
 
 // WithTrigCapture returns v with another TrigCapture.
@@ -1196,7 +1466,7 @@ func (v SeqCtrl) WithTrigCapture(on bool) SeqCtrl {
 	return v &^ (1 << 1)
 }
 
-// ForceIdle returns FORCE_IDLE.
+// ForceIdle returns bit [2]: Force the compression engine idle if it hangs while capture is idle.
 func (v SeqCtrl) ForceIdle() bool { return v&(1<<2) != 0 }
 
 // WithForceIdle returns v with another ForceIdle.
@@ -1207,7 +1477,7 @@ func (v SeqCtrl) WithForceIdle(on bool) SeqCtrl {
 	return v &^ (1 << 2)
 }
 
-// MultFrame returns MULT_FRAME.
+// MultFrame returns bit [3]: 1 = capture many frames, set before TRIG_CAPTURE and use two buffers.
 func (v SeqCtrl) MultFrame() bool { return v&(1<<3) != 0 }
 
 // WithMultFrame returns v with another MultFrame.
@@ -1218,7 +1488,7 @@ func (v SeqCtrl) WithMultFrame(on bool) SeqCtrl {
 	return v &^ (1 << 3)
 }
 
-// TrigComp returns TRIG_COMP.
+// TrigComp returns bit [4]: Compression: 0 to 1 starts it. Stays 1 for automatic compression.
 func (v SeqCtrl) TrigComp() bool { return v&(1<<4) != 0 }
 
 // WithTrigComp returns v with another TrigComp.
@@ -1229,7 +1499,7 @@ func (v SeqCtrl) WithTrigComp(on bool) SeqCtrl {
 	return v &^ (1 << 4)
 }
 
-// AutoComp returns AUTO_COMP.
+// AutoComp returns bit [5]: 1 = capture and compress many frames per trigger, set before TRIG_COMP and use two buffers.
 func (v SeqCtrl) AutoComp() bool { return v&(1<<5) != 0 }
 
 // WithAutoComp returns v with another AutoComp.
@@ -1240,7 +1510,18 @@ func (v SeqCtrl) WithAutoComp(on bool) SeqCtrl {
 	return v &^ (1 << 5)
 }
 
-// EnWatchdog returns EN_WATCHDOG.
+// TrigFullFrame returns bit [6]: Write 1 to insert one full frame in stream mode. Reads 1 until done.
+func (v SeqCtrl) TrigFullFrame() bool { return v&(1<<6) != 0 }
+
+// WithTrigFullFrame returns v with another TrigFullFrame.
+func (v SeqCtrl) WithTrigFullFrame(on bool) SeqCtrl {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// EnWatchdog returns bit [7]: Raise an interrupt when the source mode changes. Trigger mode detection first, enable when it is ready.
 func (v SeqCtrl) EnWatchdog() bool { return v&(1<<7) != 0 }
 
 // WithEnWatchdog returns v with another EnWatchdog.
@@ -1251,24 +1532,24 @@ func (v SeqCtrl) WithEnWatchdog(on bool) SeqCtrl {
 	return v &^ (1 << 7)
 }
 
-// CompFmt returns COMP_FMT.
-func (v SeqCtrl) CompFmt() uint8 { return uint8(v >> 10 & 0x3) }
+// Dither returns bit [8]: Dither in the YUV to RGB conversion.
+func (v SeqCtrl) Dither() bool { return v&(1<<8) != 0 }
 
-// WithCompFmt returns v with another CompFmt.
-func (v SeqCtrl) WithCompFmt(x uint8) SeqCtrl { return v&^(0x3<<10) | SeqCtrl(x)&0x3<<10 }
-
-// Yuv420 returns YUV420.
-func (v SeqCtrl) Yuv420() bool { return v&(1<<10) != 0 }
-
-// WithYuv420 returns v with another Yuv420.
-func (v SeqCtrl) WithYuv420(on bool) SeqCtrl {
+// WithDither returns v with another Dither.
+func (v SeqCtrl) WithDither(on bool) SeqCtrl {
 	if on {
-		return v | 1<<10
+		return v | 1<<8
 	}
-	return v &^ (1 << 10)
+	return v &^ (1 << 8)
 }
 
-// Halt returns HALT.
+// CompFmt returns bits [11:10]: Format the compression converts to. Capture always stores YUV444.
+func (v SeqCtrl) CompFmt() VideoCompFmt { return VideoCompFmt(v >> 10 & 0x3) }
+
+// WithCompFmt returns v with another CompFmt.
+func (v SeqCtrl) WithCompFmt(x VideoCompFmt) SeqCtrl { return v&^(0x3<<10) | SeqCtrl(x)&0x3<<10 }
+
+// Halt returns bit [12]: Write 1 to stop the engine after the current frame in stream mode, 0 to continue. Reads 1 while halted.
 func (v SeqCtrl) Halt() bool { return v&(1<<12) != 0 }
 
 // WithHalt returns v with another Halt.
@@ -1279,7 +1560,7 @@ func (v SeqCtrl) WithHalt(on bool) SeqCtrl {
 	return v &^ (1 << 12)
 }
 
-// JpegMode returns JPEG_MODE.
+// JpegMode returns bit [13]: 0 = proprietary format, 1 = JPEG.
 func (v SeqCtrl) JpegMode() bool { return v&(1<<13) != 0 }
 
 // WithJpegMode returns v with another JpegMode.
@@ -1290,18 +1571,7 @@ func (v SeqCtrl) WithJpegMode(on bool) SeqCtrl {
 	return v &^ (1 << 13)
 }
 
-// EnWatchdogComp returns EN_WATCHDOG_COMP.
-func (v SeqCtrl) EnWatchdogComp() bool { return v&(1<<14) != 0 }
-
-// WithEnWatchdogComp returns v with another EnWatchdogComp.
-func (v SeqCtrl) WithEnWatchdogComp(on bool) SeqCtrl {
-	if on {
-		return v | 1<<14
-	}
-	return v &^ (1 << 14)
-}
-
-// TrigJpg returns TRIG_JPG.
+// TrigJpg returns bit [15]: Write 1 to insert one JPEG compatible frame. Only in stream buffer mode.
 func (v SeqCtrl) TrigJpg() bool { return v&(1<<15) != 0 }
 
 // WithTrigJpg returns v with another TrigJpg.
@@ -1312,175 +1582,4257 @@ func (v SeqCtrl) WithTrigJpg(on bool) SeqCtrl {
 	return v &^ (1 << 15)
 }
 
-// CapBusy returns CAP_BUSY.
-func (v SeqCtrl) CapBusy() bool { return v&(1<<16) != 0 }
+// CapIdle returns bit [16] (read-only): 1 = capture engine idle, 0 = busy.
+func (v SeqCtrl) CapIdle() bool { return v&(1<<16) != 0 }
 
-// WithCapBusy returns v with another CapBusy.
-func (v SeqCtrl) WithCapBusy(on bool) SeqCtrl {
+// WithCapIdle returns v with another CapIdle.
+func (v SeqCtrl) WithCapIdle(on bool) SeqCtrl {
 	if on {
 		return v | 1<<16
 	}
 	return v &^ (1 << 16)
 }
 
-// CompBusy returns COMP_BUSY.
-func (v SeqCtrl) CompBusy() bool { return v&(1<<18) != 0 }
+// CompIdle returns bit [18] (read-only): 1 = compression engine idle, 0 = busy.
+func (v SeqCtrl) CompIdle() bool { return v&(1<<18) != 0 }
 
-// WithCompBusy returns v with another CompBusy.
-func (v SeqCtrl) WithCompBusy(on bool) SeqCtrl {
+// WithCompIdle returns v with another CompIdle.
+func (v SeqCtrl) WithCompIdle(on bool) SeqCtrl {
 	if on {
 		return v | 1<<18
 	}
 	return v &^ (1 << 18)
 }
 
-// SrcLrEdgeDet.
-type SrcLrEdgeDet uint32
+// Halted returns bit [21] (read-only): 1 = engine is halted.
+func (v SeqCtrl) Halted() bool { return v&(1<<21) != 0 }
 
-// Left returns LEFT.
-func (v SrcLrEdgeDet) Left() uint16 { return uint16(v & 0xfff) }
+// WithHalted returns v with another Halted.
+func (v SeqCtrl) WithHalted(on bool) SeqCtrl {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// FullInsertBusy returns bit [22] (read-only): 1 = inserting a full frame.
+func (v SeqCtrl) FullInsertBusy() bool { return v&(1<<22) != 0 }
+
+// WithFullInsertBusy returns v with another FullInsertBusy.
+func (v SeqCtrl) WithFullInsertBusy(on bool) SeqCtrl {
+	if on {
+		return v | 1<<22
+	}
+	return v &^ (1 << 22)
+}
+
+// JpegBusy returns bit [23] (read-only): 1 = JPEG compression running.
+func (v SeqCtrl) JpegBusy() bool { return v&(1<<23) != 0 }
+
+// WithJpegBusy returns v with another JpegBusy.
+func (v SeqCtrl) WithJpegBusy(on bool) SeqCtrl {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// Tgs: Timing generator window for stream capture.
+type Tgs uint32
+
+// Last returns bits [12:0]: Position of the last active pixel (or line), counted from the rising edge of HSYNC (or VSYNC).
+func (v Tgs) Last() uint16 { return uint16(v & 0x1fff) }
+
+// WithLast returns v with another Last.
+func (v Tgs) WithLast(x uint16) Tgs { return v&^0x1fff | Tgs(x)&0x1fff }
+
+// First returns bits [28:16]: Position of the first active pixel (or line), counted from the rising edge of HSYNC (or VSYNC).
+func (v Tgs) First() uint16 { return uint16(v >> 16 & 0x1fff) }
+
+// WithFirst returns v with another First.
+func (v Tgs) WithFirst(x uint16) Tgs { return v&^(0x1fff<<16) | Tgs(x)&0x1fff<<16 }
+
+// Video1BcdAddr: Buffer for the change flags, 4 bits per block. Clear it before the first use.
+type Video1BcdAddr uint32
+
+// AddrHi returns bits [2:0] (read-only): Buffer address bits 34:32.
+func (v Video1BcdAddr) AddrHi() uint8 { return uint8(v & 0x7) }
+
+// WithAddrHi returns v with another AddrHi.
+func (v Video1BcdAddr) WithAddrHi(x uint8) Video1BcdAddr { return v&^0x7 | Video1BcdAddr(x)&0x7 }
+
+// Addr returns bits [31:4]: Buffer address bits 31:4.
+func (v Video1BcdAddr) Addr() uint32 { return uint32(v >> 4 & 0xfffffff) }
+
+// WithAddr returns v with another Addr.
+func (v Video1BcdAddr) WithAddr(x uint32) Video1BcdAddr {
+	return v&^(0xfffffff<<4) | Video1BcdAddr(x)&0xfffffff<<4
+}
+
+// Video1BcdBoundingBox1: Bounding box of the changed blocks, horizontal, in macroblocks.
+type Video1BcdBoundingBox1 uint32
+
+// Left returns bits [9:0] (read-only): Left edge.
+func (v Video1BcdBoundingBox1) Left() uint16 { return uint16(v & 0x3ff) }
 
 // WithLeft returns v with another Left.
-func (v SrcLrEdgeDet) WithLeft(x uint16) SrcLrEdgeDet { return v&^0xfff | SrcLrEdgeDet(x)&0xfff }
-
-// NoV returns NO_V.
-func (v SrcLrEdgeDet) NoV() bool { return v&(1<<12) != 0 }
-
-// WithNoV returns v with another NoV.
-func (v SrcLrEdgeDet) WithNoV(on bool) SrcLrEdgeDet {
-	if on {
-		return v | 1<<12
-	}
-	return v &^ (1 << 12)
+func (v Video1BcdBoundingBox1) WithLeft(x uint16) Video1BcdBoundingBox1 {
+	return v&^0x3ff | Video1BcdBoundingBox1(x)&0x3ff
 }
 
-// NoH returns NO_H.
-func (v SrcLrEdgeDet) NoH() bool { return v&(1<<13) != 0 }
+// Right returns bits [25:16] (read-only): Right edge.
+func (v Video1BcdBoundingBox1) Right() uint16 { return uint16(v >> 16 & 0x3ff) }
 
-// WithNoH returns v with another NoH.
-func (v SrcLrEdgeDet) WithNoH(on bool) SrcLrEdgeDet {
-	if on {
-		return v | 1<<13
-	}
-	return v &^ (1 << 13)
+// WithRight returns v with another Right.
+func (v Video1BcdBoundingBox1) WithRight(x uint16) Video1BcdBoundingBox1 {
+	return v&^(0x3ff<<16) | Video1BcdBoundingBox1(x)&0x3ff<<16
 }
 
-// NoDisp returns NO_DISP.
-func (v SrcLrEdgeDet) NoDisp() bool { return v&(1<<14) != 0 }
+// Video1BcdBoundingBox2: Bounding box of the changed blocks, vertical, in macroblocks.
+type Video1BcdBoundingBox2 uint32
 
-// WithNoDisp returns v with another NoDisp.
-func (v SrcLrEdgeDet) WithNoDisp(on bool) SrcLrEdgeDet {
+// Top returns bits [9:0] (read-only): Top edge.
+func (v Video1BcdBoundingBox2) Top() uint16 { return uint16(v & 0x3ff) }
+
+// WithTop returns v with another Top.
+func (v Video1BcdBoundingBox2) WithTop(x uint16) Video1BcdBoundingBox2 {
+	return v&^0x3ff | Video1BcdBoundingBox2(x)&0x3ff
+}
+
+// Bottom returns bits [25:16] (read-only): Bottom edge.
+func (v Video1BcdBoundingBox2) Bottom() uint16 { return uint16(v >> 16 & 0x3ff) }
+
+// WithBottom returns v with another Bottom.
+func (v Video1BcdBoundingBox2) WithBottom(x uint16) Video1BcdBoundingBox2 {
+	return v&^(0x3ff<<16) | Video1BcdBoundingBox2(x)&0x3ff<<16
+}
+
+// Video1CbAddr: Copy buffer that holds the first compressed data, used when BCD_CTRL.EN_CB is set.
+type Video1CbAddr uint32
+
+// AddrHi returns bits [2:0] (read-only): Buffer address bits 34:32.
+func (v Video1CbAddr) AddrHi() uint8 { return uint8(v & 0x7) }
+
+// WithAddrHi returns v with another AddrHi.
+func (v Video1CbAddr) WithAddrHi(x uint8) Video1CbAddr { return v&^0x7 | Video1CbAddr(x)&0x7 }
+
+// Addr returns bits [31:4]: Buffer address bits 31:4.
+func (v Video1CbAddr) Addr() uint32 { return uint32(v >> 4 & 0xfffffff) }
+
+// WithAddr returns v with another Addr.
+func (v Video1CbAddr) WithAddr(x uint32) Video1CbAddr {
+	return v&^(0xfffffff<<4) | Video1CbAddr(x)&0xfffffff<<4
+}
+
+// Video1CompAddr: Buffer for the compressed stream.
+type Video1CompAddr uint32
+
+// AddrHi returns bits [2:0] (read-only): Buffer address bits 34:32.
+func (v Video1CompAddr) AddrHi() uint8 { return uint8(v & 0x7) }
+
+// WithAddrHi returns v with another AddrHi.
+func (v Video1CompAddr) WithAddrHi(x uint8) Video1CompAddr { return v&^0x7 | Video1CompAddr(x)&0x7 }
+
+// Addr returns bits [31:7]: Buffer address bits 31:7.
+func (v Video1CompAddr) Addr() uint32 { return uint32(v >> 7 & 0x1ffffff) }
+
+// WithAddr returns v with another Addr.
+func (v Video1CompAddr) WithAddr(x uint32) Video1CompAddr {
+	return v&^(0x1ffffff<<7) | Video1CompAddr(x)&0x1ffffff<<7
+}
+
+// Video1CompBlockCountReadBack: Block counters of the last frame (16x16 blocks in YUV420).
+type Video1CompBlockCountReadBack uint32
+
+// Processed returns bits [15:0] (read-only): Blocks looked at in total.
+func (v Video1CompBlockCountReadBack) Processed() uint16 { return uint16(v & 0xffff) }
+
+// WithProcessed returns v with another Processed.
+func (v Video1CompBlockCountReadBack) WithProcessed(x uint16) Video1CompBlockCountReadBack {
+	return v&^0xffff | Video1CompBlockCountReadBack(x)&0xffff
+}
+
+// Compressed returns bits [31:16] (read-only): Blocks written to the stream.
+func (v Video1CompBlockCountReadBack) Compressed() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithCompressed returns v with another Compressed.
+func (v Video1CompBlockCountReadBack) WithCompressed(x uint16) Video1CompBlockCountReadBack {
+	return v&^(0xffff<<16) | Video1CompBlockCountReadBack(x)&0xffff<<16
+}
+
+// Video1CompCtrl: Compression settings. Bits 19 and 0 must be written 1, the other unnamed bits 0.
+type Video1CompCtrl uint32
+
+// Quantize returns bit [2]: 0 = DCT mode, 1 = quantization mode of the high quality format.
+func (v Video1CompCtrl) Quantize() bool { return v&(1<<2) != 0 }
+
+// WithQuantize returns v with another Quantize.
+func (v Video1CompCtrl) WithQuantize(on bool) Video1CompCtrl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// EnBq returns bit [4]: Best quality mode of the proprietary format.
+func (v Video1CompCtrl) EnBq() bool { return v&(1<<4) != 0 }
+
+// WithEnBq returns v with another EnBq.
+func (v Video1CompCtrl) WithEnBq(on bool) Video1CompCtrl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// DctChr returns bits [10:6]: Chrominance quantization table, coded like DCT_LUM.
+func (v Video1CompCtrl) DctChr() uint8 { return uint8(v >> 6 & 0x1f) }
+
+// WithDctChr returns v with another DctChr.
+func (v Video1CompCtrl) WithDctChr(x uint8) Video1CompCtrl {
+	return v&^(0x1f<<6) | Video1CompCtrl(x)&0x1f<<6
+}
+
+// DctLum returns bits [15:11]: Luminance quantization table. Bit 15 chooses the table family (0 = luminance, 1 = chrominance), bits 14:11 the table 0 to 11. Must be 0 when GLOBAL_CTRL.PROGRAMMABLE_QUANT_TABLE_EN is set.
+func (v Video1CompCtrl) DctLum() uint8 { return uint8(v >> 11 & 0x1f) }
+
+// WithDctLum returns v with another DctLum.
+func (v Video1CompCtrl) WithDctLum(x uint8) Video1CompCtrl {
+	return v&^(0x1f<<11) | Video1CompCtrl(x)&0x1f<<11
+}
+
+// EnHq returns bit [16]: High quality mode of the proprietary format.
+func (v Video1CompCtrl) EnHq() bool { return v&(1<<16) != 0 }
+
+// WithEnHq returns v with another EnHq.
+func (v Video1CompCtrl) WithEnHq(on bool) Video1CompCtrl {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// DctTest returns bits [18:17]: Hardware test control of the DCT engine. Keep 0.
+func (v Video1CompCtrl) DctTest() uint8 { return uint8(v >> 17 & 0x3) }
+
+// WithDctTest returns v with another DctTest.
+func (v Video1CompCtrl) WithDctTest(x uint8) Video1CompCtrl {
+	return v&^(0x3<<17) | Video1CompCtrl(x)&0x3<<17
+}
+
+// Encode returns bits [21:20]: Huffman tables to use. Use 0 in most cases.
+func (v Video1CompCtrl) Encode() VideoHuffSel { return VideoHuffSel(v >> 20 & 0x3) }
+
+// WithEncode returns v with another Encode.
+func (v Video1CompCtrl) WithEncode(x VideoHuffSel) Video1CompCtrl {
+	return v&^(0x3<<20) | Video1CompCtrl(x)&0x3<<20
+}
+
+// HqDctChr returns bits [26:22]: High quality mode: chrominance quantization table, coded like HQ_DCT_LUM.
+func (v Video1CompCtrl) HqDctChr() uint8 { return uint8(v >> 22 & 0x1f) }
+
+// WithHqDctChr returns v with another HqDctChr.
+func (v Video1CompCtrl) WithHqDctChr(x uint8) Video1CompCtrl {
+	return v&^(0x1f<<22) | Video1CompCtrl(x)&0x1f<<22
+}
+
+// HqDctLum returns bits [31:27]: High quality mode: luminance quantization table. Bit 31 chooses the table family (0 = luminance, 1 = chrominance), bits 30:27 the table 0 to 11.
+func (v Video1CompCtrl) HqDctLum() uint8 { return uint8(v >> 27 & 0x1f) }
+
+// WithHqDctLum returns v with another HqDctLum.
+func (v Video1CompCtrl) WithHqDctLum(x uint8) Video1CompCtrl {
+	return v&^(0x1f<<27) | Video1CompCtrl(x)&0x1f<<27
+}
+
+// Video1CompOffset: Stream buffer read pointer of software.
+type Video1CompOffset uint32
+
+// Offset returns bits [23:7]: Offset in units of 128 bytes.
+func (v Video1CompOffset) Offset() uint32 { return uint32(v >> 7 & 0x1ffff) }
+
+// WithOffset returns v with another Offset.
+func (v Video1CompOffset) WithOffset(x uint32) Video1CompOffset {
+	return v&^(0x1ffff<<7) | Video1CompOffset(x)&0x1ffff<<7
+}
+
+// Video1CompProcOffset: Stream buffer offset up to which software has accepted data (and not yet freed it).
+type Video1CompProcOffset uint32
+
+// Offset returns bits [23:7]: Offset in units of 128 bytes.
+func (v Video1CompProcOffset) Offset() uint32 { return uint32(v >> 7 & 0x1ffff) }
+
+// WithOffset returns v with another Offset.
+func (v Video1CompProcOffset) WithOffset(x uint32) Video1CompProcOffset {
+	return v&^(0x1ffff<<7) | Video1CompProcOffset(x)&0x1ffff<<7
+}
+
+// Video1CompTotalSizeReadBack: Size of the stream of the last frame.
+type Video1CompTotalSizeReadBack uint32
+
+// Size returns bits [21:0] (read-only): Size in 32-bit words.
+func (v Video1CompTotalSizeReadBack) Size() uint32 { return uint32(v & 0x3fffff) }
+
+// WithSize returns v with another Size.
+func (v Video1CompTotalSizeReadBack) WithSize(x uint32) Video1CompTotalSizeReadBack {
+	return v&^0x3fffff | Video1CompTotalSizeReadBack(x)&0x3fffff
+}
+
+// Video1CompWriteOffsetReadBack: Offset in the stream buffer where the engine writes next.
+type Video1CompWriteOffsetReadBack uint32
+
+// Offset returns bits [23:7] (read-only): Offset in units of 128 bytes.
+func (v Video1CompWriteOffsetReadBack) Offset() uint32 { return uint32(v >> 7 & 0x1ffff) }
+
+// WithOffset returns v with another Offset.
+func (v Video1CompWriteOffsetReadBack) WithOffset(x uint32) Video1CompWriteOffsetReadBack {
+	return v&^(0x1ffff<<7) | Video1CompWriteOffsetReadBack(x)&0x1ffff<<7
+}
+
+// Video1Ctrl: Video source, format and timing.
+type Video1Ctrl uint32
+
+// HsyncPol returns bit [0]: 1 = internal HSYNC is the inverse of the source. Clear before mode detection.
+func (v Video1Ctrl) HsyncPol() bool { return v&1 != 0 }
+
+// WithHsyncPol returns v with another HsyncPol.
+func (v Video1Ctrl) WithHsyncPol(on bool) Video1Ctrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// VsyncPol returns bit [1]: 1 = internal VSYNC is the inverse of the source. Clear before mode detection.
+func (v Video1Ctrl) VsyncPol() bool { return v&(1<<1) != 0 }
+
+// WithVsyncPol returns v with another VsyncPol.
+func (v Video1Ctrl) WithVsyncPol(on bool) Video1Ctrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Source returns bit [2]: 0 = built-in VGA, 1 = external video input.
+func (v Video1Ctrl) Source() bool { return v&(1<<2) != 0 }
+
+// WithSource returns v with another Source.
+func (v Video1Ctrl) WithSource(on bool) Video1Ctrl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// ADCOrRgb555 returns bit [3]: Stream capture: 1 = the source is an analog-to-digital converter, which turns on the internal data enable generator. Direct fetch: 0 = 16 bit pixels are RGB565, 1 = RGB555.
+func (v Video1Ctrl) ADCOrRgb555() bool { return v&(1<<3) != 0 }
+
+// WithADCOrRgb555 returns v with another ADCOrRgb555.
+func (v Video1Ctrl) WithADCOrRgb555(on bool) Video1Ctrl {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// IntDe returns bit [4]: Stream capture: 1 = make the data enable signal in the engine, 0 = use the one of the source. Direct fetch: 0 = 32 bit pixels, 1 = 16 bit pixels.
+func (v Video1Ctrl) IntDe() bool { return v&(1<<4) != 0 }
+
+// WithIntDe returns v with another IntDe.
+func (v Video1Ctrl) WithIntDe(on bool) Video1Ctrl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// DirectFetch returns bit [5]: 0 = capture the VGA or external input stream, 1 = read the pixels straight from the VGA frame buffer. For 16 and 32 bit modes only, saves memory bandwidth. No hardware cursor in the data.
+func (v Video1Ctrl) DirectFetch() bool { return v&(1<<5) != 0 }
+
+// WithDirectFetch returns v with another DirectFetch.
+func (v Video1Ctrl) WithDirectFetch(on bool) Video1Ctrl {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// CaptureFmt returns bits [7:6]: Colour format of the captured data.
+func (v Video1Ctrl) CaptureFmt() VideoCaptureFmt { return VideoCaptureFmt(v >> 6 & 0x3) }
+
+// WithCaptureFmt returns v with another CaptureFmt.
+func (v Video1Ctrl) WithCaptureFmt(x VideoCaptureFmt) Video1Ctrl {
+	return v&^(0x3<<6) | Video1Ctrl(x)&0x3<<6
+}
+
+// AutoOrCursor returns bit [8]: Internal VGA source (DIRECT_FETCH = 0): 1 = capture without the hardware cursor, the client must draw the cursor. Direct fetch: 1 = take INT_DE, ADC_OR_RGB555, TGS0 and TGS1 from the VGA settings automatically.
+func (v Video1Ctrl) AutoOrCursor() bool { return v&(1<<8) != 0 }
+
+// WithAutoOrCursor returns v with another AutoOrCursor.
+func (v Video1Ctrl) WithAutoOrCursor(on bool) Video1Ctrl {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// ClkSrc returns bits [11:9]: Clock of the capture engine. It must match the source (VGA 0, VGA 1 or CRT). In direct fetch mode without a source clock use HPLL/8 or MPLL/8.
+func (v Video1Ctrl) ClkSrc() VideoClkSrc { return VideoClkSrc(v >> 9 & 0x7) }
+
+// WithClkSrc returns v with another ClkSrc.
+func (v Video1Ctrl) WithClkSrc(x VideoClkSrc) Video1Ctrl { return v&^(0x7<<9) | Video1Ctrl(x)&0x7<<9 }
+
+// Interlace returns bit [14]: 0 = progressive source, 1 = interlaced source.
+func (v Video1Ctrl) Interlace() bool { return v&(1<<14) != 0 }
+
+// WithInterlace returns v with another Interlace.
+func (v Video1Ctrl) WithInterlace(on bool) Video1Ctrl {
 	if on {
 		return v | 1<<14
 	}
 	return v &^ (1 << 14)
 }
 
-// NoClk returns NO_CLK.
-func (v SrcLrEdgeDet) NoClk() bool { return v&(1<<15) != 0 }
+// HsyncPolCtrl returns bit [15]: Invert HSYNC for mode detection only.
+func (v Video1Ctrl) HsyncPolCtrl() bool { return v&(1<<15) != 0 }
 
-// WithNoClk returns v with another NoClk.
-func (v SrcLrEdgeDet) WithNoClk(on bool) SrcLrEdgeDet {
+// WithHsyncPolCtrl returns v with another HsyncPolCtrl.
+func (v Video1Ctrl) WithHsyncPolCtrl(on bool) Video1Ctrl {
 	if on {
 		return v | 1<<15
 	}
 	return v &^ (1 << 15)
 }
 
-// Right returns RIGHT.
-func (v SrcLrEdgeDet) Right() uint16 { return uint16(v >> 16 & 0xfff) }
+// Frc returns bits [23:16]: Capture frame rate limit. 0 = no limit, otherwise the rate is this value times the source rate divided by 60.
+func (v Video1Ctrl) Frc() uint8 { return uint8(v >> 16 & 0xff) }
 
-// WithRight returns v with another Right.
-func (v SrcLrEdgeDet) WithRight(x uint16) SrcLrEdgeDet {
-	return v&^(0xfff<<16) | SrcLrEdgeDet(x)&0xfff<<16
+// WithFrc returns v with another Frc.
+func (v Video1Ctrl) WithFrc(x uint8) Video1Ctrl { return v&^(0xff<<16) | Video1Ctrl(x)&0xff<<16 }
+
+// MjpegEn returns bit [30]: Multi-JPEG mode: several windows of one frame are compressed with one trigger. Set up the JPEG list and SEQ_CTRL.JPEG_MODE first.
+func (v Video1Ctrl) MjpegEn() bool { return v&(1<<30) != 0 }
+
+// WithMjpegEn returns v with another MjpegEn.
+func (v Video1Ctrl) WithMjpegEn(on bool) Video1Ctrl {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
 }
 
-// Interlace returns INTERLACE.
-func (v SrcLrEdgeDet) Interlace() bool { return v&(1<<31) != 0 }
+// EnCompareOnly returns bit [31]: Only compare two frames and fill the flag buffer, no compression. Use with BCD_CTRL.EN_BCD set and a compression trigger. SRC0_ADDR holds the new frame, SRC1_ADDR the old one. Each flag is 0x0 if the block differs and 0xF if it is the same.
+func (v Video1Ctrl) EnCompareOnly() bool { return v&(1<<31) != 0 }
 
-// WithInterlace returns v with another Interlace.
-func (v SrcLrEdgeDet) WithInterlace(on bool) SrcLrEdgeDet {
+// WithEnCompareOnly returns v with another EnCompareOnly.
+func (v Video1Ctrl) WithEnCompareOnly(on bool) Video1Ctrl {
 	if on {
 		return v | 1<<31
 	}
 	return v &^ (1 << 31)
 }
 
-// SrcTbEdgeDet.
-type SrcTbEdgeDet uint32
+// Video1DataTruncation: Number of low bits removed from each colour channel of the input, 0 to 7.
+type Video1DataTruncation uint32
 
-// Top returns TOP.
-func (v SrcTbEdgeDet) Top() uint16 { return uint16(v & 0x1fff) }
+// BReduction returns bits [2:0]: Blue.
+func (v Video1DataTruncation) BReduction() uint8 { return uint8(v & 0x7) }
 
-// WithTop returns v with another Top.
-func (v SrcTbEdgeDet) WithTop(x uint16) SrcTbEdgeDet { return v&^0x1fff | SrcTbEdgeDet(x)&0x1fff }
-
-// Bottom returns BOTTOM.
-func (v SrcTbEdgeDet) Bottom() uint16 { return uint16(v >> 16 & 0x1fff) }
-
-// WithBottom returns v with another Bottom.
-func (v SrcTbEdgeDet) WithBottom(x uint16) SrcTbEdgeDet {
-	return v&^(0x1fff<<16) | SrcTbEdgeDet(x)&0x1fff<<16
+// WithBReduction returns v with another BReduction.
+func (v Video1DataTruncation) WithBReduction(x uint8) Video1DataTruncation {
+	return v&^0x7 | Video1DataTruncation(x)&0x7
 }
 
-// StreamBufSize.
-type StreamBufSize uint32
+// GReduction returns bits [5:3]: Green.
+func (v Video1DataTruncation) GReduction() uint8 { return uint8(v >> 3 & 0x7) }
 
-// PacketSize returns PACKET_SIZE.
-func (v StreamBufSize) PacketSize() uint8 { return uint8(v & 0x7) }
-
-// WithPacketSize returns v with another PacketSize.
-func (v StreamBufSize) WithPacketSize(x uint8) StreamBufSize { return v&^0x7 | StreamBufSize(x)&0x7 }
-
-// NPackets returns N_PACKETS.
-func (v StreamBufSize) NPackets() uint8 { return uint8(v >> 3 & 0x7) }
-
-// WithNPackets returns v with another NPackets.
-func (v StreamBufSize) WithNPackets(x uint8) StreamBufSize {
-	return v&^(0x7<<3) | StreamBufSize(x)&0x7<<3
+// WithGReduction returns v with another GReduction.
+func (v Video1DataTruncation) WithGReduction(x uint8) Video1DataTruncation {
+	return v&^(0x7<<3) | Video1DataTruncation(x)&0x7<<3
 }
 
-// SyncStatus.
-type SyncStatus uint32
+// RReduction returns bits [8:6]: Red.
+func (v Video1DataTruncation) RReduction() uint8 { return uint8(v >> 6 & 0x7) }
 
-// Hsync returns HSYNC.
-func (v SyncStatus) Hsync() uint16 { return uint16(v & 0xfff) }
+// WithRReduction returns v with another RReduction.
+func (v Video1DataTruncation) WithRReduction(x uint8) Video1DataTruncation {
+	return v&^(0x7<<6) | Video1DataTruncation(x)&0x7<<6
+}
 
-// WithHsync returns v with another Hsync.
-func (v SyncStatus) WithHsync(x uint16) SyncStatus { return v&^0xfff | SyncStatus(x)&0xfff }
+// Video1DirectAccessTiming1: Virtual timing of direct fetch, part 1.
+type Video1DirectAccessTiming1 uint32
 
-// Vsync returns VSYNC.
-func (v SyncStatus) Vsync() uint16 { return uint16(v >> 16 & 0xfff) }
+// HSyncWidth returns bits [7:0]: Horizontal sync width.
+func (v Video1DirectAccessTiming1) HSyncWidth() uint8 { return uint8(v & 0xff) }
+
+// WithHSyncWidth returns v with another HSyncWidth.
+func (v Video1DirectAccessTiming1) WithHSyncWidth(x uint8) Video1DirectAccessTiming1 {
+	return v&^0xff | Video1DirectAccessTiming1(x)&0xff
+}
+
+// HFrontPorch returns bits [15:8]: Horizontal front porch in display clocks.
+func (v Video1DirectAccessTiming1) HFrontPorch() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithHFrontPorch returns v with another HFrontPorch.
+func (v Video1DirectAccessTiming1) WithHFrontPorch(x uint8) Video1DirectAccessTiming1 {
+	return v&^(0xff<<8) | Video1DirectAccessTiming1(x)&0xff<<8
+}
+
+// HBackPorch returns bits [23:16]: Horizontal back porch in display clocks.
+func (v Video1DirectAccessTiming1) HBackPorch() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithHBackPorch returns v with another HBackPorch.
+func (v Video1DirectAccessTiming1) WithHBackPorch(x uint8) Video1DirectAccessTiming1 {
+	return v&^(0xff<<16) | Video1DirectAccessTiming1(x)&0xff<<16
+}
+
+// VBackPorch returns bits [31:24]: Vertical back porch.
+func (v Video1DirectAccessTiming1) VBackPorch() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithVBackPorch returns v with another VBackPorch.
+func (v Video1DirectAccessTiming1) WithVBackPorch(x uint8) Video1DirectAccessTiming1 {
+	return v&^(0xff<<24) | Video1DirectAccessTiming1(x)&0xff<<24
+}
+
+// Video1DirectAccessTiming2: Virtual timing of direct fetch, part 2.
+type Video1DirectAccessTiming2 uint32
+
+// VSyncWidth returns bits [7:0]: Vertical sync width in lines.
+func (v Video1DirectAccessTiming2) VSyncWidth() uint8 { return uint8(v & 0xff) }
+
+// WithVSyncWidth returns v with another VSyncWidth.
+func (v Video1DirectAccessTiming2) WithVSyncWidth(x uint8) Video1DirectAccessTiming2 {
+	return v&^0xff | Video1DirectAccessTiming2(x)&0xff
+}
+
+// VFrontPorch returns bits [15:8]: Vertical front porch in lines.
+func (v Video1DirectAccessTiming2) VFrontPorch() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithVFrontPorch returns v with another VFrontPorch.
+func (v Video1DirectAccessTiming2) WithVFrontPorch(x uint8) Video1DirectAccessTiming2 {
+	return v&^(0xff<<8) | Video1DirectAccessTiming2(x)&0xff<<8
+}
+
+// FrameTime returns bits [31:24]: Frame time in units of 64 us.
+func (v Video1DirectAccessTiming2) FrameTime() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithFrameTime returns v with another FrameTime.
+func (v Video1DirectAccessTiming2) WithFrameTime(x uint8) Video1DirectAccessTiming2 {
+	return v&^(0xff<<24) | Video1DirectAccessTiming2(x)&0xff<<24
+}
+
+// Video1ExtraModeDetectStatus: Period of VSYNC in 25 MHz clocks, valid when MODE_DETECT_STATUS.V_STABLE is 1, all ones if no VSYNC. Tells 59.94 Hz and 60 Hz apart.
+type Video1ExtraModeDetectStatus uint32
+
+// Period returns bits [21:0] (read-only): Period.
+func (v Video1ExtraModeDetectStatus) Period() uint32 { return uint32(v & 0x3fffff) }
+
+// WithPeriod returns v with another Period.
+func (v Video1ExtraModeDetectStatus) WithPeriod(x uint32) Video1ExtraModeDetectStatus {
+	return v&^0x3fffff | Video1ExtraModeDetectStatus(x)&0x3fffff
+}
+
+// Video1ExtCtrl1: Additional control.
+type Video1ExtCtrl1 uint32
+
+// TgVsyncDelay returns bits [4:0]: Timing generator VSYNC delay in lines.
+func (v Video1ExtCtrl1) TgVsyncDelay() uint8 { return uint8(v & 0x1f) }
+
+// WithTgVsyncDelay returns v with another TgVsyncDelay.
+func (v Video1ExtCtrl1) WithTgVsyncDelay(x uint8) Video1ExtCtrl1 {
+	return v&^0x1f | Video1ExtCtrl1(x)&0x1f
+}
+
+// HsyncDeglitch returns bits [10:5]: Glitch filter of HSYNC in mode detection, in display clocks.
+func (v Video1ExtCtrl1) HsyncDeglitch() uint8 { return uint8(v >> 5 & 0x3f) }
+
+// WithHsyncDeglitch returns v with another HsyncDeglitch.
+func (v Video1ExtCtrl1) WithHsyncDeglitch(x uint8) Video1ExtCtrl1 {
+	return v&^(0x3f<<5) | Video1ExtCtrl1(x)&0x3f<<5
+}
+
+// EnFastCapReady returns bit [11]: Use DIRECT_ACCESS_TIMING1 and DIRECT_ACCESS_TIMING2 for a faster capture ready signal.
+func (v Video1ExtCtrl1) EnFastCapReady() bool { return v&(1<<11) != 0 }
+
+// WithEnFastCapReady returns v with another EnFastCapReady.
+func (v Video1ExtCtrl1) WithEnFastCapReady(on bool) Video1ExtCtrl1 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// EnDirectTiming returns bit [12]: Direct fetch uses the timing of DIRECT_ACCESS_TIMING1 and DIRECT_ACCESS_TIMING2, for up to 60 frames per second.
+func (v Video1ExtCtrl1) EnDirectTiming() bool { return v&(1<<12) != 0 }
+
+// WithEnDirectTiming returns v with another EnDirectTiming.
+func (v Video1ExtCtrl1) WithEnDirectTiming(on bool) Video1ExtCtrl1 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// NoDirectFrameCtrl returns bit [13]: 1 = switch off the frame rate control of direct fetch, so it may exceed 60 frames per second.
+func (v Video1ExtCtrl1) NoDirectFrameCtrl() bool { return v&(1<<13) != 0 }
+
+// WithNoDirectFrameCtrl returns v with another NoDirectFrameCtrl.
+func (v Video1ExtCtrl1) WithNoDirectFrameCtrl(on bool) Video1ExtCtrl1 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// EnDeflicker returns bit [21]: Flicker reduction for a scaled display on the client.
+func (v Video1ExtCtrl1) EnDeflicker() bool { return v&(1<<21) != 0 }
+
+// WithEnDeflicker returns v with another EnDeflicker.
+func (v Video1ExtCtrl1) WithEnDeflicker(on bool) Video1ExtCtrl1 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// MaskCompOut returns bit [24]: 1 = discard the compressed data. Use during automatic phase detection of the VGA.
+func (v Video1ExtCtrl1) MaskCompOut() bool { return v&(1<<24) != 0 }
+
+// WithMaskCompOut returns v with another MaskCompOut.
+func (v Video1ExtCtrl1) WithMaskCompOut(on bool) Video1ExtCtrl1 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// DecodeDblBuf returns bit [26]: Double buffering for decoding, the second buffer is at SRC1_ADDR.
+func (v Video1ExtCtrl1) DecodeDblBuf() bool { return v&(1<<26) != 0 }
+
+// WithDecodeDblBuf returns v with another DecodeDblBuf.
+func (v Video1ExtCtrl1) WithDecodeDblBuf(on bool) Video1ExtCtrl1 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// UvSwap returns bit [27]: Swap the U and V pins of the input port.
+func (v Video1ExtCtrl1) UvSwap() bool { return v&(1<<27) != 0 }
+
+// WithUvSwap returns v with another UvSwap.
+func (v Video1ExtCtrl1) WithUvSwap(on bool) Video1ExtCtrl1 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// DualEdge returns bit [28]: Input port samples YUV on both clock edges.
+func (v Video1ExtCtrl1) DualEdge() bool { return v&(1<<28) != 0 }
+
+// WithDualEdge returns v with another DualEdge.
+func (v Video1ExtCtrl1) WithDualEdge(on bool) Video1ExtCtrl1 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// NoDeflickerSwitch returns bit [29]: 1 = switch off the flicker reduction while changing between YUV444 and YUV420.
+func (v Video1ExtCtrl1) NoDeflickerSwitch() bool { return v&(1<<29) != 0 }
+
+// WithNoDeflickerSwitch returns v with another NoDeflickerSwitch.
+func (v Video1ExtCtrl1) WithNoDeflickerSwitch(on bool) Video1ExtCtrl1 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// PopFlip returns bit [31]: Each change of this bit, in either direction, takes one frame from the flip queue.
+func (v Video1ExtCtrl1) PopFlip() bool { return v&(1<<31) != 0 }
+
+// WithPopFlip returns v with another PopFlip.
+func (v Video1ExtCtrl1) WithPopFlip(on bool) Video1ExtCtrl1 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// Video1ExtCtrl2: Header sizes and formats.
+type Video1ExtCtrl2 uint32
+
+// EnLongHdr returns bit [0]: Use long block headers, needed for 4K x 2K. Old decoders cannot read the stream.
+func (v Video1ExtCtrl2) EnLongHdr() bool { return v&1 != 0 }
+
+// WithEnLongHdr returns v with another EnLongHdr.
+func (v Video1ExtCtrl2) WithEnLongHdr(on bool) Video1ExtCtrl2 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// EnSwHdr returns bit [1]: Use the software frame header. Old decoders cannot read the stream.
+func (v Video1ExtCtrl2) EnSwHdr() bool { return v&(1<<1) != 0 }
+
+// WithEnSwHdr returns v with another EnSwHdr.
+func (v Video1ExtCtrl2) WithEnSwHdr(on bool) Video1ExtCtrl2 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// SwHdrSize returns bits [6:2]: Size of the software frame header in units of 128 bytes. It sits in the buffer at JPEG_ADDR and keeps its first 16 bytes free for the hardware frame header.
+func (v Video1ExtCtrl2) SwHdrSize() uint8 { return uint8(v >> 2 & 0x1f) }
+
+// WithSwHdrSize returns v with another SwHdrSize.
+func (v Video1ExtCtrl2) WithSwHdrSize(x uint8) Video1ExtCtrl2 {
+	return v&^(0x1f<<2) | Video1ExtCtrl2(x)&0x1f<<2
+}
+
+// JpegHdrSize returns bits [11:7]: Size of the JPEG header in units of 128 bytes. Same value as SW_HDR_SIZE if a descriptor DMA and SEQ_CTRL.TRIG_JPG are used together.
+func (v Video1ExtCtrl2) JpegHdrSize() uint8 { return uint8(v >> 7 & 0x1f) }
+
+// WithJpegHdrSize returns v with another JpegHdrSize.
+func (v Video1ExtCtrl2) WithJpegHdrSize(x uint8) Video1ExtCtrl2 {
+	return v&^(0x1f<<7) | Video1ExtCtrl2(x)&0x1f<<7
+}
+
+// Video1ExtModeDetectCtrl1: Mode detection and internal timing generator settings.
+type Video1ExtModeDetectCtrl1 uint32
+
+// LeftMargin returns bits [7:0]: Left margin of the mode detection in display clocks.
+func (v Video1ExtModeDetectCtrl1) LeftMargin() uint8 { return uint8(v & 0xff) }
+
+// WithLeftMargin returns v with another LeftMargin.
+func (v Video1ExtModeDetectCtrl1) WithLeftMargin(x uint8) Video1ExtModeDetectCtrl1 {
+	return v&^0xff | Video1ExtModeDetectCtrl1(x)&0xff
+}
+
+// RightMargin returns bits [15:8]: Right margin of the mode detection in display clocks.
+func (v Video1ExtModeDetectCtrl1) RightMargin() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithRightMargin returns v with another RightMargin.
+func (v Video1ExtModeDetectCtrl1) WithRightMargin(x uint8) Video1ExtModeDetectCtrl1 {
+	return v&^(0xff<<8) | Video1ExtModeDetectCtrl1(x)&0xff<<8
+}
+
+// TgHsyncDelay returns bits [23:16]: Timing generator HSYNC delay in display clocks.
+func (v Video1ExtModeDetectCtrl1) TgHsyncDelay() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithTgHsyncDelay returns v with another TgHsyncDelay.
+func (v Video1ExtModeDetectCtrl1) WithTgHsyncDelay(x uint8) Video1ExtModeDetectCtrl1 {
+	return v&^(0xff<<16) | Video1ExtModeDetectCtrl1(x)&0xff<<16
+}
+
+// TgHsyncWidth returns bits [28:24]: Timing generator HSYNC width in pixel clocks.
+func (v Video1ExtModeDetectCtrl1) TgHsyncWidth() uint8 { return uint8(v >> 24 & 0x1f) }
+
+// WithTgHsyncWidth returns v with another TgHsyncWidth.
+func (v Video1ExtModeDetectCtrl1) WithTgHsyncWidth(x uint8) Video1ExtModeDetectCtrl1 {
+	return v&^(0x1f<<24) | Video1ExtModeDetectCtrl1(x)&0x1f<<24
+}
+
+// LongHStable returns bit [29]: Use a longer time to call the horizontal signal stable.
+func (v Video1ExtModeDetectCtrl1) LongHStable() bool { return v&(1<<29) != 0 }
+
+// WithLongHStable returns v with another LongHStable.
+func (v Video1ExtModeDetectCtrl1) WithLongHStable(on bool) Video1ExtModeDetectCtrl1 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// OddEvenInvert returns bit [30]: 1 = internal ODD/EVEN signal is inverted against the source.
+func (v Video1ExtModeDetectCtrl1) OddEvenInvert() bool { return v&(1<<30) != 0 }
+
+// WithOddEvenInvert returns v with another OddEvenInvert.
+func (v Video1ExtModeDetectCtrl1) WithOddEvenInvert(on bool) Video1ExtModeDetectCtrl1 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// TgInterlace returns bit [31]: Internal timing generator makes an interlace signal.
+func (v Video1ExtModeDetectCtrl1) TgInterlace() bool { return v&(1<<31) != 0 }
+
+// WithTgInterlace returns v with another TgInterlace.
+func (v Video1ExtModeDetectCtrl1) WithTgInterlace(on bool) Video1ExtModeDetectCtrl1 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// Video1FrameEndOffsetReadBack: End of the last frame in the stream buffer, relative to COMP_ADDR.
+type Video1FrameEndOffsetReadBack uint32
+
+// Offset returns bits [23:4] (read-only): Offset, bits 23:4.
+func (v Video1FrameEndOffsetReadBack) Offset() uint32 { return uint32(v >> 4 & 0xfffff) }
+
+// WithOffset returns v with another Offset.
+func (v Video1FrameEndOffsetReadBack) WithOffset(x uint32) Video1FrameEndOffsetReadBack {
+	return v&^(0xfffff<<4) | Video1FrameEndOffsetReadBack(x)&0xfffff<<4
+}
+
+// Video1FreeRunHi: Upper 16 bits (47:32) of the free running counter.
+type Video1FreeRunHi uint32
+
+// Count returns bits [15:0] (read-only): Counter bits 47:32.
+func (v Video1FreeRunHi) Count() uint16 { return uint16(v & 0xffff) }
+
+// WithCount returns v with another Count.
+func (v Video1FreeRunHi) WithCount(x uint16) Video1FreeRunHi {
+	return v&^0xffff | Video1FreeRunHi(x)&0xffff
+}
+
+// Video1GlobalCtrl: Crypto, formats and decode. In the first register set it also selects the table window.
+type Video1GlobalCtrl uint32
+
+// DelayInternalVsync returns bits [3:2]: Delay of the internal VSYNC, used with automatic capture and flicker reduction to avoid dropped frames.
+func (v Video1GlobalCtrl) DelayInternalVsync() VideoVsyncDelay { return VideoVsyncDelay(v >> 2 & 0x3) }
+
+// WithDelayInternalVsync returns v with another DelayInternalVsync.
+func (v Video1GlobalCtrl) WithDelayInternalVsync(x VideoVsyncDelay) Video1GlobalCtrl {
+	return v&^(0x3<<2) | Video1GlobalCtrl(x)&0x3<<2
+}
+
+// Rc4InitialReset returns bit [8]: 1 = reset the RC4 state, only when the engine is idle. Set, then clear.
+func (v Video1GlobalCtrl) Rc4InitialReset() bool { return v&(1<<8) != 0 }
+
+// WithRc4InitialReset returns v with another Rc4InitialReset.
+func (v Video1GlobalCtrl) WithRc4InitialReset(on bool) Video1GlobalCtrl {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// CompFbAddrMode returns bits [11:10]: Pixel format of the compression frame buffer.
+func (v Video1GlobalCtrl) CompFbAddrMode() VideoFbMode { return VideoFbMode(v >> 10 & 0x3) }
+
+// WithCompFbAddrMode returns v with another CompFbAddrMode.
+func (v Video1GlobalCtrl) WithCompFbAddrMode(x VideoFbMode) Video1GlobalCtrl {
+	return v&^(0x3<<10) | Video1GlobalCtrl(x)&0x3<<10
+}
+
+// CaptureFbAddrMode returns bits [13:12]: Pixel format of the capture frame buffer.
+func (v Video1GlobalCtrl) CaptureFbAddrMode() VideoFbMode { return VideoFbMode(v >> 12 & 0x3) }
+
+// WithCaptureFbAddrMode returns v with another CaptureFbAddrMode.
+func (v Video1GlobalCtrl) WithCaptureFbAddrMode(x VideoFbMode) Video1GlobalCtrl {
+	return v&^(0x3<<12) | Video1GlobalCtrl(x)&0x3<<12
+}
+
+// Rc4VectorReadMode returns bit [14]: 1 = reading the vector registers gives the AES vector and the RC4 i and j counters, 0 = normal read.
+func (v Video1GlobalCtrl) Rc4VectorReadMode() bool { return v&(1<<14) != 0 }
+
+// WithRc4VectorReadMode returns v with another Rc4VectorReadMode.
+func (v Video1GlobalCtrl) WithRc4VectorReadMode(on bool) Video1GlobalCtrl {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// CryptoStatusSwReset returns bit [15]: 1 = reset the crypto state.
+func (v Video1GlobalCtrl) CryptoStatusSwReset() bool { return v&(1<<15) != 0 }
+
+// WithCryptoStatusSwReset returns v with another CryptoStatusSwReset.
+func (v Video1GlobalCtrl) WithCryptoStatusSwReset(on bool) Video1GlobalCtrl {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// FastCryptoMode returns bit [16]: Fast crypto mode, keep 0.
+func (v Video1GlobalCtrl) FastCryptoMode() bool { return v&(1<<16) != 0 }
+
+// WithFastCryptoMode returns v with another FastCryptoMode.
+func (v Video1GlobalCtrl) WithFastCryptoMode(on bool) Video1GlobalCtrl {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// CryptoMode returns bit [17]: 0 = RC4, 1 = AES.
+func (v Video1GlobalCtrl) CryptoMode() bool { return v&(1<<17) != 0 }
+
+// WithCryptoMode returns v with another CryptoMode.
+func (v Video1GlobalCtrl) WithCryptoMode(on bool) Video1GlobalCtrl {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// ProgrammableQuantTableEn returns bit [18]: 1 = programmable quantization tables, not with high quality mode. COMP_CTRL.DCT_LUM must be 0.
+func (v Video1GlobalCtrl) ProgrammableQuantTableEn() bool { return v&(1<<18) != 0 }
+
+// WithProgrammableQuantTableEn returns v with another ProgrammableQuantTableEn.
+func (v Video1GlobalCtrl) WithProgrammableQuantTableEn(on bool) Video1GlobalCtrl {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// ProgrammableHuffmanTableEn returns bit [19]: 1 = programmable Huffman table, not in encode mode.
+func (v Video1GlobalCtrl) ProgrammableHuffmanTableEn() bool { return v&(1<<19) != 0 }
+
+// WithProgrammableHuffmanTableEn returns v with another ProgrammableHuffmanTableEn.
+func (v Video1GlobalCtrl) WithProgrammableHuffmanTableEn(on bool) Video1GlobalCtrl {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// VerticalBorderAutoMask returns bit [23]: 1 = mask the data below the bottom border, to avoid noise when the frame height is not a multiple of the macroblock size.
+func (v Video1GlobalCtrl) VerticalBorderAutoMask() bool { return v&(1<<23) != 0 }
+
+// WithVerticalBorderAutoMask returns v with another VerticalBorderAutoMask.
+func (v Video1GlobalCtrl) WithVerticalBorderAutoMask(on bool) Video1GlobalCtrl {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// DecodeRotateSel returns bits [26:24]: Rotation or flip of the decoder output.
+func (v Video1GlobalCtrl) DecodeRotateSel() VideoRotate { return VideoRotate(v >> 24 & 0x7) }
+
+// WithDecodeRotateSel returns v with another DecodeRotateSel.
+func (v Video1GlobalCtrl) WithDecodeRotateSel(x VideoRotate) Video1GlobalCtrl {
+	return v&^(0x7<<24) | Video1GlobalCtrl(x)&0x7<<24
+}
+
+// DecodeOutputRgb returns bit [27]: Decoder writes linear RGB instead of YUV tiles.
+func (v Video1GlobalCtrl) DecodeOutputRgb() bool { return v&(1<<27) != 0 }
+
+// WithDecodeOutputRgb returns v with another DecodeOutputRgb.
+func (v Video1GlobalCtrl) WithDecodeOutputRgb(on bool) Video1GlobalCtrl {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// CaptureLinearRgbFormat returns bits [29:28]: Capture linear RGB instead of YUV tiles. Not usable for compression.
+func (v Video1GlobalCtrl) CaptureLinearRgbFormat() VideoLinearFmt {
+	return VideoLinearFmt(v >> 28 & 0x3)
+}
+
+// WithCaptureLinearRgbFormat returns v with another CaptureLinearRgbFormat.
+func (v Video1GlobalCtrl) WithCaptureLinearRgbFormat(x VideoLinearFmt) Video1GlobalCtrl {
+	return v&^(0x3<<28) | Video1GlobalCtrl(x)&0x3<<28
+}
+
+// Video1HTotalPixels: Total pixels per line of the external video source.
+type Video1HTotalPixels uint32
+
+// Pixels returns bits [11:0] (read-only): Pixels per line.
+func (v Video1HTotalPixels) Pixels() uint16 { return uint16(v & 0xfff) }
+
+// WithPixels returns v with another Pixels.
+func (v Video1HTotalPixels) WithPixels(x uint16) Video1HTotalPixels {
+	return v&^0xfff | Video1HTotalPixels(x)&0xfff
+}
+
+// Video1JpegAddr: Buffer with the JPEG headers. Holds 12 headers 1 KB apart, one for each luminance table choice in COMP_CTRL, or the software frame header, see EXT_CTRL2.
+type Video1JpegAddr uint32
+
+// AddrHi returns bits [2:0] (read-only): Buffer address bits 34:32.
+func (v Video1JpegAddr) AddrHi() uint8 { return uint8(v & 0x7) }
+
+// WithAddrHi returns v with another AddrHi.
+func (v Video1JpegAddr) WithAddrHi(x uint8) Video1JpegAddr { return v&^0x7 | Video1JpegAddr(x)&0x7 }
+
+// Addr returns bits [31:4]: Buffer address bits 31:4.
+func (v Video1JpegAddr) Addr() uint32 { return uint32(v >> 4 & 0xfffffff) }
+
+// WithAddr returns v with another Addr.
+func (v Video1JpegAddr) WithAddr(x uint32) Video1JpegAddr {
+	return v&^(0xfffffff<<4) | Video1JpegAddr(x)&0xfffffff<<4
+}
+
+// Video1JpegEffectiveBitCtrl: Reduction of the resolution of the JPEG input data.
+type Video1JpegEffectiveBitCtrl uint32
+
+// YBits returns bits [1:0]: Valid luminance bits.
+func (v Video1JpegEffectiveBitCtrl) YBits() VideoJpegBits { return VideoJpegBits(v & 0x3) }
+
+// WithYBits returns v with another YBits.
+func (v Video1JpegEffectiveBitCtrl) WithYBits(x VideoJpegBits) Video1JpegEffectiveBitCtrl {
+	return v&^0x3 | Video1JpegEffectiveBitCtrl(x)&0x3
+}
+
+// CBits returns bits [3:2]: Valid chrominance bits.
+func (v Video1JpegEffectiveBitCtrl) CBits() VideoJpegBits { return VideoJpegBits(v >> 2 & 0x3) }
+
+// WithCBits returns v with another CBits.
+func (v Video1JpegEffectiveBitCtrl) WithCBits(x VideoJpegBits) Video1JpegEffectiveBitCtrl {
+	return v&^(0x3<<2) | Video1JpegEffectiveBitCtrl(x)&0x3<<2
+}
+
+// YDither returns bit [5]: Dither the luminance data.
+func (v Video1JpegEffectiveBitCtrl) YDither() bool { return v&(1<<5) != 0 }
+
+// WithYDither returns v with another YDither.
+func (v Video1JpegEffectiveBitCtrl) WithYDither(on bool) Video1JpegEffectiveBitCtrl {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// CDither returns bit [6]: Dither the chrominance data.
+func (v Video1JpegEffectiveBitCtrl) CDither() bool { return v&(1<<6) != 0 }
+
+// WithCDither returns v with another CDither.
+func (v Video1JpegEffectiveBitCtrl) WithCDither(on bool) Video1JpegEffectiveBitCtrl {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// Video1MemRestrictEnd: End of the DRAM area the engine may write to.
+type Video1MemRestrictEnd uint32
+
+// Addr returns bits [27:16]: Address bits 27:16 (64 KB steps).
+func (v Video1MemRestrictEnd) Addr() uint16 { return uint16(v >> 16 & 0xfff) }
+
+// WithAddr returns v with another Addr.
+func (v Video1MemRestrictEnd) WithAddr(x uint16) Video1MemRestrictEnd {
+	return v&^(0xfff<<16) | Video1MemRestrictEnd(x)&0xfff<<16
+}
+
+// Video1MemRestrictStart: Start of the DRAM area the engine may write to. Other writes are dropped.
+type Video1MemRestrictStart uint32
+
+// Addr returns bits [27:16]: Address bits 27:16 (64 KB steps).
+func (v Video1MemRestrictStart) Addr() uint16 { return uint16(v >> 16 & 0xfff) }
+
+// WithAddr returns v with another Addr.
+func (v Video1MemRestrictStart) WithAddr(x uint16) Video1MemRestrictStart {
+	return v&^(0xfff<<16) | Video1MemRestrictStart(x)&0xfff<<16
+}
+
+// Video1MemRestrictStart2: Second start address for the writable DRAM area.
+type Video1MemRestrictStart2 uint32
+
+// Addr returns bits [27:16]: Address bits 27:16 (64 KB steps).
+func (v Video1MemRestrictStart2) Addr() uint16 { return uint16(v >> 16 & 0xfff) }
+
+// WithAddr returns v with another Addr.
+func (v Video1MemRestrictStart2) WithAddr(x uint16) Video1MemRestrictStart2 {
+	return v&^(0xfff<<16) | Video1MemRestrictStart2(x)&0xfff<<16
+}
+
+// Video1MgmtBcdAddr: Flag buffer of the management channel.
+type Video1MgmtBcdAddr uint32
+
+// Addr returns bits [30:4]: Buffer address bits 30:4.
+func (v Video1MgmtBcdAddr) Addr() uint32 { return uint32(v >> 4 & 0x7ffffff) }
+
+// WithAddr returns v with another Addr.
+func (v Video1MgmtBcdAddr) WithAddr(x uint32) Video1MgmtBcdAddr {
+	return v&^(0x7ffffff<<4) | Video1MgmtBcdAddr(x)&0x7ffffff<<4
+}
+
+// Video1MgmtCompAddr: Stream buffer of the management channel.
+type Video1MgmtCompAddr uint32
+
+// Addr returns bits [27:7]: Buffer address bits 27:7.
+func (v Video1MgmtCompAddr) Addr() uint32 { return uint32(v >> 7 & 0x1fffff) }
+
+// WithAddr returns v with another Addr.
+func (v Video1MgmtCompAddr) WithAddr(x uint32) Video1MgmtCompAddr {
+	return v&^(0x1fffff<<7) | Video1MgmtCompAddr(x)&0x1fffff<<7
+}
+
+// Video1MgmtCompCtrl: Compression settings of the management channel. The unnamed bits must be written 0, except bit 0 which can be either.
+type Video1MgmtCompCtrl uint32
+
+// DctChr returns bits [10:6]: Chrominance quantization table, coded like COMP_CTRL.DCT_CHR.
+func (v Video1MgmtCompCtrl) DctChr() uint8 { return uint8(v >> 6 & 0x1f) }
+
+// WithDctChr returns v with another DctChr.
+func (v Video1MgmtCompCtrl) WithDctChr(x uint8) Video1MgmtCompCtrl {
+	return v&^(0x1f<<6) | Video1MgmtCompCtrl(x)&0x1f<<6
+}
+
+// DctLum returns bits [15:11]: Luminance quantization table, coded like COMP_CTRL.DCT_LUM.
+func (v Video1MgmtCompCtrl) DctLum() uint8 { return uint8(v >> 11 & 0x1f) }
+
+// WithDctLum returns v with another DctLum.
+func (v Video1MgmtCompCtrl) WithDctLum(x uint8) Video1MgmtCompCtrl {
+	return v&^(0x1f<<11) | Video1MgmtCompCtrl(x)&0x1f<<11
+}
+
+// Video1MgmtCompOffset: Like COMP_OFFSET for the management stream.
+type Video1MgmtCompOffset uint32
+
+// Offset returns bits [23:7]: Offset in units of 128 bytes.
+func (v Video1MgmtCompOffset) Offset() uint32 { return uint32(v >> 7 & 0x1ffff) }
+
+// WithOffset returns v with another Offset.
+func (v Video1MgmtCompOffset) WithOffset(x uint32) Video1MgmtCompOffset {
+	return v&^(0x1ffff<<7) | Video1MgmtCompOffset(x)&0x1ffff<<7
+}
+
+// Video1MgmtCompProcOffset: Like COMP_PROC_OFFSET for the management stream.
+type Video1MgmtCompProcOffset uint32
+
+// Offset returns bits [23:7]: Offset in units of 128 bytes.
+func (v Video1MgmtCompProcOffset) Offset() uint32 { return uint32(v >> 7 & 0x1ffff) }
+
+// WithOffset returns v with another Offset.
+func (v Video1MgmtCompProcOffset) WithOffset(x uint32) Video1MgmtCompProcOffset {
+	return v&^(0x1ffff<<7) | Video1MgmtCompProcOffset(x)&0x1ffff<<7
+}
+
+// Video1MgmtCompTotalSizeReadBack: Size of the management stream.
+type Video1MgmtCompTotalSizeReadBack uint32
+
+// Size returns bits [21:0] (read-only): Size in 32-bit words.
+func (v Video1MgmtCompTotalSizeReadBack) Size() uint32 { return uint32(v & 0x3fffff) }
+
+// WithSize returns v with another Size.
+func (v Video1MgmtCompTotalSizeReadBack) WithSize(x uint32) Video1MgmtCompTotalSizeReadBack {
+	return v&^0x3fffff | Video1MgmtCompTotalSizeReadBack(x)&0x3fffff
+}
+
+// Video1MgmtCtrl: Management capture settings.
+type Video1MgmtCtrl uint32
+
+// AutoSrc returns bit [0]: 1 = the source address is taken automatically and MGMT_SRC0_ADDR is not needed.
+func (v Video1MgmtCtrl) AutoSrc() bool { return v&1 != 0 }
+
+// WithAutoSrc returns v with another AutoSrc.
+func (v Video1MgmtCtrl) WithAutoSrc(on bool) Video1MgmtCtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// CaptureFmt returns bits [7:6]: Colour format of the captured data.
+func (v Video1MgmtCtrl) CaptureFmt() VideoCaptureFmt { return VideoCaptureFmt(v >> 6 & 0x3) }
+
+// WithCaptureFmt returns v with another CaptureFmt.
+func (v Video1MgmtCtrl) WithCaptureFmt(x VideoCaptureFmt) Video1MgmtCtrl {
+	return v&^(0x3<<6) | Video1MgmtCtrl(x)&0x3<<6
+}
+
+// Video1MgmtFrameEndOffsetReadBack: End of the management frame in its stream buffer.
+type Video1MgmtFrameEndOffsetReadBack uint32
+
+// Offset returns bits [21:3] (read-only): Offset, bits 21:3.
+func (v Video1MgmtFrameEndOffsetReadBack) Offset() uint32 { return uint32(v >> 3 & 0x7ffff) }
+
+// WithOffset returns v with another Offset.
+func (v Video1MgmtFrameEndOffsetReadBack) WithOffset(x uint32) Video1MgmtFrameEndOffsetReadBack {
+	return v&^(0x7ffff<<3) | Video1MgmtFrameEndOffsetReadBack(x)&0x7ffff<<3
+}
+
+// Video1MgmtQuantizationValue: Quantization factors of the management channel, coded like QUANTIZATION_VALUE.
+type Video1MgmtQuantizationValue uint32
+
+// BqQuant returns bits [14:0]: Best quality factor.
+func (v Video1MgmtQuantizationValue) BqQuant() uint16 { return uint16(v & 0x7fff) }
+
+// WithBqQuant returns v with another BqQuant.
+func (v Video1MgmtQuantizationValue) WithBqQuant(x uint16) Video1MgmtQuantizationValue {
+	return v&^0x7fff | Video1MgmtQuantizationValue(x)&0x7fff
+}
+
+// HqQuant returns bits [30:16]: High quality factor.
+func (v Video1MgmtQuantizationValue) HqQuant() uint16 { return uint16(v >> 16 & 0x7fff) }
+
+// WithHqQuant returns v with another HqQuant.
+func (v Video1MgmtQuantizationValue) WithHqQuant(x uint16) Video1MgmtQuantizationValue {
+	return v&^(0x7fff<<16) | Video1MgmtQuantizationValue(x)&0x7fff<<16
+}
+
+// Video1MgmtSeqCtrl: Control of the management channel: one extra capture and compression of a single frame.
+type Video1MgmtSeqCtrl uint32
+
+// TrigCapture returns bit [1]: Start capture of one frame on a 0 to 1 change.
+func (v Video1MgmtSeqCtrl) TrigCapture() bool { return v&(1<<1) != 0 }
+
+// WithTrigCapture returns v with another TrigCapture.
+func (v Video1MgmtSeqCtrl) WithTrigCapture(on bool) Video1MgmtSeqCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// TrigComp returns bit [4]: Start compression of the captured frame on a 0 to 1 change. One frame only.
+func (v Video1MgmtSeqCtrl) TrigComp() bool { return v&(1<<4) != 0 }
+
+// WithTrigComp returns v with another TrigComp.
+func (v Video1MgmtSeqCtrl) WithTrigComp(on bool) Video1MgmtSeqCtrl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// JpegMode returns bit [8]: 1 = JPEG, 0 = proprietary format.
+func (v Video1MgmtSeqCtrl) JpegMode() bool { return v&(1<<8) != 0 }
+
+// WithJpegMode returns v with another JpegMode.
+func (v Video1MgmtSeqCtrl) WithJpegMode(on bool) Video1MgmtSeqCtrl {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// CompFmt returns bits [11:10]: Format the compression converts to.
+func (v Video1MgmtSeqCtrl) CompFmt() VideoCompFmt { return VideoCompFmt(v >> 10 & 0x3) }
+
+// WithCompFmt returns v with another CompFmt.
+func (v Video1MgmtSeqCtrl) WithCompFmt(x VideoCompFmt) Video1MgmtSeqCtrl {
+	return v&^(0x3<<10) | Video1MgmtSeqCtrl(x)&0x3<<10
+}
+
+// CapIdle returns bit [16] (read-only): 1 = capture idle.
+func (v Video1MgmtSeqCtrl) CapIdle() bool { return v&(1<<16) != 0 }
+
+// WithCapIdle returns v with another CapIdle.
+func (v Video1MgmtSeqCtrl) WithCapIdle(on bool) Video1MgmtSeqCtrl {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// CompIdle returns bit [18] (read-only): 1 = compression idle.
+func (v Video1MgmtSeqCtrl) CompIdle() bool { return v&(1<<18) != 0 }
+
+// WithCompIdle returns v with another CompIdle.
+func (v Video1MgmtSeqCtrl) WithCompIdle(on bool) Video1MgmtSeqCtrl {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// Video1MgmtSrc0Addr: Source buffer of the management compression, usually the same as SRC0_ADDR or SRC1_ADDR.
+type Video1MgmtSrc0Addr uint32
+
+// Addr returns bits [27:8]: Buffer address bits 27:8.
+func (v Video1MgmtSrc0Addr) Addr() uint32 { return uint32(v >> 8 & 0xfffff) }
+
+// WithAddr returns v with another Addr.
+func (v Video1MgmtSrc0Addr) WithAddr(x uint32) Video1MgmtSrc0Addr {
+	return v&^(0xfffff<<8) | Video1MgmtSrc0Addr(x)&0xfffff<<8
+}
+
+// Video1MgmtSrc1Addr: Second source buffer of the management channel.
+type Video1MgmtSrc1Addr uint32
+
+// Addr returns bits [30:8]: Buffer address bits 30:8.
+func (v Video1MgmtSrc1Addr) Addr() uint32 { return uint32(v >> 8 & 0x7fffff) }
+
+// WithAddr returns v with another Addr.
+func (v Video1MgmtSrc1Addr) WithAddr(x uint32) Video1MgmtSrc1Addr {
+	return v&^(0x7fffff<<8) | Video1MgmtSrc1Addr(x)&0x7fffff<<8
+}
+
+// Video1MgmtSrcScanlineOffset: Line distance of the management source buffers, coded like SRC_SCANLINE_OFFSET.
+type Video1MgmtSrcScanlineOffset uint32
+
+// Offset returns bits [14:4]: Offset in bytes, bits 14:4.
+func (v Video1MgmtSrcScanlineOffset) Offset() uint16 { return uint16(v >> 4 & 0x7ff) }
+
+// WithOffset returns v with another Offset.
+func (v Video1MgmtSrcScanlineOffset) WithOffset(x uint16) Video1MgmtSrcScanlineOffset {
+	return v&^(0x7ff<<4) | Video1MgmtSrcScanlineOffset(x)&0x7ff<<4
+}
+
+// Video1MgmtUserHeaderParam: Value that goes into the header of every management frame of the proprietary format.
+type Video1MgmtUserHeaderParam uint32
+
+// Value returns bits [15:0]: Header value.
+func (v Video1MgmtUserHeaderParam) Value() uint16 { return uint16(v & 0xffff) }
+
+// WithValue returns v with another Value.
+func (v Video1MgmtUserHeaderParam) WithValue(x uint16) Video1MgmtUserHeaderParam {
+	return v&^0xffff | Video1MgmtUserHeaderParam(x)&0xffff
+}
+
+// Video1ModeDetect: Tuning of the mode detection.
+type Video1ModeDetect uint32
+
+// EdgThrod returns bits [15:8]: Smallest RGB value of a pixel that counts as the edge of the picture, to ignore noise.
+func (v Video1ModeDetect) EdgThrod() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithEdgThrod returns v with another EdgThrod.
+func (v Video1ModeDetect) WithEdgThrod(x uint8) Video1ModeDetect {
+	return v&^(0xff<<8) | Video1ModeDetect(x)&0xff<<8
+}
+
+// VerStable returns bits [19:16]: Matches needed to call VSYNC stable, at least 3.
+func (v Video1ModeDetect) VerStable() uint8 { return uint8(v >> 16 & 0xf) }
+
+// WithVerStable returns v with another VerStable.
+func (v Video1ModeDetect) WithVerStable(x uint8) Video1ModeDetect {
+	return v&^(0xf<<16) | Video1ModeDetect(x)&0xf<<16
+}
+
+// HorStable returns bits [23:20]: Matches needed to call HSYNC stable, at least 3.
+func (v Video1ModeDetect) HorStable() uint8 { return uint8(v >> 20 & 0xf) }
+
+// WithHorStable returns v with another HorStable.
+func (v Video1ModeDetect) WithHorStable(x uint8) Video1ModeDetect {
+	return v&^(0xf<<20) | Video1ModeDetect(x)&0xf<<20
+}
+
+// VerToler returns bits [27:24]: Tolerance for a stable vertical signal, in lines.
+func (v Video1ModeDetect) VerToler() uint8 { return uint8(v >> 24 & 0xf) }
+
+// WithVerToler returns v with another VerToler.
+func (v Video1ModeDetect) WithVerToler(x uint8) Video1ModeDetect {
+	return v&^(0xf<<24) | Video1ModeDetect(x)&0xf<<24
+}
+
+// HorToler returns bits [31:28]: Tolerance for a stable horizontal signal, in 25 MHz clocks.
+func (v Video1ModeDetect) HorToler() uint8 { return uint8(v >> 28 & 0xf) }
+
+// WithHorToler returns v with another HorToler.
+func (v Video1ModeDetect) WithHorToler(x uint8) Video1ModeDetect {
+	return v&^(0xf<<28) | Video1ModeDetect(x)&0xf<<28
+}
+
+// Video1ModeDetectStatus: Result of the mode detection.
+type Video1ModeDetectStatus uint32
+
+// HPeriod returns bits [11:0] (read-only): HSYNC period in 25 MHz clocks, valid when H_STABLE is 1, all ones if no HSYNC.
+func (v Video1ModeDetectStatus) HPeriod() uint16 { return uint16(v & 0xfff) }
+
+// WithHPeriod returns v with another HPeriod.
+func (v Video1ModeDetectStatus) WithHPeriod(x uint16) Video1ModeDetectStatus {
+	return v&^0xfff | Video1ModeDetectStatus(x)&0xfff
+}
+
+// ExtsrcADC returns bit [12] (read-only): Type of external digital source: 0 = DVI receiver (has a data enable signal), 1 = ADC output (has none).
+func (v Video1ModeDetectStatus) ExtsrcADC() bool { return v&(1<<12) != 0 }
+
+// WithExtsrcADC returns v with another ExtsrcADC.
+func (v Video1ModeDetectStatus) WithExtsrcADC(on bool) Video1ModeDetectStatus {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// HStable returns bit [13] (read-only): Horizontal signal is stable.
+func (v Video1ModeDetectStatus) HStable() bool { return v&(1<<13) != 0 }
+
+// WithHStable returns v with another HStable.
+func (v Video1ModeDetectStatus) WithHStable(on bool) Video1ModeDetectStatus {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// VStable returns bit [14] (read-only): Vertical signal is stable.
+func (v Video1ModeDetectStatus) VStable() bool { return v&(1<<14) != 0 }
+
+// WithVStable returns v with another VStable.
+func (v Video1ModeDetectStatus) WithVStable(on bool) Video1ModeDetectStatus {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// OutOfSync returns bit [15] (read-only): 1 = the source changed its mode. Only valid with SEQ_CTRL.EN_WATCHDOG set. Trigger mode detection again.
+func (v Video1ModeDetectStatus) OutOfSync() bool { return v&(1<<15) != 0 }
+
+// WithOutOfSync returns v with another OutOfSync.
+func (v Video1ModeDetectStatus) WithOutOfSync(on bool) Video1ModeDetectStatus {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// VLines returns bits [27:16] (read-only): Lines between two VSYNC pulses, all ones if no VSYNC.
+func (v Video1ModeDetectStatus) VLines() uint16 { return uint16(v >> 16 & 0xfff) }
+
+// WithVLines returns v with another VLines.
+func (v Video1ModeDetectStatus) WithVLines(x uint16) Video1ModeDetectStatus {
+	return v&^(0xfff<<16) | Video1ModeDetectStatus(x)&0xfff<<16
+}
+
+// Vsync returns bit [28] (read-only): VSYNC polarity: 0 = positive, 1 = negative.
+func (v Video1ModeDetectStatus) Vsync() bool { return v&(1<<28) != 0 }
 
 // WithVsync returns v with another Vsync.
-func (v SyncStatus) WithVsync(x uint16) SyncStatus { return v&^(0xfff<<16) | SyncStatus(x)&0xfff<<16 }
+func (v Video1ModeDetectStatus) WithVsync(on bool) Video1ModeDetectStatus {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
 
-// Tgs.
-type Tgs uint32
+// Hsync returns bit [29] (read-only): HSYNC polarity: 0 = positive, 1 = negative.
+func (v Video1ModeDetectStatus) Hsync() bool { return v&(1<<29) != 0 }
 
-// Last returns LAST.
-func (v Tgs) Last() uint16 { return uint16(v & 0x1fff) }
+// WithHsync returns v with another Hsync.
+func (v Video1ModeDetectStatus) WithHsync(on bool) Video1ModeDetectStatus {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
 
-// WithLast returns v with another Last.
-func (v Tgs) WithLast(x uint16) Tgs { return v&^0x1fff | Tgs(x)&0x1fff }
+// VsyncRdy returns bit [30] (read-only): VSYNC seen, not necessarily stable.
+func (v Video1ModeDetectStatus) VsyncRdy() bool { return v&(1<<30) != 0 }
 
-// First returns FIRST.
-func (v Tgs) First() uint16 { return uint16(v >> 16 & 0x1fff) }
+// WithVsyncRdy returns v with another VsyncRdy.
+func (v Video1ModeDetectStatus) WithVsyncRdy(on bool) Video1ModeDetectStatus {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
 
-// WithFirst returns v with another First.
-func (v Tgs) WithFirst(x uint16) Tgs { return v&^(0x1fff<<16) | Tgs(x)&0x1fff<<16 }
+// HsyncRdy returns bit [31] (read-only): HSYNC seen, not necessarily stable.
+func (v Video1ModeDetectStatus) HsyncRdy() bool { return v&(1<<31) != 0 }
 
-// Window.
+// WithHsyncRdy returns v with another HsyncRdy.
+func (v Video1ModeDetectStatus) WithHsyncRdy(on bool) Video1ModeDetectStatus {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// Video1ModeDetectStatus4k2k: Counters of the mode detection for large frames. A read gives the detected value, a write sets the start value of the watchdog. Write whole words only and read back to check.
+type Video1ModeDetectStatus4k2k uint32
+
+// HCount returns bits [12:0]: Horizontal counter.
+func (v Video1ModeDetectStatus4k2k) HCount() uint16 { return uint16(v & 0x1fff) }
+
+// WithHCount returns v with another HCount.
+func (v Video1ModeDetectStatus4k2k) WithHCount(x uint16) Video1ModeDetectStatus4k2k {
+	return v&^0x1fff | Video1ModeDetectStatus4k2k(x)&0x1fff
+}
+
+// VCount returns bits [28:16]: Vertical counter in lines.
+func (v Video1ModeDetectStatus4k2k) VCount() uint16 { return uint16(v >> 16 & 0x1fff) }
+
+// WithVCount returns v with another VCount.
+func (v Video1ModeDetectStatus4k2k) WithVCount(x uint16) Video1ModeDetectStatus4k2k {
+	return v&^(0x1fff<<16) | Video1ModeDetectStatus4k2k(x)&0x1fff<<16
+}
+
+// Video1QuantizationValue: Quantization factors, fixed point with 1 integer bit and 14 fraction bits.
+type Video1QuantizationValue uint32
+
+// BqQuant returns bits [14:0]: Factor of best quality mode. For decoding use the reciprocal of the factor of HQ_DCT_LUM.
+func (v Video1QuantizationValue) BqQuant() uint16 { return uint16(v & 0x7fff) }
+
+// WithBqQuant returns v with another BqQuant.
+func (v Video1QuantizationValue) WithBqQuant(x uint16) Video1QuantizationValue {
+	return v&^0x7fff | Video1QuantizationValue(x)&0x7fff
+}
+
+// HqQuant returns bits [30:16]: Factor of high quality mode. For decoding use the reciprocal of the factor of HQ_DCT_CHR.
+func (v Video1QuantizationValue) HqQuant() uint16 { return uint16(v >> 16 & 0x7fff) }
+
+// WithHqQuant returns v with another HqQuant.
+func (v Video1QuantizationValue) WithHqQuant(x uint16) Video1QuantizationValue {
+	return v&^(0x7fff<<16) | Video1QuantizationValue(x)&0x7fff<<16
+}
+
+// Video1ScalingFactor: Down scaling. 0x1000 means no scaling. Output size = input size * 0x1000 / factor, so the factor must be at least 0x1000.
+type Video1ScalingFactor uint32
+
+// Horizontal returns bits [15:0]: Horizontal factor.
+func (v Video1ScalingFactor) Horizontal() uint16 { return uint16(v & 0xffff) }
+
+// WithHorizontal returns v with another Horizontal.
+func (v Video1ScalingFactor) WithHorizontal(x uint16) Video1ScalingFactor {
+	return v&^0xffff | Video1ScalingFactor(x)&0xffff
+}
+
+// Vertical returns bits [31:16]: Vertical factor.
+func (v Video1ScalingFactor) Vertical() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithVertical returns v with another Vertical.
+func (v Video1ScalingFactor) WithVertical(x uint16) Video1ScalingFactor {
+	return v&^(0xffff<<16) | Video1ScalingFactor(x)&0xffff<<16
+}
+
+// Video1Src0Addr: First video source buffer. Capture and compression use two buffers for double buffering.
+type Video1Src0Addr uint32
+
+// AddrHi returns bits [2:0] (read-only): Buffer address bits 34:32.
+func (v Video1Src0Addr) AddrHi() uint8 { return uint8(v & 0x7) }
+
+// WithAddrHi returns v with another AddrHi.
+func (v Video1Src0Addr) WithAddrHi(x uint8) Video1Src0Addr { return v&^0x7 | Video1Src0Addr(x)&0x7 }
+
+// Addr returns bits [31:8]: Buffer address bits 31:8.
+func (v Video1Src0Addr) Addr() uint32 { return uint32(v >> 8 & 0xffffff) }
+
+// WithAddr returns v with another Addr.
+func (v Video1Src0Addr) WithAddr(x uint32) Video1Src0Addr {
+	return v&^(0xffffff<<8) | Video1Src0Addr(x)&0xffffff<<8
+}
+
+// Video1Src1Addr: Second video source buffer.
+type Video1Src1Addr uint32
+
+// AddrHi returns bits [2:0] (read-only): Buffer address bits 34:32.
+func (v Video1Src1Addr) AddrHi() uint8 { return uint8(v & 0x7) }
+
+// WithAddrHi returns v with another AddrHi.
+func (v Video1Src1Addr) WithAddrHi(x uint8) Video1Src1Addr { return v&^0x7 | Video1Src1Addr(x)&0x7 }
+
+// Addr returns bits [31:8]: Buffer address bits 31:8.
+func (v Video1Src1Addr) Addr() uint32 { return uint32(v >> 8 & 0xffffff) }
+
+// WithAddr returns v with another Addr.
+func (v Video1Src1Addr) WithAddr(x uint32) Video1Src1Addr {
+	return v&^(0xffffff<<8) | Video1Src1Addr(x)&0xffffff<<8
+}
+
+// Video1SrcLrEdgeDet: Detected left and right edge of the external video source.
+type Video1SrcLrEdgeDet uint32
+
+// Left returns bits [11:0] (read-only): Pixels from the rising HSYNC edge to the left edge.
+func (v Video1SrcLrEdgeDet) Left() uint16 { return uint16(v & 0xfff) }
+
+// WithLeft returns v with another Left.
+func (v Video1SrcLrEdgeDet) WithLeft(x uint16) Video1SrcLrEdgeDet {
+	return v&^0xfff | Video1SrcLrEdgeDet(x)&0xfff
+}
+
+// NoV returns bit [12] (read-only): 1 = no VSYNC found.
+func (v Video1SrcLrEdgeDet) NoV() bool { return v&(1<<12) != 0 }
+
+// WithNoV returns v with another NoV.
+func (v Video1SrcLrEdgeDet) WithNoV(on bool) Video1SrcLrEdgeDet {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// NoH returns bit [13] (read-only): 1 = no HSYNC found.
+func (v Video1SrcLrEdgeDet) NoH() bool { return v&(1<<13) != 0 }
+
+// WithNoH returns v with another NoH.
+func (v Video1SrcLrEdgeDet) WithNoH(on bool) Video1SrcLrEdgeDet {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// DispOk returns bit [14] (read-only): 1 = active display data is present.
+func (v Video1SrcLrEdgeDet) DispOk() bool { return v&(1<<14) != 0 }
+
+// WithDispOk returns v with another DispOk.
+func (v Video1SrcLrEdgeDet) WithDispOk(on bool) Video1SrcLrEdgeDet {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// ClkOk returns bit [15] (read-only): 1 = a display clock is present.
+func (v Video1SrcLrEdgeDet) ClkOk() bool { return v&(1<<15) != 0 }
+
+// WithClkOk returns v with another ClkOk.
+func (v Video1SrcLrEdgeDet) WithClkOk(on bool) Video1SrcLrEdgeDet {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Right returns bits [27:16] (read-only): Pixels from the rising HSYNC edge to the right edge.
+func (v Video1SrcLrEdgeDet) Right() uint16 { return uint16(v >> 16 & 0xfff) }
+
+// WithRight returns v with another Right.
+func (v Video1SrcLrEdgeDet) WithRight(x uint16) Video1SrcLrEdgeDet {
+	return v&^(0xfff<<16) | Video1SrcLrEdgeDet(x)&0xfff<<16
+}
+
+// Interlace returns bit [31] (read-only): 0 = progressive, 1 = interlaced.
+func (v Video1SrcLrEdgeDet) Interlace() bool { return v&(1<<31) != 0 }
+
+// WithInterlace returns v with another Interlace.
+func (v Video1SrcLrEdgeDet) WithInterlace(on bool) Video1SrcLrEdgeDet {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// Video1SrcLrEdgeDet4k2k: Left and right edge for large frames, like SRC_LR_EDGE_DET with wider fields.
+type Video1SrcLrEdgeDet4k2k uint32
+
+// Left returns bits [12:0] (read-only): Left edge in pixels.
+func (v Video1SrcLrEdgeDet4k2k) Left() uint16 { return uint16(v & 0x1fff) }
+
+// WithLeft returns v with another Left.
+func (v Video1SrcLrEdgeDet4k2k) WithLeft(x uint16) Video1SrcLrEdgeDet4k2k {
+	return v&^0x1fff | Video1SrcLrEdgeDet4k2k(x)&0x1fff
+}
+
+// Right returns bits [28:16] (read-only): Right edge in pixels.
+func (v Video1SrcLrEdgeDet4k2k) Right() uint16 { return uint16(v >> 16 & 0x1fff) }
+
+// WithRight returns v with another Right.
+func (v Video1SrcLrEdgeDet4k2k) WithRight(x uint16) Video1SrcLrEdgeDet4k2k {
+	return v&^(0x1fff<<16) | Video1SrcLrEdgeDet4k2k(x)&0x1fff<<16
+}
+
+// Video1SrcScanlineOffset: Distance from one line to the next in both source buffers: pixels per line, rounded up to a multiple of 8, times 4 bytes.
+type Video1SrcScanlineOffset uint32
+
+// Offset returns bits [14:4]: Offset in bytes, bits 14:4.
+func (v Video1SrcScanlineOffset) Offset() uint16 { return uint16(v >> 4 & 0x7ff) }
+
+// WithOffset returns v with another Offset.
+func (v Video1SrcScanlineOffset) WithOffset(x uint16) Video1SrcScanlineOffset {
+	return v&^(0x7ff<<4) | Video1SrcScanlineOffset(x)&0x7ff<<4
+}
+
+// Video1SrcTbEdgeDet: Detected top and bottom edge of the external video source.
+type Video1SrcTbEdgeDet uint32
+
+// Top returns bits [12:0] (read-only): Lines from the rising VSYNC edge to the top edge.
+func (v Video1SrcTbEdgeDet) Top() uint16 { return uint16(v & 0x1fff) }
+
+// WithTop returns v with another Top.
+func (v Video1SrcTbEdgeDet) WithTop(x uint16) Video1SrcTbEdgeDet {
+	return v&^0x1fff | Video1SrcTbEdgeDet(x)&0x1fff
+}
+
+// Bottom returns bits [28:16] (read-only): Lines from the rising VSYNC edge to the bottom edge.
+func (v Video1SrcTbEdgeDet) Bottom() uint16 { return uint16(v >> 16 & 0x1fff) }
+
+// WithBottom returns v with another Bottom.
+func (v Video1SrcTbEdgeDet) WithBottom(x uint16) Video1SrcTbEdgeDet {
+	return v&^(0x1fff<<16) | Video1SrcTbEdgeDet(x)&0x1fff<<16
+}
+
+// Video1StreamBufSize: Size of the stream buffer as packets of equal size.
+type Video1StreamBufSize uint32
+
+// PacketSize returns bits [2:0]: Size of one packet.
+func (v Video1StreamBufSize) PacketSize() VideoPktSize { return VideoPktSize(v & 0x7) }
+
+// WithPacketSize returns v with another PacketSize.
+func (v Video1StreamBufSize) WithPacketSize(x VideoPktSize) Video1StreamBufSize {
+	return v&^0x7 | Video1StreamBufSize(x)&0x7
+}
+
+// NPackets returns bits [5:3]: Number of packets.
+func (v Video1StreamBufSize) NPackets() VideoPktCount { return VideoPktCount(v >> 3 & 0x7) }
+
+// WithNPackets returns v with another NPackets.
+func (v Video1StreamBufSize) WithNPackets(x VideoPktCount) Video1StreamBufSize {
+	return v&^(0x7<<3) | Video1StreamBufSize(x)&0x7<<3
+}
+
+// Video1SyncStatus: End of the sync pulses of the external video source.
+type Video1SyncStatus uint32
+
+// Hsync returns bits [11:0] (read-only): Pixels from the rising to the falling edge of HSYNC.
+func (v Video1SyncStatus) Hsync() uint16 { return uint16(v & 0xfff) }
+
+// WithHsync returns v with another Hsync.
+func (v Video1SyncStatus) WithHsync(x uint16) Video1SyncStatus {
+	return v&^0xfff | Video1SyncStatus(x)&0xfff
+}
+
+// Vsync returns bits [27:16] (read-only): Lines from the rising to the falling edge of VSYNC.
+func (v Video1SyncStatus) Vsync() uint16 { return uint16(v >> 16 & 0xfff) }
+
+// WithVsync returns v with another Vsync.
+func (v Video1SyncStatus) WithVsync(x uint16) Video1SyncStatus {
+	return v&^(0xfff<<16) | Video1SyncStatus(x)&0xfff<<16
+}
+
+// Video1UserHeaderParam: Value that goes into the header of every frame of the proprietary format.
+type Video1UserHeaderParam uint32
+
+// Value returns bits [15:0]: Header value.
+func (v Video1UserHeaderParam) Value() uint16 { return uint16(v & 0xffff) }
+
+// WithValue returns v with another Value.
+func (v Video1UserHeaderParam) WithValue(x uint16) Video1UserHeaderParam {
+	return v&^0xffff | Video1UserHeaderParam(x)&0xffff
+}
+
+// Video1VGACr8c: Copy of the VGA scratch registers CR8C to CR8F.
+type Video1VGACr8c uint32
+
+// Cr8c returns bits [7:0] (read-only): Copy of CR8C.
+func (v Video1VGACr8c) Cr8c() uint8 { return uint8(v & 0xff) }
+
+// WithCr8c returns v with another Cr8c.
+func (v Video1VGACr8c) WithCr8c(x uint8) Video1VGACr8c { return v&^0xff | Video1VGACr8c(x)&0xff }
+
+// Cr8d returns bits [15:8] (read-only): Copy of CR8D.
+func (v Video1VGACr8c) Cr8d() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithCr8d returns v with another Cr8d.
+func (v Video1VGACr8c) WithCr8d(x uint8) Video1VGACr8c {
+	return v&^(0xff<<8) | Video1VGACr8c(x)&0xff<<8
+}
+
+// Cr8e returns bits [23:16] (read-only): Copy of CR8E.
+func (v Video1VGACr8c) Cr8e() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithCr8e returns v with another Cr8e.
+func (v Video1VGACr8c) WithCr8e(x uint8) Video1VGACr8c {
+	return v&^(0xff<<16) | Video1VGACr8c(x)&0xff<<16
+}
+
+// Cr8f returns bits [31:24] (read-only): Copy of CR8F.
+func (v Video1VGACr8c) Cr8f() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithCr8f returns v with another Cr8f.
+func (v Video1VGACr8c) WithCr8f(x uint8) Video1VGACr8c {
+	return v&^(0xff<<24) | Video1VGACr8c(x)&0xff<<24
+}
+
+// Video1VGACr90: Copy of the VGA scratch registers CR90 to CR93.
+type Video1VGACr90 uint32
+
+// Cr90 returns bits [7:0] (read-only): Copy of CR90.
+func (v Video1VGACr90) Cr90() uint8 { return uint8(v & 0xff) }
+
+// WithCr90 returns v with another Cr90.
+func (v Video1VGACr90) WithCr90(x uint8) Video1VGACr90 { return v&^0xff | Video1VGACr90(x)&0xff }
+
+// Cr91 returns bits [15:8] (read-only): Copy of CR91.
+func (v Video1VGACr90) Cr91() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithCr91 returns v with another Cr91.
+func (v Video1VGACr90) WithCr91(x uint8) Video1VGACr90 {
+	return v&^(0xff<<8) | Video1VGACr90(x)&0xff<<8
+}
+
+// Cr92 returns bits [23:16] (read-only): Copy of CR92.
+func (v Video1VGACr90) Cr92() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithCr92 returns v with another Cr92.
+func (v Video1VGACr90) WithCr92(x uint8) Video1VGACr90 {
+	return v&^(0xff<<16) | Video1VGACr90(x)&0xff<<16
+}
+
+// Cr93 returns bits [31:24] (read-only): Copy of CR93.
+func (v Video1VGACr90) Cr93() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithCr93 returns v with another Cr93.
+func (v Video1VGACr90) WithCr93(x uint8) Video1VGACr90 {
+	return v&^(0xff<<24) | Video1VGACr90(x)&0xff<<24
+}
+
+// Video1VGACr94: Copy of the VGA scratch registers CR94 to CR97.
+type Video1VGACr94 uint32
+
+// Cr94 returns bits [7:0] (read-only): Copy of CR94.
+func (v Video1VGACr94) Cr94() uint8 { return uint8(v & 0xff) }
+
+// WithCr94 returns v with another Cr94.
+func (v Video1VGACr94) WithCr94(x uint8) Video1VGACr94 { return v&^0xff | Video1VGACr94(x)&0xff }
+
+// Cr95 returns bits [15:8] (read-only): Copy of CR95.
+func (v Video1VGACr94) Cr95() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithCr95 returns v with another Cr95.
+func (v Video1VGACr94) WithCr95(x uint8) Video1VGACr94 {
+	return v&^(0xff<<8) | Video1VGACr94(x)&0xff<<8
+}
+
+// Cr96 returns bits [23:16] (read-only): Copy of CR96.
+func (v Video1VGACr94) Cr96() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithCr96 returns v with another Cr96.
+func (v Video1VGACr94) WithCr96(x uint8) Video1VGACr94 {
+	return v&^(0xff<<16) | Video1VGACr94(x)&0xff<<16
+}
+
+// Cr97 returns bits [31:24] (read-only): Copy of CR97.
+func (v Video1VGACr94) Cr97() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithCr97 returns v with another Cr97.
+func (v Video1VGACr94) WithCr97(x uint8) Video1VGACr94 {
+	return v&^(0xff<<24) | Video1VGACr94(x)&0xff<<24
+}
+
+// Video1VGACr98: Copy of the VGA scratch registers CR98 to CR9B.
+type Video1VGACr98 uint32
+
+// Cr98 returns bits [7:0] (read-only): Copy of CR98.
+func (v Video1VGACr98) Cr98() uint8 { return uint8(v & 0xff) }
+
+// WithCr98 returns v with another Cr98.
+func (v Video1VGACr98) WithCr98(x uint8) Video1VGACr98 { return v&^0xff | Video1VGACr98(x)&0xff }
+
+// Cr99 returns bits [15:8] (read-only): Copy of CR99.
+func (v Video1VGACr98) Cr99() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithCr99 returns v with another Cr99.
+func (v Video1VGACr98) WithCr99(x uint8) Video1VGACr98 {
+	return v&^(0xff<<8) | Video1VGACr98(x)&0xff<<8
+}
+
+// Cr9a returns bits [23:16] (read-only): Copy of CR9A.
+func (v Video1VGACr98) Cr9a() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithCr9a returns v with another Cr9a.
+func (v Video1VGACr98) WithCr9a(x uint8) Video1VGACr98 {
+	return v&^(0xff<<16) | Video1VGACr98(x)&0xff<<16
+}
+
+// Cr9b returns bits [31:24] (read-only): Copy of CR9B.
+func (v Video1VGACr98) Cr9b() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithCr9b returns v with another Cr9b.
+func (v Video1VGACr98) WithCr9b(x uint8) Video1VGACr98 {
+	return v&^(0xff<<24) | Video1VGACr98(x)&0xff<<24
+}
+
+// Video1VGACr9c: Copy of the VGA scratch registers CR9C to CR9E and of VGA state bits.
+type Video1VGACr9c uint32
+
+// Cr9c returns bits [7:0] (read-only): Copy of CR9C.
+func (v Video1VGACr9c) Cr9c() uint8 { return uint8(v & 0xff) }
+
+// WithCr9c returns v with another Cr9c.
+func (v Video1VGACr9c) WithCr9c(x uint8) Video1VGACr9c { return v&^0xff | Video1VGACr9c(x)&0xff }
+
+// Cr9d returns bits [15:8] (read-only): Copy of CR9D.
+func (v Video1VGACr9c) Cr9d() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithCr9d returns v with another Cr9d.
+func (v Video1VGACr9c) WithCr9d(x uint8) Video1VGACr9c {
+	return v&^(0xff<<8) | Video1VGACr9c(x)&0xff<<8
+}
+
+// Cr9e returns bits [23:16] (read-only): Copy of CR9E.
+func (v Video1VGACr9c) Cr9e() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithCr9e returns v with another Cr9e.
+func (v Video1VGACr9c) WithCr9e(x uint8) Video1VGACr9c {
+	return v&^(0xff<<16) | Video1VGACr9c(x)&0xff<<16
+}
+
+// VGAEn returns bit [24] (read-only): VGA enable.
+func (v Video1VGACr9c) VGAEn() bool { return v&(1<<24) != 0 }
+
+// WithVGAEn returns v with another VGAEn.
+func (v Video1VGACr9c) WithVGAEn(on bool) Video1VGACr9c {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// VGAReset returns bit [25] (read-only): VGA reset.
+func (v Video1VGACr9c) VGAReset() bool { return v&(1<<25) != 0 }
+
+// WithVGAReset returns v with another VGAReset.
+func (v Video1VGACr9c) WithVGAReset(on bool) Video1VGACr9c {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// ScreenOff returns bit [26] (read-only): VGA screen off.
+func (v Video1VGACr9c) ScreenOff() bool { return v&(1<<26) != 0 }
+
+// WithScreenOff returns v with another ScreenOff.
+func (v Video1VGACr9c) WithScreenOff(on bool) Video1VGACr9c {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// CrtReset returns bit [27] (read-only): VGA CRT reset.
+func (v Video1VGACr9c) CrtReset() bool { return v&(1<<27) != 0 }
+
+// WithCrtReset returns v with another CrtReset.
+func (v Video1VGACr9c) WithCrtReset(on bool) Video1VGACr9c {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// MaskNonzero returns bit [28] (read-only): VGA mask register is not 0.
+func (v Video1VGACr9c) MaskNonzero() bool { return v&(1<<28) != 0 }
+
+// WithMaskNonzero returns v with another MaskNonzero.
+func (v Video1VGACr9c) WithMaskNonzero(on bool) Video1VGACr9c {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// AttrIndexB5 returns bit [29] (read-only): Bit 5 of the VGA attribute index.
+func (v Video1VGACr9c) AttrIndexB5() bool { return v&(1<<29) != 0 }
+
+// WithAttrIndexB5 returns v with another AttrIndexB5.
+func (v Video1VGACr9c) WithAttrIndexB5(on bool) Video1VGACr9c {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// PowerState returns bits [31:30] (read-only): VGA power state.
+func (v Video1VGACr9c) PowerState() uint8 { return uint8(v >> 30 & 0x3) }
+
+// WithPowerState returns v with another PowerState.
+func (v Video1VGACr9c) WithPowerState(x uint8) Video1VGACr9c {
+	return v&^(0x3<<30) | Video1VGACr9c(x)&0x3<<30
+}
+
+// Video1VGACursorAddr: Copy of the address of the cursor pattern.
+type Video1VGACursorAddr uint32
+
+// Addr returns bits [25:3] (read-only): Pattern address bits 25:3.
+func (v Video1VGACursorAddr) Addr() uint32 { return uint32(v >> 3 & 0x7fffff) }
+
+// WithAddr returns v with another Addr.
+func (v Video1VGACursorAddr) WithAddr(x uint32) Video1VGACursorAddr {
+	return v&^(0x7fffff<<3) | Video1VGACursorAddr(x)&0x7fffff<<3
+}
+
+// Video1VGACursorCfg: Copy of VGA cursor settings.
+type Video1VGACursorCfg uint32
+
+// Cr80 returns bits [7:0] (read-only): Copy of VGA register CR80.
+func (v Video1VGACursorCfg) Cr80() uint8 { return uint8(v & 0xff) }
+
+// WithCr80 returns v with another Cr80.
+func (v Video1VGACursorCfg) WithCr80(x uint8) Video1VGACursorCfg {
+	return v&^0xff | Video1VGACursorCfg(x)&0xff
+}
+
+// CurEn returns bit [8] (read-only): 1 = hardware cursor enabled.
+func (v Video1VGACursorCfg) CurEn() bool { return v&(1<<8) != 0 }
+
+// WithCurEn returns v with another CurEn.
+func (v Video1VGACursorCfg) WithCurEn(on bool) Video1VGACursorCfg {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// CurColor returns bit [9] (read-only): 0 = monochrome cursor, 1 = colour cursor.
+func (v Video1VGACursorCfg) CurColor() bool { return v&(1<<9) != 0 }
+
+// WithCurColor returns v with another CurColor.
+func (v Video1VGACursorCfg) WithCurColor(on bool) Video1VGACursorCfg {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// CurYOffset returns bits [21:16] (read-only): Cursor hotspot Y offset.
+func (v Video1VGACursorCfg) CurYOffset() uint8 { return uint8(v >> 16 & 0x3f) }
+
+// WithCurYOffset returns v with another CurYOffset.
+func (v Video1VGACursorCfg) WithCurYOffset(x uint8) Video1VGACursorCfg {
+	return v&^(0x3f<<16) | Video1VGACursorCfg(x)&0x3f<<16
+}
+
+// CurXOffset returns bits [29:24] (read-only): Cursor hotspot X offset.
+func (v Video1VGACursorCfg) CurXOffset() uint8 { return uint8(v >> 24 & 0x3f) }
+
+// WithCurXOffset returns v with another CurXOffset.
+func (v Video1VGACursorCfg) WithCurXOffset(x uint8) Video1VGACursorCfg {
+	return v&^(0x3f<<24) | Video1VGACursorCfg(x)&0x3f<<24
+}
+
+// Video1VGACursorPos: Copy of the VGA cursor position.
+type Video1VGACursorPos uint32
+
+// CurX returns bits [11:0] (read-only): Cursor X position.
+func (v Video1VGACursorPos) CurX() uint16 { return uint16(v & 0xfff) }
+
+// WithCurX returns v with another CurX.
+func (v Video1VGACursorPos) WithCurX(x uint16) Video1VGACursorPos {
+	return v&^0xfff | Video1VGACursorPos(x)&0xfff
+}
+
+// CurY returns bits [26:16] (read-only): Cursor Y position.
+func (v Video1VGACursorPos) CurY() uint16 { return uint16(v >> 16 & 0x7ff) }
+
+// WithCurY returns v with another CurY.
+func (v Video1VGACursorPos) WithCurY(x uint16) Video1VGACursorPos {
+	return v&^(0x7ff<<16) | Video1VGACursorPos(x)&0x7ff<<16
+}
+
+// Video1VGAHTiming: Copy of the horizontal timing of the VGA.
+type Video1VGAHTiming uint32
+
+// HEnd returns bits [8:0] (read-only): Horizontal end.
+func (v Video1VGAHTiming) HEnd() uint16 { return uint16(v & 0x1ff) }
+
+// WithHEnd returns v with another HEnd.
+func (v Video1VGAHTiming) WithHEnd(x uint16) Video1VGAHTiming {
+	return v&^0x1ff | Video1VGAHTiming(x)&0x1ff
+}
+
+// HTotal returns bits [24:16] (read-only): Horizontal total.
+func (v Video1VGAHTiming) HTotal() uint16 { return uint16(v >> 16 & 0x1ff) }
+
+// WithHTotal returns v with another HTotal.
+func (v Video1VGAHTiming) WithHTotal(x uint16) Video1VGAHTiming {
+	return v&^(0x1ff<<16) | Video1VGAHTiming(x)&0x1ff<<16
+}
+
+// Video1VGAVTiming: Copy of the vertical timing of the VGA.
+type Video1VGAVTiming uint32
+
+// VEnd returns bits [10:0] (read-only): Vertical end.
+func (v Video1VGAVTiming) VEnd() uint16 { return uint16(v & 0x7ff) }
+
+// WithVEnd returns v with another VEnd.
+func (v Video1VGAVTiming) WithVEnd(x uint16) Video1VGAVTiming {
+	return v&^0x7ff | Video1VGAVTiming(x)&0x7ff
+}
+
+// VTotal returns bits [26:16] (read-only): Vertical total.
+func (v Video1VGAVTiming) VTotal() uint16 { return uint16(v >> 16 & 0x7ff) }
+
+// WithVTotal returns v with another VTotal.
+func (v Video1VGAVTiming) WithVTotal(x uint16) Video1VGAVTiming {
+	return v&^(0x7ff<<16) | Video1VGAVTiming(x)&0x7ff<<16
+}
+
+// Video1WatchdogReadBack: Mode detection watchdog timer.
+type Video1WatchdogReadBack uint32
+
+// Time returns bits [23:0] (read-only): Time in microseconds.
+func (v Video1WatchdogReadBack) Time() uint32 { return uint32(v & 0xffffff) }
+
+// WithTime returns v with another Time.
+func (v Video1WatchdogReadBack) WithTime(x uint32) Video1WatchdogReadBack {
+	return v&^0xffffff | Video1WatchdogReadBack(x)&0xffffff
+}
+
+// VideoBcdAddr: Buffer for the change flags, 4 bits per block. Clear it before the first use.
+type VideoBcdAddr uint32
+
+// AddrHi returns bits [2:0] (read-only): Buffer address bits 34:32.
+func (v VideoBcdAddr) AddrHi() uint8 { return uint8(v & 0x7) }
+
+// WithAddrHi returns v with another AddrHi.
+func (v VideoBcdAddr) WithAddrHi(x uint8) VideoBcdAddr { return v&^0x7 | VideoBcdAddr(x)&0x7 }
+
+// Addr returns bits [31:4]: Buffer address bits 31:4.
+func (v VideoBcdAddr) Addr() uint32 { return uint32(v >> 4 & 0xfffffff) }
+
+// WithAddr returns v with another Addr.
+func (v VideoBcdAddr) WithAddr(x uint32) VideoBcdAddr {
+	return v&^(0xfffffff<<4) | VideoBcdAddr(x)&0xfffffff<<4
+}
+
+// VideoBcdBoundingBox1: Bounding box of the changed blocks, horizontal, in macroblocks.
+type VideoBcdBoundingBox1 uint32
+
+// Left returns bits [9:0] (read-only): Left edge.
+func (v VideoBcdBoundingBox1) Left() uint16 { return uint16(v & 0x3ff) }
+
+// WithLeft returns v with another Left.
+func (v VideoBcdBoundingBox1) WithLeft(x uint16) VideoBcdBoundingBox1 {
+	return v&^0x3ff | VideoBcdBoundingBox1(x)&0x3ff
+}
+
+// Right returns bits [25:16] (read-only): Right edge.
+func (v VideoBcdBoundingBox1) Right() uint16 { return uint16(v >> 16 & 0x3ff) }
+
+// WithRight returns v with another Right.
+func (v VideoBcdBoundingBox1) WithRight(x uint16) VideoBcdBoundingBox1 {
+	return v&^(0x3ff<<16) | VideoBcdBoundingBox1(x)&0x3ff<<16
+}
+
+// VideoBcdBoundingBox2: Bounding box of the changed blocks, vertical, in macroblocks.
+type VideoBcdBoundingBox2 uint32
+
+// Top returns bits [9:0] (read-only): Top edge.
+func (v VideoBcdBoundingBox2) Top() uint16 { return uint16(v & 0x3ff) }
+
+// WithTop returns v with another Top.
+func (v VideoBcdBoundingBox2) WithTop(x uint16) VideoBcdBoundingBox2 {
+	return v&^0x3ff | VideoBcdBoundingBox2(x)&0x3ff
+}
+
+// Bottom returns bits [25:16] (read-only): Bottom edge.
+func (v VideoBcdBoundingBox2) Bottom() uint16 { return uint16(v >> 16 & 0x3ff) }
+
+// WithBottom returns v with another Bottom.
+func (v VideoBcdBoundingBox2) WithBottom(x uint16) VideoBcdBoundingBox2 {
+	return v&^(0x3ff<<16) | VideoBcdBoundingBox2(x)&0x3ff<<16
+}
+
+// VideoCbAddr: Copy buffer that holds the first compressed data, used when BCD_CTRL.EN_CB is set.
+type VideoCbAddr uint32
+
+// AddrHi returns bits [2:0] (read-only): Buffer address bits 34:32.
+func (v VideoCbAddr) AddrHi() uint8 { return uint8(v & 0x7) }
+
+// WithAddrHi returns v with another AddrHi.
+func (v VideoCbAddr) WithAddrHi(x uint8) VideoCbAddr { return v&^0x7 | VideoCbAddr(x)&0x7 }
+
+// Addr returns bits [31:4]: Buffer address bits 31:4.
+func (v VideoCbAddr) Addr() uint32 { return uint32(v >> 4 & 0xfffffff) }
+
+// WithAddr returns v with another Addr.
+func (v VideoCbAddr) WithAddr(x uint32) VideoCbAddr {
+	return v&^(0xfffffff<<4) | VideoCbAddr(x)&0xfffffff<<4
+}
+
+// VideoCompAddr: Buffer for the compressed stream.
+type VideoCompAddr uint32
+
+// AddrHi returns bits [2:0] (read-only): Buffer address bits 34:32.
+func (v VideoCompAddr) AddrHi() uint8 { return uint8(v & 0x7) }
+
+// WithAddrHi returns v with another AddrHi.
+func (v VideoCompAddr) WithAddrHi(x uint8) VideoCompAddr { return v&^0x7 | VideoCompAddr(x)&0x7 }
+
+// Addr returns bits [31:7]: Buffer address bits 31:7.
+func (v VideoCompAddr) Addr() uint32 { return uint32(v >> 7 & 0x1ffffff) }
+
+// WithAddr returns v with another Addr.
+func (v VideoCompAddr) WithAddr(x uint32) VideoCompAddr {
+	return v&^(0x1ffffff<<7) | VideoCompAddr(x)&0x1ffffff<<7
+}
+
+// VideoCompBlockCountReadBack: Block counters of the last frame (16x16 blocks in YUV420).
+type VideoCompBlockCountReadBack uint32
+
+// Processed returns bits [15:0] (read-only): Blocks looked at in total.
+func (v VideoCompBlockCountReadBack) Processed() uint16 { return uint16(v & 0xffff) }
+
+// WithProcessed returns v with another Processed.
+func (v VideoCompBlockCountReadBack) WithProcessed(x uint16) VideoCompBlockCountReadBack {
+	return v&^0xffff | VideoCompBlockCountReadBack(x)&0xffff
+}
+
+// Compressed returns bits [31:16] (read-only): Blocks written to the stream.
+func (v VideoCompBlockCountReadBack) Compressed() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithCompressed returns v with another Compressed.
+func (v VideoCompBlockCountReadBack) WithCompressed(x uint16) VideoCompBlockCountReadBack {
+	return v&^(0xffff<<16) | VideoCompBlockCountReadBack(x)&0xffff<<16
+}
+
+// VideoCompCtrl: Compression settings. Bits 19 and 0 must be written 1, the other unnamed bits 0.
+type VideoCompCtrl uint32
+
+// Quantize returns bit [2]: 0 = DCT mode, 1 = quantization mode of the high quality format.
+func (v VideoCompCtrl) Quantize() bool { return v&(1<<2) != 0 }
+
+// WithQuantize returns v with another Quantize.
+func (v VideoCompCtrl) WithQuantize(on bool) VideoCompCtrl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// EnBq returns bit [4]: Best quality mode of the proprietary format.
+func (v VideoCompCtrl) EnBq() bool { return v&(1<<4) != 0 }
+
+// WithEnBq returns v with another EnBq.
+func (v VideoCompCtrl) WithEnBq(on bool) VideoCompCtrl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// DctChr returns bits [10:6]: Chrominance quantization table, coded like DCT_LUM.
+func (v VideoCompCtrl) DctChr() uint8 { return uint8(v >> 6 & 0x1f) }
+
+// WithDctChr returns v with another DctChr.
+func (v VideoCompCtrl) WithDctChr(x uint8) VideoCompCtrl {
+	return v&^(0x1f<<6) | VideoCompCtrl(x)&0x1f<<6
+}
+
+// DctLum returns bits [15:11]: Luminance quantization table. Bit 15 chooses the table family (0 = luminance, 1 = chrominance), bits 14:11 the table 0 to 11. Must be 0 when GLOBAL_CTRL.PROGRAMMABLE_QUANT_TABLE_EN is set.
+func (v VideoCompCtrl) DctLum() uint8 { return uint8(v >> 11 & 0x1f) }
+
+// WithDctLum returns v with another DctLum.
+func (v VideoCompCtrl) WithDctLum(x uint8) VideoCompCtrl {
+	return v&^(0x1f<<11) | VideoCompCtrl(x)&0x1f<<11
+}
+
+// EnHq returns bit [16]: High quality mode of the proprietary format.
+func (v VideoCompCtrl) EnHq() bool { return v&(1<<16) != 0 }
+
+// WithEnHq returns v with another EnHq.
+func (v VideoCompCtrl) WithEnHq(on bool) VideoCompCtrl {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// DctTest returns bits [18:17]: Hardware test control of the DCT engine. Keep 0.
+func (v VideoCompCtrl) DctTest() uint8 { return uint8(v >> 17 & 0x3) }
+
+// WithDctTest returns v with another DctTest.
+func (v VideoCompCtrl) WithDctTest(x uint8) VideoCompCtrl {
+	return v&^(0x3<<17) | VideoCompCtrl(x)&0x3<<17
+}
+
+// Encode returns bits [21:20]: Huffman tables to use. Use 0 in most cases.
+func (v VideoCompCtrl) Encode() VideoHuffSel { return VideoHuffSel(v >> 20 & 0x3) }
+
+// WithEncode returns v with another Encode.
+func (v VideoCompCtrl) WithEncode(x VideoHuffSel) VideoCompCtrl {
+	return v&^(0x3<<20) | VideoCompCtrl(x)&0x3<<20
+}
+
+// HqDctChr returns bits [26:22]: High quality mode: chrominance quantization table, coded like HQ_DCT_LUM.
+func (v VideoCompCtrl) HqDctChr() uint8 { return uint8(v >> 22 & 0x1f) }
+
+// WithHqDctChr returns v with another HqDctChr.
+func (v VideoCompCtrl) WithHqDctChr(x uint8) VideoCompCtrl {
+	return v&^(0x1f<<22) | VideoCompCtrl(x)&0x1f<<22
+}
+
+// HqDctLum returns bits [31:27]: High quality mode: luminance quantization table. Bit 31 chooses the table family (0 = luminance, 1 = chrominance), bits 30:27 the table 0 to 11.
+func (v VideoCompCtrl) HqDctLum() uint8 { return uint8(v >> 27 & 0x1f) }
+
+// WithHqDctLum returns v with another HqDctLum.
+func (v VideoCompCtrl) WithHqDctLum(x uint8) VideoCompCtrl {
+	return v&^(0x1f<<27) | VideoCompCtrl(x)&0x1f<<27
+}
+
+// VideoCompOffset: Stream buffer read pointer of software.
+type VideoCompOffset uint32
+
+// Offset returns bits [23:7]: Offset in units of 128 bytes.
+func (v VideoCompOffset) Offset() uint32 { return uint32(v >> 7 & 0x1ffff) }
+
+// WithOffset returns v with another Offset.
+func (v VideoCompOffset) WithOffset(x uint32) VideoCompOffset {
+	return v&^(0x1ffff<<7) | VideoCompOffset(x)&0x1ffff<<7
+}
+
+// VideoCompProcOffset: Stream buffer offset up to which software has accepted data (and not yet freed it).
+type VideoCompProcOffset uint32
+
+// Offset returns bits [23:7]: Offset in units of 128 bytes.
+func (v VideoCompProcOffset) Offset() uint32 { return uint32(v >> 7 & 0x1ffff) }
+
+// WithOffset returns v with another Offset.
+func (v VideoCompProcOffset) WithOffset(x uint32) VideoCompProcOffset {
+	return v&^(0x1ffff<<7) | VideoCompProcOffset(x)&0x1ffff<<7
+}
+
+// VideoCompTotalSizeReadBack: Size of the stream of the last frame.
+type VideoCompTotalSizeReadBack uint32
+
+// Size returns bits [21:0] (read-only): Size in 32-bit words.
+func (v VideoCompTotalSizeReadBack) Size() uint32 { return uint32(v & 0x3fffff) }
+
+// WithSize returns v with another Size.
+func (v VideoCompTotalSizeReadBack) WithSize(x uint32) VideoCompTotalSizeReadBack {
+	return v&^0x3fffff | VideoCompTotalSizeReadBack(x)&0x3fffff
+}
+
+// VideoCompWriteOffsetReadBack: Offset in the stream buffer where the engine writes next.
+type VideoCompWriteOffsetReadBack uint32
+
+// Offset returns bits [23:7] (read-only): Offset in units of 128 bytes.
+func (v VideoCompWriteOffsetReadBack) Offset() uint32 { return uint32(v >> 7 & 0x1ffff) }
+
+// WithOffset returns v with another Offset.
+func (v VideoCompWriteOffsetReadBack) WithOffset(x uint32) VideoCompWriteOffsetReadBack {
+	return v&^(0x1ffff<<7) | VideoCompWriteOffsetReadBack(x)&0x1ffff<<7
+}
+
+// VideoCtrl: Video source, format and timing.
+type VideoCtrl uint32
+
+// HsyncPol returns bit [0]: 1 = internal HSYNC is the inverse of the source. Clear before mode detection.
+func (v VideoCtrl) HsyncPol() bool { return v&1 != 0 }
+
+// WithHsyncPol returns v with another HsyncPol.
+func (v VideoCtrl) WithHsyncPol(on bool) VideoCtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// VsyncPol returns bit [1]: 1 = internal VSYNC is the inverse of the source. Clear before mode detection.
+func (v VideoCtrl) VsyncPol() bool { return v&(1<<1) != 0 }
+
+// WithVsyncPol returns v with another VsyncPol.
+func (v VideoCtrl) WithVsyncPol(on bool) VideoCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// Source returns bit [2]: 0 = built-in VGA, 1 = external video input.
+func (v VideoCtrl) Source() bool { return v&(1<<2) != 0 }
+
+// WithSource returns v with another Source.
+func (v VideoCtrl) WithSource(on bool) VideoCtrl {
+	if on {
+		return v | 1<<2
+	}
+	return v &^ (1 << 2)
+}
+
+// ADCOrRgb555 returns bit [3]: Stream capture: 1 = the source is an analog-to-digital converter, which turns on the internal data enable generator. Direct fetch: 0 = 16 bit pixels are RGB565, 1 = RGB555.
+func (v VideoCtrl) ADCOrRgb555() bool { return v&(1<<3) != 0 }
+
+// WithADCOrRgb555 returns v with another ADCOrRgb555.
+func (v VideoCtrl) WithADCOrRgb555(on bool) VideoCtrl {
+	if on {
+		return v | 1<<3
+	}
+	return v &^ (1 << 3)
+}
+
+// IntDe returns bit [4]: Stream capture: 1 = make the data enable signal in the engine, 0 = use the one of the source. Direct fetch: 0 = 32 bit pixels, 1 = 16 bit pixels.
+func (v VideoCtrl) IntDe() bool { return v&(1<<4) != 0 }
+
+// WithIntDe returns v with another IntDe.
+func (v VideoCtrl) WithIntDe(on bool) VideoCtrl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// DirectFetch returns bit [5]: 0 = capture the VGA or external input stream, 1 = read the pixels straight from the VGA frame buffer. For 16 and 32 bit modes only, saves memory bandwidth. No hardware cursor in the data.
+func (v VideoCtrl) DirectFetch() bool { return v&(1<<5) != 0 }
+
+// WithDirectFetch returns v with another DirectFetch.
+func (v VideoCtrl) WithDirectFetch(on bool) VideoCtrl {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// CaptureFmt returns bits [7:6]: Colour format of the captured data.
+func (v VideoCtrl) CaptureFmt() VideoCaptureFmt { return VideoCaptureFmt(v >> 6 & 0x3) }
+
+// WithCaptureFmt returns v with another CaptureFmt.
+func (v VideoCtrl) WithCaptureFmt(x VideoCaptureFmt) VideoCtrl {
+	return v&^(0x3<<6) | VideoCtrl(x)&0x3<<6
+}
+
+// AutoOrCursor returns bit [8]: Internal VGA source (DIRECT_FETCH = 0): 1 = capture without the hardware cursor, the client must draw the cursor. Direct fetch: 1 = take INT_DE, ADC_OR_RGB555, TGS0 and TGS1 from the VGA settings automatically.
+func (v VideoCtrl) AutoOrCursor() bool { return v&(1<<8) != 0 }
+
+// WithAutoOrCursor returns v with another AutoOrCursor.
+func (v VideoCtrl) WithAutoOrCursor(on bool) VideoCtrl {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// ClkSrc returns bits [11:9]: Clock of the capture engine. It must match the source (VGA 0, VGA 1 or CRT). In direct fetch mode without a source clock use HPLL/8 or MPLL/8.
+func (v VideoCtrl) ClkSrc() VideoClkSrc { return VideoClkSrc(v >> 9 & 0x7) }
+
+// WithClkSrc returns v with another ClkSrc.
+func (v VideoCtrl) WithClkSrc(x VideoClkSrc) VideoCtrl { return v&^(0x7<<9) | VideoCtrl(x)&0x7<<9 }
+
+// Interlace returns bit [14]: 0 = progressive source, 1 = interlaced source.
+func (v VideoCtrl) Interlace() bool { return v&(1<<14) != 0 }
+
+// WithInterlace returns v with another Interlace.
+func (v VideoCtrl) WithInterlace(on bool) VideoCtrl {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// HsyncPolCtrl returns bit [15]: Invert HSYNC for mode detection only.
+func (v VideoCtrl) HsyncPolCtrl() bool { return v&(1<<15) != 0 }
+
+// WithHsyncPolCtrl returns v with another HsyncPolCtrl.
+func (v VideoCtrl) WithHsyncPolCtrl(on bool) VideoCtrl {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Frc returns bits [23:16]: Capture frame rate limit. 0 = no limit, otherwise the rate is this value times the source rate divided by 60.
+func (v VideoCtrl) Frc() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithFrc returns v with another Frc.
+func (v VideoCtrl) WithFrc(x uint8) VideoCtrl { return v&^(0xff<<16) | VideoCtrl(x)&0xff<<16 }
+
+// MjpegEn returns bit [30]: Multi-JPEG mode: several windows of one frame are compressed with one trigger. Set up the JPEG list and SEQ_CTRL.JPEG_MODE first.
+func (v VideoCtrl) MjpegEn() bool { return v&(1<<30) != 0 }
+
+// WithMjpegEn returns v with another MjpegEn.
+func (v VideoCtrl) WithMjpegEn(on bool) VideoCtrl {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// EnCompareOnly returns bit [31]: Only compare two frames and fill the flag buffer, no compression. Use with BCD_CTRL.EN_BCD set and a compression trigger. SRC0_ADDR holds the new frame, SRC1_ADDR the old one. Each flag is 0x0 if the block differs and 0xF if it is the same.
+func (v VideoCtrl) EnCompareOnly() bool { return v&(1<<31) != 0 }
+
+// WithEnCompareOnly returns v with another EnCompareOnly.
+func (v VideoCtrl) WithEnCompareOnly(on bool) VideoCtrl {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// VideoDataTruncation: Number of low bits removed from each colour channel of the input, 0 to 7.
+type VideoDataTruncation uint32
+
+// BReduction returns bits [2:0]: Blue.
+func (v VideoDataTruncation) BReduction() uint8 { return uint8(v & 0x7) }
+
+// WithBReduction returns v with another BReduction.
+func (v VideoDataTruncation) WithBReduction(x uint8) VideoDataTruncation {
+	return v&^0x7 | VideoDataTruncation(x)&0x7
+}
+
+// GReduction returns bits [5:3]: Green.
+func (v VideoDataTruncation) GReduction() uint8 { return uint8(v >> 3 & 0x7) }
+
+// WithGReduction returns v with another GReduction.
+func (v VideoDataTruncation) WithGReduction(x uint8) VideoDataTruncation {
+	return v&^(0x7<<3) | VideoDataTruncation(x)&0x7<<3
+}
+
+// RReduction returns bits [8:6]: Red.
+func (v VideoDataTruncation) RReduction() uint8 { return uint8(v >> 6 & 0x7) }
+
+// WithRReduction returns v with another RReduction.
+func (v VideoDataTruncation) WithRReduction(x uint8) VideoDataTruncation {
+	return v&^(0x7<<6) | VideoDataTruncation(x)&0x7<<6
+}
+
+// VideoDirectAccessTiming1: Virtual timing of direct fetch, part 1.
+type VideoDirectAccessTiming1 uint32
+
+// HSyncWidth returns bits [7:0]: Horizontal sync width.
+func (v VideoDirectAccessTiming1) HSyncWidth() uint8 { return uint8(v & 0xff) }
+
+// WithHSyncWidth returns v with another HSyncWidth.
+func (v VideoDirectAccessTiming1) WithHSyncWidth(x uint8) VideoDirectAccessTiming1 {
+	return v&^0xff | VideoDirectAccessTiming1(x)&0xff
+}
+
+// HFrontPorch returns bits [15:8]: Horizontal front porch in display clocks.
+func (v VideoDirectAccessTiming1) HFrontPorch() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithHFrontPorch returns v with another HFrontPorch.
+func (v VideoDirectAccessTiming1) WithHFrontPorch(x uint8) VideoDirectAccessTiming1 {
+	return v&^(0xff<<8) | VideoDirectAccessTiming1(x)&0xff<<8
+}
+
+// HBackPorch returns bits [23:16]: Horizontal back porch in display clocks.
+func (v VideoDirectAccessTiming1) HBackPorch() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithHBackPorch returns v with another HBackPorch.
+func (v VideoDirectAccessTiming1) WithHBackPorch(x uint8) VideoDirectAccessTiming1 {
+	return v&^(0xff<<16) | VideoDirectAccessTiming1(x)&0xff<<16
+}
+
+// VBackPorch returns bits [31:24]: Vertical back porch.
+func (v VideoDirectAccessTiming1) VBackPorch() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithVBackPorch returns v with another VBackPorch.
+func (v VideoDirectAccessTiming1) WithVBackPorch(x uint8) VideoDirectAccessTiming1 {
+	return v&^(0xff<<24) | VideoDirectAccessTiming1(x)&0xff<<24
+}
+
+// VideoDirectAccessTiming2: Virtual timing of direct fetch, part 2.
+type VideoDirectAccessTiming2 uint32
+
+// VSyncWidth returns bits [7:0]: Vertical sync width in lines.
+func (v VideoDirectAccessTiming2) VSyncWidth() uint8 { return uint8(v & 0xff) }
+
+// WithVSyncWidth returns v with another VSyncWidth.
+func (v VideoDirectAccessTiming2) WithVSyncWidth(x uint8) VideoDirectAccessTiming2 {
+	return v&^0xff | VideoDirectAccessTiming2(x)&0xff
+}
+
+// VFrontPorch returns bits [15:8]: Vertical front porch in lines.
+func (v VideoDirectAccessTiming2) VFrontPorch() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithVFrontPorch returns v with another VFrontPorch.
+func (v VideoDirectAccessTiming2) WithVFrontPorch(x uint8) VideoDirectAccessTiming2 {
+	return v&^(0xff<<8) | VideoDirectAccessTiming2(x)&0xff<<8
+}
+
+// FrameTime returns bits [31:24]: Frame time in units of 64 us.
+func (v VideoDirectAccessTiming2) FrameTime() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithFrameTime returns v with another FrameTime.
+func (v VideoDirectAccessTiming2) WithFrameTime(x uint8) VideoDirectAccessTiming2 {
+	return v&^(0xff<<24) | VideoDirectAccessTiming2(x)&0xff<<24
+}
+
+// VideoExtraModeDetectStatus: Period of VSYNC in 25 MHz clocks, valid when MODE_DETECT_STATUS.V_STABLE is 1, all ones if no VSYNC. Tells 59.94 Hz and 60 Hz apart.
+type VideoExtraModeDetectStatus uint32
+
+// Period returns bits [21:0] (read-only): Period.
+func (v VideoExtraModeDetectStatus) Period() uint32 { return uint32(v & 0x3fffff) }
+
+// WithPeriod returns v with another Period.
+func (v VideoExtraModeDetectStatus) WithPeriod(x uint32) VideoExtraModeDetectStatus {
+	return v&^0x3fffff | VideoExtraModeDetectStatus(x)&0x3fffff
+}
+
+// VideoExtCtrl1: Additional control.
+type VideoExtCtrl1 uint32
+
+// TgVsyncDelay returns bits [4:0]: Timing generator VSYNC delay in lines.
+func (v VideoExtCtrl1) TgVsyncDelay() uint8 { return uint8(v & 0x1f) }
+
+// WithTgVsyncDelay returns v with another TgVsyncDelay.
+func (v VideoExtCtrl1) WithTgVsyncDelay(x uint8) VideoExtCtrl1 {
+	return v&^0x1f | VideoExtCtrl1(x)&0x1f
+}
+
+// HsyncDeglitch returns bits [10:5]: Glitch filter of HSYNC in mode detection, in display clocks.
+func (v VideoExtCtrl1) HsyncDeglitch() uint8 { return uint8(v >> 5 & 0x3f) }
+
+// WithHsyncDeglitch returns v with another HsyncDeglitch.
+func (v VideoExtCtrl1) WithHsyncDeglitch(x uint8) VideoExtCtrl1 {
+	return v&^(0x3f<<5) | VideoExtCtrl1(x)&0x3f<<5
+}
+
+// EnFastCapReady returns bit [11]: Use DIRECT_ACCESS_TIMING1 and DIRECT_ACCESS_TIMING2 for a faster capture ready signal.
+func (v VideoExtCtrl1) EnFastCapReady() bool { return v&(1<<11) != 0 }
+
+// WithEnFastCapReady returns v with another EnFastCapReady.
+func (v VideoExtCtrl1) WithEnFastCapReady(on bool) VideoExtCtrl1 {
+	if on {
+		return v | 1<<11
+	}
+	return v &^ (1 << 11)
+}
+
+// EnDirectTiming returns bit [12]: Direct fetch uses the timing of DIRECT_ACCESS_TIMING1 and DIRECT_ACCESS_TIMING2, for up to 60 frames per second.
+func (v VideoExtCtrl1) EnDirectTiming() bool { return v&(1<<12) != 0 }
+
+// WithEnDirectTiming returns v with another EnDirectTiming.
+func (v VideoExtCtrl1) WithEnDirectTiming(on bool) VideoExtCtrl1 {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// NoDirectFrameCtrl returns bit [13]: 1 = switch off the frame rate control of direct fetch, so it may exceed 60 frames per second.
+func (v VideoExtCtrl1) NoDirectFrameCtrl() bool { return v&(1<<13) != 0 }
+
+// WithNoDirectFrameCtrl returns v with another NoDirectFrameCtrl.
+func (v VideoExtCtrl1) WithNoDirectFrameCtrl(on bool) VideoExtCtrl1 {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// EnDeflicker returns bit [21]: Flicker reduction for a scaled display on the client.
+func (v VideoExtCtrl1) EnDeflicker() bool { return v&(1<<21) != 0 }
+
+// WithEnDeflicker returns v with another EnDeflicker.
+func (v VideoExtCtrl1) WithEnDeflicker(on bool) VideoExtCtrl1 {
+	if on {
+		return v | 1<<21
+	}
+	return v &^ (1 << 21)
+}
+
+// MaskCompOut returns bit [24]: 1 = discard the compressed data. Use during automatic phase detection of the VGA.
+func (v VideoExtCtrl1) MaskCompOut() bool { return v&(1<<24) != 0 }
+
+// WithMaskCompOut returns v with another MaskCompOut.
+func (v VideoExtCtrl1) WithMaskCompOut(on bool) VideoExtCtrl1 {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// DecodeDblBuf returns bit [26]: Double buffering for decoding, the second buffer is at SRC1_ADDR.
+func (v VideoExtCtrl1) DecodeDblBuf() bool { return v&(1<<26) != 0 }
+
+// WithDecodeDblBuf returns v with another DecodeDblBuf.
+func (v VideoExtCtrl1) WithDecodeDblBuf(on bool) VideoExtCtrl1 {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// UvSwap returns bit [27]: Swap the U and V pins of the input port.
+func (v VideoExtCtrl1) UvSwap() bool { return v&(1<<27) != 0 }
+
+// WithUvSwap returns v with another UvSwap.
+func (v VideoExtCtrl1) WithUvSwap(on bool) VideoExtCtrl1 {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// DualEdge returns bit [28]: Input port samples YUV on both clock edges.
+func (v VideoExtCtrl1) DualEdge() bool { return v&(1<<28) != 0 }
+
+// WithDualEdge returns v with another DualEdge.
+func (v VideoExtCtrl1) WithDualEdge(on bool) VideoExtCtrl1 {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// NoDeflickerSwitch returns bit [29]: 1 = switch off the flicker reduction while changing between YUV444 and YUV420.
+func (v VideoExtCtrl1) NoDeflickerSwitch() bool { return v&(1<<29) != 0 }
+
+// WithNoDeflickerSwitch returns v with another NoDeflickerSwitch.
+func (v VideoExtCtrl1) WithNoDeflickerSwitch(on bool) VideoExtCtrl1 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// PopFlip returns bit [31]: Each change of this bit, in either direction, takes one frame from the flip queue.
+func (v VideoExtCtrl1) PopFlip() bool { return v&(1<<31) != 0 }
+
+// WithPopFlip returns v with another PopFlip.
+func (v VideoExtCtrl1) WithPopFlip(on bool) VideoExtCtrl1 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// VideoExtCtrl2: Header sizes and formats.
+type VideoExtCtrl2 uint32
+
+// EnLongHdr returns bit [0]: Use long block headers, needed for 4K x 2K. Old decoders cannot read the stream.
+func (v VideoExtCtrl2) EnLongHdr() bool { return v&1 != 0 }
+
+// WithEnLongHdr returns v with another EnLongHdr.
+func (v VideoExtCtrl2) WithEnLongHdr(on bool) VideoExtCtrl2 {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// EnSwHdr returns bit [1]: Use the software frame header. Old decoders cannot read the stream.
+func (v VideoExtCtrl2) EnSwHdr() bool { return v&(1<<1) != 0 }
+
+// WithEnSwHdr returns v with another EnSwHdr.
+func (v VideoExtCtrl2) WithEnSwHdr(on bool) VideoExtCtrl2 {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// SwHdrSize returns bits [6:2]: Size of the software frame header in units of 128 bytes. It sits in the buffer at JPEG_ADDR and keeps its first 16 bytes free for the hardware frame header.
+func (v VideoExtCtrl2) SwHdrSize() uint8 { return uint8(v >> 2 & 0x1f) }
+
+// WithSwHdrSize returns v with another SwHdrSize.
+func (v VideoExtCtrl2) WithSwHdrSize(x uint8) VideoExtCtrl2 {
+	return v&^(0x1f<<2) | VideoExtCtrl2(x)&0x1f<<2
+}
+
+// JpegHdrSize returns bits [11:7]: Size of the JPEG header in units of 128 bytes. Same value as SW_HDR_SIZE if a descriptor DMA and SEQ_CTRL.TRIG_JPG are used together.
+func (v VideoExtCtrl2) JpegHdrSize() uint8 { return uint8(v >> 7 & 0x1f) }
+
+// WithJpegHdrSize returns v with another JpegHdrSize.
+func (v VideoExtCtrl2) WithJpegHdrSize(x uint8) VideoExtCtrl2 {
+	return v&^(0x1f<<7) | VideoExtCtrl2(x)&0x1f<<7
+}
+
+// VideoExtModeDetectCtrl1: Mode detection and internal timing generator settings.
+type VideoExtModeDetectCtrl1 uint32
+
+// LeftMargin returns bits [7:0]: Left margin of the mode detection in display clocks.
+func (v VideoExtModeDetectCtrl1) LeftMargin() uint8 { return uint8(v & 0xff) }
+
+// WithLeftMargin returns v with another LeftMargin.
+func (v VideoExtModeDetectCtrl1) WithLeftMargin(x uint8) VideoExtModeDetectCtrl1 {
+	return v&^0xff | VideoExtModeDetectCtrl1(x)&0xff
+}
+
+// RightMargin returns bits [15:8]: Right margin of the mode detection in display clocks.
+func (v VideoExtModeDetectCtrl1) RightMargin() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithRightMargin returns v with another RightMargin.
+func (v VideoExtModeDetectCtrl1) WithRightMargin(x uint8) VideoExtModeDetectCtrl1 {
+	return v&^(0xff<<8) | VideoExtModeDetectCtrl1(x)&0xff<<8
+}
+
+// TgHsyncDelay returns bits [23:16]: Timing generator HSYNC delay in display clocks.
+func (v VideoExtModeDetectCtrl1) TgHsyncDelay() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithTgHsyncDelay returns v with another TgHsyncDelay.
+func (v VideoExtModeDetectCtrl1) WithTgHsyncDelay(x uint8) VideoExtModeDetectCtrl1 {
+	return v&^(0xff<<16) | VideoExtModeDetectCtrl1(x)&0xff<<16
+}
+
+// TgHsyncWidth returns bits [28:24]: Timing generator HSYNC width in pixel clocks.
+func (v VideoExtModeDetectCtrl1) TgHsyncWidth() uint8 { return uint8(v >> 24 & 0x1f) }
+
+// WithTgHsyncWidth returns v with another TgHsyncWidth.
+func (v VideoExtModeDetectCtrl1) WithTgHsyncWidth(x uint8) VideoExtModeDetectCtrl1 {
+	return v&^(0x1f<<24) | VideoExtModeDetectCtrl1(x)&0x1f<<24
+}
+
+// LongHStable returns bit [29]: Use a longer time to call the horizontal signal stable.
+func (v VideoExtModeDetectCtrl1) LongHStable() bool { return v&(1<<29) != 0 }
+
+// WithLongHStable returns v with another LongHStable.
+func (v VideoExtModeDetectCtrl1) WithLongHStable(on bool) VideoExtModeDetectCtrl1 {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// OddEvenInvert returns bit [30]: 1 = internal ODD/EVEN signal is inverted against the source.
+func (v VideoExtModeDetectCtrl1) OddEvenInvert() bool { return v&(1<<30) != 0 }
+
+// WithOddEvenInvert returns v with another OddEvenInvert.
+func (v VideoExtModeDetectCtrl1) WithOddEvenInvert(on bool) VideoExtModeDetectCtrl1 {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// TgInterlace returns bit [31]: Internal timing generator makes an interlace signal.
+func (v VideoExtModeDetectCtrl1) TgInterlace() bool { return v&(1<<31) != 0 }
+
+// WithTgInterlace returns v with another TgInterlace.
+func (v VideoExtModeDetectCtrl1) WithTgInterlace(on bool) VideoExtModeDetectCtrl1 {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// VideoFrameEndOffsetReadBack: End of the last frame in the stream buffer, relative to COMP_ADDR.
+type VideoFrameEndOffsetReadBack uint32
+
+// Offset returns bits [23:4] (read-only): Offset, bits 23:4.
+func (v VideoFrameEndOffsetReadBack) Offset() uint32 { return uint32(v >> 4 & 0xfffff) }
+
+// WithOffset returns v with another Offset.
+func (v VideoFrameEndOffsetReadBack) WithOffset(x uint32) VideoFrameEndOffsetReadBack {
+	return v&^(0xfffff<<4) | VideoFrameEndOffsetReadBack(x)&0xfffff<<4
+}
+
+// VideoFreeRunHi: Upper 16 bits (47:32) of the free running counter.
+type VideoFreeRunHi uint32
+
+// Count returns bits [15:0] (read-only): Counter bits 47:32.
+func (v VideoFreeRunHi) Count() uint16 { return uint16(v & 0xffff) }
+
+// WithCount returns v with another Count.
+func (v VideoFreeRunHi) WithCount(x uint16) VideoFreeRunHi {
+	return v&^0xffff | VideoFreeRunHi(x)&0xffff
+}
+
+// VideoGlobalCtrl: Crypto, formats and decode. In the first register set it also selects the table window.
+type VideoGlobalCtrl uint32
+
+// DelayInternalVsync returns bits [3:2]: Delay of the internal VSYNC, used with automatic capture and flicker reduction to avoid dropped frames.
+func (v VideoGlobalCtrl) DelayInternalVsync() VideoVsyncDelay { return VideoVsyncDelay(v >> 2 & 0x3) }
+
+// WithDelayInternalVsync returns v with another DelayInternalVsync.
+func (v VideoGlobalCtrl) WithDelayInternalVsync(x VideoVsyncDelay) VideoGlobalCtrl {
+	return v&^(0x3<<2) | VideoGlobalCtrl(x)&0x3<<2
+}
+
+// Rc4InitialReset returns bit [8]: 1 = reset the RC4 state, only when the engine is idle. Set, then clear.
+func (v VideoGlobalCtrl) Rc4InitialReset() bool { return v&(1<<8) != 0 }
+
+// WithRc4InitialReset returns v with another Rc4InitialReset.
+func (v VideoGlobalCtrl) WithRc4InitialReset(on bool) VideoGlobalCtrl {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// Rc4TestMode returns bit [9]: RC4 test mode, keep 0.
+func (v VideoGlobalCtrl) Rc4TestMode() bool { return v&(1<<9) != 0 }
+
+// WithRc4TestMode returns v with another Rc4TestMode.
+func (v VideoGlobalCtrl) WithRc4TestMode(on bool) VideoGlobalCtrl {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// CompFbAddrMode returns bits [11:10]: Pixel format of the compression frame buffer.
+func (v VideoGlobalCtrl) CompFbAddrMode() VideoFbMode { return VideoFbMode(v >> 10 & 0x3) }
+
+// WithCompFbAddrMode returns v with another CompFbAddrMode.
+func (v VideoGlobalCtrl) WithCompFbAddrMode(x VideoFbMode) VideoGlobalCtrl {
+	return v&^(0x3<<10) | VideoGlobalCtrl(x)&0x3<<10
+}
+
+// CaptureFbAddrMode returns bits [13:12]: Pixel format of the capture frame buffer.
+func (v VideoGlobalCtrl) CaptureFbAddrMode() VideoFbMode { return VideoFbMode(v >> 12 & 0x3) }
+
+// WithCaptureFbAddrMode returns v with another CaptureFbAddrMode.
+func (v VideoGlobalCtrl) WithCaptureFbAddrMode(x VideoFbMode) VideoGlobalCtrl {
+	return v&^(0x3<<12) | VideoGlobalCtrl(x)&0x3<<12
+}
+
+// Rc4VectorReadMode returns bit [14]: 1 = reading the vector registers gives the AES vector and the RC4 i and j counters, 0 = normal read.
+func (v VideoGlobalCtrl) Rc4VectorReadMode() bool { return v&(1<<14) != 0 }
+
+// WithRc4VectorReadMode returns v with another Rc4VectorReadMode.
+func (v VideoGlobalCtrl) WithRc4VectorReadMode(on bool) VideoGlobalCtrl {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// CryptoStatusSwReset returns bit [15]: 1 = reset the crypto state.
+func (v VideoGlobalCtrl) CryptoStatusSwReset() bool { return v&(1<<15) != 0 }
+
+// WithCryptoStatusSwReset returns v with another CryptoStatusSwReset.
+func (v VideoGlobalCtrl) WithCryptoStatusSwReset(on bool) VideoGlobalCtrl {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// FastCryptoMode returns bit [16]: Fast crypto mode, keep 0.
+func (v VideoGlobalCtrl) FastCryptoMode() bool { return v&(1<<16) != 0 }
+
+// WithFastCryptoMode returns v with another FastCryptoMode.
+func (v VideoGlobalCtrl) WithFastCryptoMode(on bool) VideoGlobalCtrl {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// CryptoMode returns bit [17]: 0 = RC4, 1 = AES.
+func (v VideoGlobalCtrl) CryptoMode() bool { return v&(1<<17) != 0 }
+
+// WithCryptoMode returns v with another CryptoMode.
+func (v VideoGlobalCtrl) WithCryptoMode(on bool) VideoGlobalCtrl {
+	if on {
+		return v | 1<<17
+	}
+	return v &^ (1 << 17)
+}
+
+// ProgrammableQuantTableEn returns bit [18]: 1 = programmable quantization tables, not with high quality mode. COMP_CTRL.DCT_LUM must be 0.
+func (v VideoGlobalCtrl) ProgrammableQuantTableEn() bool { return v&(1<<18) != 0 }
+
+// WithProgrammableQuantTableEn returns v with another ProgrammableQuantTableEn.
+func (v VideoGlobalCtrl) WithProgrammableQuantTableEn(on bool) VideoGlobalCtrl {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// ProgrammableHuffmanTableEn returns bit [19]: 1 = programmable Huffman table, not in encode mode.
+func (v VideoGlobalCtrl) ProgrammableHuffmanTableEn() bool { return v&(1<<19) != 0 }
+
+// WithProgrammableHuffmanTableEn returns v with another ProgrammableHuffmanTableEn.
+func (v VideoGlobalCtrl) WithProgrammableHuffmanTableEn(on bool) VideoGlobalCtrl {
+	if on {
+		return v | 1<<19
+	}
+	return v &^ (1 << 19)
+}
+
+// VerticalBorderAutoMask returns bit [23]: 1 = mask the data below the bottom border, to avoid noise when the frame height is not a multiple of the macroblock size.
+func (v VideoGlobalCtrl) VerticalBorderAutoMask() bool { return v&(1<<23) != 0 }
+
+// WithVerticalBorderAutoMask returns v with another VerticalBorderAutoMask.
+func (v VideoGlobalCtrl) WithVerticalBorderAutoMask(on bool) VideoGlobalCtrl {
+	if on {
+		return v | 1<<23
+	}
+	return v &^ (1 << 23)
+}
+
+// DecodeRotateSel returns bits [26:24]: Rotation or flip of the decoder output.
+func (v VideoGlobalCtrl) DecodeRotateSel() VideoRotate { return VideoRotate(v >> 24 & 0x7) }
+
+// WithDecodeRotateSel returns v with another DecodeRotateSel.
+func (v VideoGlobalCtrl) WithDecodeRotateSel(x VideoRotate) VideoGlobalCtrl {
+	return v&^(0x7<<24) | VideoGlobalCtrl(x)&0x7<<24
+}
+
+// DecodeOutputRgb returns bit [27]: Decoder writes linear RGB instead of YUV tiles.
+func (v VideoGlobalCtrl) DecodeOutputRgb() bool { return v&(1<<27) != 0 }
+
+// WithDecodeOutputRgb returns v with another DecodeOutputRgb.
+func (v VideoGlobalCtrl) WithDecodeOutputRgb(on bool) VideoGlobalCtrl {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// CaptureLinearRgbFormat returns bits [29:28]: Capture linear RGB instead of YUV tiles. Not usable for compression.
+func (v VideoGlobalCtrl) CaptureLinearRgbFormat() VideoLinearFmt {
+	return VideoLinearFmt(v >> 28 & 0x3)
+}
+
+// WithCaptureLinearRgbFormat returns v with another CaptureLinearRgbFormat.
+func (v VideoGlobalCtrl) WithCaptureLinearRgbFormat(x VideoLinearFmt) VideoGlobalCtrl {
+	return v&^(0x3<<28) | VideoGlobalCtrl(x)&0x3<<28
+}
+
+// TableAddrMapping returns bits [31:30]: Which table the window TABLE_SRAM shows.
+func (v VideoGlobalCtrl) TableAddrMapping() VideoTableSel { return VideoTableSel(v >> 30 & 0x3) }
+
+// WithTableAddrMapping returns v with another TableAddrMapping.
+func (v VideoGlobalCtrl) WithTableAddrMapping(x VideoTableSel) VideoGlobalCtrl {
+	return v&^(0x3<<30) | VideoGlobalCtrl(x)&0x3<<30
+}
+
+// VideoHTotalPixels: Total pixels per line of the external video source.
+type VideoHTotalPixels uint32
+
+// Pixels returns bits [11:0] (read-only): Pixels per line.
+func (v VideoHTotalPixels) Pixels() uint16 { return uint16(v & 0xfff) }
+
+// WithPixels returns v with another Pixels.
+func (v VideoHTotalPixels) WithPixels(x uint16) VideoHTotalPixels {
+	return v&^0xfff | VideoHTotalPixels(x)&0xfff
+}
+
+// VideoJpegAddr: Buffer with the JPEG headers. Holds 12 headers 1 KB apart, one for each luminance table choice in COMP_CTRL, or the software frame header, see EXT_CTRL2.
+type VideoJpegAddr uint32
+
+// AddrHi returns bits [2:0] (read-only): Buffer address bits 34:32.
+func (v VideoJpegAddr) AddrHi() uint8 { return uint8(v & 0x7) }
+
+// WithAddrHi returns v with another AddrHi.
+func (v VideoJpegAddr) WithAddrHi(x uint8) VideoJpegAddr { return v&^0x7 | VideoJpegAddr(x)&0x7 }
+
+// Addr returns bits [31:4]: Buffer address bits 31:4.
+func (v VideoJpegAddr) Addr() uint32 { return uint32(v >> 4 & 0xfffffff) }
+
+// WithAddr returns v with another Addr.
+func (v VideoJpegAddr) WithAddr(x uint32) VideoJpegAddr {
+	return v&^(0xfffffff<<4) | VideoJpegAddr(x)&0xfffffff<<4
+}
+
+// VideoJpegEffectiveBitCtrl: Reduction of the resolution of the JPEG input data.
+type VideoJpegEffectiveBitCtrl uint32
+
+// YBits returns bits [1:0]: Valid luminance bits.
+func (v VideoJpegEffectiveBitCtrl) YBits() VideoJpegBits { return VideoJpegBits(v & 0x3) }
+
+// WithYBits returns v with another YBits.
+func (v VideoJpegEffectiveBitCtrl) WithYBits(x VideoJpegBits) VideoJpegEffectiveBitCtrl {
+	return v&^0x3 | VideoJpegEffectiveBitCtrl(x)&0x3
+}
+
+// CBits returns bits [3:2]: Valid chrominance bits.
+func (v VideoJpegEffectiveBitCtrl) CBits() VideoJpegBits { return VideoJpegBits(v >> 2 & 0x3) }
+
+// WithCBits returns v with another CBits.
+func (v VideoJpegEffectiveBitCtrl) WithCBits(x VideoJpegBits) VideoJpegEffectiveBitCtrl {
+	return v&^(0x3<<2) | VideoJpegEffectiveBitCtrl(x)&0x3<<2
+}
+
+// YDither returns bit [5]: Dither the luminance data.
+func (v VideoJpegEffectiveBitCtrl) YDither() bool { return v&(1<<5) != 0 }
+
+// WithYDither returns v with another YDither.
+func (v VideoJpegEffectiveBitCtrl) WithYDither(on bool) VideoJpegEffectiveBitCtrl {
+	if on {
+		return v | 1<<5
+	}
+	return v &^ (1 << 5)
+}
+
+// CDither returns bit [6]: Dither the chrominance data.
+func (v VideoJpegEffectiveBitCtrl) CDither() bool { return v&(1<<6) != 0 }
+
+// WithCDither returns v with another CDither.
+func (v VideoJpegEffectiveBitCtrl) WithCDither(on bool) VideoJpegEffectiveBitCtrl {
+	if on {
+		return v | 1<<6
+	}
+	return v &^ (1 << 6)
+}
+
+// VideoMemRestrictEnd: End of the DRAM area the engine may write to.
+type VideoMemRestrictEnd uint32
+
+// Addr returns bits [27:16]: Address bits 27:16 (64 KB steps).
+func (v VideoMemRestrictEnd) Addr() uint16 { return uint16(v >> 16 & 0xfff) }
+
+// WithAddr returns v with another Addr.
+func (v VideoMemRestrictEnd) WithAddr(x uint16) VideoMemRestrictEnd {
+	return v&^(0xfff<<16) | VideoMemRestrictEnd(x)&0xfff<<16
+}
+
+// VideoMemRestrictStart: Start of the DRAM area the engine may write to. Other writes are dropped.
+type VideoMemRestrictStart uint32
+
+// Addr returns bits [27:16]: Address bits 27:16 (64 KB steps).
+func (v VideoMemRestrictStart) Addr() uint16 { return uint16(v >> 16 & 0xfff) }
+
+// WithAddr returns v with another Addr.
+func (v VideoMemRestrictStart) WithAddr(x uint16) VideoMemRestrictStart {
+	return v&^(0xfff<<16) | VideoMemRestrictStart(x)&0xfff<<16
+}
+
+// VideoMemRestrictStart2: Second start address for the writable DRAM area.
+type VideoMemRestrictStart2 uint32
+
+// Addr returns bits [27:16]: Address bits 27:16 (64 KB steps).
+func (v VideoMemRestrictStart2) Addr() uint16 { return uint16(v >> 16 & 0xfff) }
+
+// WithAddr returns v with another Addr.
+func (v VideoMemRestrictStart2) WithAddr(x uint16) VideoMemRestrictStart2 {
+	return v&^(0xfff<<16) | VideoMemRestrictStart2(x)&0xfff<<16
+}
+
+// VideoMgmtBcdAddr: Flag buffer of the management channel.
+type VideoMgmtBcdAddr uint32
+
+// Addr returns bits [30:4]: Buffer address bits 30:4.
+func (v VideoMgmtBcdAddr) Addr() uint32 { return uint32(v >> 4 & 0x7ffffff) }
+
+// WithAddr returns v with another Addr.
+func (v VideoMgmtBcdAddr) WithAddr(x uint32) VideoMgmtBcdAddr {
+	return v&^(0x7ffffff<<4) | VideoMgmtBcdAddr(x)&0x7ffffff<<4
+}
+
+// VideoMgmtCompAddr: Stream buffer of the management channel.
+type VideoMgmtCompAddr uint32
+
+// Addr returns bits [27:7]: Buffer address bits 27:7.
+func (v VideoMgmtCompAddr) Addr() uint32 { return uint32(v >> 7 & 0x1fffff) }
+
+// WithAddr returns v with another Addr.
+func (v VideoMgmtCompAddr) WithAddr(x uint32) VideoMgmtCompAddr {
+	return v&^(0x1fffff<<7) | VideoMgmtCompAddr(x)&0x1fffff<<7
+}
+
+// VideoMgmtCompCtrl: Compression settings of the management channel. The unnamed bits must be written 0, except bit 0 which can be either.
+type VideoMgmtCompCtrl uint32
+
+// DctChr returns bits [10:6]: Chrominance quantization table, coded like COMP_CTRL.DCT_CHR.
+func (v VideoMgmtCompCtrl) DctChr() uint8 { return uint8(v >> 6 & 0x1f) }
+
+// WithDctChr returns v with another DctChr.
+func (v VideoMgmtCompCtrl) WithDctChr(x uint8) VideoMgmtCompCtrl {
+	return v&^(0x1f<<6) | VideoMgmtCompCtrl(x)&0x1f<<6
+}
+
+// DctLum returns bits [15:11]: Luminance quantization table, coded like COMP_CTRL.DCT_LUM.
+func (v VideoMgmtCompCtrl) DctLum() uint8 { return uint8(v >> 11 & 0x1f) }
+
+// WithDctLum returns v with another DctLum.
+func (v VideoMgmtCompCtrl) WithDctLum(x uint8) VideoMgmtCompCtrl {
+	return v&^(0x1f<<11) | VideoMgmtCompCtrl(x)&0x1f<<11
+}
+
+// VideoMgmtCompOffset: Like COMP_OFFSET for the management stream.
+type VideoMgmtCompOffset uint32
+
+// Offset returns bits [23:7]: Offset in units of 128 bytes.
+func (v VideoMgmtCompOffset) Offset() uint32 { return uint32(v >> 7 & 0x1ffff) }
+
+// WithOffset returns v with another Offset.
+func (v VideoMgmtCompOffset) WithOffset(x uint32) VideoMgmtCompOffset {
+	return v&^(0x1ffff<<7) | VideoMgmtCompOffset(x)&0x1ffff<<7
+}
+
+// VideoMgmtCompProcOffset: Like COMP_PROC_OFFSET for the management stream.
+type VideoMgmtCompProcOffset uint32
+
+// Offset returns bits [23:7]: Offset in units of 128 bytes.
+func (v VideoMgmtCompProcOffset) Offset() uint32 { return uint32(v >> 7 & 0x1ffff) }
+
+// WithOffset returns v with another Offset.
+func (v VideoMgmtCompProcOffset) WithOffset(x uint32) VideoMgmtCompProcOffset {
+	return v&^(0x1ffff<<7) | VideoMgmtCompProcOffset(x)&0x1ffff<<7
+}
+
+// VideoMgmtCompTotalSizeReadBack: Size of the management stream.
+type VideoMgmtCompTotalSizeReadBack uint32
+
+// Size returns bits [21:0] (read-only): Size in 32-bit words.
+func (v VideoMgmtCompTotalSizeReadBack) Size() uint32 { return uint32(v & 0x3fffff) }
+
+// WithSize returns v with another Size.
+func (v VideoMgmtCompTotalSizeReadBack) WithSize(x uint32) VideoMgmtCompTotalSizeReadBack {
+	return v&^0x3fffff | VideoMgmtCompTotalSizeReadBack(x)&0x3fffff
+}
+
+// VideoMgmtCtrl: Management capture settings.
+type VideoMgmtCtrl uint32
+
+// AutoSrc returns bit [0]: 1 = the source address is taken automatically and MGMT_SRC0_ADDR is not needed.
+func (v VideoMgmtCtrl) AutoSrc() bool { return v&1 != 0 }
+
+// WithAutoSrc returns v with another AutoSrc.
+func (v VideoMgmtCtrl) WithAutoSrc(on bool) VideoMgmtCtrl {
+	if on {
+		return v | 1
+	}
+	return v &^ 1
+}
+
+// CaptureFmt returns bits [7:6]: Colour format of the captured data.
+func (v VideoMgmtCtrl) CaptureFmt() VideoCaptureFmt { return VideoCaptureFmt(v >> 6 & 0x3) }
+
+// WithCaptureFmt returns v with another CaptureFmt.
+func (v VideoMgmtCtrl) WithCaptureFmt(x VideoCaptureFmt) VideoMgmtCtrl {
+	return v&^(0x3<<6) | VideoMgmtCtrl(x)&0x3<<6
+}
+
+// VideoMgmtFrameEndOffsetReadBack: End of the management frame in its stream buffer.
+type VideoMgmtFrameEndOffsetReadBack uint32
+
+// Offset returns bits [21:3] (read-only): Offset, bits 21:3.
+func (v VideoMgmtFrameEndOffsetReadBack) Offset() uint32 { return uint32(v >> 3 & 0x7ffff) }
+
+// WithOffset returns v with another Offset.
+func (v VideoMgmtFrameEndOffsetReadBack) WithOffset(x uint32) VideoMgmtFrameEndOffsetReadBack {
+	return v&^(0x7ffff<<3) | VideoMgmtFrameEndOffsetReadBack(x)&0x7ffff<<3
+}
+
+// VideoMgmtQuantizationValue: Quantization factors of the management channel, coded like QUANTIZATION_VALUE.
+type VideoMgmtQuantizationValue uint32
+
+// BqQuant returns bits [14:0]: Best quality factor.
+func (v VideoMgmtQuantizationValue) BqQuant() uint16 { return uint16(v & 0x7fff) }
+
+// WithBqQuant returns v with another BqQuant.
+func (v VideoMgmtQuantizationValue) WithBqQuant(x uint16) VideoMgmtQuantizationValue {
+	return v&^0x7fff | VideoMgmtQuantizationValue(x)&0x7fff
+}
+
+// HqQuant returns bits [30:16]: High quality factor.
+func (v VideoMgmtQuantizationValue) HqQuant() uint16 { return uint16(v >> 16 & 0x7fff) }
+
+// WithHqQuant returns v with another HqQuant.
+func (v VideoMgmtQuantizationValue) WithHqQuant(x uint16) VideoMgmtQuantizationValue {
+	return v&^(0x7fff<<16) | VideoMgmtQuantizationValue(x)&0x7fff<<16
+}
+
+// VideoMgmtSeqCtrl: Control of the management channel: one extra capture and compression of a single frame.
+type VideoMgmtSeqCtrl uint32
+
+// TrigCapture returns bit [1]: Start capture of one frame on a 0 to 1 change.
+func (v VideoMgmtSeqCtrl) TrigCapture() bool { return v&(1<<1) != 0 }
+
+// WithTrigCapture returns v with another TrigCapture.
+func (v VideoMgmtSeqCtrl) WithTrigCapture(on bool) VideoMgmtSeqCtrl {
+	if on {
+		return v | 1<<1
+	}
+	return v &^ (1 << 1)
+}
+
+// TrigComp returns bit [4]: Start compression of the captured frame on a 0 to 1 change. One frame only.
+func (v VideoMgmtSeqCtrl) TrigComp() bool { return v&(1<<4) != 0 }
+
+// WithTrigComp returns v with another TrigComp.
+func (v VideoMgmtSeqCtrl) WithTrigComp(on bool) VideoMgmtSeqCtrl {
+	if on {
+		return v | 1<<4
+	}
+	return v &^ (1 << 4)
+}
+
+// JpegMode returns bit [8]: 1 = JPEG, 0 = proprietary format.
+func (v VideoMgmtSeqCtrl) JpegMode() bool { return v&(1<<8) != 0 }
+
+// WithJpegMode returns v with another JpegMode.
+func (v VideoMgmtSeqCtrl) WithJpegMode(on bool) VideoMgmtSeqCtrl {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// CompFmt returns bits [11:10]: Format the compression converts to.
+func (v VideoMgmtSeqCtrl) CompFmt() VideoCompFmt { return VideoCompFmt(v >> 10 & 0x3) }
+
+// WithCompFmt returns v with another CompFmt.
+func (v VideoMgmtSeqCtrl) WithCompFmt(x VideoCompFmt) VideoMgmtSeqCtrl {
+	return v&^(0x3<<10) | VideoMgmtSeqCtrl(x)&0x3<<10
+}
+
+// CapIdle returns bit [16] (read-only): 1 = capture idle.
+func (v VideoMgmtSeqCtrl) CapIdle() bool { return v&(1<<16) != 0 }
+
+// WithCapIdle returns v with another CapIdle.
+func (v VideoMgmtSeqCtrl) WithCapIdle(on bool) VideoMgmtSeqCtrl {
+	if on {
+		return v | 1<<16
+	}
+	return v &^ (1 << 16)
+}
+
+// CompIdle returns bit [18] (read-only): 1 = compression idle.
+func (v VideoMgmtSeqCtrl) CompIdle() bool { return v&(1<<18) != 0 }
+
+// WithCompIdle returns v with another CompIdle.
+func (v VideoMgmtSeqCtrl) WithCompIdle(on bool) VideoMgmtSeqCtrl {
+	if on {
+		return v | 1<<18
+	}
+	return v &^ (1 << 18)
+}
+
+// VideoMgmtSrc0Addr: Source buffer of the management compression, usually the same as SRC0_ADDR or SRC1_ADDR.
+type VideoMgmtSrc0Addr uint32
+
+// Addr returns bits [27:8]: Buffer address bits 27:8.
+func (v VideoMgmtSrc0Addr) Addr() uint32 { return uint32(v >> 8 & 0xfffff) }
+
+// WithAddr returns v with another Addr.
+func (v VideoMgmtSrc0Addr) WithAddr(x uint32) VideoMgmtSrc0Addr {
+	return v&^(0xfffff<<8) | VideoMgmtSrc0Addr(x)&0xfffff<<8
+}
+
+// VideoMgmtSrc1Addr: Second source buffer of the management channel.
+type VideoMgmtSrc1Addr uint32
+
+// Addr returns bits [30:8]: Buffer address bits 30:8.
+func (v VideoMgmtSrc1Addr) Addr() uint32 { return uint32(v >> 8 & 0x7fffff) }
+
+// WithAddr returns v with another Addr.
+func (v VideoMgmtSrc1Addr) WithAddr(x uint32) VideoMgmtSrc1Addr {
+	return v&^(0x7fffff<<8) | VideoMgmtSrc1Addr(x)&0x7fffff<<8
+}
+
+// VideoMgmtSrcScanlineOffset: Line distance of the management source buffers, coded like SRC_SCANLINE_OFFSET.
+type VideoMgmtSrcScanlineOffset uint32
+
+// Offset returns bits [14:4]: Offset in bytes, bits 14:4.
+func (v VideoMgmtSrcScanlineOffset) Offset() uint16 { return uint16(v >> 4 & 0x7ff) }
+
+// WithOffset returns v with another Offset.
+func (v VideoMgmtSrcScanlineOffset) WithOffset(x uint16) VideoMgmtSrcScanlineOffset {
+	return v&^(0x7ff<<4) | VideoMgmtSrcScanlineOffset(x)&0x7ff<<4
+}
+
+// VideoMgmtUserHeaderParam: Value that goes into the header of every management frame of the proprietary format.
+type VideoMgmtUserHeaderParam uint32
+
+// Value returns bits [15:0]: Header value.
+func (v VideoMgmtUserHeaderParam) Value() uint16 { return uint16(v & 0xffff) }
+
+// WithValue returns v with another Value.
+func (v VideoMgmtUserHeaderParam) WithValue(x uint16) VideoMgmtUserHeaderParam {
+	return v&^0xffff | VideoMgmtUserHeaderParam(x)&0xffff
+}
+
+// VideoModeDetect: Tuning of the mode detection.
+type VideoModeDetect uint32
+
+// EdgThrod returns bits [15:8]: Smallest RGB value of a pixel that counts as the edge of the picture, to ignore noise.
+func (v VideoModeDetect) EdgThrod() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithEdgThrod returns v with another EdgThrod.
+func (v VideoModeDetect) WithEdgThrod(x uint8) VideoModeDetect {
+	return v&^(0xff<<8) | VideoModeDetect(x)&0xff<<8
+}
+
+// VerStable returns bits [19:16]: Matches needed to call VSYNC stable, at least 3.
+func (v VideoModeDetect) VerStable() uint8 { return uint8(v >> 16 & 0xf) }
+
+// WithVerStable returns v with another VerStable.
+func (v VideoModeDetect) WithVerStable(x uint8) VideoModeDetect {
+	return v&^(0xf<<16) | VideoModeDetect(x)&0xf<<16
+}
+
+// HorStable returns bits [23:20]: Matches needed to call HSYNC stable, at least 3.
+func (v VideoModeDetect) HorStable() uint8 { return uint8(v >> 20 & 0xf) }
+
+// WithHorStable returns v with another HorStable.
+func (v VideoModeDetect) WithHorStable(x uint8) VideoModeDetect {
+	return v&^(0xf<<20) | VideoModeDetect(x)&0xf<<20
+}
+
+// VerToler returns bits [27:24]: Tolerance for a stable vertical signal, in lines.
+func (v VideoModeDetect) VerToler() uint8 { return uint8(v >> 24 & 0xf) }
+
+// WithVerToler returns v with another VerToler.
+func (v VideoModeDetect) WithVerToler(x uint8) VideoModeDetect {
+	return v&^(0xf<<24) | VideoModeDetect(x)&0xf<<24
+}
+
+// HorToler returns bits [31:28]: Tolerance for a stable horizontal signal, in 25 MHz clocks.
+func (v VideoModeDetect) HorToler() uint8 { return uint8(v >> 28 & 0xf) }
+
+// WithHorToler returns v with another HorToler.
+func (v VideoModeDetect) WithHorToler(x uint8) VideoModeDetect {
+	return v&^(0xf<<28) | VideoModeDetect(x)&0xf<<28
+}
+
+// VideoModeDetectStatus: Result of the mode detection.
+type VideoModeDetectStatus uint32
+
+// HPeriod returns bits [11:0] (read-only): HSYNC period in 25 MHz clocks, valid when H_STABLE is 1, all ones if no HSYNC.
+func (v VideoModeDetectStatus) HPeriod() uint16 { return uint16(v & 0xfff) }
+
+// WithHPeriod returns v with another HPeriod.
+func (v VideoModeDetectStatus) WithHPeriod(x uint16) VideoModeDetectStatus {
+	return v&^0xfff | VideoModeDetectStatus(x)&0xfff
+}
+
+// ExtsrcADC returns bit [12] (read-only): Type of external digital source: 0 = DVI receiver (has a data enable signal), 1 = ADC output (has none).
+func (v VideoModeDetectStatus) ExtsrcADC() bool { return v&(1<<12) != 0 }
+
+// WithExtsrcADC returns v with another ExtsrcADC.
+func (v VideoModeDetectStatus) WithExtsrcADC(on bool) VideoModeDetectStatus {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// HStable returns bit [13] (read-only): Horizontal signal is stable.
+func (v VideoModeDetectStatus) HStable() bool { return v&(1<<13) != 0 }
+
+// WithHStable returns v with another HStable.
+func (v VideoModeDetectStatus) WithHStable(on bool) VideoModeDetectStatus {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// VStable returns bit [14] (read-only): Vertical signal is stable.
+func (v VideoModeDetectStatus) VStable() bool { return v&(1<<14) != 0 }
+
+// WithVStable returns v with another VStable.
+func (v VideoModeDetectStatus) WithVStable(on bool) VideoModeDetectStatus {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// OutOfSync returns bit [15] (read-only): 1 = the source changed its mode. Only valid with SEQ_CTRL.EN_WATCHDOG set. Trigger mode detection again.
+func (v VideoModeDetectStatus) OutOfSync() bool { return v&(1<<15) != 0 }
+
+// WithOutOfSync returns v with another OutOfSync.
+func (v VideoModeDetectStatus) WithOutOfSync(on bool) VideoModeDetectStatus {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// VLines returns bits [27:16] (read-only): Lines between two VSYNC pulses, all ones if no VSYNC.
+func (v VideoModeDetectStatus) VLines() uint16 { return uint16(v >> 16 & 0xfff) }
+
+// WithVLines returns v with another VLines.
+func (v VideoModeDetectStatus) WithVLines(x uint16) VideoModeDetectStatus {
+	return v&^(0xfff<<16) | VideoModeDetectStatus(x)&0xfff<<16
+}
+
+// Vsync returns bit [28] (read-only): VSYNC polarity: 0 = positive, 1 = negative.
+func (v VideoModeDetectStatus) Vsync() bool { return v&(1<<28) != 0 }
+
+// WithVsync returns v with another Vsync.
+func (v VideoModeDetectStatus) WithVsync(on bool) VideoModeDetectStatus {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// Hsync returns bit [29] (read-only): HSYNC polarity: 0 = positive, 1 = negative.
+func (v VideoModeDetectStatus) Hsync() bool { return v&(1<<29) != 0 }
+
+// WithHsync returns v with another Hsync.
+func (v VideoModeDetectStatus) WithHsync(on bool) VideoModeDetectStatus {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// VsyncRdy returns bit [30] (read-only): VSYNC seen, not necessarily stable.
+func (v VideoModeDetectStatus) VsyncRdy() bool { return v&(1<<30) != 0 }
+
+// WithVsyncRdy returns v with another VsyncRdy.
+func (v VideoModeDetectStatus) WithVsyncRdy(on bool) VideoModeDetectStatus {
+	if on {
+		return v | 1<<30
+	}
+	return v &^ (1 << 30)
+}
+
+// HsyncRdy returns bit [31] (read-only): HSYNC seen, not necessarily stable.
+func (v VideoModeDetectStatus) HsyncRdy() bool { return v&(1<<31) != 0 }
+
+// WithHsyncRdy returns v with another HsyncRdy.
+func (v VideoModeDetectStatus) WithHsyncRdy(on bool) VideoModeDetectStatus {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// VideoModeDetectStatus4k2k: Counters of the mode detection for large frames. A read gives the detected value, a write sets the start value of the watchdog. Write whole words only and read back to check.
+type VideoModeDetectStatus4k2k uint32
+
+// HCount returns bits [12:0]: Horizontal counter.
+func (v VideoModeDetectStatus4k2k) HCount() uint16 { return uint16(v & 0x1fff) }
+
+// WithHCount returns v with another HCount.
+func (v VideoModeDetectStatus4k2k) WithHCount(x uint16) VideoModeDetectStatus4k2k {
+	return v&^0x1fff | VideoModeDetectStatus4k2k(x)&0x1fff
+}
+
+// VCount returns bits [28:16]: Vertical counter in lines.
+func (v VideoModeDetectStatus4k2k) VCount() uint16 { return uint16(v >> 16 & 0x1fff) }
+
+// WithVCount returns v with another VCount.
+func (v VideoModeDetectStatus4k2k) WithVCount(x uint16) VideoModeDetectStatus4k2k {
+	return v&^(0x1fff<<16) | VideoModeDetectStatus4k2k(x)&0x1fff<<16
+}
+
+// VideoQuantizationValue: Quantization factors, fixed point with 1 integer bit and 14 fraction bits.
+type VideoQuantizationValue uint32
+
+// BqQuant returns bits [14:0]: Factor of best quality mode. For decoding use the reciprocal of the factor of HQ_DCT_LUM.
+func (v VideoQuantizationValue) BqQuant() uint16 { return uint16(v & 0x7fff) }
+
+// WithBqQuant returns v with another BqQuant.
+func (v VideoQuantizationValue) WithBqQuant(x uint16) VideoQuantizationValue {
+	return v&^0x7fff | VideoQuantizationValue(x)&0x7fff
+}
+
+// HqQuant returns bits [30:16]: Factor of high quality mode. For decoding use the reciprocal of the factor of HQ_DCT_CHR.
+func (v VideoQuantizationValue) HqQuant() uint16 { return uint16(v >> 16 & 0x7fff) }
+
+// WithHqQuant returns v with another HqQuant.
+func (v VideoQuantizationValue) WithHqQuant(x uint16) VideoQuantizationValue {
+	return v&^(0x7fff<<16) | VideoQuantizationValue(x)&0x7fff<<16
+}
+
+// VideoScalingFactor: Down scaling. 0x1000 means no scaling. Output size = input size * 0x1000 / factor, so the factor must be at least 0x1000.
+type VideoScalingFactor uint32
+
+// Horizontal returns bits [15:0]: Horizontal factor.
+func (v VideoScalingFactor) Horizontal() uint16 { return uint16(v & 0xffff) }
+
+// WithHorizontal returns v with another Horizontal.
+func (v VideoScalingFactor) WithHorizontal(x uint16) VideoScalingFactor {
+	return v&^0xffff | VideoScalingFactor(x)&0xffff
+}
+
+// Vertical returns bits [31:16]: Vertical factor.
+func (v VideoScalingFactor) Vertical() uint16 { return uint16(v >> 16 & 0xffff) }
+
+// WithVertical returns v with another Vertical.
+func (v VideoScalingFactor) WithVertical(x uint16) VideoScalingFactor {
+	return v&^(0xffff<<16) | VideoScalingFactor(x)&0xffff<<16
+}
+
+// VideoSrc0Addr: First video source buffer. Capture and compression use two buffers for double buffering.
+type VideoSrc0Addr uint32
+
+// AddrHi returns bits [2:0] (read-only): Buffer address bits 34:32.
+func (v VideoSrc0Addr) AddrHi() uint8 { return uint8(v & 0x7) }
+
+// WithAddrHi returns v with another AddrHi.
+func (v VideoSrc0Addr) WithAddrHi(x uint8) VideoSrc0Addr { return v&^0x7 | VideoSrc0Addr(x)&0x7 }
+
+// Addr returns bits [31:8]: Buffer address bits 31:8.
+func (v VideoSrc0Addr) Addr() uint32 { return uint32(v >> 8 & 0xffffff) }
+
+// WithAddr returns v with another Addr.
+func (v VideoSrc0Addr) WithAddr(x uint32) VideoSrc0Addr {
+	return v&^(0xffffff<<8) | VideoSrc0Addr(x)&0xffffff<<8
+}
+
+// VideoSrc1Addr: Second video source buffer.
+type VideoSrc1Addr uint32
+
+// AddrHi returns bits [2:0] (read-only): Buffer address bits 34:32.
+func (v VideoSrc1Addr) AddrHi() uint8 { return uint8(v & 0x7) }
+
+// WithAddrHi returns v with another AddrHi.
+func (v VideoSrc1Addr) WithAddrHi(x uint8) VideoSrc1Addr { return v&^0x7 | VideoSrc1Addr(x)&0x7 }
+
+// Addr returns bits [31:8]: Buffer address bits 31:8.
+func (v VideoSrc1Addr) Addr() uint32 { return uint32(v >> 8 & 0xffffff) }
+
+// WithAddr returns v with another Addr.
+func (v VideoSrc1Addr) WithAddr(x uint32) VideoSrc1Addr {
+	return v&^(0xffffff<<8) | VideoSrc1Addr(x)&0xffffff<<8
+}
+
+// VideoSrcLrEdgeDet: Detected left and right edge of the external video source.
+type VideoSrcLrEdgeDet uint32
+
+// Left returns bits [11:0] (read-only): Pixels from the rising HSYNC edge to the left edge.
+func (v VideoSrcLrEdgeDet) Left() uint16 { return uint16(v & 0xfff) }
+
+// WithLeft returns v with another Left.
+func (v VideoSrcLrEdgeDet) WithLeft(x uint16) VideoSrcLrEdgeDet {
+	return v&^0xfff | VideoSrcLrEdgeDet(x)&0xfff
+}
+
+// NoV returns bit [12] (read-only): 1 = no VSYNC found.
+func (v VideoSrcLrEdgeDet) NoV() bool { return v&(1<<12) != 0 }
+
+// WithNoV returns v with another NoV.
+func (v VideoSrcLrEdgeDet) WithNoV(on bool) VideoSrcLrEdgeDet {
+	if on {
+		return v | 1<<12
+	}
+	return v &^ (1 << 12)
+}
+
+// NoH returns bit [13] (read-only): 1 = no HSYNC found.
+func (v VideoSrcLrEdgeDet) NoH() bool { return v&(1<<13) != 0 }
+
+// WithNoH returns v with another NoH.
+func (v VideoSrcLrEdgeDet) WithNoH(on bool) VideoSrcLrEdgeDet {
+	if on {
+		return v | 1<<13
+	}
+	return v &^ (1 << 13)
+}
+
+// DispOk returns bit [14] (read-only): 1 = active display data is present.
+func (v VideoSrcLrEdgeDet) DispOk() bool { return v&(1<<14) != 0 }
+
+// WithDispOk returns v with another DispOk.
+func (v VideoSrcLrEdgeDet) WithDispOk(on bool) VideoSrcLrEdgeDet {
+	if on {
+		return v | 1<<14
+	}
+	return v &^ (1 << 14)
+}
+
+// ClkOk returns bit [15] (read-only): 1 = a display clock is present.
+func (v VideoSrcLrEdgeDet) ClkOk() bool { return v&(1<<15) != 0 }
+
+// WithClkOk returns v with another ClkOk.
+func (v VideoSrcLrEdgeDet) WithClkOk(on bool) VideoSrcLrEdgeDet {
+	if on {
+		return v | 1<<15
+	}
+	return v &^ (1 << 15)
+}
+
+// Right returns bits [27:16] (read-only): Pixels from the rising HSYNC edge to the right edge.
+func (v VideoSrcLrEdgeDet) Right() uint16 { return uint16(v >> 16 & 0xfff) }
+
+// WithRight returns v with another Right.
+func (v VideoSrcLrEdgeDet) WithRight(x uint16) VideoSrcLrEdgeDet {
+	return v&^(0xfff<<16) | VideoSrcLrEdgeDet(x)&0xfff<<16
+}
+
+// Interlace returns bit [31] (read-only): 0 = progressive, 1 = interlaced.
+func (v VideoSrcLrEdgeDet) Interlace() bool { return v&(1<<31) != 0 }
+
+// WithInterlace returns v with another Interlace.
+func (v VideoSrcLrEdgeDet) WithInterlace(on bool) VideoSrcLrEdgeDet {
+	if on {
+		return v | 1<<31
+	}
+	return v &^ (1 << 31)
+}
+
+// VideoSrcLrEdgeDet4k2k: Left and right edge for large frames, like SRC_LR_EDGE_DET with wider fields.
+type VideoSrcLrEdgeDet4k2k uint32
+
+// Left returns bits [12:0] (read-only): Left edge in pixels.
+func (v VideoSrcLrEdgeDet4k2k) Left() uint16 { return uint16(v & 0x1fff) }
+
+// WithLeft returns v with another Left.
+func (v VideoSrcLrEdgeDet4k2k) WithLeft(x uint16) VideoSrcLrEdgeDet4k2k {
+	return v&^0x1fff | VideoSrcLrEdgeDet4k2k(x)&0x1fff
+}
+
+// Right returns bits [28:16] (read-only): Right edge in pixels.
+func (v VideoSrcLrEdgeDet4k2k) Right() uint16 { return uint16(v >> 16 & 0x1fff) }
+
+// WithRight returns v with another Right.
+func (v VideoSrcLrEdgeDet4k2k) WithRight(x uint16) VideoSrcLrEdgeDet4k2k {
+	return v&^(0x1fff<<16) | VideoSrcLrEdgeDet4k2k(x)&0x1fff<<16
+}
+
+// VideoSrcScanlineOffset: Distance from one line to the next in both source buffers: pixels per line, rounded up to a multiple of 8, times 4 bytes.
+type VideoSrcScanlineOffset uint32
+
+// Offset returns bits [14:4]: Offset in bytes, bits 14:4.
+func (v VideoSrcScanlineOffset) Offset() uint16 { return uint16(v >> 4 & 0x7ff) }
+
+// WithOffset returns v with another Offset.
+func (v VideoSrcScanlineOffset) WithOffset(x uint16) VideoSrcScanlineOffset {
+	return v&^(0x7ff<<4) | VideoSrcScanlineOffset(x)&0x7ff<<4
+}
+
+// VideoSrcTbEdgeDet: Detected top and bottom edge of the external video source.
+type VideoSrcTbEdgeDet uint32
+
+// Top returns bits [12:0] (read-only): Lines from the rising VSYNC edge to the top edge.
+func (v VideoSrcTbEdgeDet) Top() uint16 { return uint16(v & 0x1fff) }
+
+// WithTop returns v with another Top.
+func (v VideoSrcTbEdgeDet) WithTop(x uint16) VideoSrcTbEdgeDet {
+	return v&^0x1fff | VideoSrcTbEdgeDet(x)&0x1fff
+}
+
+// Bottom returns bits [28:16] (read-only): Lines from the rising VSYNC edge to the bottom edge.
+func (v VideoSrcTbEdgeDet) Bottom() uint16 { return uint16(v >> 16 & 0x1fff) }
+
+// WithBottom returns v with another Bottom.
+func (v VideoSrcTbEdgeDet) WithBottom(x uint16) VideoSrcTbEdgeDet {
+	return v&^(0x1fff<<16) | VideoSrcTbEdgeDet(x)&0x1fff<<16
+}
+
+// VideoStreamBufSize: Size of the stream buffer as packets of equal size.
+type VideoStreamBufSize uint32
+
+// PacketSize returns bits [2:0]: Size of one packet.
+func (v VideoStreamBufSize) PacketSize() VideoPktSize { return VideoPktSize(v & 0x7) }
+
+// WithPacketSize returns v with another PacketSize.
+func (v VideoStreamBufSize) WithPacketSize(x VideoPktSize) VideoStreamBufSize {
+	return v&^0x7 | VideoStreamBufSize(x)&0x7
+}
+
+// NPackets returns bits [5:3]: Number of packets.
+func (v VideoStreamBufSize) NPackets() VideoPktCount { return VideoPktCount(v >> 3 & 0x7) }
+
+// WithNPackets returns v with another NPackets.
+func (v VideoStreamBufSize) WithNPackets(x VideoPktCount) VideoStreamBufSize {
+	return v&^(0x7<<3) | VideoStreamBufSize(x)&0x7<<3
+}
+
+// VideoSyncStatus: End of the sync pulses of the external video source.
+type VideoSyncStatus uint32
+
+// Hsync returns bits [11:0] (read-only): Pixels from the rising to the falling edge of HSYNC.
+func (v VideoSyncStatus) Hsync() uint16 { return uint16(v & 0xfff) }
+
+// WithHsync returns v with another Hsync.
+func (v VideoSyncStatus) WithHsync(x uint16) VideoSyncStatus {
+	return v&^0xfff | VideoSyncStatus(x)&0xfff
+}
+
+// Vsync returns bits [27:16] (read-only): Lines from the rising to the falling edge of VSYNC.
+func (v VideoSyncStatus) Vsync() uint16 { return uint16(v >> 16 & 0xfff) }
+
+// WithVsync returns v with another Vsync.
+func (v VideoSyncStatus) WithVsync(x uint16) VideoSyncStatus {
+	return v&^(0xfff<<16) | VideoSyncStatus(x)&0xfff<<16
+}
+
+// VideoUserHeaderParam: Value that goes into the header of every frame of the proprietary format.
+type VideoUserHeaderParam uint32
+
+// Value returns bits [15:0]: Header value.
+func (v VideoUserHeaderParam) Value() uint16 { return uint16(v & 0xffff) }
+
+// WithValue returns v with another Value.
+func (v VideoUserHeaderParam) WithValue(x uint16) VideoUserHeaderParam {
+	return v&^0xffff | VideoUserHeaderParam(x)&0xffff
+}
+
+// VideoValue32: A plain 32-bit value.
+type VideoValue32 uint32
+
+// Value returns VALUE: The register value.
+func (v VideoValue32) Value() uint32 { return uint32(v) }
+
+// WithValue returns v with another Value.
+func (v VideoValue32) WithValue(x uint32) VideoValue32 { return VideoValue32(x) }
+
+// VideoVGACr8c: Copy of the VGA scratch registers CR8C to CR8F.
+type VideoVGACr8c uint32
+
+// Cr8c returns bits [7:0] (read-only): Copy of CR8C.
+func (v VideoVGACr8c) Cr8c() uint8 { return uint8(v & 0xff) }
+
+// WithCr8c returns v with another Cr8c.
+func (v VideoVGACr8c) WithCr8c(x uint8) VideoVGACr8c { return v&^0xff | VideoVGACr8c(x)&0xff }
+
+// Cr8d returns bits [15:8] (read-only): Copy of CR8D.
+func (v VideoVGACr8c) Cr8d() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithCr8d returns v with another Cr8d.
+func (v VideoVGACr8c) WithCr8d(x uint8) VideoVGACr8c { return v&^(0xff<<8) | VideoVGACr8c(x)&0xff<<8 }
+
+// Cr8e returns bits [23:16] (read-only): Copy of CR8E.
+func (v VideoVGACr8c) Cr8e() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithCr8e returns v with another Cr8e.
+func (v VideoVGACr8c) WithCr8e(x uint8) VideoVGACr8c { return v&^(0xff<<16) | VideoVGACr8c(x)&0xff<<16 }
+
+// Cr8f returns bits [31:24] (read-only): Copy of CR8F.
+func (v VideoVGACr8c) Cr8f() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithCr8f returns v with another Cr8f.
+func (v VideoVGACr8c) WithCr8f(x uint8) VideoVGACr8c { return v&^(0xff<<24) | VideoVGACr8c(x)&0xff<<24 }
+
+// VideoVGACr90: Copy of the VGA scratch registers CR90 to CR93.
+type VideoVGACr90 uint32
+
+// Cr90 returns bits [7:0] (read-only): Copy of CR90.
+func (v VideoVGACr90) Cr90() uint8 { return uint8(v & 0xff) }
+
+// WithCr90 returns v with another Cr90.
+func (v VideoVGACr90) WithCr90(x uint8) VideoVGACr90 { return v&^0xff | VideoVGACr90(x)&0xff }
+
+// Cr91 returns bits [15:8] (read-only): Copy of CR91.
+func (v VideoVGACr90) Cr91() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithCr91 returns v with another Cr91.
+func (v VideoVGACr90) WithCr91(x uint8) VideoVGACr90 { return v&^(0xff<<8) | VideoVGACr90(x)&0xff<<8 }
+
+// Cr92 returns bits [23:16] (read-only): Copy of CR92.
+func (v VideoVGACr90) Cr92() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithCr92 returns v with another Cr92.
+func (v VideoVGACr90) WithCr92(x uint8) VideoVGACr90 { return v&^(0xff<<16) | VideoVGACr90(x)&0xff<<16 }
+
+// Cr93 returns bits [31:24] (read-only): Copy of CR93.
+func (v VideoVGACr90) Cr93() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithCr93 returns v with another Cr93.
+func (v VideoVGACr90) WithCr93(x uint8) VideoVGACr90 { return v&^(0xff<<24) | VideoVGACr90(x)&0xff<<24 }
+
+// VideoVGACr94: Copy of the VGA scratch registers CR94 to CR97.
+type VideoVGACr94 uint32
+
+// Cr94 returns bits [7:0] (read-only): Copy of CR94.
+func (v VideoVGACr94) Cr94() uint8 { return uint8(v & 0xff) }
+
+// WithCr94 returns v with another Cr94.
+func (v VideoVGACr94) WithCr94(x uint8) VideoVGACr94 { return v&^0xff | VideoVGACr94(x)&0xff }
+
+// Cr95 returns bits [15:8] (read-only): Copy of CR95.
+func (v VideoVGACr94) Cr95() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithCr95 returns v with another Cr95.
+func (v VideoVGACr94) WithCr95(x uint8) VideoVGACr94 { return v&^(0xff<<8) | VideoVGACr94(x)&0xff<<8 }
+
+// Cr96 returns bits [23:16] (read-only): Copy of CR96.
+func (v VideoVGACr94) Cr96() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithCr96 returns v with another Cr96.
+func (v VideoVGACr94) WithCr96(x uint8) VideoVGACr94 { return v&^(0xff<<16) | VideoVGACr94(x)&0xff<<16 }
+
+// Cr97 returns bits [31:24] (read-only): Copy of CR97.
+func (v VideoVGACr94) Cr97() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithCr97 returns v with another Cr97.
+func (v VideoVGACr94) WithCr97(x uint8) VideoVGACr94 { return v&^(0xff<<24) | VideoVGACr94(x)&0xff<<24 }
+
+// VideoVGACr98: Copy of the VGA scratch registers CR98 to CR9B.
+type VideoVGACr98 uint32
+
+// Cr98 returns bits [7:0] (read-only): Copy of CR98.
+func (v VideoVGACr98) Cr98() uint8 { return uint8(v & 0xff) }
+
+// WithCr98 returns v with another Cr98.
+func (v VideoVGACr98) WithCr98(x uint8) VideoVGACr98 { return v&^0xff | VideoVGACr98(x)&0xff }
+
+// Cr99 returns bits [15:8] (read-only): Copy of CR99.
+func (v VideoVGACr98) Cr99() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithCr99 returns v with another Cr99.
+func (v VideoVGACr98) WithCr99(x uint8) VideoVGACr98 { return v&^(0xff<<8) | VideoVGACr98(x)&0xff<<8 }
+
+// Cr9a returns bits [23:16] (read-only): Copy of CR9A.
+func (v VideoVGACr98) Cr9a() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithCr9a returns v with another Cr9a.
+func (v VideoVGACr98) WithCr9a(x uint8) VideoVGACr98 { return v&^(0xff<<16) | VideoVGACr98(x)&0xff<<16 }
+
+// Cr9b returns bits [31:24] (read-only): Copy of CR9B.
+func (v VideoVGACr98) Cr9b() uint8 { return uint8(v >> 24 & 0xff) }
+
+// WithCr9b returns v with another Cr9b.
+func (v VideoVGACr98) WithCr9b(x uint8) VideoVGACr98 { return v&^(0xff<<24) | VideoVGACr98(x)&0xff<<24 }
+
+// VideoVGACr9c: Copy of the VGA scratch registers CR9C to CR9E and of VGA state bits.
+type VideoVGACr9c uint32
+
+// Cr9c returns bits [7:0] (read-only): Copy of CR9C.
+func (v VideoVGACr9c) Cr9c() uint8 { return uint8(v & 0xff) }
+
+// WithCr9c returns v with another Cr9c.
+func (v VideoVGACr9c) WithCr9c(x uint8) VideoVGACr9c { return v&^0xff | VideoVGACr9c(x)&0xff }
+
+// Cr9d returns bits [15:8] (read-only): Copy of CR9D.
+func (v VideoVGACr9c) Cr9d() uint8 { return uint8(v >> 8 & 0xff) }
+
+// WithCr9d returns v with another Cr9d.
+func (v VideoVGACr9c) WithCr9d(x uint8) VideoVGACr9c { return v&^(0xff<<8) | VideoVGACr9c(x)&0xff<<8 }
+
+// Cr9e returns bits [23:16] (read-only): Copy of CR9E.
+func (v VideoVGACr9c) Cr9e() uint8 { return uint8(v >> 16 & 0xff) }
+
+// WithCr9e returns v with another Cr9e.
+func (v VideoVGACr9c) WithCr9e(x uint8) VideoVGACr9c { return v&^(0xff<<16) | VideoVGACr9c(x)&0xff<<16 }
+
+// VGAEn returns bit [24] (read-only): VGA enable.
+func (v VideoVGACr9c) VGAEn() bool { return v&(1<<24) != 0 }
+
+// WithVGAEn returns v with another VGAEn.
+func (v VideoVGACr9c) WithVGAEn(on bool) VideoVGACr9c {
+	if on {
+		return v | 1<<24
+	}
+	return v &^ (1 << 24)
+}
+
+// VGAReset returns bit [25] (read-only): VGA reset.
+func (v VideoVGACr9c) VGAReset() bool { return v&(1<<25) != 0 }
+
+// WithVGAReset returns v with another VGAReset.
+func (v VideoVGACr9c) WithVGAReset(on bool) VideoVGACr9c {
+	if on {
+		return v | 1<<25
+	}
+	return v &^ (1 << 25)
+}
+
+// ScreenOff returns bit [26] (read-only): VGA screen off.
+func (v VideoVGACr9c) ScreenOff() bool { return v&(1<<26) != 0 }
+
+// WithScreenOff returns v with another ScreenOff.
+func (v VideoVGACr9c) WithScreenOff(on bool) VideoVGACr9c {
+	if on {
+		return v | 1<<26
+	}
+	return v &^ (1 << 26)
+}
+
+// CrtReset returns bit [27] (read-only): VGA CRT reset.
+func (v VideoVGACr9c) CrtReset() bool { return v&(1<<27) != 0 }
+
+// WithCrtReset returns v with another CrtReset.
+func (v VideoVGACr9c) WithCrtReset(on bool) VideoVGACr9c {
+	if on {
+		return v | 1<<27
+	}
+	return v &^ (1 << 27)
+}
+
+// MaskNonzero returns bit [28] (read-only): VGA mask register is not 0.
+func (v VideoVGACr9c) MaskNonzero() bool { return v&(1<<28) != 0 }
+
+// WithMaskNonzero returns v with another MaskNonzero.
+func (v VideoVGACr9c) WithMaskNonzero(on bool) VideoVGACr9c {
+	if on {
+		return v | 1<<28
+	}
+	return v &^ (1 << 28)
+}
+
+// AttrIndexB5 returns bit [29] (read-only): Bit 5 of the VGA attribute index.
+func (v VideoVGACr9c) AttrIndexB5() bool { return v&(1<<29) != 0 }
+
+// WithAttrIndexB5 returns v with another AttrIndexB5.
+func (v VideoVGACr9c) WithAttrIndexB5(on bool) VideoVGACr9c {
+	if on {
+		return v | 1<<29
+	}
+	return v &^ (1 << 29)
+}
+
+// PowerState returns bits [31:30] (read-only): VGA power state.
+func (v VideoVGACr9c) PowerState() uint8 { return uint8(v >> 30 & 0x3) }
+
+// WithPowerState returns v with another PowerState.
+func (v VideoVGACr9c) WithPowerState(x uint8) VideoVGACr9c {
+	return v&^(0x3<<30) | VideoVGACr9c(x)&0x3<<30
+}
+
+// VideoVGACursorAddr: Copy of the address of the cursor pattern.
+type VideoVGACursorAddr uint32
+
+// Addr returns bits [25:3] (read-only): Pattern address bits 25:3.
+func (v VideoVGACursorAddr) Addr() uint32 { return uint32(v >> 3 & 0x7fffff) }
+
+// WithAddr returns v with another Addr.
+func (v VideoVGACursorAddr) WithAddr(x uint32) VideoVGACursorAddr {
+	return v&^(0x7fffff<<3) | VideoVGACursorAddr(x)&0x7fffff<<3
+}
+
+// VideoVGACursorCfg: Copy of VGA cursor settings.
+type VideoVGACursorCfg uint32
+
+// Cr80 returns bits [7:0] (read-only): Copy of VGA register CR80.
+func (v VideoVGACursorCfg) Cr80() uint8 { return uint8(v & 0xff) }
+
+// WithCr80 returns v with another Cr80.
+func (v VideoVGACursorCfg) WithCr80(x uint8) VideoVGACursorCfg {
+	return v&^0xff | VideoVGACursorCfg(x)&0xff
+}
+
+// CurEn returns bit [8] (read-only): 1 = hardware cursor enabled.
+func (v VideoVGACursorCfg) CurEn() bool { return v&(1<<8) != 0 }
+
+// WithCurEn returns v with another CurEn.
+func (v VideoVGACursorCfg) WithCurEn(on bool) VideoVGACursorCfg {
+	if on {
+		return v | 1<<8
+	}
+	return v &^ (1 << 8)
+}
+
+// CurColor returns bit [9] (read-only): 0 = monochrome cursor, 1 = colour cursor.
+func (v VideoVGACursorCfg) CurColor() bool { return v&(1<<9) != 0 }
+
+// WithCurColor returns v with another CurColor.
+func (v VideoVGACursorCfg) WithCurColor(on bool) VideoVGACursorCfg {
+	if on {
+		return v | 1<<9
+	}
+	return v &^ (1 << 9)
+}
+
+// CurYOffset returns bits [21:16] (read-only): Cursor hotspot Y offset.
+func (v VideoVGACursorCfg) CurYOffset() uint8 { return uint8(v >> 16 & 0x3f) }
+
+// WithCurYOffset returns v with another CurYOffset.
+func (v VideoVGACursorCfg) WithCurYOffset(x uint8) VideoVGACursorCfg {
+	return v&^(0x3f<<16) | VideoVGACursorCfg(x)&0x3f<<16
+}
+
+// CurXOffset returns bits [29:24] (read-only): Cursor hotspot X offset.
+func (v VideoVGACursorCfg) CurXOffset() uint8 { return uint8(v >> 24 & 0x3f) }
+
+// WithCurXOffset returns v with another CurXOffset.
+func (v VideoVGACursorCfg) WithCurXOffset(x uint8) VideoVGACursorCfg {
+	return v&^(0x3f<<24) | VideoVGACursorCfg(x)&0x3f<<24
+}
+
+// VideoVGACursorPos: Copy of the VGA cursor position.
+type VideoVGACursorPos uint32
+
+// CurX returns bits [11:0] (read-only): Cursor X position.
+func (v VideoVGACursorPos) CurX() uint16 { return uint16(v & 0xfff) }
+
+// WithCurX returns v with another CurX.
+func (v VideoVGACursorPos) WithCurX(x uint16) VideoVGACursorPos {
+	return v&^0xfff | VideoVGACursorPos(x)&0xfff
+}
+
+// CurY returns bits [26:16] (read-only): Cursor Y position.
+func (v VideoVGACursorPos) CurY() uint16 { return uint16(v >> 16 & 0x7ff) }
+
+// WithCurY returns v with another CurY.
+func (v VideoVGACursorPos) WithCurY(x uint16) VideoVGACursorPos {
+	return v&^(0x7ff<<16) | VideoVGACursorPos(x)&0x7ff<<16
+}
+
+// VideoVGAHTiming: Copy of the horizontal timing of the VGA.
+type VideoVGAHTiming uint32
+
+// HEnd returns bits [8:0] (read-only): Horizontal end.
+func (v VideoVGAHTiming) HEnd() uint16 { return uint16(v & 0x1ff) }
+
+// WithHEnd returns v with another HEnd.
+func (v VideoVGAHTiming) WithHEnd(x uint16) VideoVGAHTiming {
+	return v&^0x1ff | VideoVGAHTiming(x)&0x1ff
+}
+
+// HTotal returns bits [24:16] (read-only): Horizontal total.
+func (v VideoVGAHTiming) HTotal() uint16 { return uint16(v >> 16 & 0x1ff) }
+
+// WithHTotal returns v with another HTotal.
+func (v VideoVGAHTiming) WithHTotal(x uint16) VideoVGAHTiming {
+	return v&^(0x1ff<<16) | VideoVGAHTiming(x)&0x1ff<<16
+}
+
+// VideoVGAVTiming: Copy of the vertical timing of the VGA.
+type VideoVGAVTiming uint32
+
+// VEnd returns bits [10:0] (read-only): Vertical end.
+func (v VideoVGAVTiming) VEnd() uint16 { return uint16(v & 0x7ff) }
+
+// WithVEnd returns v with another VEnd.
+func (v VideoVGAVTiming) WithVEnd(x uint16) VideoVGAVTiming {
+	return v&^0x7ff | VideoVGAVTiming(x)&0x7ff
+}
+
+// VTotal returns bits [26:16] (read-only): Vertical total.
+func (v VideoVGAVTiming) VTotal() uint16 { return uint16(v >> 16 & 0x7ff) }
+
+// WithVTotal returns v with another VTotal.
+func (v VideoVGAVTiming) WithVTotal(x uint16) VideoVGAVTiming {
+	return v&^(0x7ff<<16) | VideoVGAVTiming(x)&0x7ff<<16
+}
+
+// VideoWatchdogReadBack: Mode detection watchdog timer.
+type VideoWatchdogReadBack uint32
+
+// Time returns bits [23:0] (read-only): Time in microseconds.
+func (v VideoWatchdogReadBack) Time() uint32 { return uint32(v & 0xffffff) }
+
+// WithTime returns v with another Time.
+func (v VideoWatchdogReadBack) WithTime(x uint32) VideoWatchdogReadBack {
+	return v&^0xffffff | VideoWatchdogReadBack(x)&0xffffff
+}
+
+// Window: Window size.
 type Window uint32
 
-// Width returns WIDTH.
-func (v Window) Width() uint16 { return uint16(v & 0x1fff) }
-
-// WithWidth returns v with another Width.
-func (v Window) WithWidth(x uint16) Window { return v&^0x1fff | Window(x)&0x1fff }
-
-// Height returns HEIGHT.
-func (v Window) Height() uint16 { return uint16(v >> 16 & 0x1fff) }
+// Height returns bits [12:0]: Height in lines.
+func (v Window) Height() uint16 { return uint16(v & 0x1fff) }
 
 // WithHeight returns v with another Height.
-func (v Window) WithHeight(x uint16) Window { return v&^(0x1fff<<16) | Window(x)&0x1fff<<16 }
+func (v Window) WithHeight(x uint16) Window { return v&^0x1fff | Window(x)&0x1fff }
+
+// Width returns bits [28:16]: Width in pixels.
+func (v Window) Width() uint16 { return uint16(v >> 16 & 0x1fff) }
+
+// WithWidth returns v with another Width.
+func (v Window) WithWidth(x uint16) Window { return v&^(0x1fff<<16) | Window(x)&0x1fff<<16 }
+
+// VideoCaptureFmt: Colour format of captured data.
+type VideoCaptureFmt uint8
+
+const (
+	// CCIR601 YUV for the proprietary format, JPEG YUV for JPEG.
+	VideoCaptureFmtYuvCcir601 VideoCaptureFmt = 0
+	// JFIF YUV for both formats.
+	VideoCaptureFmtYuvJfif VideoCaptureFmt = 1
+	// RGB, proprietary format only, for debugging.
+	VideoCaptureFmtRgb VideoCaptureFmt = 2
+	// Gray, both formats.
+	VideoCaptureFmtGray VideoCaptureFmt = 3
+)
+
+// VideoClkSrc: Clock of the capture engine.
+type VideoClkSrc uint8
+
+const (
+	// 25 MHz.
+	VideoClkSrcClk25m VideoClkSrc = 0
+	// D1CLK.
+	VideoClkSrcD1clk VideoClkSrc = 1
+	// D2CLK.
+	VideoClkSrcD2clk VideoClkSrc = 2
+	// CRT1CLK.
+	VideoClkSrcCrt1clk VideoClkSrc = 3
+	// CRT2CLK.
+	VideoClkSrcCrt2clk VideoClkSrc = 4
+	// HPLL divided by 8.
+	VideoClkSrcHpllDiv8 VideoClkSrc = 5
+	// MPLL divided by 8.
+	VideoClkSrcMpllDiv8 VideoClkSrc = 6
+	// 48 MHz.
+	VideoClkSrcClk48m VideoClkSrc = 7
+)
+
+// VideoCompFmt: Format for compression.
+type VideoCompFmt uint8
+
+const (
+	// Full colour resolution, better quality.
+	VideoCompFmtYuv444 VideoCompFmt = 0
+	// Half colour resolution, smaller stream.
+	VideoCompFmtYuv420 VideoCompFmt = 1
+)
+
+// VideoFbMode: Pixel format of a frame buffer.
+type VideoFbMode uint8
+
+const (
+	// 32 bit per pixel, YUV444 tiles.
+	VideoFbModeYuv444_32 VideoFbMode = 0
+	// 24 bit per pixel, YUV444 tiles.
+	VideoFbModeYuv444_24 VideoFbMode = 1
+	// 16 bit per pixel, YUV422 tiles.
+	VideoFbModeYuv422_16 VideoFbMode = 3
+)
+
+// VideoHuffSel: Huffman tables used in compression.
+type VideoHuffSel uint8
+
+const (
+	// Luminance and chrominance tables.
+	VideoHuffSelYUv VideoHuffSel = 0
+	// Luminance table only.
+	VideoHuffSelYOnly VideoHuffSel = 1
+	// Chrominance table only.
+	VideoHuffSelUvOnly VideoHuffSel = 2
+	// Chrominance table only.
+	VideoHuffSelUvOnly2 VideoHuffSel = 3
+)
+
+// VideoJpegBits: Valid bits per sample.
+type VideoJpegBits uint8
+
+const (
+	// 8 bits.
+	VideoJpegBitsBits8 VideoJpegBits = 0
+	// 7 bits.
+	VideoJpegBitsBits7 VideoJpegBits = 1
+	// 6 bits.
+	VideoJpegBitsBits6 VideoJpegBits = 2
+	// 5 bits.
+	VideoJpegBitsBits5 VideoJpegBits = 3
+)
+
+// VideoLinearFmt: Linear capture format.
+type VideoLinearFmt uint8
+
+const (
+	// Normal YUV tiles.
+	VideoLinearFmtYuvTile VideoLinearFmt = 0
+	// Linear RGB 555.
+	VideoLinearFmtRgb555 VideoLinearFmt = 1
+	// Linear RGB 888.
+	VideoLinearFmtRgb888 VideoLinearFmt = 2
+)
+
+// VideoPktCount: Packets in the stream buffer.
+type VideoPktCount uint8
+
+const (
+	// 4 packets.
+	VideoPktCountN4 VideoPktCount = 0
+	// 8 packets.
+	VideoPktCountN8 VideoPktCount = 1
+	// 16 packets.
+	VideoPktCountN16 VideoPktCount = 2
+	// 32 packets.
+	VideoPktCountN32 VideoPktCount = 3
+	// 64 packets.
+	VideoPktCountN64 VideoPktCount = 4
+	// 128 packets.
+	VideoPktCountN128 VideoPktCount = 5
+)
+
+// VideoPktSize: Size of one stream packet.
+type VideoPktSize uint8
+
+const (
+	// 1 KB.
+	VideoPktSizeKb1 VideoPktSize = 0
+	// 2 KB.
+	VideoPktSizeKb2 VideoPktSize = 1
+	// 4 KB.
+	VideoPktSizeKb4 VideoPktSize = 2
+	// 8 KB.
+	VideoPktSizeKb8 VideoPktSize = 3
+	// 16 KB.
+	VideoPktSizeKb16 VideoPktSize = 4
+	// 32 KB.
+	VideoPktSizeKb32 VideoPktSize = 5
+	// 64 KB.
+	VideoPktSizeKb64 VideoPktSize = 6
+	// 128 KB.
+	VideoPktSizeKb128 VideoPktSize = 7
+)
+
+// VideoRotate: Decoder output orientation.
+type VideoRotate uint8
+
+const (
+	// Normal.
+	VideoRotateNormal VideoRotate = 0
+	// Vertical flip.
+	VideoRotateFlipV VideoRotate = 1
+	// Horizontal flip.
+	VideoRotateFlipH VideoRotate = 2
+	// Rotate by 180 degrees.
+	VideoRotateRot180 VideoRotate = 3
+	// Mirror along the main diagonal.
+	VideoRotateBackslash VideoRotate = 4
+	// Rotate by 90 degrees clockwise.
+	VideoRotateRot90 VideoRotate = 5
+	// Rotate by 270 degrees clockwise.
+	VideoRotateRot270 VideoRotate = 6
+	// Mirror along the other diagonal.
+	VideoRotateSlash VideoRotate = 7
+)
+
+// VideoTableSel: Table shown in the window TABLE_SRAM.
+type VideoTableSel uint8
+
+const (
+	// Quantization tables.
+	VideoTableSelQuant VideoTableSel = 1
+	// Huffman tables.
+	VideoTableSelHuffman VideoTableSel = 2
+)
+
+// VideoVsyncDelay: Delay of the internal VSYNC.
+type VideoVsyncDelay uint8
+
+const (
+	// No delay.
+	VideoVsyncDelayNone VideoVsyncDelay = 0
+	// 12 line times.
+	VideoVsyncDelayH12 VideoVsyncDelay = 1
+	// Automatic.
+	VideoVsyncDelayAuto VideoVsyncDelay = 2
+)

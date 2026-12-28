@@ -439,6 +439,14 @@ pub const ACRY_SM3: acry_ast2700_v1::ACRY_SM3 = unsafe {
 pub const ACRY_SM4: acry_ast2700_v1::ACRY_SM4 = unsafe {
     acry_ast2700_v1::ACRY_SM4::from_ptr(0x1208_0f80usize as _)
 };
+///Video engine 0
+pub const VIDEO0: video_ast2700_v1::VIDEO = unsafe {
+    video_ast2700_v1::VIDEO::from_ptr(0x120a_0000usize as _)
+};
+///Video engine 1
+pub const VIDEO1: video_ast2700_v1::VIDEO1 = unsafe {
+    video_ast2700_v1::VIDEO1::from_ptr(0x120a_1000usize as _)
+};
 ///Bridge to PCIe node 0
 pub const H2X0: h2x_ast2700_v1::H2X = unsafe {
     h2x_ast2700_v1::H2X::from_ptr(0x120e_0000usize as _)
@@ -134688,6 +134696,12034 @@ pub mod vhub_ast2700_v1 {
         #[inline(always)]
         fn from(val: VhubUtmiClk) -> u8 {
             VhubUtmiClk::to_bits(val)
+        }
+    }
+}
+pub mod video_ast2700_v1 {
+    ///Video engine, first register set: screen capture, change detection, scaling, JPEG and proprietary compression, optional RC4/AES stream encryption.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for VIDEO {}
+    unsafe impl Sync for VIDEO {}
+    impl VIDEO {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Register lock. Writing 0x1A038AA8 unlocks all other registers, any other value locks them. Reads 1 when unlocked, 0 when locked. Wait 1 us after reset before unlocking. Reset 0.
+        #[inline(always)]
+        pub const fn PROTECTION_KEY(
+            self,
+        ) -> crate::common::Reg<VIDEO_VALUE32, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Capture and compression control. Start capture only when CAP_IDLE is 1, compression only when COMP_IDLE is 1. Bits 5:3 and 1 together choose the mode: 000 and 1 = capture only, 010 and 0 = compression only, 110 and 1 = capture and compress one frame, 011 and 0 = multi-JPEG, 111 and 1 = continuous stream with the proprietary format. Reset 0.
+        #[inline(always)]
+        pub const fn SEQ_CTRL(self) -> crate::common::Reg<SEQ_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Video source, format and timing. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<VIDEO_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Horizontal timing generator, used when the capture reads a stream (DIRECT_FETCH = 0). In direct fetch mode the register means something else: bits 31:3 are address bits 31:3 of the VGA frame buffer and bits 2:0 are address bits 34:32. Undefined after reset.
+        #[inline(always)]
+        pub const fn TGS0(self) -> crate::common::Reg<TGS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Vertical timing generator, used when the capture reads a stream (DIRECT_FETCH = 0). In direct fetch mode the register means something else: bits 31:16 set the minimum fetch time of one 64 pixel segment in memory clock cycles, and bits 13:3 the line offset of the frame buffer (address bits 27:3). Undefined after reset.
+        #[inline(always)]
+        pub const fn TGS1(self) -> crate::common::Reg<TGS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Down scaling. 0x1000 means no scaling. Output size = input size * 0x1000 / factor, so the factor must be at least 0x1000. Undefined after reset.
+        #[inline(always)]
+        pub const fn SCALING_FACTOR(
+            self,
+        ) -> crate::common::Reg<VIDEO_SCALING_FACTOR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Scaling filter weights of one output row of the 4x2 pixel neighbourhood. Element n holds the weights F(n)0 to F(n)3. Undefined after reset.
+        #[inline(always)]
+        pub const fn SCALING_FILTER(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SCALING_TAPS, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x18usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Block change detection. Only the upper 16 bits are undefined after reset, the low 16 bits are 0. Undefined after reset.
+        #[inline(always)]
+        pub const fn BCD_CTRL(self) -> crate::common::Reg<BCD_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Part of the source frame that is captured. Undefined after reset.
+        #[inline(always)]
+        pub const fn CAP_WINDOW(self) -> crate::common::Reg<WINDOW, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Part of the captured frame that is compressed. Undefined after reset.
+        #[inline(always)]
+        pub const fn COMP_WINDOW(self) -> crate::common::Reg<WINDOW, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Stream buffer offset up to which software has accepted data (and not yet freed it). Reset 0.
+        #[inline(always)]
+        pub const fn COMP_PROC_OFFSET(
+            self,
+        ) -> crate::common::Reg<VIDEO_COMP_PROC_OFFSET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Stream buffer read pointer of software. Reset 0.
+        #[inline(always)]
+        pub const fn COMP_OFFSET(
+            self,
+        ) -> crate::common::Reg<VIDEO_COMP_OFFSET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Buffer with the JPEG headers. Holds 12 headers 1 KB apart, one for each luminance table choice in COMP_CTRL, or the software frame header, see EXT_CTRL2. Undefined after reset.
+        #[inline(always)]
+        pub const fn JPEG_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO_JPEG_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///First video source buffer. Capture and compression use two buffers for double buffering. Undefined after reset.
+        #[inline(always)]
+        pub const fn SRC0_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO_SRC0_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Distance from one line to the next in both source buffers: pixels per line, rounded up to a multiple of 8, times 4 bytes. Undefined after reset.
+        #[inline(always)]
+        pub const fn SRC_SCANLINE_OFFSET(
+            self,
+        ) -> crate::common::Reg<VIDEO_SRC_SCANLINE_OFFSET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Second video source buffer. Undefined after reset.
+        #[inline(always)]
+        pub const fn SRC1_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO_SRC1_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Buffer for the change flags, 4 bits per block. Clear it before the first use. Undefined after reset.
+        #[inline(always)]
+        pub const fn BCD_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO_BCD_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Buffer for the compressed stream. Undefined after reset.
+        #[inline(always)]
+        pub const fn COMP_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO_COMP_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Size of the stream buffer as packets of equal size. Undefined after reset.
+        #[inline(always)]
+        pub const fn STREAM_BUF_SIZE(
+            self,
+        ) -> crate::common::Reg<VIDEO_STREAM_BUF_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///Offset in the stream buffer where the engine writes next. Reset 0.
+        #[inline(always)]
+        pub const fn COMP_WRITE_OFFSET_READ_BACK(
+            self,
+        ) -> crate::common::Reg<VIDEO_COMP_WRITE_OFFSET_READ_BACK, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _)
+            }
+        }
+        ///Compression settings. Bits 19 and 0 must be written 1, the other unnamed bits 0. Reset 0.
+        #[inline(always)]
+        pub const fn COMP_CTRL(
+            self,
+        ) -> crate::common::Reg<VIDEO_COMP_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Reduction of the resolution of the JPEG input data. Reset 0.
+        #[inline(always)]
+        pub const fn JPEG_EFFECTIVE_BIT_CTRL(
+            self,
+        ) -> crate::common::Reg<VIDEO_JPEG_EFFECTIVE_BIT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Quantization factors, fixed point with 1 integer bit and 14 fraction bits. Undefined after reset.
+        #[inline(always)]
+        pub const fn QUANTIZATION_VALUE(
+            self,
+        ) -> crate::common::Reg<VIDEO_QUANTIZATION_VALUE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
+            }
+        }
+        ///Copy buffer that holds the first compressed data, used when BCD_CTRL.EN_CB is set. Undefined after reset.
+        #[inline(always)]
+        pub const fn CB_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO_CB_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x6cusize) as _)
+            }
+        }
+        ///Size of the stream of the last frame. Reset 0.
+        #[inline(always)]
+        pub const fn COMP_TOTAL_SIZE_READ_BACK(
+            self,
+        ) -> crate::common::Reg<VIDEO_COMP_TOTAL_SIZE_READ_BACK, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///Block counters of the last frame (16x16 blocks in YUV420). Undefined after reset.
+        #[inline(always)]
+        pub const fn COMP_BLOCK_COUNT_READ_BACK(
+            self,
+        ) -> crate::common::Reg<VIDEO_COMP_BLOCK_COUNT_READ_BACK, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///End of the last frame in the stream buffer, relative to COMP_ADDR. Reset 0.
+        #[inline(always)]
+        pub const fn FRAME_END_OFFSET_READ_BACK(
+            self,
+        ) -> crate::common::Reg<VIDEO_FRAME_END_OFFSET_READ_BACK, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
+            }
+        }
+        ///Number of frames compressed so far. Any write clears it. Reset 0.
+        #[inline(always)]
+        pub const fn COMP_FRAME_COUNT_READ_BACK(
+            self,
+        ) -> crate::common::Reg<VIDEO_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+        ///Value that goes into the header of every frame of the proprietary format. Undefined after reset.
+        #[inline(always)]
+        pub const fn USER_HEADER_PARAM(
+            self,
+        ) -> crate::common::Reg<VIDEO_USER_HEADER_PARAM, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Size of the JPEG result in bytes. Reset 0.
+        #[inline(always)]
+        pub const fn COMP_SIZE_READ_BACK(
+            self,
+        ) -> crate::common::Reg<VIDEO_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Low 32 bits of a 48-bit free running counter that ticks at 25 MHz and restarts with SRST#. Read the high part with FREE_RUN_HI, the pair is not read atomically. Reset 0.
+        #[inline(always)]
+        pub const fn FREE_RUN_LO(
+            self,
+        ) -> crate::common::Reg<VIDEO_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Upper 16 bits (47:32) of the free running counter. Reset 0.
+        #[inline(always)]
+        pub const fn FREE_RUN_HI(
+            self,
+        ) -> crate::common::Reg<VIDEO_FREE_RUN_HI, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+        ///Detected left and right edge of the external video source. Undefined after reset.
+        #[inline(always)]
+        pub const fn SRC_LR_EDGE_DET(
+            self,
+        ) -> crate::common::Reg<VIDEO_SRC_LR_EDGE_DET, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///Detected top and bottom edge of the external video source. Undefined after reset.
+        #[inline(always)]
+        pub const fn SRC_TB_EDGE_DET(
+            self,
+        ) -> crate::common::Reg<VIDEO_SRC_TB_EDGE_DET, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
+            }
+        }
+        ///Result of the mode detection. Undefined after reset.
+        #[inline(always)]
+        pub const fn MODE_DETECT_STATUS(
+            self,
+        ) -> crate::common::Reg<VIDEO_MODE_DETECT_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x98usize) as _)
+            }
+        }
+        ///End of the sync pulses of the external video source. Undefined after reset.
+        #[inline(always)]
+        pub const fn SYNC_STATUS(
+            self,
+        ) -> crate::common::Reg<VIDEO_SYNC_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x9cusize) as _)
+            }
+        }
+        ///Total pixels per line of the external video source. Undefined after reset.
+        #[inline(always)]
+        pub const fn H_TOTAL_PIXELS(
+            self,
+        ) -> crate::common::Reg<VIDEO_H_TOTAL_PIXELS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa0usize) as _)
+            }
+        }
+        ///Mode detection and internal timing generator settings. Reset 0.
+        #[inline(always)]
+        pub const fn EXT_MODE_DETECT_CTRL1(
+            self,
+        ) -> crate::common::Reg<VIDEO_EXT_MODE_DETECT_CTRL1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa4usize) as _)
+            }
+        }
+        ///Additional control. Reset 0.
+        #[inline(always)]
+        pub const fn EXT_CTRL1(
+            self,
+        ) -> crate::common::Reg<VIDEO_EXT_CTRL1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa8usize) as _)
+            }
+        }
+        ///Virtual timing of direct fetch, part 1. Reset 0.
+        #[inline(always)]
+        pub const fn DIRECT_ACCESS_TIMING1(
+            self,
+        ) -> crate::common::Reg<VIDEO_DIRECT_ACCESS_TIMING1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xacusize) as _)
+            }
+        }
+        ///Virtual timing of direct fetch, part 2. Reset 0.
+        #[inline(always)]
+        pub const fn DIRECT_ACCESS_TIMING2(
+            self,
+        ) -> crate::common::Reg<VIDEO_DIRECT_ACCESS_TIMING2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb0usize) as _)
+            }
+        }
+        ///Header sizes and formats. Reset 0x288.
+        #[inline(always)]
+        pub const fn EXT_CTRL2(
+            self,
+        ) -> crate::common::Reg<VIDEO_EXT_CTRL2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb4usize) as _)
+            }
+        }
+        ///Left and right edge for large frames, like SRC_LR_EDGE_DET with wider fields. Undefined after reset.
+        #[inline(always)]
+        pub const fn SRC_LR_EDGE_DET_4K2K(
+            self,
+        ) -> crate::common::Reg<VIDEO_SRC_LR_EDGE_DET_4K2K, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb8usize) as _)
+            }
+        }
+        ///Counters of the mode detection for large frames. A read gives the detected value, a write sets the start value of the watchdog. Write whole words only and read back to check. Undefined after reset.
+        #[inline(always)]
+        pub const fn MODE_DETECT_STATUS_4K2K(
+            self,
+        ) -> crate::common::Reg<VIDEO_MODE_DETECT_STATUS_4K2K, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xbcusize) as _)
+            }
+        }
+        ///Internal state, for debugging. In element 0 bits 31:10 are the status and bits 9:0 the state. Undefined after reset.
+        #[inline(always)]
+        pub const fn ENGINE_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<VIDEO_VALUE32, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xc0usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Period of VSYNC in 25 MHz clocks, valid when MODE_DETECT_STATUS.V_STABLE is 1, all ones if no VSYNC. Tells 59.94 Hz and 60 Hz apart. Undefined after reset.
+        #[inline(always)]
+        pub const fn EXTRA_MODE_DETECT_STATUS(
+            self,
+        ) -> crate::common::Reg<VIDEO_EXTRA_MODE_DETECT_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize) as _)
+            }
+        }
+        ///Bounding box of the changed blocks, horizontal, in macroblocks. Undefined after reset.
+        #[inline(always)]
+        pub const fn BCD_BOUNDING_BOX1(
+            self,
+        ) -> crate::common::Reg<VIDEO_BCD_BOUNDING_BOX1, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd4usize) as _)
+            }
+        }
+        ///Bounding box of the changed blocks, vertical, in macroblocks. Undefined after reset.
+        #[inline(always)]
+        pub const fn BCD_BOUNDING_BOX2(
+            self,
+        ) -> crate::common::Reg<VIDEO_BCD_BOUNDING_BOX2, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd8usize) as _)
+            }
+        }
+        ///Control of the management channel: one extra capture and compression of a single frame. Reset 0.
+        #[inline(always)]
+        pub const fn MGMT_SEQ_CTRL(
+            self,
+        ) -> crate::common::Reg<VIDEO_MGMT_SEQ_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0204usize) as _)
+            }
+        }
+        ///Management capture settings. Reset 0.
+        #[inline(always)]
+        pub const fn MGMT_CTRL(
+            self,
+        ) -> crate::common::Reg<VIDEO_MGMT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0208usize) as _)
+            }
+        }
+        ///Like COMP_PROC_OFFSET for the management stream. Reset 0.
+        #[inline(always)]
+        pub const fn MGMT_COMP_PROC_OFFSET(
+            self,
+        ) -> crate::common::Reg<VIDEO_MGMT_COMP_PROC_OFFSET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0238usize) as _)
+            }
+        }
+        ///Like COMP_OFFSET for the management stream. Reset 0.
+        #[inline(always)]
+        pub const fn MGMT_COMP_OFFSET(
+            self,
+        ) -> crate::common::Reg<VIDEO_MGMT_COMP_OFFSET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x023cusize) as _)
+            }
+        }
+        ///Source buffer of the management compression, usually the same as SRC0_ADDR or SRC1_ADDR. Undefined after reset.
+        #[inline(always)]
+        pub const fn MGMT_SRC0_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO_MGMT_SRC0_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0244usize) as _)
+            }
+        }
+        ///Line distance of the management source buffers, coded like SRC_SCANLINE_OFFSET. Undefined after reset.
+        #[inline(always)]
+        pub const fn MGMT_SRC_SCANLINE_OFFSET(
+            self,
+        ) -> crate::common::Reg<VIDEO_MGMT_SRC_SCANLINE_OFFSET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0248usize) as _)
+            }
+        }
+        ///Second source buffer of the management channel. Undefined after reset.
+        #[inline(always)]
+        pub const fn MGMT_SRC1_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO_MGMT_SRC1_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x024cusize) as _)
+            }
+        }
+        ///Flag buffer of the management channel. Undefined after reset.
+        #[inline(always)]
+        pub const fn MGMT_BCD_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO_MGMT_BCD_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0250usize) as _)
+            }
+        }
+        ///Stream buffer of the management channel. Undefined after reset.
+        #[inline(always)]
+        pub const fn MGMT_COMP_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO_MGMT_COMP_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0254usize) as _)
+            }
+        }
+        ///Compression settings of the management channel. The unnamed bits must be written 0, except bit 0 which can be either. Reset 0.
+        #[inline(always)]
+        pub const fn MGMT_COMP_CTRL(
+            self,
+        ) -> crate::common::Reg<VIDEO_MGMT_COMP_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0260usize) as _)
+            }
+        }
+        ///Quantization factors of the management channel, coded like QUANTIZATION_VALUE. Undefined after reset.
+        #[inline(always)]
+        pub const fn MGMT_QUANTIZATION_VALUE(
+            self,
+        ) -> crate::common::Reg<VIDEO_MGMT_QUANTIZATION_VALUE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0268usize) as _)
+            }
+        }
+        ///Size of the management stream. Reset 0.
+        #[inline(always)]
+        pub const fn MGMT_COMP_TOTAL_SIZE_READ_BACK(
+            self,
+        ) -> crate::common::Reg<VIDEO_MGMT_COMP_TOTAL_SIZE_READ_BACK, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0270usize) as _)
+            }
+        }
+        ///End of the management frame in its stream buffer. Undefined after reset.
+        #[inline(always)]
+        pub const fn MGMT_FRAME_END_OFFSET_READ_BACK(
+            self,
+        ) -> crate::common::Reg<
+            VIDEO_MGMT_FRAME_END_OFFSET_READ_BACK,
+            crate::common::R,
+        > {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0278usize) as _)
+            }
+        }
+        ///Value that goes into the header of every management frame of the proprietary format. Undefined after reset.
+        #[inline(always)]
+        pub const fn MGMT_USER_HEADER_PARAM(
+            self,
+        ) -> crate::common::Reg<VIDEO_MGMT_USER_HEADER_PARAM, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0280usize) as _)
+            }
+        }
+        ///Crypto, formats and decode. In the first register set it also selects the table window. Reset 0.
+        #[inline(always)]
+        pub const fn GLOBAL_CTRL(
+            self,
+        ) -> crate::common::Reg<VIDEO_GLOBAL_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0300usize) as _)
+            }
+        }
+        ///Interrupt enables. Reset 0.
+        #[inline(always)]
+        pub const fn INTERRUPT_CTRL(
+            self,
+        ) -> crate::common::Reg<INTERRUPT_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0304usize) as _)
+            }
+        }
+        ///Interrupt flags, same bits as INTERRUPT_CTRL. Write 1 to clear. Reset 0.
+        #[inline(always)]
+        pub const fn INTERRUPT_STATUS(
+            self,
+        ) -> crate::common::Reg<INTERRUPT_FLAGS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0308usize) as _)
+            }
+        }
+        ///Tuning of the mode detection. Undefined after reset.
+        #[inline(always)]
+        pub const fn MODE_DETECT(
+            self,
+        ) -> crate::common::Reg<VIDEO_MODE_DETECT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x030cusize) as _)
+            }
+        }
+        ///Start of the DRAM area the engine may write to. Other writes are dropped. Reset 0.
+        #[inline(always)]
+        pub const fn MEM_RESTRICT_START(
+            self,
+        ) -> crate::common::Reg<VIDEO_MEM_RESTRICT_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0310usize) as _)
+            }
+        }
+        ///End of the DRAM area the engine may write to. Reset 0x0FFF0000.
+        #[inline(always)]
+        pub const fn MEM_RESTRICT_END(
+            self,
+        ) -> crate::common::Reg<VIDEO_MEM_RESTRICT_END, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0314usize) as _)
+            }
+        }
+        ///Second start address for the writable DRAM area. Reset 0.
+        #[inline(always)]
+        pub const fn MEM_RESTRICT_START2(
+            self,
+        ) -> crate::common::Reg<VIDEO_MEM_RESTRICT_START2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0318usize) as _)
+            }
+        }
+        ///Number of low bits removed from each colour channel of the input, 0 to 7. Undefined after reset.
+        #[inline(always)]
+        pub const fn DATA_TRUNCATION(
+            self,
+        ) -> crate::common::Reg<VIDEO_DATA_TRUNCATION, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0328usize) as _)
+            }
+        }
+        ///Mode detection watchdog timer. Undefined after reset.
+        #[inline(always)]
+        pub const fn WATCHDOG_READ_BACK(
+            self,
+        ) -> crate::common::Reg<VIDEO_WATCHDOG_READ_BACK, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x033cusize) as _)
+            }
+        }
+        ///Copy of VGA cursor settings. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_CURSOR_CFG(
+            self,
+        ) -> crate::common::Reg<VIDEO_VGA_CURSOR_CFG, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0340usize) as _)
+            }
+        }
+        ///Copy of the VGA cursor position. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_CURSOR_POS(
+            self,
+        ) -> crate::common::Reg<VIDEO_VGA_CURSOR_POS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0344usize) as _)
+            }
+        }
+        ///Copy of the address of the cursor pattern. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_CURSOR_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO_VGA_CURSOR_ADDR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0348usize) as _)
+            }
+        }
+        ///Copy of the VGA scratch registers CR8C to CR8F. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_CR8C(
+            self,
+        ) -> crate::common::Reg<VIDEO_VGA_CR8C, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x034cusize) as _)
+            }
+        }
+        ///Copy of the VGA scratch registers CR90 to CR93. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_CR90(
+            self,
+        ) -> crate::common::Reg<VIDEO_VGA_CR90, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0350usize) as _)
+            }
+        }
+        ///Copy of the VGA scratch registers CR94 to CR97. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_CR94(
+            self,
+        ) -> crate::common::Reg<VIDEO_VGA_CR94, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0354usize) as _)
+            }
+        }
+        ///Copy of the VGA scratch registers CR98 to CR9B. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_CR98(
+            self,
+        ) -> crate::common::Reg<VIDEO_VGA_CR98, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0358usize) as _)
+            }
+        }
+        ///Copy of the VGA scratch registers CR9C to CR9E and of VGA state bits. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_CR9C(
+            self,
+        ) -> crate::common::Reg<VIDEO_VGA_CR9C, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x035cusize) as _)
+            }
+        }
+        ///Copy of the horizontal timing of the VGA. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_H_TIMING(
+            self,
+        ) -> crate::common::Reg<VIDEO_VGA_H_TIMING, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0360usize) as _)
+            }
+        }
+        ///Copy of the vertical timing of the VGA. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_V_TIMING(
+            self,
+        ) -> crate::common::Reg<VIDEO_VGA_V_TIMING, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0364usize) as _)
+            }
+        }
+        ///Window into a table memory, chosen by GLOBAL_CTRL.TABLE_ADDR_MAPPING. 1: the quantization tables. Undefined after reset.
+        #[inline(always)]
+        pub const fn TABLE_SRAM(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<VIDEO_VALUE32, crate::common::RW> {
+            assert!(n < 128usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0400usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Video engine, second register set. Same registers as VIDEO, but without the table window TABLE_SRAM, without GLOBAL_CTRL.TABLE_ADDR_MAPPING and RC4_TEST_MODE.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1 {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for VIDEO1 {}
+    unsafe impl Sync for VIDEO1 {}
+    impl VIDEO1 {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Register lock. Writing 0x1A038AA8 unlocks all other registers, any other value locks them. Reads 1 when unlocked, 0 when locked. Wait 1 us after reset before unlocking. Reset 0.
+        #[inline(always)]
+        pub const fn PROTECTION_KEY(
+            self,
+        ) -> crate::common::Reg<VIDEO_VALUE32, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Capture and compression control. Start capture only when CAP_IDLE is 1, compression only when COMP_IDLE is 1. Bits 5:3 and 1 together choose the mode: 000 and 1 = capture only, 010 and 0 = compression only, 110 and 1 = capture and compress one frame, 011 and 0 = multi-JPEG, 111 and 1 = continuous stream with the proprietary format. Reset 0.
+        #[inline(always)]
+        pub const fn SEQ_CTRL(self) -> crate::common::Reg<SEQ_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Video source, format and timing. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<VIDEO1_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Horizontal timing generator, used when the capture reads a stream (DIRECT_FETCH = 0). In direct fetch mode the register means something else: bits 31:3 are address bits 31:3 of the VGA frame buffer and bits 2:0 are address bits 34:32. Undefined after reset.
+        #[inline(always)]
+        pub const fn TGS0(self) -> crate::common::Reg<TGS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Vertical timing generator, used when the capture reads a stream (DIRECT_FETCH = 0). In direct fetch mode the register means something else: bits 31:16 set the minimum fetch time of one 64 pixel segment in memory clock cycles, and bits 13:3 the line offset of the frame buffer (address bits 27:3). Undefined after reset.
+        #[inline(always)]
+        pub const fn TGS1(self) -> crate::common::Reg<TGS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Down scaling. 0x1000 means no scaling. Output size = input size * 0x1000 / factor, so the factor must be at least 0x1000. Undefined after reset.
+        #[inline(always)]
+        pub const fn SCALING_FACTOR(
+            self,
+        ) -> crate::common::Reg<VIDEO1_SCALING_FACTOR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Scaling filter weights of one output row of the 4x2 pixel neighbourhood. Element n holds the weights F(n)0 to F(n)3. Undefined after reset.
+        #[inline(always)]
+        pub const fn SCALING_FILTER(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SCALING_TAPS, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x18usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Block change detection. Only the upper 16 bits are undefined after reset, the low 16 bits are 0. Undefined after reset.
+        #[inline(always)]
+        pub const fn BCD_CTRL(self) -> crate::common::Reg<BCD_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Part of the source frame that is captured. Undefined after reset.
+        #[inline(always)]
+        pub const fn CAP_WINDOW(self) -> crate::common::Reg<WINDOW, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Part of the captured frame that is compressed. Undefined after reset.
+        #[inline(always)]
+        pub const fn COMP_WINDOW(self) -> crate::common::Reg<WINDOW, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Stream buffer offset up to which software has accepted data (and not yet freed it). Reset 0.
+        #[inline(always)]
+        pub const fn COMP_PROC_OFFSET(
+            self,
+        ) -> crate::common::Reg<VIDEO1_COMP_PROC_OFFSET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Stream buffer read pointer of software. Reset 0.
+        #[inline(always)]
+        pub const fn COMP_OFFSET(
+            self,
+        ) -> crate::common::Reg<VIDEO1_COMP_OFFSET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Buffer with the JPEG headers. Holds 12 headers 1 KB apart, one for each luminance table choice in COMP_CTRL, or the software frame header, see EXT_CTRL2. Undefined after reset.
+        #[inline(always)]
+        pub const fn JPEG_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO1_JPEG_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///First video source buffer. Capture and compression use two buffers for double buffering. Undefined after reset.
+        #[inline(always)]
+        pub const fn SRC0_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO1_SRC0_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Distance from one line to the next in both source buffers: pixels per line, rounded up to a multiple of 8, times 4 bytes. Undefined after reset.
+        #[inline(always)]
+        pub const fn SRC_SCANLINE_OFFSET(
+            self,
+        ) -> crate::common::Reg<VIDEO1_SRC_SCANLINE_OFFSET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Second video source buffer. Undefined after reset.
+        #[inline(always)]
+        pub const fn SRC1_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO1_SRC1_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Buffer for the change flags, 4 bits per block. Clear it before the first use. Undefined after reset.
+        #[inline(always)]
+        pub const fn BCD_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO1_BCD_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Buffer for the compressed stream. Undefined after reset.
+        #[inline(always)]
+        pub const fn COMP_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO1_COMP_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Size of the stream buffer as packets of equal size. Undefined after reset.
+        #[inline(always)]
+        pub const fn STREAM_BUF_SIZE(
+            self,
+        ) -> crate::common::Reg<VIDEO1_STREAM_BUF_SIZE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///Offset in the stream buffer where the engine writes next. Reset 0.
+        #[inline(always)]
+        pub const fn COMP_WRITE_OFFSET_READ_BACK(
+            self,
+        ) -> crate::common::Reg<VIDEO1_COMP_WRITE_OFFSET_READ_BACK, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _)
+            }
+        }
+        ///Compression settings. Bits 19 and 0 must be written 1, the other unnamed bits 0. Reset 0.
+        #[inline(always)]
+        pub const fn COMP_CTRL(
+            self,
+        ) -> crate::common::Reg<VIDEO1_COMP_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Reduction of the resolution of the JPEG input data. Reset 0.
+        #[inline(always)]
+        pub const fn JPEG_EFFECTIVE_BIT_CTRL(
+            self,
+        ) -> crate::common::Reg<VIDEO1_JPEG_EFFECTIVE_BIT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Quantization factors, fixed point with 1 integer bit and 14 fraction bits. Undefined after reset.
+        #[inline(always)]
+        pub const fn QUANTIZATION_VALUE(
+            self,
+        ) -> crate::common::Reg<VIDEO1_QUANTIZATION_VALUE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
+            }
+        }
+        ///Copy buffer that holds the first compressed data, used when BCD_CTRL.EN_CB is set. Undefined after reset.
+        #[inline(always)]
+        pub const fn CB_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO1_CB_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x6cusize) as _)
+            }
+        }
+        ///Size of the stream of the last frame. Reset 0.
+        #[inline(always)]
+        pub const fn COMP_TOTAL_SIZE_READ_BACK(
+            self,
+        ) -> crate::common::Reg<VIDEO1_COMP_TOTAL_SIZE_READ_BACK, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///Block counters of the last frame (16x16 blocks in YUV420). Undefined after reset.
+        #[inline(always)]
+        pub const fn COMP_BLOCK_COUNT_READ_BACK(
+            self,
+        ) -> crate::common::Reg<VIDEO1_COMP_BLOCK_COUNT_READ_BACK, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///End of the last frame in the stream buffer, relative to COMP_ADDR. Reset 0.
+        #[inline(always)]
+        pub const fn FRAME_END_OFFSET_READ_BACK(
+            self,
+        ) -> crate::common::Reg<VIDEO1_FRAME_END_OFFSET_READ_BACK, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
+            }
+        }
+        ///Number of frames compressed so far. Any write clears it. Reset 0.
+        #[inline(always)]
+        pub const fn COMP_FRAME_COUNT_READ_BACK(
+            self,
+        ) -> crate::common::Reg<VIDEO_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+        ///Value that goes into the header of every frame of the proprietary format. Undefined after reset.
+        #[inline(always)]
+        pub const fn USER_HEADER_PARAM(
+            self,
+        ) -> crate::common::Reg<VIDEO1_USER_HEADER_PARAM, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Size of the JPEG result in bytes. Reset 0.
+        #[inline(always)]
+        pub const fn COMP_SIZE_READ_BACK(
+            self,
+        ) -> crate::common::Reg<VIDEO_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Low 32 bits of a 48-bit free running counter that ticks at 25 MHz and restarts with SRST#. Read the high part with FREE_RUN_HI, the pair is not read atomically. Reset 0.
+        #[inline(always)]
+        pub const fn FREE_RUN_LO(
+            self,
+        ) -> crate::common::Reg<VIDEO_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Upper 16 bits (47:32) of the free running counter. Reset 0.
+        #[inline(always)]
+        pub const fn FREE_RUN_HI(
+            self,
+        ) -> crate::common::Reg<VIDEO1_FREE_RUN_HI, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+        ///Detected left and right edge of the external video source. Undefined after reset.
+        #[inline(always)]
+        pub const fn SRC_LR_EDGE_DET(
+            self,
+        ) -> crate::common::Reg<VIDEO1_SRC_LR_EDGE_DET, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///Detected top and bottom edge of the external video source. Undefined after reset.
+        #[inline(always)]
+        pub const fn SRC_TB_EDGE_DET(
+            self,
+        ) -> crate::common::Reg<VIDEO1_SRC_TB_EDGE_DET, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
+            }
+        }
+        ///Result of the mode detection. Undefined after reset.
+        #[inline(always)]
+        pub const fn MODE_DETECT_STATUS(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MODE_DETECT_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x98usize) as _)
+            }
+        }
+        ///End of the sync pulses of the external video source. Undefined after reset.
+        #[inline(always)]
+        pub const fn SYNC_STATUS(
+            self,
+        ) -> crate::common::Reg<VIDEO1_SYNC_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x9cusize) as _)
+            }
+        }
+        ///Total pixels per line of the external video source. Undefined after reset.
+        #[inline(always)]
+        pub const fn H_TOTAL_PIXELS(
+            self,
+        ) -> crate::common::Reg<VIDEO1_H_TOTAL_PIXELS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa0usize) as _)
+            }
+        }
+        ///Mode detection and internal timing generator settings. Reset 0.
+        #[inline(always)]
+        pub const fn EXT_MODE_DETECT_CTRL1(
+            self,
+        ) -> crate::common::Reg<VIDEO1_EXT_MODE_DETECT_CTRL1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa4usize) as _)
+            }
+        }
+        ///Additional control. Reset 0.
+        #[inline(always)]
+        pub const fn EXT_CTRL1(
+            self,
+        ) -> crate::common::Reg<VIDEO1_EXT_CTRL1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa8usize) as _)
+            }
+        }
+        ///Virtual timing of direct fetch, part 1. Reset 0.
+        #[inline(always)]
+        pub const fn DIRECT_ACCESS_TIMING1(
+            self,
+        ) -> crate::common::Reg<VIDEO1_DIRECT_ACCESS_TIMING1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xacusize) as _)
+            }
+        }
+        ///Virtual timing of direct fetch, part 2. Reset 0.
+        #[inline(always)]
+        pub const fn DIRECT_ACCESS_TIMING2(
+            self,
+        ) -> crate::common::Reg<VIDEO1_DIRECT_ACCESS_TIMING2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb0usize) as _)
+            }
+        }
+        ///Header sizes and formats. Reset 0x288.
+        #[inline(always)]
+        pub const fn EXT_CTRL2(
+            self,
+        ) -> crate::common::Reg<VIDEO1_EXT_CTRL2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb4usize) as _)
+            }
+        }
+        ///Left and right edge for large frames, like SRC_LR_EDGE_DET with wider fields. Undefined after reset.
+        #[inline(always)]
+        pub const fn SRC_LR_EDGE_DET_4K2K(
+            self,
+        ) -> crate::common::Reg<VIDEO1_SRC_LR_EDGE_DET_4K2K, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb8usize) as _)
+            }
+        }
+        ///Counters of the mode detection for large frames. A read gives the detected value, a write sets the start value of the watchdog. Write whole words only and read back to check. Undefined after reset.
+        #[inline(always)]
+        pub const fn MODE_DETECT_STATUS_4K2K(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MODE_DETECT_STATUS_4K2K, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xbcusize) as _)
+            }
+        }
+        ///Internal state, for debugging. In element 0 bits 31:10 are the status and bits 9:0 the state. Undefined after reset.
+        #[inline(always)]
+        pub const fn ENGINE_STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<VIDEO_VALUE32, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xc0usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Period of VSYNC in 25 MHz clocks, valid when MODE_DETECT_STATUS.V_STABLE is 1, all ones if no VSYNC. Tells 59.94 Hz and 60 Hz apart. Undefined after reset.
+        #[inline(always)]
+        pub const fn EXTRA_MODE_DETECT_STATUS(
+            self,
+        ) -> crate::common::Reg<VIDEO1_EXTRA_MODE_DETECT_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd0usize) as _)
+            }
+        }
+        ///Bounding box of the changed blocks, horizontal, in macroblocks. Undefined after reset.
+        #[inline(always)]
+        pub const fn BCD_BOUNDING_BOX1(
+            self,
+        ) -> crate::common::Reg<VIDEO1_BCD_BOUNDING_BOX1, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd4usize) as _)
+            }
+        }
+        ///Bounding box of the changed blocks, vertical, in macroblocks. Undefined after reset.
+        #[inline(always)]
+        pub const fn BCD_BOUNDING_BOX2(
+            self,
+        ) -> crate::common::Reg<VIDEO1_BCD_BOUNDING_BOX2, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xd8usize) as _)
+            }
+        }
+        ///Control of the management channel: one extra capture and compression of a single frame. Reset 0.
+        #[inline(always)]
+        pub const fn MGMT_SEQ_CTRL(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MGMT_SEQ_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0204usize) as _)
+            }
+        }
+        ///Management capture settings. Reset 0.
+        #[inline(always)]
+        pub const fn MGMT_CTRL(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MGMT_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0208usize) as _)
+            }
+        }
+        ///Like COMP_PROC_OFFSET for the management stream. Reset 0.
+        #[inline(always)]
+        pub const fn MGMT_COMP_PROC_OFFSET(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MGMT_COMP_PROC_OFFSET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0238usize) as _)
+            }
+        }
+        ///Like COMP_OFFSET for the management stream. Reset 0.
+        #[inline(always)]
+        pub const fn MGMT_COMP_OFFSET(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MGMT_COMP_OFFSET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x023cusize) as _)
+            }
+        }
+        ///Source buffer of the management compression, usually the same as SRC0_ADDR or SRC1_ADDR. Undefined after reset.
+        #[inline(always)]
+        pub const fn MGMT_SRC0_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MGMT_SRC0_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0244usize) as _)
+            }
+        }
+        ///Line distance of the management source buffers, coded like SRC_SCANLINE_OFFSET. Undefined after reset.
+        #[inline(always)]
+        pub const fn MGMT_SRC_SCANLINE_OFFSET(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MGMT_SRC_SCANLINE_OFFSET, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0248usize) as _)
+            }
+        }
+        ///Second source buffer of the management channel. Undefined after reset.
+        #[inline(always)]
+        pub const fn MGMT_SRC1_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MGMT_SRC1_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x024cusize) as _)
+            }
+        }
+        ///Flag buffer of the management channel. Undefined after reset.
+        #[inline(always)]
+        pub const fn MGMT_BCD_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MGMT_BCD_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0250usize) as _)
+            }
+        }
+        ///Stream buffer of the management channel. Undefined after reset.
+        #[inline(always)]
+        pub const fn MGMT_COMP_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MGMT_COMP_ADDR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0254usize) as _)
+            }
+        }
+        ///Compression settings of the management channel. The unnamed bits must be written 0, except bit 0 which can be either. Reset 0.
+        #[inline(always)]
+        pub const fn MGMT_COMP_CTRL(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MGMT_COMP_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0260usize) as _)
+            }
+        }
+        ///Quantization factors of the management channel, coded like QUANTIZATION_VALUE. Undefined after reset.
+        #[inline(always)]
+        pub const fn MGMT_QUANTIZATION_VALUE(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MGMT_QUANTIZATION_VALUE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0268usize) as _)
+            }
+        }
+        ///Size of the management stream. Reset 0.
+        #[inline(always)]
+        pub const fn MGMT_COMP_TOTAL_SIZE_READ_BACK(
+            self,
+        ) -> crate::common::Reg<
+            VIDEO1_MGMT_COMP_TOTAL_SIZE_READ_BACK,
+            crate::common::R,
+        > {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0270usize) as _)
+            }
+        }
+        ///End of the management frame in its stream buffer. Undefined after reset.
+        #[inline(always)]
+        pub const fn MGMT_FRAME_END_OFFSET_READ_BACK(
+            self,
+        ) -> crate::common::Reg<
+            VIDEO1_MGMT_FRAME_END_OFFSET_READ_BACK,
+            crate::common::R,
+        > {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0278usize) as _)
+            }
+        }
+        ///Value that goes into the header of every management frame of the proprietary format. Undefined after reset.
+        #[inline(always)]
+        pub const fn MGMT_USER_HEADER_PARAM(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MGMT_USER_HEADER_PARAM, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0280usize) as _)
+            }
+        }
+        ///Crypto, formats and decode. In the first register set it also selects the table window. Reset 0.
+        #[inline(always)]
+        pub const fn GLOBAL_CTRL(
+            self,
+        ) -> crate::common::Reg<VIDEO1_GLOBAL_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0300usize) as _)
+            }
+        }
+        ///Interrupt enables. Reset 0.
+        #[inline(always)]
+        pub const fn INTERRUPT_CTRL(
+            self,
+        ) -> crate::common::Reg<INTERRUPT_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0304usize) as _)
+            }
+        }
+        ///Interrupt flags, same bits as INTERRUPT_CTRL. Write 1 to clear. Reset 0.
+        #[inline(always)]
+        pub const fn INTERRUPT_STATUS(
+            self,
+        ) -> crate::common::Reg<INTERRUPT_FLAGS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0308usize) as _)
+            }
+        }
+        ///Tuning of the mode detection. Undefined after reset.
+        #[inline(always)]
+        pub const fn MODE_DETECT(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MODE_DETECT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x030cusize) as _)
+            }
+        }
+        ///Start of the DRAM area the engine may write to. Other writes are dropped. Reset 0.
+        #[inline(always)]
+        pub const fn MEM_RESTRICT_START(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MEM_RESTRICT_START, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0310usize) as _)
+            }
+        }
+        ///End of the DRAM area the engine may write to. Reset 0x0FFF0000.
+        #[inline(always)]
+        pub const fn MEM_RESTRICT_END(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MEM_RESTRICT_END, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0314usize) as _)
+            }
+        }
+        ///Second start address for the writable DRAM area. Reset 0.
+        #[inline(always)]
+        pub const fn MEM_RESTRICT_START2(
+            self,
+        ) -> crate::common::Reg<VIDEO1_MEM_RESTRICT_START2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0318usize) as _)
+            }
+        }
+        ///Number of low bits removed from each colour channel of the input, 0 to 7. Undefined after reset.
+        #[inline(always)]
+        pub const fn DATA_TRUNCATION(
+            self,
+        ) -> crate::common::Reg<VIDEO1_DATA_TRUNCATION, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0328usize) as _)
+            }
+        }
+        ///Mode detection watchdog timer. Undefined after reset.
+        #[inline(always)]
+        pub const fn WATCHDOG_READ_BACK(
+            self,
+        ) -> crate::common::Reg<VIDEO1_WATCHDOG_READ_BACK, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x033cusize) as _)
+            }
+        }
+        ///Copy of VGA cursor settings. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_CURSOR_CFG(
+            self,
+        ) -> crate::common::Reg<VIDEO1_VGA_CURSOR_CFG, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0340usize) as _)
+            }
+        }
+        ///Copy of the VGA cursor position. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_CURSOR_POS(
+            self,
+        ) -> crate::common::Reg<VIDEO1_VGA_CURSOR_POS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0344usize) as _)
+            }
+        }
+        ///Copy of the address of the cursor pattern. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_CURSOR_ADDR(
+            self,
+        ) -> crate::common::Reg<VIDEO1_VGA_CURSOR_ADDR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0348usize) as _)
+            }
+        }
+        ///Copy of the VGA scratch registers CR8C to CR8F. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_CR8C(
+            self,
+        ) -> crate::common::Reg<VIDEO1_VGA_CR8C, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x034cusize) as _)
+            }
+        }
+        ///Copy of the VGA scratch registers CR90 to CR93. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_CR90(
+            self,
+        ) -> crate::common::Reg<VIDEO1_VGA_CR90, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0350usize) as _)
+            }
+        }
+        ///Copy of the VGA scratch registers CR94 to CR97. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_CR94(
+            self,
+        ) -> crate::common::Reg<VIDEO1_VGA_CR94, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0354usize) as _)
+            }
+        }
+        ///Copy of the VGA scratch registers CR98 to CR9B. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_CR98(
+            self,
+        ) -> crate::common::Reg<VIDEO1_VGA_CR98, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0358usize) as _)
+            }
+        }
+        ///Copy of the VGA scratch registers CR9C to CR9E and of VGA state bits. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_CR9C(
+            self,
+        ) -> crate::common::Reg<VIDEO1_VGA_CR9C, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x035cusize) as _)
+            }
+        }
+        ///Copy of the horizontal timing of the VGA. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_H_TIMING(
+            self,
+        ) -> crate::common::Reg<VIDEO1_VGA_H_TIMING, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0360usize) as _)
+            }
+        }
+        ///Copy of the vertical timing of the VGA. Undefined after reset.
+        #[inline(always)]
+        pub const fn VGA_V_TIMING(
+            self,
+        ) -> crate::common::Reg<VIDEO1_VGA_V_TIMING, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0364usize) as _)
+            }
+        }
+    }
+    ///Block change detection.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct BCD_CTRL(pub u32);
+    impl BCD_CTRL {
+        ///Bit \[0\]: Detect changed blocks and send only those. Proprietary format only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_BCD(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Detect changed blocks and send only those. Proprietary format only.
+        #[inline(always)]
+        pub const fn set_EN_BCD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Analog and dither noise filter for change detection. Needs EN_BCD and the proprietary format.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_ABCD(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Analog and dither noise filter for change detection. Needs EN_BCD and the proprietary format.
+        #[inline(always)]
+        pub const fn set_EN_ABCD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = use the copy buffer for exact detection in encode mode, at the price of more copying.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_CB(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = use the copy buffer for exact detection in encode mode, at the price of more copying.
+        #[inline(always)]
+        pub const fn set_EN_CB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[4:3\]: Frames (0 to 3) a changed block of high quality is held back before it is sent.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HQ_DELAY(&self) -> u8 {
+            let val = (self.0 >> 3usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[4:3\]: Frames (0 to 3) a changed block of high quality is held back before it is sent.
+        #[inline(always)]
+        pub const fn set_HQ_DELAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 3usize)) | (((val as u32) & 0x03) << 3usize);
+        }
+        ///Bits \[7:5\]: Frames (0 to 7) a changed block of best quality is held back before it is sent.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BEST_DELAY(&self) -> u8 {
+            let val = (self.0 >> 5usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[7:5\]: Frames (0 to 7) a changed block of best quality is held back before it is sent.
+        #[inline(always)]
+        pub const fn set_BEST_DELAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 5usize)) | (((val as u32) & 0x07) << 5usize);
+        }
+        ///Bits \[23:16\]: Tolerance of the change detection, same meaning for normal sources.
+        #[must_use]
+        #[inline(always)]
+        pub const fn THR(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Tolerance of the change detection, same meaning for normal sources.
+        #[inline(always)]
+        pub const fn set_THR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Tolerance of the analog change detection: blocks that change at most this much count as unchanged.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABCD_THR(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Tolerance of the analog change detection: blocks that change at most this much count as unchanged.
+        #[inline(always)]
+        pub const fn set_ABCD_THR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for BCD_CTRL {
+        #[inline(always)]
+        fn default() -> BCD_CTRL {
+            BCD_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for BCD_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("BCD_CTRL")
+                .field("EN_BCD", &self.EN_BCD())
+                .field("EN_ABCD", &self.EN_ABCD())
+                .field("EN_CB", &self.EN_CB())
+                .field("HQ_DELAY", &self.HQ_DELAY())
+                .field("BEST_DELAY", &self.BEST_DELAY())
+                .field("THR", &self.THR())
+                .field("ABCD_THR", &self.ABCD_THR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for BCD_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "BCD_CTRL {{ EN_BCD: {=bool:?}, EN_ABCD: {=bool:?}, EN_CB: {=bool:?}, HQ_DELAY: {=u8:?}, BEST_DELAY: {=u8:?}, THR: {=u8:?}, ABCD_THR: {=u8:?} }}",
+                self.EN_BCD(), self.EN_ABCD(), self.EN_CB(), self.HQ_DELAY(), self
+                .BEST_DELAY(), self.THR(), self.ABCD_THR()
+            )
+        }
+    }
+    ///Interrupt enables.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTERRUPT_EN(pub u32);
+    impl INTERRUPT_EN {
+        ///Bit \[0\]: Mode detection watchdog lost lock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE_DETECT_WD(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Mode detection watchdog lost lock.
+        #[inline(always)]
+        pub const fn set_MODE_DETECT_WD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Frame capture complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAPTURE_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Frame capture complete.
+        #[inline(always)]
+        pub const fn set_CAPTURE_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Compression packet ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMP_READY(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Compression packet ready.
+        #[inline(always)]
+        pub const fn set_COMP_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Compression complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMP_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Compression complete.
+        #[inline(always)]
+        pub const fn set_COMP_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Mode detection ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE_DETECT(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Mode detection ready.
+        #[inline(always)]
+        pub const fn set_MODE_DETECT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Frame complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FRAME_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Frame complete.
+        #[inline(always)]
+        pub const fn set_FRAME_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Decode stream error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DECODE_ERR(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Decode stream error.
+        #[inline(always)]
+        pub const fn set_DECODE_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\]: Engine halted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HALT_READY(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Engine halted.
+        #[inline(always)]
+        pub const fn set_HALT_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Engine hang watchdog.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HANG_WD(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Engine hang watchdog.
+        #[inline(always)]
+        pub const fn set_HANG_WD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Stream descriptor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STREAM_DESC(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Stream descriptor.
+        #[inline(always)]
+        pub const fn set_STREAM_DESC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: VSYNC descriptor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC_DESC(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: VSYNC descriptor.
+        #[inline(always)]
+        pub const fn set_VSYNC_DESC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[16\]: Management frame capture complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MGMT_CAPTURE_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Management frame capture complete.
+        #[inline(always)]
+        pub const fn set_MGMT_CAPTURE_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Management compression complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MGMT_COMP_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Management compression complete.
+        #[inline(always)]
+        pub const fn set_MGMT_COMP_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+    }
+    impl Default for INTERRUPT_EN {
+        #[inline(always)]
+        fn default() -> INTERRUPT_EN {
+            INTERRUPT_EN(0)
+        }
+    }
+    impl core::fmt::Debug for INTERRUPT_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTERRUPT_EN")
+                .field("MODE_DETECT_WD", &self.MODE_DETECT_WD())
+                .field("CAPTURE_COMPLETE", &self.CAPTURE_COMPLETE())
+                .field("COMP_READY", &self.COMP_READY())
+                .field("COMP_COMPLETE", &self.COMP_COMPLETE())
+                .field("MODE_DETECT", &self.MODE_DETECT())
+                .field("FRAME_COMPLETE", &self.FRAME_COMPLETE())
+                .field("DECODE_ERR", &self.DECODE_ERR())
+                .field("HALT_READY", &self.HALT_READY())
+                .field("HANG_WD", &self.HANG_WD())
+                .field("STREAM_DESC", &self.STREAM_DESC())
+                .field("VSYNC_DESC", &self.VSYNC_DESC())
+                .field("MGMT_CAPTURE_COMPLETE", &self.MGMT_CAPTURE_COMPLETE())
+                .field("MGMT_COMP_COMPLETE", &self.MGMT_COMP_COMPLETE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTERRUPT_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTERRUPT_EN {{ MODE_DETECT_WD: {=bool:?}, CAPTURE_COMPLETE: {=bool:?}, COMP_READY: {=bool:?}, COMP_COMPLETE: {=bool:?}, MODE_DETECT: {=bool:?}, FRAME_COMPLETE: {=bool:?}, DECODE_ERR: {=bool:?}, HALT_READY: {=bool:?}, HANG_WD: {=bool:?}, STREAM_DESC: {=bool:?}, VSYNC_DESC: {=bool:?}, MGMT_CAPTURE_COMPLETE: {=bool:?}, MGMT_COMP_COMPLETE: {=bool:?} }}",
+                self.MODE_DETECT_WD(), self.CAPTURE_COMPLETE(), self.COMP_READY(), self
+                .COMP_COMPLETE(), self.MODE_DETECT(), self.FRAME_COMPLETE(), self
+                .DECODE_ERR(), self.HALT_READY(), self.HANG_WD(), self.STREAM_DESC(),
+                self.VSYNC_DESC(), self.MGMT_CAPTURE_COMPLETE(), self
+                .MGMT_COMP_COMPLETE()
+            )
+        }
+    }
+    ///Interrupt flags.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct INTERRUPT_FLAGS(pub u32);
+    impl INTERRUPT_FLAGS {
+        ///Bit \[0\] (write 1 to clear): Mode detection watchdog lost lock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE_DETECT_WD(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Mode detection watchdog lost lock.
+        #[inline(always)]
+        pub const fn set_MODE_DETECT_WD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Frame capture complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAPTURE_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Frame capture complete.
+        #[inline(always)]
+        pub const fn set_CAPTURE_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Compression packet ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMP_READY(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Compression packet ready.
+        #[inline(always)]
+        pub const fn set_COMP_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Compression complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMP_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Compression complete.
+        #[inline(always)]
+        pub const fn set_COMP_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Mode detection ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MODE_DETECT(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Mode detection ready.
+        #[inline(always)]
+        pub const fn set_MODE_DETECT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Frame complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FRAME_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Frame complete.
+        #[inline(always)]
+        pub const fn set_FRAME_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Decode stream error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DECODE_ERR(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Decode stream error.
+        #[inline(always)]
+        pub const fn set_DECODE_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[8\] (write 1 to clear): Engine halted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HALT_READY(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): Engine halted.
+        #[inline(always)]
+        pub const fn set_HALT_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): Engine hang watchdog.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HANG_WD(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): Engine hang watchdog.
+        #[inline(always)]
+        pub const fn set_HANG_WD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): Stream descriptor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STREAM_DESC(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): Stream descriptor.
+        #[inline(always)]
+        pub const fn set_STREAM_DESC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write 1 to clear): VSYNC descriptor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC_DESC(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): VSYNC descriptor.
+        #[inline(always)]
+        pub const fn set_VSYNC_DESC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[16\] (write 1 to clear): Management frame capture complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MGMT_CAPTURE_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): Management frame capture complete.
+        #[inline(always)]
+        pub const fn set_MGMT_CAPTURE_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (write 1 to clear): Management compression complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MGMT_COMP_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write 1 to clear): Management compression complete.
+        #[inline(always)]
+        pub const fn set_MGMT_COMP_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+    }
+    impl Default for INTERRUPT_FLAGS {
+        #[inline(always)]
+        fn default() -> INTERRUPT_FLAGS {
+            INTERRUPT_FLAGS(0)
+        }
+    }
+    impl core::fmt::Debug for INTERRUPT_FLAGS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("INTERRUPT_FLAGS")
+                .field("MODE_DETECT_WD", &self.MODE_DETECT_WD())
+                .field("CAPTURE_COMPLETE", &self.CAPTURE_COMPLETE())
+                .field("COMP_READY", &self.COMP_READY())
+                .field("COMP_COMPLETE", &self.COMP_COMPLETE())
+                .field("MODE_DETECT", &self.MODE_DETECT())
+                .field("FRAME_COMPLETE", &self.FRAME_COMPLETE())
+                .field("DECODE_ERR", &self.DECODE_ERR())
+                .field("HALT_READY", &self.HALT_READY())
+                .field("HANG_WD", &self.HANG_WD())
+                .field("STREAM_DESC", &self.STREAM_DESC())
+                .field("VSYNC_DESC", &self.VSYNC_DESC())
+                .field("MGMT_CAPTURE_COMPLETE", &self.MGMT_CAPTURE_COMPLETE())
+                .field("MGMT_COMP_COMPLETE", &self.MGMT_COMP_COMPLETE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for INTERRUPT_FLAGS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "INTERRUPT_FLAGS {{ MODE_DETECT_WD: {=bool:?}, CAPTURE_COMPLETE: {=bool:?}, COMP_READY: {=bool:?}, COMP_COMPLETE: {=bool:?}, MODE_DETECT: {=bool:?}, FRAME_COMPLETE: {=bool:?}, DECODE_ERR: {=bool:?}, HALT_READY: {=bool:?}, HANG_WD: {=bool:?}, STREAM_DESC: {=bool:?}, VSYNC_DESC: {=bool:?}, MGMT_CAPTURE_COMPLETE: {=bool:?}, MGMT_COMP_COMPLETE: {=bool:?} }}",
+                self.MODE_DETECT_WD(), self.CAPTURE_COMPLETE(), self.COMP_READY(), self
+                .COMP_COMPLETE(), self.MODE_DETECT(), self.FRAME_COMPLETE(), self
+                .DECODE_ERR(), self.HALT_READY(), self.HANG_WD(), self.STREAM_DESC(),
+                self.VSYNC_DESC(), self.MGMT_CAPTURE_COMPLETE(), self
+                .MGMT_COMP_COMPLETE()
+            )
+        }
+    }
+    ///Four signed filter weights, 2's complement with 5 fraction bits. Presets for factor 1: 0x00200000, for 0.5 to 1: 0x00101000, below 0.5: 0x08080808, written to all four registers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SCALING_TAPS(pub u32);
+    impl SCALING_TAPS {
+        ///Bits \[7:0\]: Weight 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAP0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Weight 0.
+        #[inline(always)]
+        pub const fn set_TAP0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Weight 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAP1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Weight 1.
+        #[inline(always)]
+        pub const fn set_TAP1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Weight 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAP2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Weight 2.
+        #[inline(always)]
+        pub const fn set_TAP2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Weight 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TAP3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Weight 3.
+        #[inline(always)]
+        pub const fn set_TAP3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SCALING_TAPS {
+        #[inline(always)]
+        fn default() -> SCALING_TAPS {
+            SCALING_TAPS(0)
+        }
+    }
+    impl core::fmt::Debug for SCALING_TAPS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SCALING_TAPS")
+                .field("TAP0", &self.TAP0())
+                .field("TAP1", &self.TAP1())
+                .field("TAP2", &self.TAP2())
+                .field("TAP3", &self.TAP3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SCALING_TAPS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SCALING_TAPS {{ TAP0: {=u8:?}, TAP1: {=u8:?}, TAP2: {=u8:?}, TAP3: {=u8:?} }}",
+                self.TAP0(), self.TAP1(), self.TAP2(), self.TAP3()
+            )
+        }
+    }
+    ///Sequence control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SEQ_CTRL(pub u32);
+    impl SEQ_CTRL {
+        ///Bit \[0\]: Mode detection: 0 to 1 starts it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIG_MODE_DET(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Mode detection: 0 to 1 starts it.
+        #[inline(always)]
+        pub const fn set_TRIG_MODE_DET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Capture: 0 to 1 starts it. Set to 0 again to stop after the current frame in multi-frame mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIG_CAPTURE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Capture: 0 to 1 starts it. Set to 0 again to stop after the current frame in multi-frame mode.
+        #[inline(always)]
+        pub const fn set_TRIG_CAPTURE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Force the compression engine idle if it hangs while capture is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FORCE_IDLE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Force the compression engine idle if it hangs while capture is idle.
+        #[inline(always)]
+        pub const fn set_FORCE_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = capture many frames, set before TRIG_CAPTURE and use two buffers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MULT_FRAME(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = capture many frames, set before TRIG_CAPTURE and use two buffers.
+        #[inline(always)]
+        pub const fn set_MULT_FRAME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Compression: 0 to 1 starts it. Stays 1 for automatic compression.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIG_COMP(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Compression: 0 to 1 starts it. Stays 1 for automatic compression.
+        #[inline(always)]
+        pub const fn set_TRIG_COMP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = capture and compress many frames per trigger, set before TRIG_COMP and use two buffers.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_COMP(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = capture and compress many frames per trigger, set before TRIG_COMP and use two buffers.
+        #[inline(always)]
+        pub const fn set_AUTO_COMP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Write 1 to insert one full frame in stream mode. Reads 1 until done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIG_FULL_FRAME(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Write 1 to insert one full frame in stream mode. Reads 1 until done.
+        #[inline(always)]
+        pub const fn set_TRIG_FULL_FRAME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Raise an interrupt when the source mode changes. Trigger mode detection first, enable when it is ready.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_WATCHDOG(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Raise an interrupt when the source mode changes. Trigger mode detection first, enable when it is ready.
+        #[inline(always)]
+        pub const fn set_EN_WATCHDOG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Dither in the YUV to RGB conversion.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DITHER(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Dither in the YUV to RGB conversion.
+        #[inline(always)]
+        pub const fn set_DITHER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bits \[11:10\]: Format the compression converts to. Capture always stores YUV444.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMP_FMT(&self) -> VIDEO_COMP_FMT {
+            let val = (self.0 >> 10usize) & 0x03;
+            VIDEO_COMP_FMT::from_bits(val as u8)
+        }
+        ///Bits \[11:10\]: Format the compression converts to. Capture always stores YUV444.
+        #[inline(always)]
+        pub const fn set_COMP_FMT(&mut self, val: VIDEO_COMP_FMT) {
+            self.0 = (self.0 & !(0x03 << 10usize))
+                | (((val.to_bits() as u32) & 0x03) << 10usize);
+        }
+        ///Bit \[12\]: Write 1 to stop the engine after the current frame in stream mode, 0 to continue. Reads 1 while halted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HALT(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Write 1 to stop the engine after the current frame in stream mode, 0 to continue. Reads 1 while halted.
+        #[inline(always)]
+        pub const fn set_HALT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 0 = proprietary format, 1 = JPEG.
+        #[must_use]
+        #[inline(always)]
+        pub const fn JPEG_MODE(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 0 = proprietary format, 1 = JPEG.
+        #[inline(always)]
+        pub const fn set_JPEG_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[15\]: Write 1 to insert one JPEG compatible frame. Only in stream buffer mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIG_JPG(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Write 1 to insert one JPEG compatible frame. Only in stream buffer mode.
+        #[inline(always)]
+        pub const fn set_TRIG_JPG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\] (read-only): 1 = capture engine idle, 0 = busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAP_IDLE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): 1 = capture engine idle, 0 = busy.
+        #[inline(always)]
+        pub const fn set_CAP_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[18\] (read-only): 1 = compression engine idle, 0 = busy.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMP_IDLE(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): 1 = compression engine idle, 0 = busy.
+        #[inline(always)]
+        pub const fn set_COMP_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[21\] (read-only): 1 = engine is halted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HALTED(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (read-only): 1 = engine is halted.
+        #[inline(always)]
+        pub const fn set_HALTED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\] (read-only): 1 = inserting a full frame.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FULL_INSERT_BUSY(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\] (read-only): 1 = inserting a full frame.
+        #[inline(always)]
+        pub const fn set_FULL_INSERT_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\] (read-only): 1 = JPEG compression running.
+        #[must_use]
+        #[inline(always)]
+        pub const fn JPEG_BUSY(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (read-only): 1 = JPEG compression running.
+        #[inline(always)]
+        pub const fn set_JPEG_BUSY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+    }
+    impl Default for SEQ_CTRL {
+        #[inline(always)]
+        fn default() -> SEQ_CTRL {
+            SEQ_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SEQ_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SEQ_CTRL")
+                .field("TRIG_MODE_DET", &self.TRIG_MODE_DET())
+                .field("TRIG_CAPTURE", &self.TRIG_CAPTURE())
+                .field("FORCE_IDLE", &self.FORCE_IDLE())
+                .field("MULT_FRAME", &self.MULT_FRAME())
+                .field("TRIG_COMP", &self.TRIG_COMP())
+                .field("AUTO_COMP", &self.AUTO_COMP())
+                .field("TRIG_FULL_FRAME", &self.TRIG_FULL_FRAME())
+                .field("EN_WATCHDOG", &self.EN_WATCHDOG())
+                .field("DITHER", &self.DITHER())
+                .field("COMP_FMT", &self.COMP_FMT())
+                .field("HALT", &self.HALT())
+                .field("JPEG_MODE", &self.JPEG_MODE())
+                .field("TRIG_JPG", &self.TRIG_JPG())
+                .field("CAP_IDLE", &self.CAP_IDLE())
+                .field("COMP_IDLE", &self.COMP_IDLE())
+                .field("HALTED", &self.HALTED())
+                .field("FULL_INSERT_BUSY", &self.FULL_INSERT_BUSY())
+                .field("JPEG_BUSY", &self.JPEG_BUSY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SEQ_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SEQ_CTRL {{ TRIG_MODE_DET: {=bool:?}, TRIG_CAPTURE: {=bool:?}, FORCE_IDLE: {=bool:?}, MULT_FRAME: {=bool:?}, TRIG_COMP: {=bool:?}, AUTO_COMP: {=bool:?}, TRIG_FULL_FRAME: {=bool:?}, EN_WATCHDOG: {=bool:?}, DITHER: {=bool:?}, COMP_FMT: {:?}, HALT: {=bool:?}, JPEG_MODE: {=bool:?}, TRIG_JPG: {=bool:?}, CAP_IDLE: {=bool:?}, COMP_IDLE: {=bool:?}, HALTED: {=bool:?}, FULL_INSERT_BUSY: {=bool:?}, JPEG_BUSY: {=bool:?} }}",
+                self.TRIG_MODE_DET(), self.TRIG_CAPTURE(), self.FORCE_IDLE(), self
+                .MULT_FRAME(), self.TRIG_COMP(), self.AUTO_COMP(), self
+                .TRIG_FULL_FRAME(), self.EN_WATCHDOG(), self.DITHER(), self.COMP_FMT(),
+                self.HALT(), self.JPEG_MODE(), self.TRIG_JPG(), self.CAP_IDLE(), self
+                .COMP_IDLE(), self.HALTED(), self.FULL_INSERT_BUSY(), self.JPEG_BUSY()
+            )
+        }
+    }
+    ///Timing generator window for stream capture.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TGS(pub u32);
+    impl TGS {
+        ///Bits \[12:0\]: Position of the last active pixel (or line), counted from the rising edge of HSYNC (or VSYNC).
+        #[must_use]
+        #[inline(always)]
+        pub const fn LAST(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\]: Position of the last active pixel (or line), counted from the rising edge of HSYNC (or VSYNC).
+        #[inline(always)]
+        pub const fn set_LAST(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+        ///Bits \[28:16\]: Position of the first active pixel (or line), counted from the rising edge of HSYNC (or VSYNC).
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIRST(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[28:16\]: Position of the first active pixel (or line), counted from the rising edge of HSYNC (or VSYNC).
+        #[inline(always)]
+        pub const fn set_FIRST(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 16usize))
+                | (((val as u32) & 0x1fff) << 16usize);
+        }
+    }
+    impl Default for TGS {
+        #[inline(always)]
+        fn default() -> TGS {
+            TGS(0)
+        }
+    }
+    impl core::fmt::Debug for TGS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TGS")
+                .field("LAST", &self.LAST())
+                .field("FIRST", &self.FIRST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TGS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "TGS {{ LAST: {=u16:?}, FIRST: {=u16:?} }}", self.LAST(), self.FIRST()
+            )
+        }
+    }
+    ///Buffer for the change flags, 4 bits per block. Clear it before the first use.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_BCD_ADDR(pub u32);
+    impl VIDEO1_BCD_ADDR {
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[31:4\]: Buffer address bits 31:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x0fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:4\]: Buffer address bits 31:4.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0fff_ffff << 4usize))
+                | (((val as u32) & 0x0fff_ffff) << 4usize);
+        }
+    }
+    impl Default for VIDEO1_BCD_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO1_BCD_ADDR {
+            VIDEO1_BCD_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_BCD_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_BCD_ADDR")
+                .field("ADDR_HI", &self.ADDR_HI())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_BCD_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_BCD_ADDR {{ ADDR_HI: {=u8:?}, ADDR: {=u32:?} }}", self
+                .ADDR_HI(), self.ADDR()
+            )
+        }
+    }
+    ///Bounding box of the changed blocks, horizontal, in macroblocks.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_BCD_BOUNDING_BOX1(pub u32);
+    impl VIDEO1_BCD_BOUNDING_BOX1 {
+        ///Bits \[9:0\] (read-only): Left edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEFT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\] (read-only): Left edge.
+        #[inline(always)]
+        pub const fn set_LEFT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\] (read-only): Right edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RIGHT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\] (read-only): Right edge.
+        #[inline(always)]
+        pub const fn set_RIGHT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for VIDEO1_BCD_BOUNDING_BOX1 {
+        #[inline(always)]
+        fn default() -> VIDEO1_BCD_BOUNDING_BOX1 {
+            VIDEO1_BCD_BOUNDING_BOX1(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_BCD_BOUNDING_BOX1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_BCD_BOUNDING_BOX1")
+                .field("LEFT", &self.LEFT())
+                .field("RIGHT", &self.RIGHT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_BCD_BOUNDING_BOX1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_BCD_BOUNDING_BOX1 {{ LEFT: {=u16:?}, RIGHT: {=u16:?} }}", self
+                .LEFT(), self.RIGHT()
+            )
+        }
+    }
+    ///Bounding box of the changed blocks, vertical, in macroblocks.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_BCD_BOUNDING_BOX2(pub u32);
+    impl VIDEO1_BCD_BOUNDING_BOX2 {
+        ///Bits \[9:0\] (read-only): Top edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TOP(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\] (read-only): Top edge.
+        #[inline(always)]
+        pub const fn set_TOP(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\] (read-only): Bottom edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BOTTOM(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\] (read-only): Bottom edge.
+        #[inline(always)]
+        pub const fn set_BOTTOM(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for VIDEO1_BCD_BOUNDING_BOX2 {
+        #[inline(always)]
+        fn default() -> VIDEO1_BCD_BOUNDING_BOX2 {
+            VIDEO1_BCD_BOUNDING_BOX2(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_BCD_BOUNDING_BOX2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_BCD_BOUNDING_BOX2")
+                .field("TOP", &self.TOP())
+                .field("BOTTOM", &self.BOTTOM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_BCD_BOUNDING_BOX2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_BCD_BOUNDING_BOX2 {{ TOP: {=u16:?}, BOTTOM: {=u16:?} }}", self
+                .TOP(), self.BOTTOM()
+            )
+        }
+    }
+    ///Copy buffer that holds the first compressed data, used when BCD_CTRL.EN_CB is set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_CB_ADDR(pub u32);
+    impl VIDEO1_CB_ADDR {
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[31:4\]: Buffer address bits 31:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x0fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:4\]: Buffer address bits 31:4.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0fff_ffff << 4usize))
+                | (((val as u32) & 0x0fff_ffff) << 4usize);
+        }
+    }
+    impl Default for VIDEO1_CB_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO1_CB_ADDR {
+            VIDEO1_CB_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_CB_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_CB_ADDR")
+                .field("ADDR_HI", &self.ADDR_HI())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_CB_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_CB_ADDR {{ ADDR_HI: {=u8:?}, ADDR: {=u32:?} }}", self
+                .ADDR_HI(), self.ADDR()
+            )
+        }
+    }
+    ///Buffer for the compressed stream.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_COMP_ADDR(pub u32);
+    impl VIDEO1_COMP_ADDR {
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[31:7\]: Buffer address bits 31:7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 7usize) & 0x01ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:7\]: Buffer address bits 31:7.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x01ff_ffff << 7usize))
+                | (((val as u32) & 0x01ff_ffff) << 7usize);
+        }
+    }
+    impl Default for VIDEO1_COMP_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO1_COMP_ADDR {
+            VIDEO1_COMP_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_COMP_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_COMP_ADDR")
+                .field("ADDR_HI", &self.ADDR_HI())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_COMP_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_COMP_ADDR {{ ADDR_HI: {=u8:?}, ADDR: {=u32:?} }}", self
+                .ADDR_HI(), self.ADDR()
+            )
+        }
+    }
+    ///Block counters of the last frame (16x16 blocks in YUV420).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_COMP_BLOCK_COUNT_READ_BACK(pub u32);
+    impl VIDEO1_COMP_BLOCK_COUNT_READ_BACK {
+        ///Bits \[15:0\] (read-only): Blocks looked at in total.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROCESSED(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Blocks looked at in total.
+        #[inline(always)]
+        pub const fn set_PROCESSED(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\] (read-only): Blocks written to the stream.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMPRESSED(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\] (read-only): Blocks written to the stream.
+        #[inline(always)]
+        pub const fn set_COMPRESSED(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for VIDEO1_COMP_BLOCK_COUNT_READ_BACK {
+        #[inline(always)]
+        fn default() -> VIDEO1_COMP_BLOCK_COUNT_READ_BACK {
+            VIDEO1_COMP_BLOCK_COUNT_READ_BACK(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_COMP_BLOCK_COUNT_READ_BACK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_COMP_BLOCK_COUNT_READ_BACK")
+                .field("PROCESSED", &self.PROCESSED())
+                .field("COMPRESSED", &self.COMPRESSED())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_COMP_BLOCK_COUNT_READ_BACK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_COMP_BLOCK_COUNT_READ_BACK {{ PROCESSED: {=u16:?}, COMPRESSED: {=u16:?} }}",
+                self.PROCESSED(), self.COMPRESSED()
+            )
+        }
+    }
+    ///Compression settings. Bits 19 and 0 must be written 1, the other unnamed bits 0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_COMP_CTRL(pub u32);
+    impl VIDEO1_COMP_CTRL {
+        ///Bit \[2\]: 0 = DCT mode, 1 = quantization mode of the high quality format.
+        #[must_use]
+        #[inline(always)]
+        pub const fn QUANTIZE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 0 = DCT mode, 1 = quantization mode of the high quality format.
+        #[inline(always)]
+        pub const fn set_QUANTIZE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[4\]: Best quality mode of the proprietary format.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_BQ(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Best quality mode of the proprietary format.
+        #[inline(always)]
+        pub const fn set_EN_BQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[10:6\]: Chrominance quantization table, coded like DCT_LUM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCT_CHR(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[10:6\]: Chrominance quantization table, coded like DCT_LUM.
+        #[inline(always)]
+        pub const fn set_DCT_CHR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 6usize)) | (((val as u32) & 0x1f) << 6usize);
+        }
+        ///Bits \[15:11\]: Luminance quantization table. Bit 15 chooses the table family (0 = luminance, 1 = chrominance), bits 14:11 the table 0 to 11. Must be 0 when GLOBAL_CTRL.PROGRAMMABLE_QUANT_TABLE_EN is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCT_LUM(&self) -> u8 {
+            let val = (self.0 >> 11usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[15:11\]: Luminance quantization table. Bit 15 chooses the table family (0 = luminance, 1 = chrominance), bits 14:11 the table 0 to 11. Must be 0 when GLOBAL_CTRL.PROGRAMMABLE_QUANT_TABLE_EN is set.
+        #[inline(always)]
+        pub const fn set_DCT_LUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 11usize)) | (((val as u32) & 0x1f) << 11usize);
+        }
+        ///Bit \[16\]: High quality mode of the proprietary format.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_HQ(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: High quality mode of the proprietary format.
+        #[inline(always)]
+        pub const fn set_EN_HQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bits \[18:17\]: Hardware test control of the DCT engine. Keep 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCT_TEST(&self) -> u8 {
+            let val = (self.0 >> 17usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[18:17\]: Hardware test control of the DCT engine. Keep 0.
+        #[inline(always)]
+        pub const fn set_DCT_TEST(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 17usize)) | (((val as u32) & 0x03) << 17usize);
+        }
+        ///Bits \[21:20\]: Huffman tables to use. Use 0 in most cases.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENCODE(&self) -> VIDEO_HUFF_SEL {
+            let val = (self.0 >> 20usize) & 0x03;
+            VIDEO_HUFF_SEL::from_bits(val as u8)
+        }
+        ///Bits \[21:20\]: Huffman tables to use. Use 0 in most cases.
+        #[inline(always)]
+        pub const fn set_ENCODE(&mut self, val: VIDEO_HUFF_SEL) {
+            self.0 = (self.0 & !(0x03 << 20usize))
+                | (((val.to_bits() as u32) & 0x03) << 20usize);
+        }
+        ///Bits \[26:22\]: High quality mode: chrominance quantization table, coded like HQ_DCT_LUM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HQ_DCT_CHR(&self) -> u8 {
+            let val = (self.0 >> 22usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[26:22\]: High quality mode: chrominance quantization table, coded like HQ_DCT_LUM.
+        #[inline(always)]
+        pub const fn set_HQ_DCT_CHR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 22usize)) | (((val as u32) & 0x1f) << 22usize);
+        }
+        ///Bits \[31:27\]: High quality mode: luminance quantization table. Bit 31 chooses the table family (0 = luminance, 1 = chrominance), bits 30:27 the table 0 to 11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HQ_DCT_LUM(&self) -> u8 {
+            let val = (self.0 >> 27usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[31:27\]: High quality mode: luminance quantization table. Bit 31 chooses the table family (0 = luminance, 1 = chrominance), bits 30:27 the table 0 to 11.
+        #[inline(always)]
+        pub const fn set_HQ_DCT_LUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 27usize)) | (((val as u32) & 0x1f) << 27usize);
+        }
+    }
+    impl Default for VIDEO1_COMP_CTRL {
+        #[inline(always)]
+        fn default() -> VIDEO1_COMP_CTRL {
+            VIDEO1_COMP_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_COMP_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_COMP_CTRL")
+                .field("QUANTIZE", &self.QUANTIZE())
+                .field("EN_BQ", &self.EN_BQ())
+                .field("DCT_CHR", &self.DCT_CHR())
+                .field("DCT_LUM", &self.DCT_LUM())
+                .field("EN_HQ", &self.EN_HQ())
+                .field("DCT_TEST", &self.DCT_TEST())
+                .field("ENCODE", &self.ENCODE())
+                .field("HQ_DCT_CHR", &self.HQ_DCT_CHR())
+                .field("HQ_DCT_LUM", &self.HQ_DCT_LUM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_COMP_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_COMP_CTRL {{ QUANTIZE: {=bool:?}, EN_BQ: {=bool:?}, DCT_CHR: {=u8:?}, DCT_LUM: {=u8:?}, EN_HQ: {=bool:?}, DCT_TEST: {=u8:?}, ENCODE: {:?}, HQ_DCT_CHR: {=u8:?}, HQ_DCT_LUM: {=u8:?} }}",
+                self.QUANTIZE(), self.EN_BQ(), self.DCT_CHR(), self.DCT_LUM(), self
+                .EN_HQ(), self.DCT_TEST(), self.ENCODE(), self.HQ_DCT_CHR(), self
+                .HQ_DCT_LUM()
+            )
+        }
+    }
+    ///Stream buffer read pointer of software.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_COMP_OFFSET(pub u32);
+    impl VIDEO1_COMP_OFFSET {
+        ///Bits \[23:7\]: Offset in units of 128 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u32 {
+            let val = (self.0 >> 7usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[23:7\]: Offset in units of 128 bytes.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 7usize))
+                | (((val as u32) & 0x0001_ffff) << 7usize);
+        }
+    }
+    impl Default for VIDEO1_COMP_OFFSET {
+        #[inline(always)]
+        fn default() -> VIDEO1_COMP_OFFSET {
+            VIDEO1_COMP_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_COMP_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_COMP_OFFSET").field("OFFSET", &self.OFFSET()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_COMP_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIDEO1_COMP_OFFSET {{ OFFSET: {=u32:?} }}", self.OFFSET())
+        }
+    }
+    ///Stream buffer offset up to which software has accepted data (and not yet freed it).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_COMP_PROC_OFFSET(pub u32);
+    impl VIDEO1_COMP_PROC_OFFSET {
+        ///Bits \[23:7\]: Offset in units of 128 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u32 {
+            let val = (self.0 >> 7usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[23:7\]: Offset in units of 128 bytes.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 7usize))
+                | (((val as u32) & 0x0001_ffff) << 7usize);
+        }
+    }
+    impl Default for VIDEO1_COMP_PROC_OFFSET {
+        #[inline(always)]
+        fn default() -> VIDEO1_COMP_PROC_OFFSET {
+            VIDEO1_COMP_PROC_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_COMP_PROC_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_COMP_PROC_OFFSET")
+                .field("OFFSET", &self.OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_COMP_PROC_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_COMP_PROC_OFFSET {{ OFFSET: {=u32:?} }}", self.OFFSET()
+            )
+        }
+    }
+    ///Size of the stream of the last frame.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_COMP_TOTAL_SIZE_READ_BACK(pub u32);
+    impl VIDEO1_COMP_TOTAL_SIZE_READ_BACK {
+        ///Bits \[21:0\] (read-only): Size in 32-bit words.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x003f_ffff;
+            val as u32
+        }
+        ///Bits \[21:0\] (read-only): Size in 32-bit words.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x003f_ffff << 0usize))
+                | (((val as u32) & 0x003f_ffff) << 0usize);
+        }
+    }
+    impl Default for VIDEO1_COMP_TOTAL_SIZE_READ_BACK {
+        #[inline(always)]
+        fn default() -> VIDEO1_COMP_TOTAL_SIZE_READ_BACK {
+            VIDEO1_COMP_TOTAL_SIZE_READ_BACK(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_COMP_TOTAL_SIZE_READ_BACK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_COMP_TOTAL_SIZE_READ_BACK")
+                .field("SIZE", &self.SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_COMP_TOTAL_SIZE_READ_BACK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_COMP_TOTAL_SIZE_READ_BACK {{ SIZE: {=u32:?} }}", self.SIZE()
+            )
+        }
+    }
+    ///Offset in the stream buffer where the engine writes next.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_COMP_WRITE_OFFSET_READ_BACK(pub u32);
+    impl VIDEO1_COMP_WRITE_OFFSET_READ_BACK {
+        ///Bits \[23:7\] (read-only): Offset in units of 128 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u32 {
+            let val = (self.0 >> 7usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[23:7\] (read-only): Offset in units of 128 bytes.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 7usize))
+                | (((val as u32) & 0x0001_ffff) << 7usize);
+        }
+    }
+    impl Default for VIDEO1_COMP_WRITE_OFFSET_READ_BACK {
+        #[inline(always)]
+        fn default() -> VIDEO1_COMP_WRITE_OFFSET_READ_BACK {
+            VIDEO1_COMP_WRITE_OFFSET_READ_BACK(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_COMP_WRITE_OFFSET_READ_BACK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_COMP_WRITE_OFFSET_READ_BACK")
+                .field("OFFSET", &self.OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_COMP_WRITE_OFFSET_READ_BACK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_COMP_WRITE_OFFSET_READ_BACK {{ OFFSET: {=u32:?} }}", self
+                .OFFSET()
+            )
+        }
+    }
+    ///Video source, format and timing.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_CTRL(pub u32);
+    impl VIDEO1_CTRL {
+        ///Bit \[0\]: 1 = internal HSYNC is the inverse of the source. Clear before mode detection.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSYNC_POL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = internal HSYNC is the inverse of the source. Clear before mode detection.
+        #[inline(always)]
+        pub const fn set_HSYNC_POL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = internal VSYNC is the inverse of the source. Clear before mode detection.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC_POL(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = internal VSYNC is the inverse of the source. Clear before mode detection.
+        #[inline(always)]
+        pub const fn set_VSYNC_POL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 0 = built-in VGA, 1 = external video input.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SOURCE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 0 = built-in VGA, 1 = external video input.
+        #[inline(always)]
+        pub const fn set_SOURCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Stream capture: 1 = the source is an analog-to-digital converter, which turns on the internal data enable generator. Direct fetch: 0 = 16 bit pixels are RGB565, 1 = RGB555.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC_OR_RGB555(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Stream capture: 1 = the source is an analog-to-digital converter, which turns on the internal data enable generator. Direct fetch: 0 = 16 bit pixels are RGB565, 1 = RGB555.
+        #[inline(always)]
+        pub const fn set_ADC_OR_RGB555(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Stream capture: 1 = make the data enable signal in the engine, 0 = use the one of the source. Direct fetch: 0 = 32 bit pixels, 1 = 16 bit pixels.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_DE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Stream capture: 1 = make the data enable signal in the engine, 0 = use the one of the source. Direct fetch: 0 = 32 bit pixels, 1 = 16 bit pixels.
+        #[inline(always)]
+        pub const fn set_INT_DE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 0 = capture the VGA or external input stream, 1 = read the pixels straight from the VGA frame buffer. For 16 and 32 bit modes only, saves memory bandwidth. No hardware cursor in the data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIRECT_FETCH(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 0 = capture the VGA or external input stream, 1 = read the pixels straight from the VGA frame buffer. For 16 and 32 bit modes only, saves memory bandwidth. No hardware cursor in the data.
+        #[inline(always)]
+        pub const fn set_DIRECT_FETCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[7:6\]: Colour format of the captured data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAPTURE_FMT(&self) -> VIDEO_CAPTURE_FMT {
+            let val = (self.0 >> 6usize) & 0x03;
+            VIDEO_CAPTURE_FMT::from_bits(val as u8)
+        }
+        ///Bits \[7:6\]: Colour format of the captured data.
+        #[inline(always)]
+        pub const fn set_CAPTURE_FMT(&mut self, val: VIDEO_CAPTURE_FMT) {
+            self.0 = (self.0 & !(0x03 << 6usize))
+                | (((val.to_bits() as u32) & 0x03) << 6usize);
+        }
+        ///Bit \[8\]: Internal VGA source (DIRECT_FETCH = 0): 1 = capture without the hardware cursor, the client must draw the cursor. Direct fetch: 1 = take INT_DE, ADC_OR_RGB555, TGS0 and TGS1 from the VGA settings automatically.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_OR_CURSOR(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Internal VGA source (DIRECT_FETCH = 0): 1 = capture without the hardware cursor, the client must draw the cursor. Direct fetch: 1 = take INT_DE, ADC_OR_RGB555, TGS0 and TGS1 from the VGA settings automatically.
+        #[inline(always)]
+        pub const fn set_AUTO_OR_CURSOR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bits \[11:9\]: Clock of the capture engine. It must match the source (VGA 0, VGA 1 or CRT). In direct fetch mode without a source clock use HPLL/8 or MPLL/8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_SRC(&self) -> VIDEO_CLK_SRC {
+            let val = (self.0 >> 9usize) & 0x07;
+            VIDEO_CLK_SRC::from_bits(val as u8)
+        }
+        ///Bits \[11:9\]: Clock of the capture engine. It must match the source (VGA 0, VGA 1 or CRT). In direct fetch mode without a source clock use HPLL/8 or MPLL/8.
+        #[inline(always)]
+        pub const fn set_CLK_SRC(&mut self, val: VIDEO_CLK_SRC) {
+            self.0 = (self.0 & !(0x07 << 9usize))
+                | (((val.to_bits() as u32) & 0x07) << 9usize);
+        }
+        ///Bit \[14\]: 0 = progressive source, 1 = interlaced source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTERLACE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 0 = progressive source, 1 = interlaced source.
+        #[inline(always)]
+        pub const fn set_INTERLACE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Invert HSYNC for mode detection only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSYNC_POL_CTRL(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Invert HSYNC for mode detection only.
+        #[inline(always)]
+        pub const fn set_HSYNC_POL_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[23:16\]: Capture frame rate limit. 0 = no limit, otherwise the rate is this value times the source rate divided by 60.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FRC(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Capture frame rate limit. 0 = no limit, otherwise the rate is this value times the source rate divided by 60.
+        #[inline(always)]
+        pub const fn set_FRC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bit \[30\]: Multi-JPEG mode: several windows of one frame are compressed with one trigger. Set up the JPEG list and SEQ_CTRL.JPEG_MODE first.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MJPEG_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Multi-JPEG mode: several windows of one frame are compressed with one trigger. Set up the JPEG list and SEQ_CTRL.JPEG_MODE first.
+        #[inline(always)]
+        pub const fn set_MJPEG_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Only compare two frames and fill the flag buffer, no compression. Use with BCD_CTRL.EN_BCD set and a compression trigger. SRC0_ADDR holds the new frame, SRC1_ADDR the old one. Each flag is 0x0 if the block differs and 0xF if it is the same.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_COMPARE_ONLY(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Only compare two frames and fill the flag buffer, no compression. Use with BCD_CTRL.EN_BCD set and a compression trigger. SRC0_ADDR holds the new frame, SRC1_ADDR the old one. Each flag is 0x0 if the block differs and 0xF if it is the same.
+        #[inline(always)]
+        pub const fn set_EN_COMPARE_ONLY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for VIDEO1_CTRL {
+        #[inline(always)]
+        fn default() -> VIDEO1_CTRL {
+            VIDEO1_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_CTRL")
+                .field("HSYNC_POL", &self.HSYNC_POL())
+                .field("VSYNC_POL", &self.VSYNC_POL())
+                .field("SOURCE", &self.SOURCE())
+                .field("ADC_OR_RGB555", &self.ADC_OR_RGB555())
+                .field("INT_DE", &self.INT_DE())
+                .field("DIRECT_FETCH", &self.DIRECT_FETCH())
+                .field("CAPTURE_FMT", &self.CAPTURE_FMT())
+                .field("AUTO_OR_CURSOR", &self.AUTO_OR_CURSOR())
+                .field("CLK_SRC", &self.CLK_SRC())
+                .field("INTERLACE", &self.INTERLACE())
+                .field("HSYNC_POL_CTRL", &self.HSYNC_POL_CTRL())
+                .field("FRC", &self.FRC())
+                .field("MJPEG_EN", &self.MJPEG_EN())
+                .field("EN_COMPARE_ONLY", &self.EN_COMPARE_ONLY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_CTRL {{ HSYNC_POL: {=bool:?}, VSYNC_POL: {=bool:?}, SOURCE: {=bool:?}, ADC_OR_RGB555: {=bool:?}, INT_DE: {=bool:?}, DIRECT_FETCH: {=bool:?}, CAPTURE_FMT: {:?}, AUTO_OR_CURSOR: {=bool:?}, CLK_SRC: {:?}, INTERLACE: {=bool:?}, HSYNC_POL_CTRL: {=bool:?}, FRC: {=u8:?}, MJPEG_EN: {=bool:?}, EN_COMPARE_ONLY: {=bool:?} }}",
+                self.HSYNC_POL(), self.VSYNC_POL(), self.SOURCE(), self.ADC_OR_RGB555(),
+                self.INT_DE(), self.DIRECT_FETCH(), self.CAPTURE_FMT(), self
+                .AUTO_OR_CURSOR(), self.CLK_SRC(), self.INTERLACE(), self
+                .HSYNC_POL_CTRL(), self.FRC(), self.MJPEG_EN(), self.EN_COMPARE_ONLY()
+            )
+        }
+    }
+    ///Number of low bits removed from each colour channel of the input, 0 to 7.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_DATA_TRUNCATION(pub u32);
+    impl VIDEO1_DATA_TRUNCATION {
+        ///Bits \[2:0\]: Blue.
+        #[must_use]
+        #[inline(always)]
+        pub const fn B_REDUCTION(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: Blue.
+        #[inline(always)]
+        pub const fn set_B_REDUCTION(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[5:3\]: Green.
+        #[must_use]
+        #[inline(always)]
+        pub const fn G_REDUCTION(&self) -> u8 {
+            let val = (self.0 >> 3usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[5:3\]: Green.
+        #[inline(always)]
+        pub const fn set_G_REDUCTION(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 3usize)) | (((val as u32) & 0x07) << 3usize);
+        }
+        ///Bits \[8:6\]: Red.
+        #[must_use]
+        #[inline(always)]
+        pub const fn R_REDUCTION(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[8:6\]: Red.
+        #[inline(always)]
+        pub const fn set_R_REDUCTION(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 6usize)) | (((val as u32) & 0x07) << 6usize);
+        }
+    }
+    impl Default for VIDEO1_DATA_TRUNCATION {
+        #[inline(always)]
+        fn default() -> VIDEO1_DATA_TRUNCATION {
+            VIDEO1_DATA_TRUNCATION(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_DATA_TRUNCATION {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_DATA_TRUNCATION")
+                .field("B_REDUCTION", &self.B_REDUCTION())
+                .field("G_REDUCTION", &self.G_REDUCTION())
+                .field("R_REDUCTION", &self.R_REDUCTION())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_DATA_TRUNCATION {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_DATA_TRUNCATION {{ B_REDUCTION: {=u8:?}, G_REDUCTION: {=u8:?}, R_REDUCTION: {=u8:?} }}",
+                self.B_REDUCTION(), self.G_REDUCTION(), self.R_REDUCTION()
+            )
+        }
+    }
+    ///Virtual timing of direct fetch, part 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_DIRECT_ACCESS_TIMING1(pub u32);
+    impl VIDEO1_DIRECT_ACCESS_TIMING1 {
+        ///Bits \[7:0\]: Horizontal sync width.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_SYNC_WIDTH(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Horizontal sync width.
+        #[inline(always)]
+        pub const fn set_H_SYNC_WIDTH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Horizontal front porch in display clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_FRONT_PORCH(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Horizontal front porch in display clocks.
+        #[inline(always)]
+        pub const fn set_H_FRONT_PORCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Horizontal back porch in display clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_BACK_PORCH(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Horizontal back porch in display clocks.
+        #[inline(always)]
+        pub const fn set_H_BACK_PORCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Vertical back porch.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_BACK_PORCH(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Vertical back porch.
+        #[inline(always)]
+        pub const fn set_V_BACK_PORCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for VIDEO1_DIRECT_ACCESS_TIMING1 {
+        #[inline(always)]
+        fn default() -> VIDEO1_DIRECT_ACCESS_TIMING1 {
+            VIDEO1_DIRECT_ACCESS_TIMING1(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_DIRECT_ACCESS_TIMING1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_DIRECT_ACCESS_TIMING1")
+                .field("H_SYNC_WIDTH", &self.H_SYNC_WIDTH())
+                .field("H_FRONT_PORCH", &self.H_FRONT_PORCH())
+                .field("H_BACK_PORCH", &self.H_BACK_PORCH())
+                .field("V_BACK_PORCH", &self.V_BACK_PORCH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_DIRECT_ACCESS_TIMING1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_DIRECT_ACCESS_TIMING1 {{ H_SYNC_WIDTH: {=u8:?}, H_FRONT_PORCH: {=u8:?}, H_BACK_PORCH: {=u8:?}, V_BACK_PORCH: {=u8:?} }}",
+                self.H_SYNC_WIDTH(), self.H_FRONT_PORCH(), self.H_BACK_PORCH(), self
+                .V_BACK_PORCH()
+            )
+        }
+    }
+    ///Virtual timing of direct fetch, part 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_DIRECT_ACCESS_TIMING2(pub u32);
+    impl VIDEO1_DIRECT_ACCESS_TIMING2 {
+        ///Bits \[7:0\]: Vertical sync width in lines.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_SYNC_WIDTH(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Vertical sync width in lines.
+        #[inline(always)]
+        pub const fn set_V_SYNC_WIDTH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Vertical front porch in lines.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_FRONT_PORCH(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Vertical front porch in lines.
+        #[inline(always)]
+        pub const fn set_V_FRONT_PORCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[31:24\]: Frame time in units of 64 us.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FRAME_TIME(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Frame time in units of 64 us.
+        #[inline(always)]
+        pub const fn set_FRAME_TIME(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for VIDEO1_DIRECT_ACCESS_TIMING2 {
+        #[inline(always)]
+        fn default() -> VIDEO1_DIRECT_ACCESS_TIMING2 {
+            VIDEO1_DIRECT_ACCESS_TIMING2(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_DIRECT_ACCESS_TIMING2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_DIRECT_ACCESS_TIMING2")
+                .field("V_SYNC_WIDTH", &self.V_SYNC_WIDTH())
+                .field("V_FRONT_PORCH", &self.V_FRONT_PORCH())
+                .field("FRAME_TIME", &self.FRAME_TIME())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_DIRECT_ACCESS_TIMING2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_DIRECT_ACCESS_TIMING2 {{ V_SYNC_WIDTH: {=u8:?}, V_FRONT_PORCH: {=u8:?}, FRAME_TIME: {=u8:?} }}",
+                self.V_SYNC_WIDTH(), self.V_FRONT_PORCH(), self.FRAME_TIME()
+            )
+        }
+    }
+    ///Period of VSYNC in 25 MHz clocks, valid when MODE_DETECT_STATUS.V_STABLE is 1, all ones if no VSYNC. Tells 59.94 Hz and 60 Hz apart.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_EXTRA_MODE_DETECT_STATUS(pub u32);
+    impl VIDEO1_EXTRA_MODE_DETECT_STATUS {
+        ///Bits \[21:0\] (read-only): Period.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PERIOD(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x003f_ffff;
+            val as u32
+        }
+        ///Bits \[21:0\] (read-only): Period.
+        #[inline(always)]
+        pub const fn set_PERIOD(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x003f_ffff << 0usize))
+                | (((val as u32) & 0x003f_ffff) << 0usize);
+        }
+    }
+    impl Default for VIDEO1_EXTRA_MODE_DETECT_STATUS {
+        #[inline(always)]
+        fn default() -> VIDEO1_EXTRA_MODE_DETECT_STATUS {
+            VIDEO1_EXTRA_MODE_DETECT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_EXTRA_MODE_DETECT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_EXTRA_MODE_DETECT_STATUS")
+                .field("PERIOD", &self.PERIOD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_EXTRA_MODE_DETECT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_EXTRA_MODE_DETECT_STATUS {{ PERIOD: {=u32:?} }}", self
+                .PERIOD()
+            )
+        }
+    }
+    ///Additional control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_EXT_CTRL1(pub u32);
+    impl VIDEO1_EXT_CTRL1 {
+        ///Bits \[4:0\]: Timing generator VSYNC delay in lines.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_VSYNC_DELAY(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\]: Timing generator VSYNC delay in lines.
+        #[inline(always)]
+        pub const fn set_TG_VSYNC_DELAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+        ///Bits \[10:5\]: Glitch filter of HSYNC in mode detection, in display clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSYNC_DEGLITCH(&self) -> u8 {
+            let val = (self.0 >> 5usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[10:5\]: Glitch filter of HSYNC in mode detection, in display clocks.
+        #[inline(always)]
+        pub const fn set_HSYNC_DEGLITCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 5usize)) | (((val as u32) & 0x3f) << 5usize);
+        }
+        ///Bit \[11\]: Use DIRECT_ACCESS_TIMING1 and DIRECT_ACCESS_TIMING2 for a faster capture ready signal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_FAST_CAP_READY(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Use DIRECT_ACCESS_TIMING1 and DIRECT_ACCESS_TIMING2 for a faster capture ready signal.
+        #[inline(always)]
+        pub const fn set_EN_FAST_CAP_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Direct fetch uses the timing of DIRECT_ACCESS_TIMING1 and DIRECT_ACCESS_TIMING2, for up to 60 frames per second.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_DIRECT_TIMING(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Direct fetch uses the timing of DIRECT_ACCESS_TIMING1 and DIRECT_ACCESS_TIMING2, for up to 60 frames per second.
+        #[inline(always)]
+        pub const fn set_EN_DIRECT_TIMING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = switch off the frame rate control of direct fetch, so it may exceed 60 frames per second.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_DIRECT_FRAME_CTRL(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = switch off the frame rate control of direct fetch, so it may exceed 60 frames per second.
+        #[inline(always)]
+        pub const fn set_NO_DIRECT_FRAME_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[21\]: Flicker reduction for a scaled display on the client.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_DEFLICKER(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Flicker reduction for a scaled display on the client.
+        #[inline(always)]
+        pub const fn set_EN_DEFLICKER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[24\]: 1 = discard the compressed data. Use during automatic phase detection of the VGA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASK_COMP_OUT(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 1 = discard the compressed data. Use during automatic phase detection of the VGA.
+        #[inline(always)]
+        pub const fn set_MASK_COMP_OUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[26\]: Double buffering for decoding, the second buffer is at SRC1_ADDR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DECODE_DBL_BUF(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Double buffering for decoding, the second buffer is at SRC1_ADDR.
+        #[inline(always)]
+        pub const fn set_DECODE_DBL_BUF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Swap the U and V pins of the input port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UV_SWAP(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Swap the U and V pins of the input port.
+        #[inline(always)]
+        pub const fn set_UV_SWAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Input port samples YUV on both clock edges.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DUAL_EDGE(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Input port samples YUV on both clock edges.
+        #[inline(always)]
+        pub const fn set_DUAL_EDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: 1 = switch off the flicker reduction while changing between YUV444 and YUV420.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_DEFLICKER_SWITCH(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: 1 = switch off the flicker reduction while changing between YUV444 and YUV420.
+        #[inline(always)]
+        pub const fn set_NO_DEFLICKER_SWITCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[31\]: Each change of this bit, in either direction, takes one frame from the flip queue.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POP_FLIP(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Each change of this bit, in either direction, takes one frame from the flip queue.
+        #[inline(always)]
+        pub const fn set_POP_FLIP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for VIDEO1_EXT_CTRL1 {
+        #[inline(always)]
+        fn default() -> VIDEO1_EXT_CTRL1 {
+            VIDEO1_EXT_CTRL1(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_EXT_CTRL1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_EXT_CTRL1")
+                .field("TG_VSYNC_DELAY", &self.TG_VSYNC_DELAY())
+                .field("HSYNC_DEGLITCH", &self.HSYNC_DEGLITCH())
+                .field("EN_FAST_CAP_READY", &self.EN_FAST_CAP_READY())
+                .field("EN_DIRECT_TIMING", &self.EN_DIRECT_TIMING())
+                .field("NO_DIRECT_FRAME_CTRL", &self.NO_DIRECT_FRAME_CTRL())
+                .field("EN_DEFLICKER", &self.EN_DEFLICKER())
+                .field("MASK_COMP_OUT", &self.MASK_COMP_OUT())
+                .field("DECODE_DBL_BUF", &self.DECODE_DBL_BUF())
+                .field("UV_SWAP", &self.UV_SWAP())
+                .field("DUAL_EDGE", &self.DUAL_EDGE())
+                .field("NO_DEFLICKER_SWITCH", &self.NO_DEFLICKER_SWITCH())
+                .field("POP_FLIP", &self.POP_FLIP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_EXT_CTRL1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_EXT_CTRL1 {{ TG_VSYNC_DELAY: {=u8:?}, HSYNC_DEGLITCH: {=u8:?}, EN_FAST_CAP_READY: {=bool:?}, EN_DIRECT_TIMING: {=bool:?}, NO_DIRECT_FRAME_CTRL: {=bool:?}, EN_DEFLICKER: {=bool:?}, MASK_COMP_OUT: {=bool:?}, DECODE_DBL_BUF: {=bool:?}, UV_SWAP: {=bool:?}, DUAL_EDGE: {=bool:?}, NO_DEFLICKER_SWITCH: {=bool:?}, POP_FLIP: {=bool:?} }}",
+                self.TG_VSYNC_DELAY(), self.HSYNC_DEGLITCH(), self.EN_FAST_CAP_READY(),
+                self.EN_DIRECT_TIMING(), self.NO_DIRECT_FRAME_CTRL(), self
+                .EN_DEFLICKER(), self.MASK_COMP_OUT(), self.DECODE_DBL_BUF(), self
+                .UV_SWAP(), self.DUAL_EDGE(), self.NO_DEFLICKER_SWITCH(), self.POP_FLIP()
+            )
+        }
+    }
+    ///Header sizes and formats.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_EXT_CTRL2(pub u32);
+    impl VIDEO1_EXT_CTRL2 {
+        ///Bit \[0\]: Use long block headers, needed for 4K x 2K. Old decoders cannot read the stream.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_LONG_HDR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Use long block headers, needed for 4K x 2K. Old decoders cannot read the stream.
+        #[inline(always)]
+        pub const fn set_EN_LONG_HDR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Use the software frame header. Old decoders cannot read the stream.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_SW_HDR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Use the software frame header. Old decoders cannot read the stream.
+        #[inline(always)]
+        pub const fn set_EN_SW_HDR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[6:2\]: Size of the software frame header in units of 128 bytes. It sits in the buffer at JPEG_ADDR and keeps its first 16 bytes free for the hardware frame header.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_HDR_SIZE(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[6:2\]: Size of the software frame header in units of 128 bytes. It sits in the buffer at JPEG_ADDR and keeps its first 16 bytes free for the hardware frame header.
+        #[inline(always)]
+        pub const fn set_SW_HDR_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 2usize)) | (((val as u32) & 0x1f) << 2usize);
+        }
+        ///Bits \[11:7\]: Size of the JPEG header in units of 128 bytes. Same value as SW_HDR_SIZE if a descriptor DMA and SEQ_CTRL.TRIG_JPG are used together.
+        #[must_use]
+        #[inline(always)]
+        pub const fn JPEG_HDR_SIZE(&self) -> u8 {
+            let val = (self.0 >> 7usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[11:7\]: Size of the JPEG header in units of 128 bytes. Same value as SW_HDR_SIZE if a descriptor DMA and SEQ_CTRL.TRIG_JPG are used together.
+        #[inline(always)]
+        pub const fn set_JPEG_HDR_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 7usize)) | (((val as u32) & 0x1f) << 7usize);
+        }
+    }
+    impl Default for VIDEO1_EXT_CTRL2 {
+        #[inline(always)]
+        fn default() -> VIDEO1_EXT_CTRL2 {
+            VIDEO1_EXT_CTRL2(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_EXT_CTRL2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_EXT_CTRL2")
+                .field("EN_LONG_HDR", &self.EN_LONG_HDR())
+                .field("EN_SW_HDR", &self.EN_SW_HDR())
+                .field("SW_HDR_SIZE", &self.SW_HDR_SIZE())
+                .field("JPEG_HDR_SIZE", &self.JPEG_HDR_SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_EXT_CTRL2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_EXT_CTRL2 {{ EN_LONG_HDR: {=bool:?}, EN_SW_HDR: {=bool:?}, SW_HDR_SIZE: {=u8:?}, JPEG_HDR_SIZE: {=u8:?} }}",
+                self.EN_LONG_HDR(), self.EN_SW_HDR(), self.SW_HDR_SIZE(), self
+                .JPEG_HDR_SIZE()
+            )
+        }
+    }
+    ///Mode detection and internal timing generator settings.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_EXT_MODE_DETECT_CTRL1(pub u32);
+    impl VIDEO1_EXT_MODE_DETECT_CTRL1 {
+        ///Bits \[7:0\]: Left margin of the mode detection in display clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEFT_MARGIN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Left margin of the mode detection in display clocks.
+        #[inline(always)]
+        pub const fn set_LEFT_MARGIN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Right margin of the mode detection in display clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RIGHT_MARGIN(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Right margin of the mode detection in display clocks.
+        #[inline(always)]
+        pub const fn set_RIGHT_MARGIN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Timing generator HSYNC delay in display clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_HSYNC_DELAY(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Timing generator HSYNC delay in display clocks.
+        #[inline(always)]
+        pub const fn set_TG_HSYNC_DELAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[28:24\]: Timing generator HSYNC width in pixel clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_HSYNC_WIDTH(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[28:24\]: Timing generator HSYNC width in pixel clocks.
+        #[inline(always)]
+        pub const fn set_TG_HSYNC_WIDTH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 24usize)) | (((val as u32) & 0x1f) << 24usize);
+        }
+        ///Bit \[29\]: Use a longer time to call the horizontal signal stable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LONG_H_STABLE(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Use a longer time to call the horizontal signal stable.
+        #[inline(always)]
+        pub const fn set_LONG_H_STABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: 1 = internal ODD/EVEN signal is inverted against the source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD_EVEN_INVERT(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: 1 = internal ODD/EVEN signal is inverted against the source.
+        #[inline(always)]
+        pub const fn set_ODD_EVEN_INVERT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Internal timing generator makes an interlace signal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_INTERLACE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Internal timing generator makes an interlace signal.
+        #[inline(always)]
+        pub const fn set_TG_INTERLACE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for VIDEO1_EXT_MODE_DETECT_CTRL1 {
+        #[inline(always)]
+        fn default() -> VIDEO1_EXT_MODE_DETECT_CTRL1 {
+            VIDEO1_EXT_MODE_DETECT_CTRL1(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_EXT_MODE_DETECT_CTRL1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_EXT_MODE_DETECT_CTRL1")
+                .field("LEFT_MARGIN", &self.LEFT_MARGIN())
+                .field("RIGHT_MARGIN", &self.RIGHT_MARGIN())
+                .field("TG_HSYNC_DELAY", &self.TG_HSYNC_DELAY())
+                .field("TG_HSYNC_WIDTH", &self.TG_HSYNC_WIDTH())
+                .field("LONG_H_STABLE", &self.LONG_H_STABLE())
+                .field("ODD_EVEN_INVERT", &self.ODD_EVEN_INVERT())
+                .field("TG_INTERLACE", &self.TG_INTERLACE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_EXT_MODE_DETECT_CTRL1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_EXT_MODE_DETECT_CTRL1 {{ LEFT_MARGIN: {=u8:?}, RIGHT_MARGIN: {=u8:?}, TG_HSYNC_DELAY: {=u8:?}, TG_HSYNC_WIDTH: {=u8:?}, LONG_H_STABLE: {=bool:?}, ODD_EVEN_INVERT: {=bool:?}, TG_INTERLACE: {=bool:?} }}",
+                self.LEFT_MARGIN(), self.RIGHT_MARGIN(), self.TG_HSYNC_DELAY(), self
+                .TG_HSYNC_WIDTH(), self.LONG_H_STABLE(), self.ODD_EVEN_INVERT(), self
+                .TG_INTERLACE()
+            )
+        }
+    }
+    ///End of the last frame in the stream buffer, relative to COMP_ADDR.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_FRAME_END_OFFSET_READ_BACK(pub u32);
+    impl VIDEO1_FRAME_END_OFFSET_READ_BACK {
+        ///Bits \[23:4\] (read-only): Offset, bits 23:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[23:4\] (read-only): Offset, bits 23:4.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 4usize))
+                | (((val as u32) & 0x000f_ffff) << 4usize);
+        }
+    }
+    impl Default for VIDEO1_FRAME_END_OFFSET_READ_BACK {
+        #[inline(always)]
+        fn default() -> VIDEO1_FRAME_END_OFFSET_READ_BACK {
+            VIDEO1_FRAME_END_OFFSET_READ_BACK(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_FRAME_END_OFFSET_READ_BACK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_FRAME_END_OFFSET_READ_BACK")
+                .field("OFFSET", &self.OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_FRAME_END_OFFSET_READ_BACK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_FRAME_END_OFFSET_READ_BACK {{ OFFSET: {=u32:?} }}", self
+                .OFFSET()
+            )
+        }
+    }
+    ///Upper 16 bits (47:32) of the free running counter.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_FREE_RUN_HI(pub u32);
+    impl VIDEO1_FREE_RUN_HI {
+        ///Bits \[15:0\] (read-only): Counter bits 47:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Counter bits 47:32.
+        #[inline(always)]
+        pub const fn set_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for VIDEO1_FREE_RUN_HI {
+        #[inline(always)]
+        fn default() -> VIDEO1_FREE_RUN_HI {
+            VIDEO1_FREE_RUN_HI(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_FREE_RUN_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_FREE_RUN_HI").field("COUNT", &self.COUNT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_FREE_RUN_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIDEO1_FREE_RUN_HI {{ COUNT: {=u16:?} }}", self.COUNT())
+        }
+    }
+    ///Crypto, formats and decode. In the first register set it also selects the table window.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_GLOBAL_CTRL(pub u32);
+    impl VIDEO1_GLOBAL_CTRL {
+        ///Bits \[3:2\]: Delay of the internal VSYNC, used with automatic capture and flicker reduction to avoid dropped frames.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DELAY_INTERNAL_VSYNC(&self) -> VIDEO_VSYNC_DELAY {
+            let val = (self.0 >> 2usize) & 0x03;
+            VIDEO_VSYNC_DELAY::from_bits(val as u8)
+        }
+        ///Bits \[3:2\]: Delay of the internal VSYNC, used with automatic capture and flicker reduction to avoid dropped frames.
+        #[inline(always)]
+        pub const fn set_DELAY_INTERNAL_VSYNC(&mut self, val: VIDEO_VSYNC_DELAY) {
+            self.0 = (self.0 & !(0x03 << 2usize))
+                | (((val.to_bits() as u32) & 0x03) << 2usize);
+        }
+        ///Bit \[8\]: 1 = reset the RC4 state, only when the engine is idle. Set, then clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RC4_INITIAL_RESET(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = reset the RC4 state, only when the engine is idle. Set, then clear.
+        #[inline(always)]
+        pub const fn set_RC4_INITIAL_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bits \[11:10\]: Pixel format of the compression frame buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMP_FB_ADDR_MODE(&self) -> VIDEO_FB_MODE {
+            let val = (self.0 >> 10usize) & 0x03;
+            VIDEO_FB_MODE::from_bits(val as u8)
+        }
+        ///Bits \[11:10\]: Pixel format of the compression frame buffer.
+        #[inline(always)]
+        pub const fn set_COMP_FB_ADDR_MODE(&mut self, val: VIDEO_FB_MODE) {
+            self.0 = (self.0 & !(0x03 << 10usize))
+                | (((val.to_bits() as u32) & 0x03) << 10usize);
+        }
+        ///Bits \[13:12\]: Pixel format of the capture frame buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAPTURE_FB_ADDR_MODE(&self) -> VIDEO_FB_MODE {
+            let val = (self.0 >> 12usize) & 0x03;
+            VIDEO_FB_MODE::from_bits(val as u8)
+        }
+        ///Bits \[13:12\]: Pixel format of the capture frame buffer.
+        #[inline(always)]
+        pub const fn set_CAPTURE_FB_ADDR_MODE(&mut self, val: VIDEO_FB_MODE) {
+            self.0 = (self.0 & !(0x03 << 12usize))
+                | (((val.to_bits() as u32) & 0x03) << 12usize);
+        }
+        ///Bit \[14\]: 1 = reading the vector registers gives the AES vector and the RC4 i and j counters, 0 = normal read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RC4_VECTOR_READ_MODE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = reading the vector registers gives the AES vector and the RC4 i and j counters, 0 = normal read.
+        #[inline(always)]
+        pub const fn set_RC4_VECTOR_READ_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = reset the crypto state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRYPTO_STATUS_SW_RESET(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = reset the crypto state.
+        #[inline(always)]
+        pub const fn set_CRYPTO_STATUS_SW_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Fast crypto mode, keep 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FAST_CRYPTO_MODE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Fast crypto mode, keep 0.
+        #[inline(always)]
+        pub const fn set_FAST_CRYPTO_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: 0 = RC4, 1 = AES.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRYPTO_MODE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 0 = RC4, 1 = AES.
+        #[inline(always)]
+        pub const fn set_CRYPTO_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: 1 = programmable quantization tables, not with high quality mode. COMP_CTRL.DCT_LUM must be 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROGRAMMABLE_QUANT_TABLE_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: 1 = programmable quantization tables, not with high quality mode. COMP_CTRL.DCT_LUM must be 0.
+        #[inline(always)]
+        pub const fn set_PROGRAMMABLE_QUANT_TABLE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: 1 = programmable Huffman table, not in encode mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROGRAMMABLE_HUFFMAN_TABLE_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: 1 = programmable Huffman table, not in encode mode.
+        #[inline(always)]
+        pub const fn set_PROGRAMMABLE_HUFFMAN_TABLE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[23\]: 1 = mask the data below the bottom border, to avoid noise when the frame height is not a multiple of the macroblock size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VERTICAL_BORDER_AUTO_MASK(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: 1 = mask the data below the bottom border, to avoid noise when the frame height is not a multiple of the macroblock size.
+        #[inline(always)]
+        pub const fn set_VERTICAL_BORDER_AUTO_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[26:24\]: Rotation or flip of the decoder output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DECODE_ROTATE_SEL(&self) -> VIDEO_ROTATE {
+            let val = (self.0 >> 24usize) & 0x07;
+            VIDEO_ROTATE::from_bits(val as u8)
+        }
+        ///Bits \[26:24\]: Rotation or flip of the decoder output.
+        #[inline(always)]
+        pub const fn set_DECODE_ROTATE_SEL(&mut self, val: VIDEO_ROTATE) {
+            self.0 = (self.0 & !(0x07 << 24usize))
+                | (((val.to_bits() as u32) & 0x07) << 24usize);
+        }
+        ///Bit \[27\]: Decoder writes linear RGB instead of YUV tiles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DECODE_OUTPUT_RGB(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Decoder writes linear RGB instead of YUV tiles.
+        #[inline(always)]
+        pub const fn set_DECODE_OUTPUT_RGB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bits \[29:28\]: Capture linear RGB instead of YUV tiles. Not usable for compression.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAPTURE_LINEAR_RGB_FORMAT(&self) -> VIDEO_LINEAR_FMT {
+            let val = (self.0 >> 28usize) & 0x03;
+            VIDEO_LINEAR_FMT::from_bits(val as u8)
+        }
+        ///Bits \[29:28\]: Capture linear RGB instead of YUV tiles. Not usable for compression.
+        #[inline(always)]
+        pub const fn set_CAPTURE_LINEAR_RGB_FORMAT(&mut self, val: VIDEO_LINEAR_FMT) {
+            self.0 = (self.0 & !(0x03 << 28usize))
+                | (((val.to_bits() as u32) & 0x03) << 28usize);
+        }
+    }
+    impl Default for VIDEO1_GLOBAL_CTRL {
+        #[inline(always)]
+        fn default() -> VIDEO1_GLOBAL_CTRL {
+            VIDEO1_GLOBAL_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_GLOBAL_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_GLOBAL_CTRL")
+                .field("DELAY_INTERNAL_VSYNC", &self.DELAY_INTERNAL_VSYNC())
+                .field("RC4_INITIAL_RESET", &self.RC4_INITIAL_RESET())
+                .field("COMP_FB_ADDR_MODE", &self.COMP_FB_ADDR_MODE())
+                .field("CAPTURE_FB_ADDR_MODE", &self.CAPTURE_FB_ADDR_MODE())
+                .field("RC4_VECTOR_READ_MODE", &self.RC4_VECTOR_READ_MODE())
+                .field("CRYPTO_STATUS_SW_RESET", &self.CRYPTO_STATUS_SW_RESET())
+                .field("FAST_CRYPTO_MODE", &self.FAST_CRYPTO_MODE())
+                .field("CRYPTO_MODE", &self.CRYPTO_MODE())
+                .field(
+                    "PROGRAMMABLE_QUANT_TABLE_EN",
+                    &self.PROGRAMMABLE_QUANT_TABLE_EN(),
+                )
+                .field(
+                    "PROGRAMMABLE_HUFFMAN_TABLE_EN",
+                    &self.PROGRAMMABLE_HUFFMAN_TABLE_EN(),
+                )
+                .field("VERTICAL_BORDER_AUTO_MASK", &self.VERTICAL_BORDER_AUTO_MASK())
+                .field("DECODE_ROTATE_SEL", &self.DECODE_ROTATE_SEL())
+                .field("DECODE_OUTPUT_RGB", &self.DECODE_OUTPUT_RGB())
+                .field("CAPTURE_LINEAR_RGB_FORMAT", &self.CAPTURE_LINEAR_RGB_FORMAT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_GLOBAL_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_GLOBAL_CTRL {{ DELAY_INTERNAL_VSYNC: {:?}, RC4_INITIAL_RESET: {=bool:?}, COMP_FB_ADDR_MODE: {:?}, CAPTURE_FB_ADDR_MODE: {:?}, RC4_VECTOR_READ_MODE: {=bool:?}, CRYPTO_STATUS_SW_RESET: {=bool:?}, FAST_CRYPTO_MODE: {=bool:?}, CRYPTO_MODE: {=bool:?}, PROGRAMMABLE_QUANT_TABLE_EN: {=bool:?}, PROGRAMMABLE_HUFFMAN_TABLE_EN: {=bool:?}, VERTICAL_BORDER_AUTO_MASK: {=bool:?}, DECODE_ROTATE_SEL: {:?}, DECODE_OUTPUT_RGB: {=bool:?}, CAPTURE_LINEAR_RGB_FORMAT: {:?} }}",
+                self.DELAY_INTERNAL_VSYNC(), self.RC4_INITIAL_RESET(), self
+                .COMP_FB_ADDR_MODE(), self.CAPTURE_FB_ADDR_MODE(), self
+                .RC4_VECTOR_READ_MODE(), self.CRYPTO_STATUS_SW_RESET(), self
+                .FAST_CRYPTO_MODE(), self.CRYPTO_MODE(), self
+                .PROGRAMMABLE_QUANT_TABLE_EN(), self.PROGRAMMABLE_HUFFMAN_TABLE_EN(),
+                self.VERTICAL_BORDER_AUTO_MASK(), self.DECODE_ROTATE_SEL(), self
+                .DECODE_OUTPUT_RGB(), self.CAPTURE_LINEAR_RGB_FORMAT()
+            )
+        }
+    }
+    ///Total pixels per line of the external video source.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_H_TOTAL_PIXELS(pub u32);
+    impl VIDEO1_H_TOTAL_PIXELS {
+        ///Bits \[11:0\] (read-only): Pixels per line.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIXELS(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\] (read-only): Pixels per line.
+        #[inline(always)]
+        pub const fn set_PIXELS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+    }
+    impl Default for VIDEO1_H_TOTAL_PIXELS {
+        #[inline(always)]
+        fn default() -> VIDEO1_H_TOTAL_PIXELS {
+            VIDEO1_H_TOTAL_PIXELS(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_H_TOTAL_PIXELS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_H_TOTAL_PIXELS")
+                .field("PIXELS", &self.PIXELS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_H_TOTAL_PIXELS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_H_TOTAL_PIXELS {{ PIXELS: {=u16:?} }}", self.PIXELS()
+            )
+        }
+    }
+    ///Buffer with the JPEG headers. Holds 12 headers 1 KB apart, one for each luminance table choice in COMP_CTRL, or the software frame header, see EXT_CTRL2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_JPEG_ADDR(pub u32);
+    impl VIDEO1_JPEG_ADDR {
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[31:4\]: Buffer address bits 31:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x0fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:4\]: Buffer address bits 31:4.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0fff_ffff << 4usize))
+                | (((val as u32) & 0x0fff_ffff) << 4usize);
+        }
+    }
+    impl Default for VIDEO1_JPEG_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO1_JPEG_ADDR {
+            VIDEO1_JPEG_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_JPEG_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_JPEG_ADDR")
+                .field("ADDR_HI", &self.ADDR_HI())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_JPEG_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_JPEG_ADDR {{ ADDR_HI: {=u8:?}, ADDR: {=u32:?} }}", self
+                .ADDR_HI(), self.ADDR()
+            )
+        }
+    }
+    ///Reduction of the resolution of the JPEG input data.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_JPEG_EFFECTIVE_BIT_CTRL(pub u32);
+    impl VIDEO1_JPEG_EFFECTIVE_BIT_CTRL {
+        ///Bits \[1:0\]: Valid luminance bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Y_BITS(&self) -> VIDEO_JPEG_BITS {
+            let val = (self.0 >> 0usize) & 0x03;
+            VIDEO_JPEG_BITS::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Valid luminance bits.
+        #[inline(always)]
+        pub const fn set_Y_BITS(&mut self, val: VIDEO_JPEG_BITS) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[3:2\]: Valid chrominance bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn C_BITS(&self) -> VIDEO_JPEG_BITS {
+            let val = (self.0 >> 2usize) & 0x03;
+            VIDEO_JPEG_BITS::from_bits(val as u8)
+        }
+        ///Bits \[3:2\]: Valid chrominance bits.
+        #[inline(always)]
+        pub const fn set_C_BITS(&mut self, val: VIDEO_JPEG_BITS) {
+            self.0 = (self.0 & !(0x03 << 2usize))
+                | (((val.to_bits() as u32) & 0x03) << 2usize);
+        }
+        ///Bit \[5\]: Dither the luminance data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Y_DITHER(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Dither the luminance data.
+        #[inline(always)]
+        pub const fn set_Y_DITHER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Dither the chrominance data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn C_DITHER(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Dither the chrominance data.
+        #[inline(always)]
+        pub const fn set_C_DITHER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+    }
+    impl Default for VIDEO1_JPEG_EFFECTIVE_BIT_CTRL {
+        #[inline(always)]
+        fn default() -> VIDEO1_JPEG_EFFECTIVE_BIT_CTRL {
+            VIDEO1_JPEG_EFFECTIVE_BIT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_JPEG_EFFECTIVE_BIT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_JPEG_EFFECTIVE_BIT_CTRL")
+                .field("Y_BITS", &self.Y_BITS())
+                .field("C_BITS", &self.C_BITS())
+                .field("Y_DITHER", &self.Y_DITHER())
+                .field("C_DITHER", &self.C_DITHER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_JPEG_EFFECTIVE_BIT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_JPEG_EFFECTIVE_BIT_CTRL {{ Y_BITS: {:?}, C_BITS: {:?}, Y_DITHER: {=bool:?}, C_DITHER: {=bool:?} }}",
+                self.Y_BITS(), self.C_BITS(), self.Y_DITHER(), self.C_DITHER()
+            )
+        }
+    }
+    ///End of the DRAM area the engine may write to.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MEM_RESTRICT_END(pub u32);
+    impl VIDEO1_MEM_RESTRICT_END {
+        ///Bits \[27:16\]: Address bits 27:16 (64 KB steps).
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Address bits 27:16 (64 KB steps).
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO1_MEM_RESTRICT_END {
+        #[inline(always)]
+        fn default() -> VIDEO1_MEM_RESTRICT_END {
+            VIDEO1_MEM_RESTRICT_END(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MEM_RESTRICT_END {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MEM_RESTRICT_END")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MEM_RESTRICT_END {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIDEO1_MEM_RESTRICT_END {{ ADDR: {=u16:?} }}", self.ADDR())
+        }
+    }
+    ///Start of the DRAM area the engine may write to. Other writes are dropped.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MEM_RESTRICT_START(pub u32);
+    impl VIDEO1_MEM_RESTRICT_START {
+        ///Bits \[27:16\]: Address bits 27:16 (64 KB steps).
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Address bits 27:16 (64 KB steps).
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO1_MEM_RESTRICT_START {
+        #[inline(always)]
+        fn default() -> VIDEO1_MEM_RESTRICT_START {
+            VIDEO1_MEM_RESTRICT_START(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MEM_RESTRICT_START {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MEM_RESTRICT_START")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MEM_RESTRICT_START {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_MEM_RESTRICT_START {{ ADDR: {=u16:?} }}", self.ADDR()
+            )
+        }
+    }
+    ///Second start address for the writable DRAM area.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MEM_RESTRICT_START2(pub u32);
+    impl VIDEO1_MEM_RESTRICT_START2 {
+        ///Bits \[27:16\]: Address bits 27:16 (64 KB steps).
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Address bits 27:16 (64 KB steps).
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO1_MEM_RESTRICT_START2 {
+        #[inline(always)]
+        fn default() -> VIDEO1_MEM_RESTRICT_START2 {
+            VIDEO1_MEM_RESTRICT_START2(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MEM_RESTRICT_START2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MEM_RESTRICT_START2")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MEM_RESTRICT_START2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_MEM_RESTRICT_START2 {{ ADDR: {=u16:?} }}", self.ADDR()
+            )
+        }
+    }
+    ///Flag buffer of the management channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MGMT_BCD_ADDR(pub u32);
+    impl VIDEO1_MGMT_BCD_ADDR {
+        ///Bits \[30:4\]: Buffer address bits 30:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x07ff_ffff;
+            val as u32
+        }
+        ///Bits \[30:4\]: Buffer address bits 30:4.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x07ff_ffff << 4usize))
+                | (((val as u32) & 0x07ff_ffff) << 4usize);
+        }
+    }
+    impl Default for VIDEO1_MGMT_BCD_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO1_MGMT_BCD_ADDR {
+            VIDEO1_MGMT_BCD_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MGMT_BCD_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MGMT_BCD_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MGMT_BCD_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIDEO1_MGMT_BCD_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Stream buffer of the management channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MGMT_COMP_ADDR(pub u32);
+    impl VIDEO1_MGMT_COMP_ADDR {
+        ///Bits \[27:7\]: Buffer address bits 27:7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 7usize) & 0x001f_ffff;
+            val as u32
+        }
+        ///Bits \[27:7\]: Buffer address bits 27:7.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x001f_ffff << 7usize))
+                | (((val as u32) & 0x001f_ffff) << 7usize);
+        }
+    }
+    impl Default for VIDEO1_MGMT_COMP_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO1_MGMT_COMP_ADDR {
+            VIDEO1_MGMT_COMP_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MGMT_COMP_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MGMT_COMP_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MGMT_COMP_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIDEO1_MGMT_COMP_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Compression settings of the management channel. The unnamed bits must be written 0, except bit 0 which can be either.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MGMT_COMP_CTRL(pub u32);
+    impl VIDEO1_MGMT_COMP_CTRL {
+        ///Bits \[10:6\]: Chrominance quantization table, coded like COMP_CTRL.DCT_CHR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCT_CHR(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[10:6\]: Chrominance quantization table, coded like COMP_CTRL.DCT_CHR.
+        #[inline(always)]
+        pub const fn set_DCT_CHR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 6usize)) | (((val as u32) & 0x1f) << 6usize);
+        }
+        ///Bits \[15:11\]: Luminance quantization table, coded like COMP_CTRL.DCT_LUM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCT_LUM(&self) -> u8 {
+            let val = (self.0 >> 11usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[15:11\]: Luminance quantization table, coded like COMP_CTRL.DCT_LUM.
+        #[inline(always)]
+        pub const fn set_DCT_LUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 11usize)) | (((val as u32) & 0x1f) << 11usize);
+        }
+    }
+    impl Default for VIDEO1_MGMT_COMP_CTRL {
+        #[inline(always)]
+        fn default() -> VIDEO1_MGMT_COMP_CTRL {
+            VIDEO1_MGMT_COMP_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MGMT_COMP_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MGMT_COMP_CTRL")
+                .field("DCT_CHR", &self.DCT_CHR())
+                .field("DCT_LUM", &self.DCT_LUM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MGMT_COMP_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_MGMT_COMP_CTRL {{ DCT_CHR: {=u8:?}, DCT_LUM: {=u8:?} }}", self
+                .DCT_CHR(), self.DCT_LUM()
+            )
+        }
+    }
+    ///Like COMP_OFFSET for the management stream.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MGMT_COMP_OFFSET(pub u32);
+    impl VIDEO1_MGMT_COMP_OFFSET {
+        ///Bits \[23:7\]: Offset in units of 128 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u32 {
+            let val = (self.0 >> 7usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[23:7\]: Offset in units of 128 bytes.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 7usize))
+                | (((val as u32) & 0x0001_ffff) << 7usize);
+        }
+    }
+    impl Default for VIDEO1_MGMT_COMP_OFFSET {
+        #[inline(always)]
+        fn default() -> VIDEO1_MGMT_COMP_OFFSET {
+            VIDEO1_MGMT_COMP_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MGMT_COMP_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MGMT_COMP_OFFSET")
+                .field("OFFSET", &self.OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MGMT_COMP_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_MGMT_COMP_OFFSET {{ OFFSET: {=u32:?} }}", self.OFFSET()
+            )
+        }
+    }
+    ///Like COMP_PROC_OFFSET for the management stream.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MGMT_COMP_PROC_OFFSET(pub u32);
+    impl VIDEO1_MGMT_COMP_PROC_OFFSET {
+        ///Bits \[23:7\]: Offset in units of 128 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u32 {
+            let val = (self.0 >> 7usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[23:7\]: Offset in units of 128 bytes.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 7usize))
+                | (((val as u32) & 0x0001_ffff) << 7usize);
+        }
+    }
+    impl Default for VIDEO1_MGMT_COMP_PROC_OFFSET {
+        #[inline(always)]
+        fn default() -> VIDEO1_MGMT_COMP_PROC_OFFSET {
+            VIDEO1_MGMT_COMP_PROC_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MGMT_COMP_PROC_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MGMT_COMP_PROC_OFFSET")
+                .field("OFFSET", &self.OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MGMT_COMP_PROC_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_MGMT_COMP_PROC_OFFSET {{ OFFSET: {=u32:?} }}", self.OFFSET()
+            )
+        }
+    }
+    ///Size of the management stream.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MGMT_COMP_TOTAL_SIZE_READ_BACK(pub u32);
+    impl VIDEO1_MGMT_COMP_TOTAL_SIZE_READ_BACK {
+        ///Bits \[21:0\] (read-only): Size in 32-bit words.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x003f_ffff;
+            val as u32
+        }
+        ///Bits \[21:0\] (read-only): Size in 32-bit words.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x003f_ffff << 0usize))
+                | (((val as u32) & 0x003f_ffff) << 0usize);
+        }
+    }
+    impl Default for VIDEO1_MGMT_COMP_TOTAL_SIZE_READ_BACK {
+        #[inline(always)]
+        fn default() -> VIDEO1_MGMT_COMP_TOTAL_SIZE_READ_BACK {
+            VIDEO1_MGMT_COMP_TOTAL_SIZE_READ_BACK(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MGMT_COMP_TOTAL_SIZE_READ_BACK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MGMT_COMP_TOTAL_SIZE_READ_BACK")
+                .field("SIZE", &self.SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MGMT_COMP_TOTAL_SIZE_READ_BACK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_MGMT_COMP_TOTAL_SIZE_READ_BACK {{ SIZE: {=u32:?} }}", self
+                .SIZE()
+            )
+        }
+    }
+    ///Management capture settings.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MGMT_CTRL(pub u32);
+    impl VIDEO1_MGMT_CTRL {
+        ///Bit \[0\]: 1 = the source address is taken automatically and MGMT_SRC0_ADDR is not needed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_SRC(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = the source address is taken automatically and MGMT_SRC0_ADDR is not needed.
+        #[inline(always)]
+        pub const fn set_AUTO_SRC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[7:6\]: Colour format of the captured data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAPTURE_FMT(&self) -> VIDEO_CAPTURE_FMT {
+            let val = (self.0 >> 6usize) & 0x03;
+            VIDEO_CAPTURE_FMT::from_bits(val as u8)
+        }
+        ///Bits \[7:6\]: Colour format of the captured data.
+        #[inline(always)]
+        pub const fn set_CAPTURE_FMT(&mut self, val: VIDEO_CAPTURE_FMT) {
+            self.0 = (self.0 & !(0x03 << 6usize))
+                | (((val.to_bits() as u32) & 0x03) << 6usize);
+        }
+    }
+    impl Default for VIDEO1_MGMT_CTRL {
+        #[inline(always)]
+        fn default() -> VIDEO1_MGMT_CTRL {
+            VIDEO1_MGMT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MGMT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MGMT_CTRL")
+                .field("AUTO_SRC", &self.AUTO_SRC())
+                .field("CAPTURE_FMT", &self.CAPTURE_FMT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MGMT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_MGMT_CTRL {{ AUTO_SRC: {=bool:?}, CAPTURE_FMT: {:?} }}", self
+                .AUTO_SRC(), self.CAPTURE_FMT()
+            )
+        }
+    }
+    ///End of the management frame in its stream buffer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MGMT_FRAME_END_OFFSET_READ_BACK(pub u32);
+    impl VIDEO1_MGMT_FRAME_END_OFFSET_READ_BACK {
+        ///Bits \[21:3\] (read-only): Offset, bits 21:3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x0007_ffff;
+            val as u32
+        }
+        ///Bits \[21:3\] (read-only): Offset, bits 21:3.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0007_ffff << 3usize))
+                | (((val as u32) & 0x0007_ffff) << 3usize);
+        }
+    }
+    impl Default for VIDEO1_MGMT_FRAME_END_OFFSET_READ_BACK {
+        #[inline(always)]
+        fn default() -> VIDEO1_MGMT_FRAME_END_OFFSET_READ_BACK {
+            VIDEO1_MGMT_FRAME_END_OFFSET_READ_BACK(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MGMT_FRAME_END_OFFSET_READ_BACK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MGMT_FRAME_END_OFFSET_READ_BACK")
+                .field("OFFSET", &self.OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MGMT_FRAME_END_OFFSET_READ_BACK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_MGMT_FRAME_END_OFFSET_READ_BACK {{ OFFSET: {=u32:?} }}", self
+                .OFFSET()
+            )
+        }
+    }
+    ///Quantization factors of the management channel, coded like QUANTIZATION_VALUE.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MGMT_QUANTIZATION_VALUE(pub u32);
+    impl VIDEO1_MGMT_QUANTIZATION_VALUE {
+        ///Bits \[14:0\]: Best quality factor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BQ_QUANT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[14:0\]: Best quality factor.
+        #[inline(always)]
+        pub const fn set_BQ_QUANT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 0usize))
+                | (((val as u32) & 0x7fff) << 0usize);
+        }
+        ///Bits \[30:16\]: High quality factor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HQ_QUANT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[30:16\]: High quality factor.
+        #[inline(always)]
+        pub const fn set_HQ_QUANT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 16usize))
+                | (((val as u32) & 0x7fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO1_MGMT_QUANTIZATION_VALUE {
+        #[inline(always)]
+        fn default() -> VIDEO1_MGMT_QUANTIZATION_VALUE {
+            VIDEO1_MGMT_QUANTIZATION_VALUE(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MGMT_QUANTIZATION_VALUE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MGMT_QUANTIZATION_VALUE")
+                .field("BQ_QUANT", &self.BQ_QUANT())
+                .field("HQ_QUANT", &self.HQ_QUANT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MGMT_QUANTIZATION_VALUE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_MGMT_QUANTIZATION_VALUE {{ BQ_QUANT: {=u16:?}, HQ_QUANT: {=u16:?} }}",
+                self.BQ_QUANT(), self.HQ_QUANT()
+            )
+        }
+    }
+    ///Control of the management channel: one extra capture and compression of a single frame.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MGMT_SEQ_CTRL(pub u32);
+    impl VIDEO1_MGMT_SEQ_CTRL {
+        ///Bit \[1\]: Start capture of one frame on a 0 to 1 change.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIG_CAPTURE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Start capture of one frame on a 0 to 1 change.
+        #[inline(always)]
+        pub const fn set_TRIG_CAPTURE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\]: Start compression of the captured frame on a 0 to 1 change. One frame only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIG_COMP(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Start compression of the captured frame on a 0 to 1 change. One frame only.
+        #[inline(always)]
+        pub const fn set_TRIG_COMP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\]: 1 = JPEG, 0 = proprietary format.
+        #[must_use]
+        #[inline(always)]
+        pub const fn JPEG_MODE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = JPEG, 0 = proprietary format.
+        #[inline(always)]
+        pub const fn set_JPEG_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bits \[11:10\]: Format the compression converts to.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMP_FMT(&self) -> VIDEO_COMP_FMT {
+            let val = (self.0 >> 10usize) & 0x03;
+            VIDEO_COMP_FMT::from_bits(val as u8)
+        }
+        ///Bits \[11:10\]: Format the compression converts to.
+        #[inline(always)]
+        pub const fn set_COMP_FMT(&mut self, val: VIDEO_COMP_FMT) {
+            self.0 = (self.0 & !(0x03 << 10usize))
+                | (((val.to_bits() as u32) & 0x03) << 10usize);
+        }
+        ///Bit \[16\] (read-only): 1 = capture idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAP_IDLE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): 1 = capture idle.
+        #[inline(always)]
+        pub const fn set_CAP_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[18\] (read-only): 1 = compression idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMP_IDLE(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): 1 = compression idle.
+        #[inline(always)]
+        pub const fn set_COMP_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+    }
+    impl Default for VIDEO1_MGMT_SEQ_CTRL {
+        #[inline(always)]
+        fn default() -> VIDEO1_MGMT_SEQ_CTRL {
+            VIDEO1_MGMT_SEQ_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MGMT_SEQ_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MGMT_SEQ_CTRL")
+                .field("TRIG_CAPTURE", &self.TRIG_CAPTURE())
+                .field("TRIG_COMP", &self.TRIG_COMP())
+                .field("JPEG_MODE", &self.JPEG_MODE())
+                .field("COMP_FMT", &self.COMP_FMT())
+                .field("CAP_IDLE", &self.CAP_IDLE())
+                .field("COMP_IDLE", &self.COMP_IDLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MGMT_SEQ_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_MGMT_SEQ_CTRL {{ TRIG_CAPTURE: {=bool:?}, TRIG_COMP: {=bool:?}, JPEG_MODE: {=bool:?}, COMP_FMT: {:?}, CAP_IDLE: {=bool:?}, COMP_IDLE: {=bool:?} }}",
+                self.TRIG_CAPTURE(), self.TRIG_COMP(), self.JPEG_MODE(), self.COMP_FMT(),
+                self.CAP_IDLE(), self.COMP_IDLE()
+            )
+        }
+    }
+    ///Source buffer of the management compression, usually the same as SRC0_ADDR or SRC1_ADDR.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MGMT_SRC0_ADDR(pub u32);
+    impl VIDEO1_MGMT_SRC0_ADDR {
+        ///Bits \[27:8\]: Buffer address bits 27:8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[27:8\]: Buffer address bits 27:8.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 8usize))
+                | (((val as u32) & 0x000f_ffff) << 8usize);
+        }
+    }
+    impl Default for VIDEO1_MGMT_SRC0_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO1_MGMT_SRC0_ADDR {
+            VIDEO1_MGMT_SRC0_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MGMT_SRC0_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MGMT_SRC0_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MGMT_SRC0_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIDEO1_MGMT_SRC0_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Second source buffer of the management channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MGMT_SRC1_ADDR(pub u32);
+    impl VIDEO1_MGMT_SRC1_ADDR {
+        ///Bits \[30:8\]: Buffer address bits 30:8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x007f_ffff;
+            val as u32
+        }
+        ///Bits \[30:8\]: Buffer address bits 30:8.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x007f_ffff << 8usize))
+                | (((val as u32) & 0x007f_ffff) << 8usize);
+        }
+    }
+    impl Default for VIDEO1_MGMT_SRC1_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO1_MGMT_SRC1_ADDR {
+            VIDEO1_MGMT_SRC1_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MGMT_SRC1_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MGMT_SRC1_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MGMT_SRC1_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIDEO1_MGMT_SRC1_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Line distance of the management source buffers, coded like SRC_SCANLINE_OFFSET.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MGMT_SRC_SCANLINE_OFFSET(pub u32);
+    impl VIDEO1_MGMT_SRC_SCANLINE_OFFSET {
+        ///Bits \[14:4\]: Offset in bytes, bits 14:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u16 {
+            let val = (self.0 >> 4usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[14:4\]: Offset in bytes, bits 14:4.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 4usize))
+                | (((val as u32) & 0x07ff) << 4usize);
+        }
+    }
+    impl Default for VIDEO1_MGMT_SRC_SCANLINE_OFFSET {
+        #[inline(always)]
+        fn default() -> VIDEO1_MGMT_SRC_SCANLINE_OFFSET {
+            VIDEO1_MGMT_SRC_SCANLINE_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MGMT_SRC_SCANLINE_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MGMT_SRC_SCANLINE_OFFSET")
+                .field("OFFSET", &self.OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MGMT_SRC_SCANLINE_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_MGMT_SRC_SCANLINE_OFFSET {{ OFFSET: {=u16:?} }}", self
+                .OFFSET()
+            )
+        }
+    }
+    ///Value that goes into the header of every management frame of the proprietary format.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MGMT_USER_HEADER_PARAM(pub u32);
+    impl VIDEO1_MGMT_USER_HEADER_PARAM {
+        ///Bits \[15:0\]: Header value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Header value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for VIDEO1_MGMT_USER_HEADER_PARAM {
+        #[inline(always)]
+        fn default() -> VIDEO1_MGMT_USER_HEADER_PARAM {
+            VIDEO1_MGMT_USER_HEADER_PARAM(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MGMT_USER_HEADER_PARAM {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MGMT_USER_HEADER_PARAM")
+                .field("VALUE", &self.VALUE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MGMT_USER_HEADER_PARAM {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_MGMT_USER_HEADER_PARAM {{ VALUE: {=u16:?} }}", self.VALUE()
+            )
+        }
+    }
+    ///Tuning of the mode detection.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MODE_DETECT(pub u32);
+    impl VIDEO1_MODE_DETECT {
+        ///Bits \[15:8\]: Smallest RGB value of a pixel that counts as the edge of the picture, to ignore noise.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EDG_THROD(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Smallest RGB value of a pixel that counts as the edge of the picture, to ignore noise.
+        #[inline(always)]
+        pub const fn set_EDG_THROD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[19:16\]: Matches needed to call VSYNC stable, at least 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VER_STABLE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Matches needed to call VSYNC stable, at least 3.
+        #[inline(always)]
+        pub const fn set_VER_STABLE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\]: Matches needed to call HSYNC stable, at least 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOR_STABLE(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\]: Matches needed to call HSYNC stable, at least 3.
+        #[inline(always)]
+        pub const fn set_HOR_STABLE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+        ///Bits \[27:24\]: Tolerance for a stable vertical signal, in lines.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VER_TOLER(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\]: Tolerance for a stable vertical signal, in lines.
+        #[inline(always)]
+        pub const fn set_VER_TOLER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+        ///Bits \[31:28\]: Tolerance for a stable horizontal signal, in 25 MHz clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOR_TOLER(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\]: Tolerance for a stable horizontal signal, in 25 MHz clocks.
+        #[inline(always)]
+        pub const fn set_HOR_TOLER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for VIDEO1_MODE_DETECT {
+        #[inline(always)]
+        fn default() -> VIDEO1_MODE_DETECT {
+            VIDEO1_MODE_DETECT(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MODE_DETECT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MODE_DETECT")
+                .field("EDG_THROD", &self.EDG_THROD())
+                .field("VER_STABLE", &self.VER_STABLE())
+                .field("HOR_STABLE", &self.HOR_STABLE())
+                .field("VER_TOLER", &self.VER_TOLER())
+                .field("HOR_TOLER", &self.HOR_TOLER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MODE_DETECT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_MODE_DETECT {{ EDG_THROD: {=u8:?}, VER_STABLE: {=u8:?}, HOR_STABLE: {=u8:?}, VER_TOLER: {=u8:?}, HOR_TOLER: {=u8:?} }}",
+                self.EDG_THROD(), self.VER_STABLE(), self.HOR_STABLE(), self.VER_TOLER(),
+                self.HOR_TOLER()
+            )
+        }
+    }
+    ///Result of the mode detection.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MODE_DETECT_STATUS(pub u32);
+    impl VIDEO1_MODE_DETECT_STATUS {
+        ///Bits \[11:0\] (read-only): HSYNC period in 25 MHz clocks, valid when H_STABLE is 1, all ones if no HSYNC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_PERIOD(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\] (read-only): HSYNC period in 25 MHz clocks, valid when H_STABLE is 1, all ones if no HSYNC.
+        #[inline(always)]
+        pub const fn set_H_PERIOD(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bit \[12\] (read-only): Type of external digital source: 0 = DVI receiver (has a data enable signal), 1 = ADC output (has none).
+        #[must_use]
+        #[inline(always)]
+        pub const fn EXTSRC_ADC(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): Type of external digital source: 0 = DVI receiver (has a data enable signal), 1 = ADC output (has none).
+        #[inline(always)]
+        pub const fn set_EXTSRC_ADC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Horizontal signal is stable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_STABLE(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Horizontal signal is stable.
+        #[inline(always)]
+        pub const fn set_H_STABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): Vertical signal is stable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_STABLE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): Vertical signal is stable.
+        #[inline(always)]
+        pub const fn set_V_STABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): 1 = the source changed its mode. Only valid with SEQ_CTRL.EN_WATCHDOG set. Trigger mode detection again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT_OF_SYNC(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): 1 = the source changed its mode. Only valid with SEQ_CTRL.EN_WATCHDOG set. Trigger mode detection again.
+        #[inline(always)]
+        pub const fn set_OUT_OF_SYNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[27:16\] (read-only): Lines between two VSYNC pulses, all ones if no VSYNC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_LINES(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\] (read-only): Lines between two VSYNC pulses, all ones if no VSYNC.
+        #[inline(always)]
+        pub const fn set_V_LINES(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+        ///Bit \[28\] (read-only): VSYNC polarity: 0 = positive, 1 = negative.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): VSYNC polarity: 0 = positive, 1 = negative.
+        #[inline(always)]
+        pub const fn set_VSYNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (read-only): HSYNC polarity: 0 = positive, 1 = negative.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSYNC(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (read-only): HSYNC polarity: 0 = positive, 1 = negative.
+        #[inline(always)]
+        pub const fn set_HSYNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\] (read-only): VSYNC seen, not necessarily stable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC_RDY(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): VSYNC seen, not necessarily stable.
+        #[inline(always)]
+        pub const fn set_VSYNC_RDY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (read-only): HSYNC seen, not necessarily stable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSYNC_RDY(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): HSYNC seen, not necessarily stable.
+        #[inline(always)]
+        pub const fn set_HSYNC_RDY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for VIDEO1_MODE_DETECT_STATUS {
+        #[inline(always)]
+        fn default() -> VIDEO1_MODE_DETECT_STATUS {
+            VIDEO1_MODE_DETECT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MODE_DETECT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MODE_DETECT_STATUS")
+                .field("H_PERIOD", &self.H_PERIOD())
+                .field("EXTSRC_ADC", &self.EXTSRC_ADC())
+                .field("H_STABLE", &self.H_STABLE())
+                .field("V_STABLE", &self.V_STABLE())
+                .field("OUT_OF_SYNC", &self.OUT_OF_SYNC())
+                .field("V_LINES", &self.V_LINES())
+                .field("VSYNC", &self.VSYNC())
+                .field("HSYNC", &self.HSYNC())
+                .field("VSYNC_RDY", &self.VSYNC_RDY())
+                .field("HSYNC_RDY", &self.HSYNC_RDY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MODE_DETECT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_MODE_DETECT_STATUS {{ H_PERIOD: {=u16:?}, EXTSRC_ADC: {=bool:?}, H_STABLE: {=bool:?}, V_STABLE: {=bool:?}, OUT_OF_SYNC: {=bool:?}, V_LINES: {=u16:?}, VSYNC: {=bool:?}, HSYNC: {=bool:?}, VSYNC_RDY: {=bool:?}, HSYNC_RDY: {=bool:?} }}",
+                self.H_PERIOD(), self.EXTSRC_ADC(), self.H_STABLE(), self.V_STABLE(),
+                self.OUT_OF_SYNC(), self.V_LINES(), self.VSYNC(), self.HSYNC(), self
+                .VSYNC_RDY(), self.HSYNC_RDY()
+            )
+        }
+    }
+    ///Counters of the mode detection for large frames. A read gives the detected value, a write sets the start value of the watchdog. Write whole words only and read back to check.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_MODE_DETECT_STATUS_4K2K(pub u32);
+    impl VIDEO1_MODE_DETECT_STATUS_4K2K {
+        ///Bits \[12:0\]: Horizontal counter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_COUNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\]: Horizontal counter.
+        #[inline(always)]
+        pub const fn set_H_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+        ///Bits \[28:16\]: Vertical counter in lines.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_COUNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[28:16\]: Vertical counter in lines.
+        #[inline(always)]
+        pub const fn set_V_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 16usize))
+                | (((val as u32) & 0x1fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO1_MODE_DETECT_STATUS_4K2K {
+        #[inline(always)]
+        fn default() -> VIDEO1_MODE_DETECT_STATUS_4K2K {
+            VIDEO1_MODE_DETECT_STATUS_4K2K(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_MODE_DETECT_STATUS_4K2K {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_MODE_DETECT_STATUS_4K2K")
+                .field("H_COUNT", &self.H_COUNT())
+                .field("V_COUNT", &self.V_COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_MODE_DETECT_STATUS_4K2K {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_MODE_DETECT_STATUS_4K2K {{ H_COUNT: {=u16:?}, V_COUNT: {=u16:?} }}",
+                self.H_COUNT(), self.V_COUNT()
+            )
+        }
+    }
+    ///Quantization factors, fixed point with 1 integer bit and 14 fraction bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_QUANTIZATION_VALUE(pub u32);
+    impl VIDEO1_QUANTIZATION_VALUE {
+        ///Bits \[14:0\]: Factor of best quality mode. For decoding use the reciprocal of the factor of HQ_DCT_LUM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BQ_QUANT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[14:0\]: Factor of best quality mode. For decoding use the reciprocal of the factor of HQ_DCT_LUM.
+        #[inline(always)]
+        pub const fn set_BQ_QUANT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 0usize))
+                | (((val as u32) & 0x7fff) << 0usize);
+        }
+        ///Bits \[30:16\]: Factor of high quality mode. For decoding use the reciprocal of the factor of HQ_DCT_CHR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HQ_QUANT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[30:16\]: Factor of high quality mode. For decoding use the reciprocal of the factor of HQ_DCT_CHR.
+        #[inline(always)]
+        pub const fn set_HQ_QUANT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 16usize))
+                | (((val as u32) & 0x7fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO1_QUANTIZATION_VALUE {
+        #[inline(always)]
+        fn default() -> VIDEO1_QUANTIZATION_VALUE {
+            VIDEO1_QUANTIZATION_VALUE(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_QUANTIZATION_VALUE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_QUANTIZATION_VALUE")
+                .field("BQ_QUANT", &self.BQ_QUANT())
+                .field("HQ_QUANT", &self.HQ_QUANT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_QUANTIZATION_VALUE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_QUANTIZATION_VALUE {{ BQ_QUANT: {=u16:?}, HQ_QUANT: {=u16:?} }}",
+                self.BQ_QUANT(), self.HQ_QUANT()
+            )
+        }
+    }
+    ///Down scaling. 0x1000 means no scaling. Output size = input size * 0x1000 / factor, so the factor must be at least 0x1000.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_SCALING_FACTOR(pub u32);
+    impl VIDEO1_SCALING_FACTOR {
+        ///Bits \[15:0\]: Horizontal factor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HORIZONTAL(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Horizontal factor.
+        #[inline(always)]
+        pub const fn set_HORIZONTAL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Vertical factor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VERTICAL(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Vertical factor.
+        #[inline(always)]
+        pub const fn set_VERTICAL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for VIDEO1_SCALING_FACTOR {
+        #[inline(always)]
+        fn default() -> VIDEO1_SCALING_FACTOR {
+            VIDEO1_SCALING_FACTOR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_SCALING_FACTOR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_SCALING_FACTOR")
+                .field("HORIZONTAL", &self.HORIZONTAL())
+                .field("VERTICAL", &self.VERTICAL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_SCALING_FACTOR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_SCALING_FACTOR {{ HORIZONTAL: {=u16:?}, VERTICAL: {=u16:?} }}",
+                self.HORIZONTAL(), self.VERTICAL()
+            )
+        }
+    }
+    ///First video source buffer. Capture and compression use two buffers for double buffering.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_SRC0_ADDR(pub u32);
+    impl VIDEO1_SRC0_ADDR {
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[31:8\]: Buffer address bits 31:8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:8\]: Buffer address bits 31:8.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 8usize))
+                | (((val as u32) & 0x00ff_ffff) << 8usize);
+        }
+    }
+    impl Default for VIDEO1_SRC0_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO1_SRC0_ADDR {
+            VIDEO1_SRC0_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_SRC0_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_SRC0_ADDR")
+                .field("ADDR_HI", &self.ADDR_HI())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_SRC0_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_SRC0_ADDR {{ ADDR_HI: {=u8:?}, ADDR: {=u32:?} }}", self
+                .ADDR_HI(), self.ADDR()
+            )
+        }
+    }
+    ///Second video source buffer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_SRC1_ADDR(pub u32);
+    impl VIDEO1_SRC1_ADDR {
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[31:8\]: Buffer address bits 31:8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:8\]: Buffer address bits 31:8.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 8usize))
+                | (((val as u32) & 0x00ff_ffff) << 8usize);
+        }
+    }
+    impl Default for VIDEO1_SRC1_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO1_SRC1_ADDR {
+            VIDEO1_SRC1_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_SRC1_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_SRC1_ADDR")
+                .field("ADDR_HI", &self.ADDR_HI())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_SRC1_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_SRC1_ADDR {{ ADDR_HI: {=u8:?}, ADDR: {=u32:?} }}", self
+                .ADDR_HI(), self.ADDR()
+            )
+        }
+    }
+    ///Detected left and right edge of the external video source.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_SRC_LR_EDGE_DET(pub u32);
+    impl VIDEO1_SRC_LR_EDGE_DET {
+        ///Bits \[11:0\] (read-only): Pixels from the rising HSYNC edge to the left edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEFT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\] (read-only): Pixels from the rising HSYNC edge to the left edge.
+        #[inline(always)]
+        pub const fn set_LEFT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bit \[12\] (read-only): 1 = no VSYNC found.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_V(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): 1 = no VSYNC found.
+        #[inline(always)]
+        pub const fn set_NO_V(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): 1 = no HSYNC found.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_H(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): 1 = no HSYNC found.
+        #[inline(always)]
+        pub const fn set_NO_H(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): 1 = active display data is present.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DISP_OK(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): 1 = active display data is present.
+        #[inline(always)]
+        pub const fn set_DISP_OK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): 1 = a display clock is present.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_OK(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): 1 = a display clock is present.
+        #[inline(always)]
+        pub const fn set_CLK_OK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[27:16\] (read-only): Pixels from the rising HSYNC edge to the right edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RIGHT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\] (read-only): Pixels from the rising HSYNC edge to the right edge.
+        #[inline(always)]
+        pub const fn set_RIGHT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+        ///Bit \[31\] (read-only): 0 = progressive, 1 = interlaced.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTERLACE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): 0 = progressive, 1 = interlaced.
+        #[inline(always)]
+        pub const fn set_INTERLACE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for VIDEO1_SRC_LR_EDGE_DET {
+        #[inline(always)]
+        fn default() -> VIDEO1_SRC_LR_EDGE_DET {
+            VIDEO1_SRC_LR_EDGE_DET(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_SRC_LR_EDGE_DET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_SRC_LR_EDGE_DET")
+                .field("LEFT", &self.LEFT())
+                .field("NO_V", &self.NO_V())
+                .field("NO_H", &self.NO_H())
+                .field("DISP_OK", &self.DISP_OK())
+                .field("CLK_OK", &self.CLK_OK())
+                .field("RIGHT", &self.RIGHT())
+                .field("INTERLACE", &self.INTERLACE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_SRC_LR_EDGE_DET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_SRC_LR_EDGE_DET {{ LEFT: {=u16:?}, NO_V: {=bool:?}, NO_H: {=bool:?}, DISP_OK: {=bool:?}, CLK_OK: {=bool:?}, RIGHT: {=u16:?}, INTERLACE: {=bool:?} }}",
+                self.LEFT(), self.NO_V(), self.NO_H(), self.DISP_OK(), self.CLK_OK(),
+                self.RIGHT(), self.INTERLACE()
+            )
+        }
+    }
+    ///Left and right edge for large frames, like SRC_LR_EDGE_DET with wider fields.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_SRC_LR_EDGE_DET_4K2K(pub u32);
+    impl VIDEO1_SRC_LR_EDGE_DET_4K2K {
+        ///Bits \[12:0\] (read-only): Left edge in pixels.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEFT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\] (read-only): Left edge in pixels.
+        #[inline(always)]
+        pub const fn set_LEFT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+        ///Bits \[28:16\] (read-only): Right edge in pixels.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RIGHT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[28:16\] (read-only): Right edge in pixels.
+        #[inline(always)]
+        pub const fn set_RIGHT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 16usize))
+                | (((val as u32) & 0x1fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO1_SRC_LR_EDGE_DET_4K2K {
+        #[inline(always)]
+        fn default() -> VIDEO1_SRC_LR_EDGE_DET_4K2K {
+            VIDEO1_SRC_LR_EDGE_DET_4K2K(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_SRC_LR_EDGE_DET_4K2K {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_SRC_LR_EDGE_DET_4K2K")
+                .field("LEFT", &self.LEFT())
+                .field("RIGHT", &self.RIGHT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_SRC_LR_EDGE_DET_4K2K {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_SRC_LR_EDGE_DET_4K2K {{ LEFT: {=u16:?}, RIGHT: {=u16:?} }}",
+                self.LEFT(), self.RIGHT()
+            )
+        }
+    }
+    ///Distance from one line to the next in both source buffers: pixels per line, rounded up to a multiple of 8, times 4 bytes.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_SRC_SCANLINE_OFFSET(pub u32);
+    impl VIDEO1_SRC_SCANLINE_OFFSET {
+        ///Bits \[14:4\]: Offset in bytes, bits 14:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u16 {
+            let val = (self.0 >> 4usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[14:4\]: Offset in bytes, bits 14:4.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 4usize))
+                | (((val as u32) & 0x07ff) << 4usize);
+        }
+    }
+    impl Default for VIDEO1_SRC_SCANLINE_OFFSET {
+        #[inline(always)]
+        fn default() -> VIDEO1_SRC_SCANLINE_OFFSET {
+            VIDEO1_SRC_SCANLINE_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_SRC_SCANLINE_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_SRC_SCANLINE_OFFSET")
+                .field("OFFSET", &self.OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_SRC_SCANLINE_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_SRC_SCANLINE_OFFSET {{ OFFSET: {=u16:?} }}", self.OFFSET()
+            )
+        }
+    }
+    ///Detected top and bottom edge of the external video source.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_SRC_TB_EDGE_DET(pub u32);
+    impl VIDEO1_SRC_TB_EDGE_DET {
+        ///Bits \[12:0\] (read-only): Lines from the rising VSYNC edge to the top edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TOP(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\] (read-only): Lines from the rising VSYNC edge to the top edge.
+        #[inline(always)]
+        pub const fn set_TOP(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+        ///Bits \[28:16\] (read-only): Lines from the rising VSYNC edge to the bottom edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BOTTOM(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[28:16\] (read-only): Lines from the rising VSYNC edge to the bottom edge.
+        #[inline(always)]
+        pub const fn set_BOTTOM(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 16usize))
+                | (((val as u32) & 0x1fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO1_SRC_TB_EDGE_DET {
+        #[inline(always)]
+        fn default() -> VIDEO1_SRC_TB_EDGE_DET {
+            VIDEO1_SRC_TB_EDGE_DET(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_SRC_TB_EDGE_DET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_SRC_TB_EDGE_DET")
+                .field("TOP", &self.TOP())
+                .field("BOTTOM", &self.BOTTOM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_SRC_TB_EDGE_DET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_SRC_TB_EDGE_DET {{ TOP: {=u16:?}, BOTTOM: {=u16:?} }}", self
+                .TOP(), self.BOTTOM()
+            )
+        }
+    }
+    ///Size of the stream buffer as packets of equal size.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_STREAM_BUF_SIZE(pub u32);
+    impl VIDEO1_STREAM_BUF_SIZE {
+        ///Bits \[2:0\]: Size of one packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PACKET_SIZE(&self) -> VIDEO_PKT_SIZE {
+            let val = (self.0 >> 0usize) & 0x07;
+            VIDEO_PKT_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[2:0\]: Size of one packet.
+        #[inline(always)]
+        pub const fn set_PACKET_SIZE(&mut self, val: VIDEO_PKT_SIZE) {
+            self.0 = (self.0 & !(0x07 << 0usize))
+                | (((val.to_bits() as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[5:3\]: Number of packets.
+        #[must_use]
+        #[inline(always)]
+        pub const fn N_PACKETS(&self) -> VIDEO_PKT_COUNT {
+            let val = (self.0 >> 3usize) & 0x07;
+            VIDEO_PKT_COUNT::from_bits(val as u8)
+        }
+        ///Bits \[5:3\]: Number of packets.
+        #[inline(always)]
+        pub const fn set_N_PACKETS(&mut self, val: VIDEO_PKT_COUNT) {
+            self.0 = (self.0 & !(0x07 << 3usize))
+                | (((val.to_bits() as u32) & 0x07) << 3usize);
+        }
+    }
+    impl Default for VIDEO1_STREAM_BUF_SIZE {
+        #[inline(always)]
+        fn default() -> VIDEO1_STREAM_BUF_SIZE {
+            VIDEO1_STREAM_BUF_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_STREAM_BUF_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_STREAM_BUF_SIZE")
+                .field("PACKET_SIZE", &self.PACKET_SIZE())
+                .field("N_PACKETS", &self.N_PACKETS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_STREAM_BUF_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_STREAM_BUF_SIZE {{ PACKET_SIZE: {:?}, N_PACKETS: {:?} }}",
+                self.PACKET_SIZE(), self.N_PACKETS()
+            )
+        }
+    }
+    ///End of the sync pulses of the external video source.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_SYNC_STATUS(pub u32);
+    impl VIDEO1_SYNC_STATUS {
+        ///Bits \[11:0\] (read-only): Pixels from the rising to the falling edge of HSYNC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSYNC(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\] (read-only): Pixels from the rising to the falling edge of HSYNC.
+        #[inline(always)]
+        pub const fn set_HSYNC(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[27:16\] (read-only): Lines from the rising to the falling edge of VSYNC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\] (read-only): Lines from the rising to the falling edge of VSYNC.
+        #[inline(always)]
+        pub const fn set_VSYNC(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO1_SYNC_STATUS {
+        #[inline(always)]
+        fn default() -> VIDEO1_SYNC_STATUS {
+            VIDEO1_SYNC_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_SYNC_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_SYNC_STATUS")
+                .field("HSYNC", &self.HSYNC())
+                .field("VSYNC", &self.VSYNC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_SYNC_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_SYNC_STATUS {{ HSYNC: {=u16:?}, VSYNC: {=u16:?} }}", self
+                .HSYNC(), self.VSYNC()
+            )
+        }
+    }
+    ///Value that goes into the header of every frame of the proprietary format.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_USER_HEADER_PARAM(pub u32);
+    impl VIDEO1_USER_HEADER_PARAM {
+        ///Bits \[15:0\]: Header value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Header value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for VIDEO1_USER_HEADER_PARAM {
+        #[inline(always)]
+        fn default() -> VIDEO1_USER_HEADER_PARAM {
+            VIDEO1_USER_HEADER_PARAM(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_USER_HEADER_PARAM {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_USER_HEADER_PARAM")
+                .field("VALUE", &self.VALUE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_USER_HEADER_PARAM {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_USER_HEADER_PARAM {{ VALUE: {=u16:?} }}", self.VALUE()
+            )
+        }
+    }
+    ///Copy of the VGA scratch registers CR8C to CR8F.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_VGA_CR8C(pub u32);
+    impl VIDEO1_VGA_CR8C {
+        ///Bits \[7:0\] (read-only): Copy of CR8C.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR8C(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Copy of CR8C.
+        #[inline(always)]
+        pub const fn set_CR8C(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR8D.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR8D(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR8D.
+        #[inline(always)]
+        pub const fn set_CR8D(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR8E.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR8E(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR8E.
+        #[inline(always)]
+        pub const fn set_CR8E(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Copy of CR8F.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR8F(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Copy of CR8F.
+        #[inline(always)]
+        pub const fn set_CR8F(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for VIDEO1_VGA_CR8C {
+        #[inline(always)]
+        fn default() -> VIDEO1_VGA_CR8C {
+            VIDEO1_VGA_CR8C(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_VGA_CR8C {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_VGA_CR8C")
+                .field("CR8C", &self.CR8C())
+                .field("CR8D", &self.CR8D())
+                .field("CR8E", &self.CR8E())
+                .field("CR8F", &self.CR8F())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_VGA_CR8C {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_VGA_CR8C {{ CR8C: {=u8:?}, CR8D: {=u8:?}, CR8E: {=u8:?}, CR8F: {=u8:?} }}",
+                self.CR8C(), self.CR8D(), self.CR8E(), self.CR8F()
+            )
+        }
+    }
+    ///Copy of the VGA scratch registers CR90 to CR93.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_VGA_CR90(pub u32);
+    impl VIDEO1_VGA_CR90 {
+        ///Bits \[7:0\] (read-only): Copy of CR90.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR90(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Copy of CR90.
+        #[inline(always)]
+        pub const fn set_CR90(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR91.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR91(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR91.
+        #[inline(always)]
+        pub const fn set_CR91(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR92.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR92(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR92.
+        #[inline(always)]
+        pub const fn set_CR92(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Copy of CR93.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR93(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Copy of CR93.
+        #[inline(always)]
+        pub const fn set_CR93(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for VIDEO1_VGA_CR90 {
+        #[inline(always)]
+        fn default() -> VIDEO1_VGA_CR90 {
+            VIDEO1_VGA_CR90(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_VGA_CR90 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_VGA_CR90")
+                .field("CR90", &self.CR90())
+                .field("CR91", &self.CR91())
+                .field("CR92", &self.CR92())
+                .field("CR93", &self.CR93())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_VGA_CR90 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_VGA_CR90 {{ CR90: {=u8:?}, CR91: {=u8:?}, CR92: {=u8:?}, CR93: {=u8:?} }}",
+                self.CR90(), self.CR91(), self.CR92(), self.CR93()
+            )
+        }
+    }
+    ///Copy of the VGA scratch registers CR94 to CR97.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_VGA_CR94(pub u32);
+    impl VIDEO1_VGA_CR94 {
+        ///Bits \[7:0\] (read-only): Copy of CR94.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR94(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Copy of CR94.
+        #[inline(always)]
+        pub const fn set_CR94(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR95.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR95(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR95.
+        #[inline(always)]
+        pub const fn set_CR95(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR96.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR96(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR96.
+        #[inline(always)]
+        pub const fn set_CR96(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Copy of CR97.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR97(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Copy of CR97.
+        #[inline(always)]
+        pub const fn set_CR97(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for VIDEO1_VGA_CR94 {
+        #[inline(always)]
+        fn default() -> VIDEO1_VGA_CR94 {
+            VIDEO1_VGA_CR94(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_VGA_CR94 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_VGA_CR94")
+                .field("CR94", &self.CR94())
+                .field("CR95", &self.CR95())
+                .field("CR96", &self.CR96())
+                .field("CR97", &self.CR97())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_VGA_CR94 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_VGA_CR94 {{ CR94: {=u8:?}, CR95: {=u8:?}, CR96: {=u8:?}, CR97: {=u8:?} }}",
+                self.CR94(), self.CR95(), self.CR96(), self.CR97()
+            )
+        }
+    }
+    ///Copy of the VGA scratch registers CR98 to CR9B.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_VGA_CR98(pub u32);
+    impl VIDEO1_VGA_CR98 {
+        ///Bits \[7:0\] (read-only): Copy of CR98.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR98(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Copy of CR98.
+        #[inline(always)]
+        pub const fn set_CR98(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR99.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR99(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR99.
+        #[inline(always)]
+        pub const fn set_CR99(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR9A.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR9A(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR9A.
+        #[inline(always)]
+        pub const fn set_CR9A(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Copy of CR9B.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR9B(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Copy of CR9B.
+        #[inline(always)]
+        pub const fn set_CR9B(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for VIDEO1_VGA_CR98 {
+        #[inline(always)]
+        fn default() -> VIDEO1_VGA_CR98 {
+            VIDEO1_VGA_CR98(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_VGA_CR98 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_VGA_CR98")
+                .field("CR98", &self.CR98())
+                .field("CR99", &self.CR99())
+                .field("CR9A", &self.CR9A())
+                .field("CR9B", &self.CR9B())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_VGA_CR98 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_VGA_CR98 {{ CR98: {=u8:?}, CR99: {=u8:?}, CR9A: {=u8:?}, CR9B: {=u8:?} }}",
+                self.CR98(), self.CR99(), self.CR9A(), self.CR9B()
+            )
+        }
+    }
+    ///Copy of the VGA scratch registers CR9C to CR9E and of VGA state bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_VGA_CR9C(pub u32);
+    impl VIDEO1_VGA_CR9C {
+        ///Bits \[7:0\] (read-only): Copy of CR9C.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR9C(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Copy of CR9C.
+        #[inline(always)]
+        pub const fn set_CR9C(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR9D.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR9D(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR9D.
+        #[inline(always)]
+        pub const fn set_CR9D(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR9E.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR9E(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR9E.
+        #[inline(always)]
+        pub const fn set_CR9E(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bit \[24\] (read-only): VGA enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): VGA enable.
+        #[inline(always)]
+        pub const fn set_VGA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (read-only): VGA reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_RESET(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (read-only): VGA reset.
+        #[inline(always)]
+        pub const fn set_VGA_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (read-only): VGA screen off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCREEN_OFF(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (read-only): VGA screen off.
+        #[inline(always)]
+        pub const fn set_SCREEN_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (read-only): VGA CRT reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRT_RESET(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (read-only): VGA CRT reset.
+        #[inline(always)]
+        pub const fn set_CRT_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\] (read-only): VGA mask register is not 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASK_NONZERO(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): VGA mask register is not 0.
+        #[inline(always)]
+        pub const fn set_MASK_NONZERO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (read-only): Bit 5 of the VGA attribute index.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ATTR_INDEX_B5(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (read-only): Bit 5 of the VGA attribute index.
+        #[inline(always)]
+        pub const fn set_ATTR_INDEX_B5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bits \[31:30\] (read-only): VGA power state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POWER_STATE(&self) -> u8 {
+            let val = (self.0 >> 30usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[31:30\] (read-only): VGA power state.
+        #[inline(always)]
+        pub const fn set_POWER_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 30usize)) | (((val as u32) & 0x03) << 30usize);
+        }
+    }
+    impl Default for VIDEO1_VGA_CR9C {
+        #[inline(always)]
+        fn default() -> VIDEO1_VGA_CR9C {
+            VIDEO1_VGA_CR9C(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_VGA_CR9C {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_VGA_CR9C")
+                .field("CR9C", &self.CR9C())
+                .field("CR9D", &self.CR9D())
+                .field("CR9E", &self.CR9E())
+                .field("VGA_EN", &self.VGA_EN())
+                .field("VGA_RESET", &self.VGA_RESET())
+                .field("SCREEN_OFF", &self.SCREEN_OFF())
+                .field("CRT_RESET", &self.CRT_RESET())
+                .field("MASK_NONZERO", &self.MASK_NONZERO())
+                .field("ATTR_INDEX_B5", &self.ATTR_INDEX_B5())
+                .field("POWER_STATE", &self.POWER_STATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_VGA_CR9C {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_VGA_CR9C {{ CR9C: {=u8:?}, CR9D: {=u8:?}, CR9E: {=u8:?}, VGA_EN: {=bool:?}, VGA_RESET: {=bool:?}, SCREEN_OFF: {=bool:?}, CRT_RESET: {=bool:?}, MASK_NONZERO: {=bool:?}, ATTR_INDEX_B5: {=bool:?}, POWER_STATE: {=u8:?} }}",
+                self.CR9C(), self.CR9D(), self.CR9E(), self.VGA_EN(), self.VGA_RESET(),
+                self.SCREEN_OFF(), self.CRT_RESET(), self.MASK_NONZERO(), self
+                .ATTR_INDEX_B5(), self.POWER_STATE()
+            )
+        }
+    }
+    ///Copy of the address of the cursor pattern.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_VGA_CURSOR_ADDR(pub u32);
+    impl VIDEO1_VGA_CURSOR_ADDR {
+        ///Bits \[25:3\] (read-only): Pattern address bits 25:3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x007f_ffff;
+            val as u32
+        }
+        ///Bits \[25:3\] (read-only): Pattern address bits 25:3.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x007f_ffff << 3usize))
+                | (((val as u32) & 0x007f_ffff) << 3usize);
+        }
+    }
+    impl Default for VIDEO1_VGA_CURSOR_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO1_VGA_CURSOR_ADDR {
+            VIDEO1_VGA_CURSOR_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_VGA_CURSOR_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_VGA_CURSOR_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_VGA_CURSOR_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIDEO1_VGA_CURSOR_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Copy of VGA cursor settings.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_VGA_CURSOR_CFG(pub u32);
+    impl VIDEO1_VGA_CURSOR_CFG {
+        ///Bits \[7:0\] (read-only): Copy of VGA register CR80.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR80(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Copy of VGA register CR80.
+        #[inline(always)]
+        pub const fn set_CR80(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bit \[8\] (read-only): 1 = hardware cursor enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CUR_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): 1 = hardware cursor enabled.
+        #[inline(always)]
+        pub const fn set_CUR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): 0 = monochrome cursor, 1 = colour cursor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CUR_COLOR(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): 0 = monochrome cursor, 1 = colour cursor.
+        #[inline(always)]
+        pub const fn set_CUR_COLOR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bits \[21:16\] (read-only): Cursor hotspot Y offset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CUR_Y_OFFSET(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\] (read-only): Cursor hotspot Y offset.
+        #[inline(always)]
+        pub const fn set_CUR_Y_OFFSET(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+        ///Bits \[29:24\] (read-only): Cursor hotspot X offset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CUR_X_OFFSET(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[29:24\] (read-only): Cursor hotspot X offset.
+        #[inline(always)]
+        pub const fn set_CUR_X_OFFSET(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 24usize)) | (((val as u32) & 0x3f) << 24usize);
+        }
+    }
+    impl Default for VIDEO1_VGA_CURSOR_CFG {
+        #[inline(always)]
+        fn default() -> VIDEO1_VGA_CURSOR_CFG {
+            VIDEO1_VGA_CURSOR_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_VGA_CURSOR_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_VGA_CURSOR_CFG")
+                .field("CR80", &self.CR80())
+                .field("CUR_EN", &self.CUR_EN())
+                .field("CUR_COLOR", &self.CUR_COLOR())
+                .field("CUR_Y_OFFSET", &self.CUR_Y_OFFSET())
+                .field("CUR_X_OFFSET", &self.CUR_X_OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_VGA_CURSOR_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO1_VGA_CURSOR_CFG {{ CR80: {=u8:?}, CUR_EN: {=bool:?}, CUR_COLOR: {=bool:?}, CUR_Y_OFFSET: {=u8:?}, CUR_X_OFFSET: {=u8:?} }}",
+                self.CR80(), self.CUR_EN(), self.CUR_COLOR(), self.CUR_Y_OFFSET(), self
+                .CUR_X_OFFSET()
+            )
+        }
+    }
+    ///Copy of the VGA cursor position.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_VGA_CURSOR_POS(pub u32);
+    impl VIDEO1_VGA_CURSOR_POS {
+        ///Bits \[11:0\] (read-only): Cursor X position.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CUR_X(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\] (read-only): Cursor X position.
+        #[inline(always)]
+        pub const fn set_CUR_X(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[26:16\] (read-only): Cursor Y position.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CUR_Y(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\] (read-only): Cursor Y position.
+        #[inline(always)]
+        pub const fn set_CUR_Y(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for VIDEO1_VGA_CURSOR_POS {
+        #[inline(always)]
+        fn default() -> VIDEO1_VGA_CURSOR_POS {
+            VIDEO1_VGA_CURSOR_POS(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_VGA_CURSOR_POS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_VGA_CURSOR_POS")
+                .field("CUR_X", &self.CUR_X())
+                .field("CUR_Y", &self.CUR_Y())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_VGA_CURSOR_POS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_VGA_CURSOR_POS {{ CUR_X: {=u16:?}, CUR_Y: {=u16:?} }}", self
+                .CUR_X(), self.CUR_Y()
+            )
+        }
+    }
+    ///Copy of the horizontal timing of the VGA.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_VGA_H_TIMING(pub u32);
+    impl VIDEO1_VGA_H_TIMING {
+        ///Bits \[8:0\] (read-only): Horizontal end.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_END(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[8:0\] (read-only): Horizontal end.
+        #[inline(always)]
+        pub const fn set_H_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 0usize))
+                | (((val as u32) & 0x01ff) << 0usize);
+        }
+        ///Bits \[24:16\] (read-only): Horizontal total.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_TOTAL(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[24:16\] (read-only): Horizontal total.
+        #[inline(always)]
+        pub const fn set_H_TOTAL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 16usize))
+                | (((val as u32) & 0x01ff) << 16usize);
+        }
+    }
+    impl Default for VIDEO1_VGA_H_TIMING {
+        #[inline(always)]
+        fn default() -> VIDEO1_VGA_H_TIMING {
+            VIDEO1_VGA_H_TIMING(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_VGA_H_TIMING {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_VGA_H_TIMING")
+                .field("H_END", &self.H_END())
+                .field("H_TOTAL", &self.H_TOTAL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_VGA_H_TIMING {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_VGA_H_TIMING {{ H_END: {=u16:?}, H_TOTAL: {=u16:?} }}", self
+                .H_END(), self.H_TOTAL()
+            )
+        }
+    }
+    ///Copy of the vertical timing of the VGA.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_VGA_V_TIMING(pub u32);
+    impl VIDEO1_VGA_V_TIMING {
+        ///Bits \[10:0\] (read-only): Vertical end.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_END(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\] (read-only): Vertical end.
+        #[inline(always)]
+        pub const fn set_V_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\] (read-only): Vertical total.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_TOTAL(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\] (read-only): Vertical total.
+        #[inline(always)]
+        pub const fn set_V_TOTAL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for VIDEO1_VGA_V_TIMING {
+        #[inline(always)]
+        fn default() -> VIDEO1_VGA_V_TIMING {
+            VIDEO1_VGA_V_TIMING(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_VGA_V_TIMING {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_VGA_V_TIMING")
+                .field("V_END", &self.V_END())
+                .field("V_TOTAL", &self.V_TOTAL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_VGA_V_TIMING {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_VGA_V_TIMING {{ V_END: {=u16:?}, V_TOTAL: {=u16:?} }}", self
+                .V_END(), self.V_TOTAL()
+            )
+        }
+    }
+    ///Mode detection watchdog timer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO1_WATCHDOG_READ_BACK(pub u32);
+    impl VIDEO1_WATCHDOG_READ_BACK {
+        ///Bits \[23:0\] (read-only): Time in microseconds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIME(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[23:0\] (read-only): Time in microseconds.
+        #[inline(always)]
+        pub const fn set_TIME(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 0usize))
+                | (((val as u32) & 0x00ff_ffff) << 0usize);
+        }
+    }
+    impl Default for VIDEO1_WATCHDOG_READ_BACK {
+        #[inline(always)]
+        fn default() -> VIDEO1_WATCHDOG_READ_BACK {
+            VIDEO1_WATCHDOG_READ_BACK(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO1_WATCHDOG_READ_BACK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO1_WATCHDOG_READ_BACK")
+                .field("TIME", &self.TIME())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO1_WATCHDOG_READ_BACK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO1_WATCHDOG_READ_BACK {{ TIME: {=u32:?} }}", self.TIME()
+            )
+        }
+    }
+    ///Buffer for the change flags, 4 bits per block. Clear it before the first use.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_BCD_ADDR(pub u32);
+    impl VIDEO_BCD_ADDR {
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[31:4\]: Buffer address bits 31:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x0fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:4\]: Buffer address bits 31:4.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0fff_ffff << 4usize))
+                | (((val as u32) & 0x0fff_ffff) << 4usize);
+        }
+    }
+    impl Default for VIDEO_BCD_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO_BCD_ADDR {
+            VIDEO_BCD_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_BCD_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_BCD_ADDR")
+                .field("ADDR_HI", &self.ADDR_HI())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_BCD_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_BCD_ADDR {{ ADDR_HI: {=u8:?}, ADDR: {=u32:?} }}", self
+                .ADDR_HI(), self.ADDR()
+            )
+        }
+    }
+    ///Bounding box of the changed blocks, horizontal, in macroblocks.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_BCD_BOUNDING_BOX1(pub u32);
+    impl VIDEO_BCD_BOUNDING_BOX1 {
+        ///Bits \[9:0\] (read-only): Left edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEFT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\] (read-only): Left edge.
+        #[inline(always)]
+        pub const fn set_LEFT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\] (read-only): Right edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RIGHT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\] (read-only): Right edge.
+        #[inline(always)]
+        pub const fn set_RIGHT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for VIDEO_BCD_BOUNDING_BOX1 {
+        #[inline(always)]
+        fn default() -> VIDEO_BCD_BOUNDING_BOX1 {
+            VIDEO_BCD_BOUNDING_BOX1(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_BCD_BOUNDING_BOX1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_BCD_BOUNDING_BOX1")
+                .field("LEFT", &self.LEFT())
+                .field("RIGHT", &self.RIGHT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_BCD_BOUNDING_BOX1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_BCD_BOUNDING_BOX1 {{ LEFT: {=u16:?}, RIGHT: {=u16:?} }}", self
+                .LEFT(), self.RIGHT()
+            )
+        }
+    }
+    ///Bounding box of the changed blocks, vertical, in macroblocks.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_BCD_BOUNDING_BOX2(pub u32);
+    impl VIDEO_BCD_BOUNDING_BOX2 {
+        ///Bits \[9:0\] (read-only): Top edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TOP(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[9:0\] (read-only): Top edge.
+        #[inline(always)]
+        pub const fn set_TOP(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 0usize))
+                | (((val as u32) & 0x03ff) << 0usize);
+        }
+        ///Bits \[25:16\] (read-only): Bottom edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BOTTOM(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x03ff;
+            val as u16
+        }
+        ///Bits \[25:16\] (read-only): Bottom edge.
+        #[inline(always)]
+        pub const fn set_BOTTOM(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x03ff << 16usize))
+                | (((val as u32) & 0x03ff) << 16usize);
+        }
+    }
+    impl Default for VIDEO_BCD_BOUNDING_BOX2 {
+        #[inline(always)]
+        fn default() -> VIDEO_BCD_BOUNDING_BOX2 {
+            VIDEO_BCD_BOUNDING_BOX2(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_BCD_BOUNDING_BOX2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_BCD_BOUNDING_BOX2")
+                .field("TOP", &self.TOP())
+                .field("BOTTOM", &self.BOTTOM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_BCD_BOUNDING_BOX2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_BCD_BOUNDING_BOX2 {{ TOP: {=u16:?}, BOTTOM: {=u16:?} }}", self
+                .TOP(), self.BOTTOM()
+            )
+        }
+    }
+    ///Copy buffer that holds the first compressed data, used when BCD_CTRL.EN_CB is set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_CB_ADDR(pub u32);
+    impl VIDEO_CB_ADDR {
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[31:4\]: Buffer address bits 31:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x0fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:4\]: Buffer address bits 31:4.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0fff_ffff << 4usize))
+                | (((val as u32) & 0x0fff_ffff) << 4usize);
+        }
+    }
+    impl Default for VIDEO_CB_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO_CB_ADDR {
+            VIDEO_CB_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_CB_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_CB_ADDR")
+                .field("ADDR_HI", &self.ADDR_HI())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_CB_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_CB_ADDR {{ ADDR_HI: {=u8:?}, ADDR: {=u32:?} }}", self
+                .ADDR_HI(), self.ADDR()
+            )
+        }
+    }
+    ///Buffer for the compressed stream.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_COMP_ADDR(pub u32);
+    impl VIDEO_COMP_ADDR {
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[31:7\]: Buffer address bits 31:7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 7usize) & 0x01ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:7\]: Buffer address bits 31:7.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x01ff_ffff << 7usize))
+                | (((val as u32) & 0x01ff_ffff) << 7usize);
+        }
+    }
+    impl Default for VIDEO_COMP_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO_COMP_ADDR {
+            VIDEO_COMP_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_COMP_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_COMP_ADDR")
+                .field("ADDR_HI", &self.ADDR_HI())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_COMP_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_COMP_ADDR {{ ADDR_HI: {=u8:?}, ADDR: {=u32:?} }}", self
+                .ADDR_HI(), self.ADDR()
+            )
+        }
+    }
+    ///Block counters of the last frame (16x16 blocks in YUV420).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_COMP_BLOCK_COUNT_READ_BACK(pub u32);
+    impl VIDEO_COMP_BLOCK_COUNT_READ_BACK {
+        ///Bits \[15:0\] (read-only): Blocks looked at in total.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROCESSED(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Blocks looked at in total.
+        #[inline(always)]
+        pub const fn set_PROCESSED(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\] (read-only): Blocks written to the stream.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMPRESSED(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\] (read-only): Blocks written to the stream.
+        #[inline(always)]
+        pub const fn set_COMPRESSED(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for VIDEO_COMP_BLOCK_COUNT_READ_BACK {
+        #[inline(always)]
+        fn default() -> VIDEO_COMP_BLOCK_COUNT_READ_BACK {
+            VIDEO_COMP_BLOCK_COUNT_READ_BACK(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_COMP_BLOCK_COUNT_READ_BACK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_COMP_BLOCK_COUNT_READ_BACK")
+                .field("PROCESSED", &self.PROCESSED())
+                .field("COMPRESSED", &self.COMPRESSED())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_COMP_BLOCK_COUNT_READ_BACK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_COMP_BLOCK_COUNT_READ_BACK {{ PROCESSED: {=u16:?}, COMPRESSED: {=u16:?} }}",
+                self.PROCESSED(), self.COMPRESSED()
+            )
+        }
+    }
+    ///Compression settings. Bits 19 and 0 must be written 1, the other unnamed bits 0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_COMP_CTRL(pub u32);
+    impl VIDEO_COMP_CTRL {
+        ///Bit \[2\]: 0 = DCT mode, 1 = quantization mode of the high quality format.
+        #[must_use]
+        #[inline(always)]
+        pub const fn QUANTIZE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 0 = DCT mode, 1 = quantization mode of the high quality format.
+        #[inline(always)]
+        pub const fn set_QUANTIZE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[4\]: Best quality mode of the proprietary format.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_BQ(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Best quality mode of the proprietary format.
+        #[inline(always)]
+        pub const fn set_EN_BQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bits \[10:6\]: Chrominance quantization table, coded like DCT_LUM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCT_CHR(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[10:6\]: Chrominance quantization table, coded like DCT_LUM.
+        #[inline(always)]
+        pub const fn set_DCT_CHR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 6usize)) | (((val as u32) & 0x1f) << 6usize);
+        }
+        ///Bits \[15:11\]: Luminance quantization table. Bit 15 chooses the table family (0 = luminance, 1 = chrominance), bits 14:11 the table 0 to 11. Must be 0 when GLOBAL_CTRL.PROGRAMMABLE_QUANT_TABLE_EN is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCT_LUM(&self) -> u8 {
+            let val = (self.0 >> 11usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[15:11\]: Luminance quantization table. Bit 15 chooses the table family (0 = luminance, 1 = chrominance), bits 14:11 the table 0 to 11. Must be 0 when GLOBAL_CTRL.PROGRAMMABLE_QUANT_TABLE_EN is set.
+        #[inline(always)]
+        pub const fn set_DCT_LUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 11usize)) | (((val as u32) & 0x1f) << 11usize);
+        }
+        ///Bit \[16\]: High quality mode of the proprietary format.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_HQ(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: High quality mode of the proprietary format.
+        #[inline(always)]
+        pub const fn set_EN_HQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bits \[18:17\]: Hardware test control of the DCT engine. Keep 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCT_TEST(&self) -> u8 {
+            let val = (self.0 >> 17usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[18:17\]: Hardware test control of the DCT engine. Keep 0.
+        #[inline(always)]
+        pub const fn set_DCT_TEST(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 17usize)) | (((val as u32) & 0x03) << 17usize);
+        }
+        ///Bits \[21:20\]: Huffman tables to use. Use 0 in most cases.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENCODE(&self) -> VIDEO_HUFF_SEL {
+            let val = (self.0 >> 20usize) & 0x03;
+            VIDEO_HUFF_SEL::from_bits(val as u8)
+        }
+        ///Bits \[21:20\]: Huffman tables to use. Use 0 in most cases.
+        #[inline(always)]
+        pub const fn set_ENCODE(&mut self, val: VIDEO_HUFF_SEL) {
+            self.0 = (self.0 & !(0x03 << 20usize))
+                | (((val.to_bits() as u32) & 0x03) << 20usize);
+        }
+        ///Bits \[26:22\]: High quality mode: chrominance quantization table, coded like HQ_DCT_LUM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HQ_DCT_CHR(&self) -> u8 {
+            let val = (self.0 >> 22usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[26:22\]: High quality mode: chrominance quantization table, coded like HQ_DCT_LUM.
+        #[inline(always)]
+        pub const fn set_HQ_DCT_CHR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 22usize)) | (((val as u32) & 0x1f) << 22usize);
+        }
+        ///Bits \[31:27\]: High quality mode: luminance quantization table. Bit 31 chooses the table family (0 = luminance, 1 = chrominance), bits 30:27 the table 0 to 11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HQ_DCT_LUM(&self) -> u8 {
+            let val = (self.0 >> 27usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[31:27\]: High quality mode: luminance quantization table. Bit 31 chooses the table family (0 = luminance, 1 = chrominance), bits 30:27 the table 0 to 11.
+        #[inline(always)]
+        pub const fn set_HQ_DCT_LUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 27usize)) | (((val as u32) & 0x1f) << 27usize);
+        }
+    }
+    impl Default for VIDEO_COMP_CTRL {
+        #[inline(always)]
+        fn default() -> VIDEO_COMP_CTRL {
+            VIDEO_COMP_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_COMP_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_COMP_CTRL")
+                .field("QUANTIZE", &self.QUANTIZE())
+                .field("EN_BQ", &self.EN_BQ())
+                .field("DCT_CHR", &self.DCT_CHR())
+                .field("DCT_LUM", &self.DCT_LUM())
+                .field("EN_HQ", &self.EN_HQ())
+                .field("DCT_TEST", &self.DCT_TEST())
+                .field("ENCODE", &self.ENCODE())
+                .field("HQ_DCT_CHR", &self.HQ_DCT_CHR())
+                .field("HQ_DCT_LUM", &self.HQ_DCT_LUM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_COMP_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_COMP_CTRL {{ QUANTIZE: {=bool:?}, EN_BQ: {=bool:?}, DCT_CHR: {=u8:?}, DCT_LUM: {=u8:?}, EN_HQ: {=bool:?}, DCT_TEST: {=u8:?}, ENCODE: {:?}, HQ_DCT_CHR: {=u8:?}, HQ_DCT_LUM: {=u8:?} }}",
+                self.QUANTIZE(), self.EN_BQ(), self.DCT_CHR(), self.DCT_LUM(), self
+                .EN_HQ(), self.DCT_TEST(), self.ENCODE(), self.HQ_DCT_CHR(), self
+                .HQ_DCT_LUM()
+            )
+        }
+    }
+    ///Stream buffer read pointer of software.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_COMP_OFFSET(pub u32);
+    impl VIDEO_COMP_OFFSET {
+        ///Bits \[23:7\]: Offset in units of 128 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u32 {
+            let val = (self.0 >> 7usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[23:7\]: Offset in units of 128 bytes.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 7usize))
+                | (((val as u32) & 0x0001_ffff) << 7usize);
+        }
+    }
+    impl Default for VIDEO_COMP_OFFSET {
+        #[inline(always)]
+        fn default() -> VIDEO_COMP_OFFSET {
+            VIDEO_COMP_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_COMP_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_COMP_OFFSET").field("OFFSET", &self.OFFSET()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_COMP_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIDEO_COMP_OFFSET {{ OFFSET: {=u32:?} }}", self.OFFSET())
+        }
+    }
+    ///Stream buffer offset up to which software has accepted data (and not yet freed it).
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_COMP_PROC_OFFSET(pub u32);
+    impl VIDEO_COMP_PROC_OFFSET {
+        ///Bits \[23:7\]: Offset in units of 128 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u32 {
+            let val = (self.0 >> 7usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[23:7\]: Offset in units of 128 bytes.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 7usize))
+                | (((val as u32) & 0x0001_ffff) << 7usize);
+        }
+    }
+    impl Default for VIDEO_COMP_PROC_OFFSET {
+        #[inline(always)]
+        fn default() -> VIDEO_COMP_PROC_OFFSET {
+            VIDEO_COMP_PROC_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_COMP_PROC_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_COMP_PROC_OFFSET")
+                .field("OFFSET", &self.OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_COMP_PROC_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_COMP_PROC_OFFSET {{ OFFSET: {=u32:?} }}", self.OFFSET()
+            )
+        }
+    }
+    ///Size of the stream of the last frame.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_COMP_TOTAL_SIZE_READ_BACK(pub u32);
+    impl VIDEO_COMP_TOTAL_SIZE_READ_BACK {
+        ///Bits \[21:0\] (read-only): Size in 32-bit words.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x003f_ffff;
+            val as u32
+        }
+        ///Bits \[21:0\] (read-only): Size in 32-bit words.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x003f_ffff << 0usize))
+                | (((val as u32) & 0x003f_ffff) << 0usize);
+        }
+    }
+    impl Default for VIDEO_COMP_TOTAL_SIZE_READ_BACK {
+        #[inline(always)]
+        fn default() -> VIDEO_COMP_TOTAL_SIZE_READ_BACK {
+            VIDEO_COMP_TOTAL_SIZE_READ_BACK(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_COMP_TOTAL_SIZE_READ_BACK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_COMP_TOTAL_SIZE_READ_BACK")
+                .field("SIZE", &self.SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_COMP_TOTAL_SIZE_READ_BACK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_COMP_TOTAL_SIZE_READ_BACK {{ SIZE: {=u32:?} }}", self.SIZE()
+            )
+        }
+    }
+    ///Offset in the stream buffer where the engine writes next.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_COMP_WRITE_OFFSET_READ_BACK(pub u32);
+    impl VIDEO_COMP_WRITE_OFFSET_READ_BACK {
+        ///Bits \[23:7\] (read-only): Offset in units of 128 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u32 {
+            let val = (self.0 >> 7usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[23:7\] (read-only): Offset in units of 128 bytes.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 7usize))
+                | (((val as u32) & 0x0001_ffff) << 7usize);
+        }
+    }
+    impl Default for VIDEO_COMP_WRITE_OFFSET_READ_BACK {
+        #[inline(always)]
+        fn default() -> VIDEO_COMP_WRITE_OFFSET_READ_BACK {
+            VIDEO_COMP_WRITE_OFFSET_READ_BACK(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_COMP_WRITE_OFFSET_READ_BACK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_COMP_WRITE_OFFSET_READ_BACK")
+                .field("OFFSET", &self.OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_COMP_WRITE_OFFSET_READ_BACK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_COMP_WRITE_OFFSET_READ_BACK {{ OFFSET: {=u32:?} }}", self
+                .OFFSET()
+            )
+        }
+    }
+    ///Video source, format and timing.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_CTRL(pub u32);
+    impl VIDEO_CTRL {
+        ///Bit \[0\]: 1 = internal HSYNC is the inverse of the source. Clear before mode detection.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSYNC_POL(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = internal HSYNC is the inverse of the source. Clear before mode detection.
+        #[inline(always)]
+        pub const fn set_HSYNC_POL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = internal VSYNC is the inverse of the source. Clear before mode detection.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC_POL(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = internal VSYNC is the inverse of the source. Clear before mode detection.
+        #[inline(always)]
+        pub const fn set_VSYNC_POL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 0 = built-in VGA, 1 = external video input.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SOURCE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 0 = built-in VGA, 1 = external video input.
+        #[inline(always)]
+        pub const fn set_SOURCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Stream capture: 1 = the source is an analog-to-digital converter, which turns on the internal data enable generator. Direct fetch: 0 = 16 bit pixels are RGB565, 1 = RGB555.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADC_OR_RGB555(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Stream capture: 1 = the source is an analog-to-digital converter, which turns on the internal data enable generator. Direct fetch: 0 = 16 bit pixels are RGB565, 1 = RGB555.
+        #[inline(always)]
+        pub const fn set_ADC_OR_RGB555(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Stream capture: 1 = make the data enable signal in the engine, 0 = use the one of the source. Direct fetch: 0 = 32 bit pixels, 1 = 16 bit pixels.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_DE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Stream capture: 1 = make the data enable signal in the engine, 0 = use the one of the source. Direct fetch: 0 = 32 bit pixels, 1 = 16 bit pixels.
+        #[inline(always)]
+        pub const fn set_INT_DE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 0 = capture the VGA or external input stream, 1 = read the pixels straight from the VGA frame buffer. For 16 and 32 bit modes only, saves memory bandwidth. No hardware cursor in the data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DIRECT_FETCH(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 0 = capture the VGA or external input stream, 1 = read the pixels straight from the VGA frame buffer. For 16 and 32 bit modes only, saves memory bandwidth. No hardware cursor in the data.
+        #[inline(always)]
+        pub const fn set_DIRECT_FETCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[7:6\]: Colour format of the captured data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAPTURE_FMT(&self) -> VIDEO_CAPTURE_FMT {
+            let val = (self.0 >> 6usize) & 0x03;
+            VIDEO_CAPTURE_FMT::from_bits(val as u8)
+        }
+        ///Bits \[7:6\]: Colour format of the captured data.
+        #[inline(always)]
+        pub const fn set_CAPTURE_FMT(&mut self, val: VIDEO_CAPTURE_FMT) {
+            self.0 = (self.0 & !(0x03 << 6usize))
+                | (((val.to_bits() as u32) & 0x03) << 6usize);
+        }
+        ///Bit \[8\]: Internal VGA source (DIRECT_FETCH = 0): 1 = capture without the hardware cursor, the client must draw the cursor. Direct fetch: 1 = take INT_DE, ADC_OR_RGB555, TGS0 and TGS1 from the VGA settings automatically.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_OR_CURSOR(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Internal VGA source (DIRECT_FETCH = 0): 1 = capture without the hardware cursor, the client must draw the cursor. Direct fetch: 1 = take INT_DE, ADC_OR_RGB555, TGS0 and TGS1 from the VGA settings automatically.
+        #[inline(always)]
+        pub const fn set_AUTO_OR_CURSOR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bits \[11:9\]: Clock of the capture engine. It must match the source (VGA 0, VGA 1 or CRT). In direct fetch mode without a source clock use HPLL/8 or MPLL/8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_SRC(&self) -> VIDEO_CLK_SRC {
+            let val = (self.0 >> 9usize) & 0x07;
+            VIDEO_CLK_SRC::from_bits(val as u8)
+        }
+        ///Bits \[11:9\]: Clock of the capture engine. It must match the source (VGA 0, VGA 1 or CRT). In direct fetch mode without a source clock use HPLL/8 or MPLL/8.
+        #[inline(always)]
+        pub const fn set_CLK_SRC(&mut self, val: VIDEO_CLK_SRC) {
+            self.0 = (self.0 & !(0x07 << 9usize))
+                | (((val.to_bits() as u32) & 0x07) << 9usize);
+        }
+        ///Bit \[14\]: 0 = progressive source, 1 = interlaced source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTERLACE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 0 = progressive source, 1 = interlaced source.
+        #[inline(always)]
+        pub const fn set_INTERLACE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Invert HSYNC for mode detection only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSYNC_POL_CTRL(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Invert HSYNC for mode detection only.
+        #[inline(always)]
+        pub const fn set_HSYNC_POL_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[23:16\]: Capture frame rate limit. 0 = no limit, otherwise the rate is this value times the source rate divided by 60.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FRC(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Capture frame rate limit. 0 = no limit, otherwise the rate is this value times the source rate divided by 60.
+        #[inline(always)]
+        pub const fn set_FRC(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bit \[30\]: Multi-JPEG mode: several windows of one frame are compressed with one trigger. Set up the JPEG list and SEQ_CTRL.JPEG_MODE first.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MJPEG_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Multi-JPEG mode: several windows of one frame are compressed with one trigger. Set up the JPEG list and SEQ_CTRL.JPEG_MODE first.
+        #[inline(always)]
+        pub const fn set_MJPEG_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Only compare two frames and fill the flag buffer, no compression. Use with BCD_CTRL.EN_BCD set and a compression trigger. SRC0_ADDR holds the new frame, SRC1_ADDR the old one. Each flag is 0x0 if the block differs and 0xF if it is the same.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_COMPARE_ONLY(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Only compare two frames and fill the flag buffer, no compression. Use with BCD_CTRL.EN_BCD set and a compression trigger. SRC0_ADDR holds the new frame, SRC1_ADDR the old one. Each flag is 0x0 if the block differs and 0xF if it is the same.
+        #[inline(always)]
+        pub const fn set_EN_COMPARE_ONLY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for VIDEO_CTRL {
+        #[inline(always)]
+        fn default() -> VIDEO_CTRL {
+            VIDEO_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_CTRL")
+                .field("HSYNC_POL", &self.HSYNC_POL())
+                .field("VSYNC_POL", &self.VSYNC_POL())
+                .field("SOURCE", &self.SOURCE())
+                .field("ADC_OR_RGB555", &self.ADC_OR_RGB555())
+                .field("INT_DE", &self.INT_DE())
+                .field("DIRECT_FETCH", &self.DIRECT_FETCH())
+                .field("CAPTURE_FMT", &self.CAPTURE_FMT())
+                .field("AUTO_OR_CURSOR", &self.AUTO_OR_CURSOR())
+                .field("CLK_SRC", &self.CLK_SRC())
+                .field("INTERLACE", &self.INTERLACE())
+                .field("HSYNC_POL_CTRL", &self.HSYNC_POL_CTRL())
+                .field("FRC", &self.FRC())
+                .field("MJPEG_EN", &self.MJPEG_EN())
+                .field("EN_COMPARE_ONLY", &self.EN_COMPARE_ONLY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_CTRL {{ HSYNC_POL: {=bool:?}, VSYNC_POL: {=bool:?}, SOURCE: {=bool:?}, ADC_OR_RGB555: {=bool:?}, INT_DE: {=bool:?}, DIRECT_FETCH: {=bool:?}, CAPTURE_FMT: {:?}, AUTO_OR_CURSOR: {=bool:?}, CLK_SRC: {:?}, INTERLACE: {=bool:?}, HSYNC_POL_CTRL: {=bool:?}, FRC: {=u8:?}, MJPEG_EN: {=bool:?}, EN_COMPARE_ONLY: {=bool:?} }}",
+                self.HSYNC_POL(), self.VSYNC_POL(), self.SOURCE(), self.ADC_OR_RGB555(),
+                self.INT_DE(), self.DIRECT_FETCH(), self.CAPTURE_FMT(), self
+                .AUTO_OR_CURSOR(), self.CLK_SRC(), self.INTERLACE(), self
+                .HSYNC_POL_CTRL(), self.FRC(), self.MJPEG_EN(), self.EN_COMPARE_ONLY()
+            )
+        }
+    }
+    ///Number of low bits removed from each colour channel of the input, 0 to 7.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_DATA_TRUNCATION(pub u32);
+    impl VIDEO_DATA_TRUNCATION {
+        ///Bits \[2:0\]: Blue.
+        #[must_use]
+        #[inline(always)]
+        pub const fn B_REDUCTION(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\]: Blue.
+        #[inline(always)]
+        pub const fn set_B_REDUCTION(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[5:3\]: Green.
+        #[must_use]
+        #[inline(always)]
+        pub const fn G_REDUCTION(&self) -> u8 {
+            let val = (self.0 >> 3usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[5:3\]: Green.
+        #[inline(always)]
+        pub const fn set_G_REDUCTION(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 3usize)) | (((val as u32) & 0x07) << 3usize);
+        }
+        ///Bits \[8:6\]: Red.
+        #[must_use]
+        #[inline(always)]
+        pub const fn R_REDUCTION(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[8:6\]: Red.
+        #[inline(always)]
+        pub const fn set_R_REDUCTION(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 6usize)) | (((val as u32) & 0x07) << 6usize);
+        }
+    }
+    impl Default for VIDEO_DATA_TRUNCATION {
+        #[inline(always)]
+        fn default() -> VIDEO_DATA_TRUNCATION {
+            VIDEO_DATA_TRUNCATION(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_DATA_TRUNCATION {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_DATA_TRUNCATION")
+                .field("B_REDUCTION", &self.B_REDUCTION())
+                .field("G_REDUCTION", &self.G_REDUCTION())
+                .field("R_REDUCTION", &self.R_REDUCTION())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_DATA_TRUNCATION {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_DATA_TRUNCATION {{ B_REDUCTION: {=u8:?}, G_REDUCTION: {=u8:?}, R_REDUCTION: {=u8:?} }}",
+                self.B_REDUCTION(), self.G_REDUCTION(), self.R_REDUCTION()
+            )
+        }
+    }
+    ///Virtual timing of direct fetch, part 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_DIRECT_ACCESS_TIMING1(pub u32);
+    impl VIDEO_DIRECT_ACCESS_TIMING1 {
+        ///Bits \[7:0\]: Horizontal sync width.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_SYNC_WIDTH(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Horizontal sync width.
+        #[inline(always)]
+        pub const fn set_H_SYNC_WIDTH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Horizontal front porch in display clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_FRONT_PORCH(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Horizontal front porch in display clocks.
+        #[inline(always)]
+        pub const fn set_H_FRONT_PORCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Horizontal back porch in display clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_BACK_PORCH(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Horizontal back porch in display clocks.
+        #[inline(always)]
+        pub const fn set_H_BACK_PORCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Vertical back porch.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_BACK_PORCH(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Vertical back porch.
+        #[inline(always)]
+        pub const fn set_V_BACK_PORCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for VIDEO_DIRECT_ACCESS_TIMING1 {
+        #[inline(always)]
+        fn default() -> VIDEO_DIRECT_ACCESS_TIMING1 {
+            VIDEO_DIRECT_ACCESS_TIMING1(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_DIRECT_ACCESS_TIMING1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_DIRECT_ACCESS_TIMING1")
+                .field("H_SYNC_WIDTH", &self.H_SYNC_WIDTH())
+                .field("H_FRONT_PORCH", &self.H_FRONT_PORCH())
+                .field("H_BACK_PORCH", &self.H_BACK_PORCH())
+                .field("V_BACK_PORCH", &self.V_BACK_PORCH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_DIRECT_ACCESS_TIMING1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_DIRECT_ACCESS_TIMING1 {{ H_SYNC_WIDTH: {=u8:?}, H_FRONT_PORCH: {=u8:?}, H_BACK_PORCH: {=u8:?}, V_BACK_PORCH: {=u8:?} }}",
+                self.H_SYNC_WIDTH(), self.H_FRONT_PORCH(), self.H_BACK_PORCH(), self
+                .V_BACK_PORCH()
+            )
+        }
+    }
+    ///Virtual timing of direct fetch, part 2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_DIRECT_ACCESS_TIMING2(pub u32);
+    impl VIDEO_DIRECT_ACCESS_TIMING2 {
+        ///Bits \[7:0\]: Vertical sync width in lines.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_SYNC_WIDTH(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Vertical sync width in lines.
+        #[inline(always)]
+        pub const fn set_V_SYNC_WIDTH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Vertical front porch in lines.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_FRONT_PORCH(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Vertical front porch in lines.
+        #[inline(always)]
+        pub const fn set_V_FRONT_PORCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[31:24\]: Frame time in units of 64 us.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FRAME_TIME(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Frame time in units of 64 us.
+        #[inline(always)]
+        pub const fn set_FRAME_TIME(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for VIDEO_DIRECT_ACCESS_TIMING2 {
+        #[inline(always)]
+        fn default() -> VIDEO_DIRECT_ACCESS_TIMING2 {
+            VIDEO_DIRECT_ACCESS_TIMING2(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_DIRECT_ACCESS_TIMING2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_DIRECT_ACCESS_TIMING2")
+                .field("V_SYNC_WIDTH", &self.V_SYNC_WIDTH())
+                .field("V_FRONT_PORCH", &self.V_FRONT_PORCH())
+                .field("FRAME_TIME", &self.FRAME_TIME())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_DIRECT_ACCESS_TIMING2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_DIRECT_ACCESS_TIMING2 {{ V_SYNC_WIDTH: {=u8:?}, V_FRONT_PORCH: {=u8:?}, FRAME_TIME: {=u8:?} }}",
+                self.V_SYNC_WIDTH(), self.V_FRONT_PORCH(), self.FRAME_TIME()
+            )
+        }
+    }
+    ///Period of VSYNC in 25 MHz clocks, valid when MODE_DETECT_STATUS.V_STABLE is 1, all ones if no VSYNC. Tells 59.94 Hz and 60 Hz apart.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_EXTRA_MODE_DETECT_STATUS(pub u32);
+    impl VIDEO_EXTRA_MODE_DETECT_STATUS {
+        ///Bits \[21:0\] (read-only): Period.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PERIOD(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x003f_ffff;
+            val as u32
+        }
+        ///Bits \[21:0\] (read-only): Period.
+        #[inline(always)]
+        pub const fn set_PERIOD(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x003f_ffff << 0usize))
+                | (((val as u32) & 0x003f_ffff) << 0usize);
+        }
+    }
+    impl Default for VIDEO_EXTRA_MODE_DETECT_STATUS {
+        #[inline(always)]
+        fn default() -> VIDEO_EXTRA_MODE_DETECT_STATUS {
+            VIDEO_EXTRA_MODE_DETECT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_EXTRA_MODE_DETECT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_EXTRA_MODE_DETECT_STATUS")
+                .field("PERIOD", &self.PERIOD())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_EXTRA_MODE_DETECT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_EXTRA_MODE_DETECT_STATUS {{ PERIOD: {=u32:?} }}", self.PERIOD()
+            )
+        }
+    }
+    ///Additional control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_EXT_CTRL1(pub u32);
+    impl VIDEO_EXT_CTRL1 {
+        ///Bits \[4:0\]: Timing generator VSYNC delay in lines.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_VSYNC_DELAY(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[4:0\]: Timing generator VSYNC delay in lines.
+        #[inline(always)]
+        pub const fn set_TG_VSYNC_DELAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 0usize)) | (((val as u32) & 0x1f) << 0usize);
+        }
+        ///Bits \[10:5\]: Glitch filter of HSYNC in mode detection, in display clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSYNC_DEGLITCH(&self) -> u8 {
+            let val = (self.0 >> 5usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[10:5\]: Glitch filter of HSYNC in mode detection, in display clocks.
+        #[inline(always)]
+        pub const fn set_HSYNC_DEGLITCH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 5usize)) | (((val as u32) & 0x3f) << 5usize);
+        }
+        ///Bit \[11\]: Use DIRECT_ACCESS_TIMING1 and DIRECT_ACCESS_TIMING2 for a faster capture ready signal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_FAST_CAP_READY(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Use DIRECT_ACCESS_TIMING1 and DIRECT_ACCESS_TIMING2 for a faster capture ready signal.
+        #[inline(always)]
+        pub const fn set_EN_FAST_CAP_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Direct fetch uses the timing of DIRECT_ACCESS_TIMING1 and DIRECT_ACCESS_TIMING2, for up to 60 frames per second.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_DIRECT_TIMING(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Direct fetch uses the timing of DIRECT_ACCESS_TIMING1 and DIRECT_ACCESS_TIMING2, for up to 60 frames per second.
+        #[inline(always)]
+        pub const fn set_EN_DIRECT_TIMING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = switch off the frame rate control of direct fetch, so it may exceed 60 frames per second.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_DIRECT_FRAME_CTRL(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = switch off the frame rate control of direct fetch, so it may exceed 60 frames per second.
+        #[inline(always)]
+        pub const fn set_NO_DIRECT_FRAME_CTRL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[21\]: Flicker reduction for a scaled display on the client.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_DEFLICKER(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Flicker reduction for a scaled display on the client.
+        #[inline(always)]
+        pub const fn set_EN_DEFLICKER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[24\]: 1 = discard the compressed data. Use during automatic phase detection of the VGA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASK_COMP_OUT(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: 1 = discard the compressed data. Use during automatic phase detection of the VGA.
+        #[inline(always)]
+        pub const fn set_MASK_COMP_OUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[26\]: Double buffering for decoding, the second buffer is at SRC1_ADDR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DECODE_DBL_BUF(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Double buffering for decoding, the second buffer is at SRC1_ADDR.
+        #[inline(always)]
+        pub const fn set_DECODE_DBL_BUF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Swap the U and V pins of the input port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UV_SWAP(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Swap the U and V pins of the input port.
+        #[inline(always)]
+        pub const fn set_UV_SWAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Input port samples YUV on both clock edges.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DUAL_EDGE(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Input port samples YUV on both clock edges.
+        #[inline(always)]
+        pub const fn set_DUAL_EDGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: 1 = switch off the flicker reduction while changing between YUV444 and YUV420.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_DEFLICKER_SWITCH(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: 1 = switch off the flicker reduction while changing between YUV444 and YUV420.
+        #[inline(always)]
+        pub const fn set_NO_DEFLICKER_SWITCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[31\]: Each change of this bit, in either direction, takes one frame from the flip queue.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POP_FLIP(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Each change of this bit, in either direction, takes one frame from the flip queue.
+        #[inline(always)]
+        pub const fn set_POP_FLIP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for VIDEO_EXT_CTRL1 {
+        #[inline(always)]
+        fn default() -> VIDEO_EXT_CTRL1 {
+            VIDEO_EXT_CTRL1(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_EXT_CTRL1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_EXT_CTRL1")
+                .field("TG_VSYNC_DELAY", &self.TG_VSYNC_DELAY())
+                .field("HSYNC_DEGLITCH", &self.HSYNC_DEGLITCH())
+                .field("EN_FAST_CAP_READY", &self.EN_FAST_CAP_READY())
+                .field("EN_DIRECT_TIMING", &self.EN_DIRECT_TIMING())
+                .field("NO_DIRECT_FRAME_CTRL", &self.NO_DIRECT_FRAME_CTRL())
+                .field("EN_DEFLICKER", &self.EN_DEFLICKER())
+                .field("MASK_COMP_OUT", &self.MASK_COMP_OUT())
+                .field("DECODE_DBL_BUF", &self.DECODE_DBL_BUF())
+                .field("UV_SWAP", &self.UV_SWAP())
+                .field("DUAL_EDGE", &self.DUAL_EDGE())
+                .field("NO_DEFLICKER_SWITCH", &self.NO_DEFLICKER_SWITCH())
+                .field("POP_FLIP", &self.POP_FLIP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_EXT_CTRL1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_EXT_CTRL1 {{ TG_VSYNC_DELAY: {=u8:?}, HSYNC_DEGLITCH: {=u8:?}, EN_FAST_CAP_READY: {=bool:?}, EN_DIRECT_TIMING: {=bool:?}, NO_DIRECT_FRAME_CTRL: {=bool:?}, EN_DEFLICKER: {=bool:?}, MASK_COMP_OUT: {=bool:?}, DECODE_DBL_BUF: {=bool:?}, UV_SWAP: {=bool:?}, DUAL_EDGE: {=bool:?}, NO_DEFLICKER_SWITCH: {=bool:?}, POP_FLIP: {=bool:?} }}",
+                self.TG_VSYNC_DELAY(), self.HSYNC_DEGLITCH(), self.EN_FAST_CAP_READY(),
+                self.EN_DIRECT_TIMING(), self.NO_DIRECT_FRAME_CTRL(), self
+                .EN_DEFLICKER(), self.MASK_COMP_OUT(), self.DECODE_DBL_BUF(), self
+                .UV_SWAP(), self.DUAL_EDGE(), self.NO_DEFLICKER_SWITCH(), self.POP_FLIP()
+            )
+        }
+    }
+    ///Header sizes and formats.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_EXT_CTRL2(pub u32);
+    impl VIDEO_EXT_CTRL2 {
+        ///Bit \[0\]: Use long block headers, needed for 4K x 2K. Old decoders cannot read the stream.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_LONG_HDR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Use long block headers, needed for 4K x 2K. Old decoders cannot read the stream.
+        #[inline(always)]
+        pub const fn set_EN_LONG_HDR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Use the software frame header. Old decoders cannot read the stream.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN_SW_HDR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Use the software frame header. Old decoders cannot read the stream.
+        #[inline(always)]
+        pub const fn set_EN_SW_HDR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[6:2\]: Size of the software frame header in units of 128 bytes. It sits in the buffer at JPEG_ADDR and keeps its first 16 bytes free for the hardware frame header.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_HDR_SIZE(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[6:2\]: Size of the software frame header in units of 128 bytes. It sits in the buffer at JPEG_ADDR and keeps its first 16 bytes free for the hardware frame header.
+        #[inline(always)]
+        pub const fn set_SW_HDR_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 2usize)) | (((val as u32) & 0x1f) << 2usize);
+        }
+        ///Bits \[11:7\]: Size of the JPEG header in units of 128 bytes. Same value as SW_HDR_SIZE if a descriptor DMA and SEQ_CTRL.TRIG_JPG are used together.
+        #[must_use]
+        #[inline(always)]
+        pub const fn JPEG_HDR_SIZE(&self) -> u8 {
+            let val = (self.0 >> 7usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[11:7\]: Size of the JPEG header in units of 128 bytes. Same value as SW_HDR_SIZE if a descriptor DMA and SEQ_CTRL.TRIG_JPG are used together.
+        #[inline(always)]
+        pub const fn set_JPEG_HDR_SIZE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 7usize)) | (((val as u32) & 0x1f) << 7usize);
+        }
+    }
+    impl Default for VIDEO_EXT_CTRL2 {
+        #[inline(always)]
+        fn default() -> VIDEO_EXT_CTRL2 {
+            VIDEO_EXT_CTRL2(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_EXT_CTRL2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_EXT_CTRL2")
+                .field("EN_LONG_HDR", &self.EN_LONG_HDR())
+                .field("EN_SW_HDR", &self.EN_SW_HDR())
+                .field("SW_HDR_SIZE", &self.SW_HDR_SIZE())
+                .field("JPEG_HDR_SIZE", &self.JPEG_HDR_SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_EXT_CTRL2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_EXT_CTRL2 {{ EN_LONG_HDR: {=bool:?}, EN_SW_HDR: {=bool:?}, SW_HDR_SIZE: {=u8:?}, JPEG_HDR_SIZE: {=u8:?} }}",
+                self.EN_LONG_HDR(), self.EN_SW_HDR(), self.SW_HDR_SIZE(), self
+                .JPEG_HDR_SIZE()
+            )
+        }
+    }
+    ///Mode detection and internal timing generator settings.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_EXT_MODE_DETECT_CTRL1(pub u32);
+    impl VIDEO_EXT_MODE_DETECT_CTRL1 {
+        ///Bits \[7:0\]: Left margin of the mode detection in display clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEFT_MARGIN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Left margin of the mode detection in display clocks.
+        #[inline(always)]
+        pub const fn set_LEFT_MARGIN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Right margin of the mode detection in display clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RIGHT_MARGIN(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Right margin of the mode detection in display clocks.
+        #[inline(always)]
+        pub const fn set_RIGHT_MARGIN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Timing generator HSYNC delay in display clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_HSYNC_DELAY(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Timing generator HSYNC delay in display clocks.
+        #[inline(always)]
+        pub const fn set_TG_HSYNC_DELAY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[28:24\]: Timing generator HSYNC width in pixel clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_HSYNC_WIDTH(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[28:24\]: Timing generator HSYNC width in pixel clocks.
+        #[inline(always)]
+        pub const fn set_TG_HSYNC_WIDTH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 24usize)) | (((val as u32) & 0x1f) << 24usize);
+        }
+        ///Bit \[29\]: Use a longer time to call the horizontal signal stable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LONG_H_STABLE(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Use a longer time to call the horizontal signal stable.
+        #[inline(always)]
+        pub const fn set_LONG_H_STABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: 1 = internal ODD/EVEN signal is inverted against the source.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ODD_EVEN_INVERT(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: 1 = internal ODD/EVEN signal is inverted against the source.
+        #[inline(always)]
+        pub const fn set_ODD_EVEN_INVERT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Internal timing generator makes an interlace signal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TG_INTERLACE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Internal timing generator makes an interlace signal.
+        #[inline(always)]
+        pub const fn set_TG_INTERLACE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for VIDEO_EXT_MODE_DETECT_CTRL1 {
+        #[inline(always)]
+        fn default() -> VIDEO_EXT_MODE_DETECT_CTRL1 {
+            VIDEO_EXT_MODE_DETECT_CTRL1(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_EXT_MODE_DETECT_CTRL1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_EXT_MODE_DETECT_CTRL1")
+                .field("LEFT_MARGIN", &self.LEFT_MARGIN())
+                .field("RIGHT_MARGIN", &self.RIGHT_MARGIN())
+                .field("TG_HSYNC_DELAY", &self.TG_HSYNC_DELAY())
+                .field("TG_HSYNC_WIDTH", &self.TG_HSYNC_WIDTH())
+                .field("LONG_H_STABLE", &self.LONG_H_STABLE())
+                .field("ODD_EVEN_INVERT", &self.ODD_EVEN_INVERT())
+                .field("TG_INTERLACE", &self.TG_INTERLACE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_EXT_MODE_DETECT_CTRL1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_EXT_MODE_DETECT_CTRL1 {{ LEFT_MARGIN: {=u8:?}, RIGHT_MARGIN: {=u8:?}, TG_HSYNC_DELAY: {=u8:?}, TG_HSYNC_WIDTH: {=u8:?}, LONG_H_STABLE: {=bool:?}, ODD_EVEN_INVERT: {=bool:?}, TG_INTERLACE: {=bool:?} }}",
+                self.LEFT_MARGIN(), self.RIGHT_MARGIN(), self.TG_HSYNC_DELAY(), self
+                .TG_HSYNC_WIDTH(), self.LONG_H_STABLE(), self.ODD_EVEN_INVERT(), self
+                .TG_INTERLACE()
+            )
+        }
+    }
+    ///End of the last frame in the stream buffer, relative to COMP_ADDR.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_FRAME_END_OFFSET_READ_BACK(pub u32);
+    impl VIDEO_FRAME_END_OFFSET_READ_BACK {
+        ///Bits \[23:4\] (read-only): Offset, bits 23:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[23:4\] (read-only): Offset, bits 23:4.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 4usize))
+                | (((val as u32) & 0x000f_ffff) << 4usize);
+        }
+    }
+    impl Default for VIDEO_FRAME_END_OFFSET_READ_BACK {
+        #[inline(always)]
+        fn default() -> VIDEO_FRAME_END_OFFSET_READ_BACK {
+            VIDEO_FRAME_END_OFFSET_READ_BACK(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_FRAME_END_OFFSET_READ_BACK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_FRAME_END_OFFSET_READ_BACK")
+                .field("OFFSET", &self.OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_FRAME_END_OFFSET_READ_BACK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_FRAME_END_OFFSET_READ_BACK {{ OFFSET: {=u32:?} }}", self
+                .OFFSET()
+            )
+        }
+    }
+    ///Upper 16 bits (47:32) of the free running counter.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_FREE_RUN_HI(pub u32);
+    impl VIDEO_FREE_RUN_HI {
+        ///Bits \[15:0\] (read-only): Counter bits 47:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COUNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Counter bits 47:32.
+        #[inline(always)]
+        pub const fn set_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for VIDEO_FREE_RUN_HI {
+        #[inline(always)]
+        fn default() -> VIDEO_FREE_RUN_HI {
+            VIDEO_FREE_RUN_HI(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_FREE_RUN_HI {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_FREE_RUN_HI").field("COUNT", &self.COUNT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_FREE_RUN_HI {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIDEO_FREE_RUN_HI {{ COUNT: {=u16:?} }}", self.COUNT())
+        }
+    }
+    ///Crypto, formats and decode. In the first register set it also selects the table window.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_GLOBAL_CTRL(pub u32);
+    impl VIDEO_GLOBAL_CTRL {
+        ///Bits \[3:2\]: Delay of the internal VSYNC, used with automatic capture and flicker reduction to avoid dropped frames.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DELAY_INTERNAL_VSYNC(&self) -> VIDEO_VSYNC_DELAY {
+            let val = (self.0 >> 2usize) & 0x03;
+            VIDEO_VSYNC_DELAY::from_bits(val as u8)
+        }
+        ///Bits \[3:2\]: Delay of the internal VSYNC, used with automatic capture and flicker reduction to avoid dropped frames.
+        #[inline(always)]
+        pub const fn set_DELAY_INTERNAL_VSYNC(&mut self, val: VIDEO_VSYNC_DELAY) {
+            self.0 = (self.0 & !(0x03 << 2usize))
+                | (((val.to_bits() as u32) & 0x03) << 2usize);
+        }
+        ///Bit \[8\]: 1 = reset the RC4 state, only when the engine is idle. Set, then clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RC4_INITIAL_RESET(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = reset the RC4 state, only when the engine is idle. Set, then clear.
+        #[inline(always)]
+        pub const fn set_RC4_INITIAL_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: RC4 test mode, keep 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RC4_TEST_MODE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: RC4 test mode, keep 0.
+        #[inline(always)]
+        pub const fn set_RC4_TEST_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bits \[11:10\]: Pixel format of the compression frame buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMP_FB_ADDR_MODE(&self) -> VIDEO_FB_MODE {
+            let val = (self.0 >> 10usize) & 0x03;
+            VIDEO_FB_MODE::from_bits(val as u8)
+        }
+        ///Bits \[11:10\]: Pixel format of the compression frame buffer.
+        #[inline(always)]
+        pub const fn set_COMP_FB_ADDR_MODE(&mut self, val: VIDEO_FB_MODE) {
+            self.0 = (self.0 & !(0x03 << 10usize))
+                | (((val.to_bits() as u32) & 0x03) << 10usize);
+        }
+        ///Bits \[13:12\]: Pixel format of the capture frame buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAPTURE_FB_ADDR_MODE(&self) -> VIDEO_FB_MODE {
+            let val = (self.0 >> 12usize) & 0x03;
+            VIDEO_FB_MODE::from_bits(val as u8)
+        }
+        ///Bits \[13:12\]: Pixel format of the capture frame buffer.
+        #[inline(always)]
+        pub const fn set_CAPTURE_FB_ADDR_MODE(&mut self, val: VIDEO_FB_MODE) {
+            self.0 = (self.0 & !(0x03 << 12usize))
+                | (((val.to_bits() as u32) & 0x03) << 12usize);
+        }
+        ///Bit \[14\]: 1 = reading the vector registers gives the AES vector and the RC4 i and j counters, 0 = normal read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RC4_VECTOR_READ_MODE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = reading the vector registers gives the AES vector and the RC4 i and j counters, 0 = normal read.
+        #[inline(always)]
+        pub const fn set_RC4_VECTOR_READ_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = reset the crypto state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRYPTO_STATUS_SW_RESET(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = reset the crypto state.
+        #[inline(always)]
+        pub const fn set_CRYPTO_STATUS_SW_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Fast crypto mode, keep 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FAST_CRYPTO_MODE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Fast crypto mode, keep 0.
+        #[inline(always)]
+        pub const fn set_FAST_CRYPTO_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: 0 = RC4, 1 = AES.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRYPTO_MODE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 0 = RC4, 1 = AES.
+        #[inline(always)]
+        pub const fn set_CRYPTO_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: 1 = programmable quantization tables, not with high quality mode. COMP_CTRL.DCT_LUM must be 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROGRAMMABLE_QUANT_TABLE_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: 1 = programmable quantization tables, not with high quality mode. COMP_CTRL.DCT_LUM must be 0.
+        #[inline(always)]
+        pub const fn set_PROGRAMMABLE_QUANT_TABLE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: 1 = programmable Huffman table, not in encode mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROGRAMMABLE_HUFFMAN_TABLE_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: 1 = programmable Huffman table, not in encode mode.
+        #[inline(always)]
+        pub const fn set_PROGRAMMABLE_HUFFMAN_TABLE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[23\]: 1 = mask the data below the bottom border, to avoid noise when the frame height is not a multiple of the macroblock size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VERTICAL_BORDER_AUTO_MASK(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: 1 = mask the data below the bottom border, to avoid noise when the frame height is not a multiple of the macroblock size.
+        #[inline(always)]
+        pub const fn set_VERTICAL_BORDER_AUTO_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bits \[26:24\]: Rotation or flip of the decoder output.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DECODE_ROTATE_SEL(&self) -> VIDEO_ROTATE {
+            let val = (self.0 >> 24usize) & 0x07;
+            VIDEO_ROTATE::from_bits(val as u8)
+        }
+        ///Bits \[26:24\]: Rotation or flip of the decoder output.
+        #[inline(always)]
+        pub const fn set_DECODE_ROTATE_SEL(&mut self, val: VIDEO_ROTATE) {
+            self.0 = (self.0 & !(0x07 << 24usize))
+                | (((val.to_bits() as u32) & 0x07) << 24usize);
+        }
+        ///Bit \[27\]: Decoder writes linear RGB instead of YUV tiles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DECODE_OUTPUT_RGB(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Decoder writes linear RGB instead of YUV tiles.
+        #[inline(always)]
+        pub const fn set_DECODE_OUTPUT_RGB(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bits \[29:28\]: Capture linear RGB instead of YUV tiles. Not usable for compression.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAPTURE_LINEAR_RGB_FORMAT(&self) -> VIDEO_LINEAR_FMT {
+            let val = (self.0 >> 28usize) & 0x03;
+            VIDEO_LINEAR_FMT::from_bits(val as u8)
+        }
+        ///Bits \[29:28\]: Capture linear RGB instead of YUV tiles. Not usable for compression.
+        #[inline(always)]
+        pub const fn set_CAPTURE_LINEAR_RGB_FORMAT(&mut self, val: VIDEO_LINEAR_FMT) {
+            self.0 = (self.0 & !(0x03 << 28usize))
+                | (((val.to_bits() as u32) & 0x03) << 28usize);
+        }
+        ///Bits \[31:30\]: Which table the window TABLE_SRAM shows.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TABLE_ADDR_MAPPING(&self) -> VIDEO_TABLE_SEL {
+            let val = (self.0 >> 30usize) & 0x03;
+            VIDEO_TABLE_SEL::from_bits(val as u8)
+        }
+        ///Bits \[31:30\]: Which table the window TABLE_SRAM shows.
+        #[inline(always)]
+        pub const fn set_TABLE_ADDR_MAPPING(&mut self, val: VIDEO_TABLE_SEL) {
+            self.0 = (self.0 & !(0x03 << 30usize))
+                | (((val.to_bits() as u32) & 0x03) << 30usize);
+        }
+    }
+    impl Default for VIDEO_GLOBAL_CTRL {
+        #[inline(always)]
+        fn default() -> VIDEO_GLOBAL_CTRL {
+            VIDEO_GLOBAL_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_GLOBAL_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_GLOBAL_CTRL")
+                .field("DELAY_INTERNAL_VSYNC", &self.DELAY_INTERNAL_VSYNC())
+                .field("RC4_INITIAL_RESET", &self.RC4_INITIAL_RESET())
+                .field("RC4_TEST_MODE", &self.RC4_TEST_MODE())
+                .field("COMP_FB_ADDR_MODE", &self.COMP_FB_ADDR_MODE())
+                .field("CAPTURE_FB_ADDR_MODE", &self.CAPTURE_FB_ADDR_MODE())
+                .field("RC4_VECTOR_READ_MODE", &self.RC4_VECTOR_READ_MODE())
+                .field("CRYPTO_STATUS_SW_RESET", &self.CRYPTO_STATUS_SW_RESET())
+                .field("FAST_CRYPTO_MODE", &self.FAST_CRYPTO_MODE())
+                .field("CRYPTO_MODE", &self.CRYPTO_MODE())
+                .field(
+                    "PROGRAMMABLE_QUANT_TABLE_EN",
+                    &self.PROGRAMMABLE_QUANT_TABLE_EN(),
+                )
+                .field(
+                    "PROGRAMMABLE_HUFFMAN_TABLE_EN",
+                    &self.PROGRAMMABLE_HUFFMAN_TABLE_EN(),
+                )
+                .field("VERTICAL_BORDER_AUTO_MASK", &self.VERTICAL_BORDER_AUTO_MASK())
+                .field("DECODE_ROTATE_SEL", &self.DECODE_ROTATE_SEL())
+                .field("DECODE_OUTPUT_RGB", &self.DECODE_OUTPUT_RGB())
+                .field("CAPTURE_LINEAR_RGB_FORMAT", &self.CAPTURE_LINEAR_RGB_FORMAT())
+                .field("TABLE_ADDR_MAPPING", &self.TABLE_ADDR_MAPPING())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_GLOBAL_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_GLOBAL_CTRL {{ DELAY_INTERNAL_VSYNC: {:?}, RC4_INITIAL_RESET: {=bool:?}, RC4_TEST_MODE: {=bool:?}, COMP_FB_ADDR_MODE: {:?}, CAPTURE_FB_ADDR_MODE: {:?}, RC4_VECTOR_READ_MODE: {=bool:?}, CRYPTO_STATUS_SW_RESET: {=bool:?}, FAST_CRYPTO_MODE: {=bool:?}, CRYPTO_MODE: {=bool:?}, PROGRAMMABLE_QUANT_TABLE_EN: {=bool:?}, PROGRAMMABLE_HUFFMAN_TABLE_EN: {=bool:?}, VERTICAL_BORDER_AUTO_MASK: {=bool:?}, DECODE_ROTATE_SEL: {:?}, DECODE_OUTPUT_RGB: {=bool:?}, CAPTURE_LINEAR_RGB_FORMAT: {:?}, TABLE_ADDR_MAPPING: {:?} }}",
+                self.DELAY_INTERNAL_VSYNC(), self.RC4_INITIAL_RESET(), self
+                .RC4_TEST_MODE(), self.COMP_FB_ADDR_MODE(), self.CAPTURE_FB_ADDR_MODE(),
+                self.RC4_VECTOR_READ_MODE(), self.CRYPTO_STATUS_SW_RESET(), self
+                .FAST_CRYPTO_MODE(), self.CRYPTO_MODE(), self
+                .PROGRAMMABLE_QUANT_TABLE_EN(), self.PROGRAMMABLE_HUFFMAN_TABLE_EN(),
+                self.VERTICAL_BORDER_AUTO_MASK(), self.DECODE_ROTATE_SEL(), self
+                .DECODE_OUTPUT_RGB(), self.CAPTURE_LINEAR_RGB_FORMAT(), self
+                .TABLE_ADDR_MAPPING()
+            )
+        }
+    }
+    ///Total pixels per line of the external video source.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_H_TOTAL_PIXELS(pub u32);
+    impl VIDEO_H_TOTAL_PIXELS {
+        ///Bits \[11:0\] (read-only): Pixels per line.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIXELS(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\] (read-only): Pixels per line.
+        #[inline(always)]
+        pub const fn set_PIXELS(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+    }
+    impl Default for VIDEO_H_TOTAL_PIXELS {
+        #[inline(always)]
+        fn default() -> VIDEO_H_TOTAL_PIXELS {
+            VIDEO_H_TOTAL_PIXELS(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_H_TOTAL_PIXELS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_H_TOTAL_PIXELS")
+                .field("PIXELS", &self.PIXELS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_H_TOTAL_PIXELS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_H_TOTAL_PIXELS {{ PIXELS: {=u16:?} }}", self.PIXELS()
+            )
+        }
+    }
+    ///Buffer with the JPEG headers. Holds 12 headers 1 KB apart, one for each luminance table choice in COMP_CTRL, or the software frame header, see EXT_CTRL2.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_JPEG_ADDR(pub u32);
+    impl VIDEO_JPEG_ADDR {
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[31:4\]: Buffer address bits 31:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x0fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:4\]: Buffer address bits 31:4.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0fff_ffff << 4usize))
+                | (((val as u32) & 0x0fff_ffff) << 4usize);
+        }
+    }
+    impl Default for VIDEO_JPEG_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO_JPEG_ADDR {
+            VIDEO_JPEG_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_JPEG_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_JPEG_ADDR")
+                .field("ADDR_HI", &self.ADDR_HI())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_JPEG_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_JPEG_ADDR {{ ADDR_HI: {=u8:?}, ADDR: {=u32:?} }}", self
+                .ADDR_HI(), self.ADDR()
+            )
+        }
+    }
+    ///Reduction of the resolution of the JPEG input data.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_JPEG_EFFECTIVE_BIT_CTRL(pub u32);
+    impl VIDEO_JPEG_EFFECTIVE_BIT_CTRL {
+        ///Bits \[1:0\]: Valid luminance bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Y_BITS(&self) -> VIDEO_JPEG_BITS {
+            let val = (self.0 >> 0usize) & 0x03;
+            VIDEO_JPEG_BITS::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Valid luminance bits.
+        #[inline(always)]
+        pub const fn set_Y_BITS(&mut self, val: VIDEO_JPEG_BITS) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[3:2\]: Valid chrominance bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn C_BITS(&self) -> VIDEO_JPEG_BITS {
+            let val = (self.0 >> 2usize) & 0x03;
+            VIDEO_JPEG_BITS::from_bits(val as u8)
+        }
+        ///Bits \[3:2\]: Valid chrominance bits.
+        #[inline(always)]
+        pub const fn set_C_BITS(&mut self, val: VIDEO_JPEG_BITS) {
+            self.0 = (self.0 & !(0x03 << 2usize))
+                | (((val.to_bits() as u32) & 0x03) << 2usize);
+        }
+        ///Bit \[5\]: Dither the luminance data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn Y_DITHER(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Dither the luminance data.
+        #[inline(always)]
+        pub const fn set_Y_DITHER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Dither the chrominance data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn C_DITHER(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Dither the chrominance data.
+        #[inline(always)]
+        pub const fn set_C_DITHER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+    }
+    impl Default for VIDEO_JPEG_EFFECTIVE_BIT_CTRL {
+        #[inline(always)]
+        fn default() -> VIDEO_JPEG_EFFECTIVE_BIT_CTRL {
+            VIDEO_JPEG_EFFECTIVE_BIT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_JPEG_EFFECTIVE_BIT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_JPEG_EFFECTIVE_BIT_CTRL")
+                .field("Y_BITS", &self.Y_BITS())
+                .field("C_BITS", &self.C_BITS())
+                .field("Y_DITHER", &self.Y_DITHER())
+                .field("C_DITHER", &self.C_DITHER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_JPEG_EFFECTIVE_BIT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_JPEG_EFFECTIVE_BIT_CTRL {{ Y_BITS: {:?}, C_BITS: {:?}, Y_DITHER: {=bool:?}, C_DITHER: {=bool:?} }}",
+                self.Y_BITS(), self.C_BITS(), self.Y_DITHER(), self.C_DITHER()
+            )
+        }
+    }
+    ///End of the DRAM area the engine may write to.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MEM_RESTRICT_END(pub u32);
+    impl VIDEO_MEM_RESTRICT_END {
+        ///Bits \[27:16\]: Address bits 27:16 (64 KB steps).
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Address bits 27:16 (64 KB steps).
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO_MEM_RESTRICT_END {
+        #[inline(always)]
+        fn default() -> VIDEO_MEM_RESTRICT_END {
+            VIDEO_MEM_RESTRICT_END(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MEM_RESTRICT_END {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MEM_RESTRICT_END").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MEM_RESTRICT_END {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIDEO_MEM_RESTRICT_END {{ ADDR: {=u16:?} }}", self.ADDR())
+        }
+    }
+    ///Start of the DRAM area the engine may write to. Other writes are dropped.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MEM_RESTRICT_START(pub u32);
+    impl VIDEO_MEM_RESTRICT_START {
+        ///Bits \[27:16\]: Address bits 27:16 (64 KB steps).
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Address bits 27:16 (64 KB steps).
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO_MEM_RESTRICT_START {
+        #[inline(always)]
+        fn default() -> VIDEO_MEM_RESTRICT_START {
+            VIDEO_MEM_RESTRICT_START(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MEM_RESTRICT_START {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MEM_RESTRICT_START")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MEM_RESTRICT_START {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_MEM_RESTRICT_START {{ ADDR: {=u16:?} }}", self.ADDR()
+            )
+        }
+    }
+    ///Second start address for the writable DRAM area.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MEM_RESTRICT_START2(pub u32);
+    impl VIDEO_MEM_RESTRICT_START2 {
+        ///Bits \[27:16\]: Address bits 27:16 (64 KB steps).
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\]: Address bits 27:16 (64 KB steps).
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO_MEM_RESTRICT_START2 {
+        #[inline(always)]
+        fn default() -> VIDEO_MEM_RESTRICT_START2 {
+            VIDEO_MEM_RESTRICT_START2(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MEM_RESTRICT_START2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MEM_RESTRICT_START2")
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MEM_RESTRICT_START2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_MEM_RESTRICT_START2 {{ ADDR: {=u16:?} }}", self.ADDR()
+            )
+        }
+    }
+    ///Flag buffer of the management channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MGMT_BCD_ADDR(pub u32);
+    impl VIDEO_MGMT_BCD_ADDR {
+        ///Bits \[30:4\]: Buffer address bits 30:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 4usize) & 0x07ff_ffff;
+            val as u32
+        }
+        ///Bits \[30:4\]: Buffer address bits 30:4.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x07ff_ffff << 4usize))
+                | (((val as u32) & 0x07ff_ffff) << 4usize);
+        }
+    }
+    impl Default for VIDEO_MGMT_BCD_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO_MGMT_BCD_ADDR {
+            VIDEO_MGMT_BCD_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MGMT_BCD_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MGMT_BCD_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MGMT_BCD_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIDEO_MGMT_BCD_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Stream buffer of the management channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MGMT_COMP_ADDR(pub u32);
+    impl VIDEO_MGMT_COMP_ADDR {
+        ///Bits \[27:7\]: Buffer address bits 27:7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 7usize) & 0x001f_ffff;
+            val as u32
+        }
+        ///Bits \[27:7\]: Buffer address bits 27:7.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x001f_ffff << 7usize))
+                | (((val as u32) & 0x001f_ffff) << 7usize);
+        }
+    }
+    impl Default for VIDEO_MGMT_COMP_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO_MGMT_COMP_ADDR {
+            VIDEO_MGMT_COMP_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MGMT_COMP_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MGMT_COMP_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MGMT_COMP_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIDEO_MGMT_COMP_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Compression settings of the management channel. The unnamed bits must be written 0, except bit 0 which can be either.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MGMT_COMP_CTRL(pub u32);
+    impl VIDEO_MGMT_COMP_CTRL {
+        ///Bits \[10:6\]: Chrominance quantization table, coded like COMP_CTRL.DCT_CHR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCT_CHR(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[10:6\]: Chrominance quantization table, coded like COMP_CTRL.DCT_CHR.
+        #[inline(always)]
+        pub const fn set_DCT_CHR(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 6usize)) | (((val as u32) & 0x1f) << 6usize);
+        }
+        ///Bits \[15:11\]: Luminance quantization table, coded like COMP_CTRL.DCT_LUM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DCT_LUM(&self) -> u8 {
+            let val = (self.0 >> 11usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[15:11\]: Luminance quantization table, coded like COMP_CTRL.DCT_LUM.
+        #[inline(always)]
+        pub const fn set_DCT_LUM(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 11usize)) | (((val as u32) & 0x1f) << 11usize);
+        }
+    }
+    impl Default for VIDEO_MGMT_COMP_CTRL {
+        #[inline(always)]
+        fn default() -> VIDEO_MGMT_COMP_CTRL {
+            VIDEO_MGMT_COMP_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MGMT_COMP_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MGMT_COMP_CTRL")
+                .field("DCT_CHR", &self.DCT_CHR())
+                .field("DCT_LUM", &self.DCT_LUM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MGMT_COMP_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_MGMT_COMP_CTRL {{ DCT_CHR: {=u8:?}, DCT_LUM: {=u8:?} }}", self
+                .DCT_CHR(), self.DCT_LUM()
+            )
+        }
+    }
+    ///Like COMP_OFFSET for the management stream.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MGMT_COMP_OFFSET(pub u32);
+    impl VIDEO_MGMT_COMP_OFFSET {
+        ///Bits \[23:7\]: Offset in units of 128 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u32 {
+            let val = (self.0 >> 7usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[23:7\]: Offset in units of 128 bytes.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 7usize))
+                | (((val as u32) & 0x0001_ffff) << 7usize);
+        }
+    }
+    impl Default for VIDEO_MGMT_COMP_OFFSET {
+        #[inline(always)]
+        fn default() -> VIDEO_MGMT_COMP_OFFSET {
+            VIDEO_MGMT_COMP_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MGMT_COMP_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MGMT_COMP_OFFSET")
+                .field("OFFSET", &self.OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MGMT_COMP_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_MGMT_COMP_OFFSET {{ OFFSET: {=u32:?} }}", self.OFFSET()
+            )
+        }
+    }
+    ///Like COMP_PROC_OFFSET for the management stream.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MGMT_COMP_PROC_OFFSET(pub u32);
+    impl VIDEO_MGMT_COMP_PROC_OFFSET {
+        ///Bits \[23:7\]: Offset in units of 128 bytes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u32 {
+            let val = (self.0 >> 7usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[23:7\]: Offset in units of 128 bytes.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 7usize))
+                | (((val as u32) & 0x0001_ffff) << 7usize);
+        }
+    }
+    impl Default for VIDEO_MGMT_COMP_PROC_OFFSET {
+        #[inline(always)]
+        fn default() -> VIDEO_MGMT_COMP_PROC_OFFSET {
+            VIDEO_MGMT_COMP_PROC_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MGMT_COMP_PROC_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MGMT_COMP_PROC_OFFSET")
+                .field("OFFSET", &self.OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MGMT_COMP_PROC_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_MGMT_COMP_PROC_OFFSET {{ OFFSET: {=u32:?} }}", self.OFFSET()
+            )
+        }
+    }
+    ///Size of the management stream.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MGMT_COMP_TOTAL_SIZE_READ_BACK(pub u32);
+    impl VIDEO_MGMT_COMP_TOTAL_SIZE_READ_BACK {
+        ///Bits \[21:0\] (read-only): Size in 32-bit words.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x003f_ffff;
+            val as u32
+        }
+        ///Bits \[21:0\] (read-only): Size in 32-bit words.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x003f_ffff << 0usize))
+                | (((val as u32) & 0x003f_ffff) << 0usize);
+        }
+    }
+    impl Default for VIDEO_MGMT_COMP_TOTAL_SIZE_READ_BACK {
+        #[inline(always)]
+        fn default() -> VIDEO_MGMT_COMP_TOTAL_SIZE_READ_BACK {
+            VIDEO_MGMT_COMP_TOTAL_SIZE_READ_BACK(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MGMT_COMP_TOTAL_SIZE_READ_BACK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MGMT_COMP_TOTAL_SIZE_READ_BACK")
+                .field("SIZE", &self.SIZE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MGMT_COMP_TOTAL_SIZE_READ_BACK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_MGMT_COMP_TOTAL_SIZE_READ_BACK {{ SIZE: {=u32:?} }}", self
+                .SIZE()
+            )
+        }
+    }
+    ///Management capture settings.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MGMT_CTRL(pub u32);
+    impl VIDEO_MGMT_CTRL {
+        ///Bit \[0\]: 1 = the source address is taken automatically and MGMT_SRC0_ADDR is not needed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_SRC(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = the source address is taken automatically and MGMT_SRC0_ADDR is not needed.
+        #[inline(always)]
+        pub const fn set_AUTO_SRC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[7:6\]: Colour format of the captured data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAPTURE_FMT(&self) -> VIDEO_CAPTURE_FMT {
+            let val = (self.0 >> 6usize) & 0x03;
+            VIDEO_CAPTURE_FMT::from_bits(val as u8)
+        }
+        ///Bits \[7:6\]: Colour format of the captured data.
+        #[inline(always)]
+        pub const fn set_CAPTURE_FMT(&mut self, val: VIDEO_CAPTURE_FMT) {
+            self.0 = (self.0 & !(0x03 << 6usize))
+                | (((val.to_bits() as u32) & 0x03) << 6usize);
+        }
+    }
+    impl Default for VIDEO_MGMT_CTRL {
+        #[inline(always)]
+        fn default() -> VIDEO_MGMT_CTRL {
+            VIDEO_MGMT_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MGMT_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MGMT_CTRL")
+                .field("AUTO_SRC", &self.AUTO_SRC())
+                .field("CAPTURE_FMT", &self.CAPTURE_FMT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MGMT_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_MGMT_CTRL {{ AUTO_SRC: {=bool:?}, CAPTURE_FMT: {:?} }}", self
+                .AUTO_SRC(), self.CAPTURE_FMT()
+            )
+        }
+    }
+    ///End of the management frame in its stream buffer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MGMT_FRAME_END_OFFSET_READ_BACK(pub u32);
+    impl VIDEO_MGMT_FRAME_END_OFFSET_READ_BACK {
+        ///Bits \[21:3\] (read-only): Offset, bits 21:3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x0007_ffff;
+            val as u32
+        }
+        ///Bits \[21:3\] (read-only): Offset, bits 21:3.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0007_ffff << 3usize))
+                | (((val as u32) & 0x0007_ffff) << 3usize);
+        }
+    }
+    impl Default for VIDEO_MGMT_FRAME_END_OFFSET_READ_BACK {
+        #[inline(always)]
+        fn default() -> VIDEO_MGMT_FRAME_END_OFFSET_READ_BACK {
+            VIDEO_MGMT_FRAME_END_OFFSET_READ_BACK(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MGMT_FRAME_END_OFFSET_READ_BACK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MGMT_FRAME_END_OFFSET_READ_BACK")
+                .field("OFFSET", &self.OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MGMT_FRAME_END_OFFSET_READ_BACK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_MGMT_FRAME_END_OFFSET_READ_BACK {{ OFFSET: {=u32:?} }}", self
+                .OFFSET()
+            )
+        }
+    }
+    ///Quantization factors of the management channel, coded like QUANTIZATION_VALUE.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MGMT_QUANTIZATION_VALUE(pub u32);
+    impl VIDEO_MGMT_QUANTIZATION_VALUE {
+        ///Bits \[14:0\]: Best quality factor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BQ_QUANT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[14:0\]: Best quality factor.
+        #[inline(always)]
+        pub const fn set_BQ_QUANT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 0usize))
+                | (((val as u32) & 0x7fff) << 0usize);
+        }
+        ///Bits \[30:16\]: High quality factor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HQ_QUANT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[30:16\]: High quality factor.
+        #[inline(always)]
+        pub const fn set_HQ_QUANT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 16usize))
+                | (((val as u32) & 0x7fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO_MGMT_QUANTIZATION_VALUE {
+        #[inline(always)]
+        fn default() -> VIDEO_MGMT_QUANTIZATION_VALUE {
+            VIDEO_MGMT_QUANTIZATION_VALUE(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MGMT_QUANTIZATION_VALUE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MGMT_QUANTIZATION_VALUE")
+                .field("BQ_QUANT", &self.BQ_QUANT())
+                .field("HQ_QUANT", &self.HQ_QUANT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MGMT_QUANTIZATION_VALUE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_MGMT_QUANTIZATION_VALUE {{ BQ_QUANT: {=u16:?}, HQ_QUANT: {=u16:?} }}",
+                self.BQ_QUANT(), self.HQ_QUANT()
+            )
+        }
+    }
+    ///Control of the management channel: one extra capture and compression of a single frame.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MGMT_SEQ_CTRL(pub u32);
+    impl VIDEO_MGMT_SEQ_CTRL {
+        ///Bit \[1\]: Start capture of one frame on a 0 to 1 change.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIG_CAPTURE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Start capture of one frame on a 0 to 1 change.
+        #[inline(always)]
+        pub const fn set_TRIG_CAPTURE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[4\]: Start compression of the captured frame on a 0 to 1 change. One frame only.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIG_COMP(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Start compression of the captured frame on a 0 to 1 change. One frame only.
+        #[inline(always)]
+        pub const fn set_TRIG_COMP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\]: 1 = JPEG, 0 = proprietary format.
+        #[must_use]
+        #[inline(always)]
+        pub const fn JPEG_MODE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = JPEG, 0 = proprietary format.
+        #[inline(always)]
+        pub const fn set_JPEG_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bits \[11:10\]: Format the compression converts to.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMP_FMT(&self) -> VIDEO_COMP_FMT {
+            let val = (self.0 >> 10usize) & 0x03;
+            VIDEO_COMP_FMT::from_bits(val as u8)
+        }
+        ///Bits \[11:10\]: Format the compression converts to.
+        #[inline(always)]
+        pub const fn set_COMP_FMT(&mut self, val: VIDEO_COMP_FMT) {
+            self.0 = (self.0 & !(0x03 << 10usize))
+                | (((val.to_bits() as u32) & 0x03) << 10usize);
+        }
+        ///Bit \[16\] (read-only): 1 = capture idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAP_IDLE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): 1 = capture idle.
+        #[inline(always)]
+        pub const fn set_CAP_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[18\] (read-only): 1 = compression idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn COMP_IDLE(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): 1 = compression idle.
+        #[inline(always)]
+        pub const fn set_COMP_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+    }
+    impl Default for VIDEO_MGMT_SEQ_CTRL {
+        #[inline(always)]
+        fn default() -> VIDEO_MGMT_SEQ_CTRL {
+            VIDEO_MGMT_SEQ_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MGMT_SEQ_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MGMT_SEQ_CTRL")
+                .field("TRIG_CAPTURE", &self.TRIG_CAPTURE())
+                .field("TRIG_COMP", &self.TRIG_COMP())
+                .field("JPEG_MODE", &self.JPEG_MODE())
+                .field("COMP_FMT", &self.COMP_FMT())
+                .field("CAP_IDLE", &self.CAP_IDLE())
+                .field("COMP_IDLE", &self.COMP_IDLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MGMT_SEQ_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_MGMT_SEQ_CTRL {{ TRIG_CAPTURE: {=bool:?}, TRIG_COMP: {=bool:?}, JPEG_MODE: {=bool:?}, COMP_FMT: {:?}, CAP_IDLE: {=bool:?}, COMP_IDLE: {=bool:?} }}",
+                self.TRIG_CAPTURE(), self.TRIG_COMP(), self.JPEG_MODE(), self.COMP_FMT(),
+                self.CAP_IDLE(), self.COMP_IDLE()
+            )
+        }
+    }
+    ///Source buffer of the management compression, usually the same as SRC0_ADDR or SRC1_ADDR.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MGMT_SRC0_ADDR(pub u32);
+    impl VIDEO_MGMT_SRC0_ADDR {
+        ///Bits \[27:8\]: Buffer address bits 27:8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x000f_ffff;
+            val as u32
+        }
+        ///Bits \[27:8\]: Buffer address bits 27:8.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x000f_ffff << 8usize))
+                | (((val as u32) & 0x000f_ffff) << 8usize);
+        }
+    }
+    impl Default for VIDEO_MGMT_SRC0_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO_MGMT_SRC0_ADDR {
+            VIDEO_MGMT_SRC0_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MGMT_SRC0_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MGMT_SRC0_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MGMT_SRC0_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIDEO_MGMT_SRC0_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Second source buffer of the management channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MGMT_SRC1_ADDR(pub u32);
+    impl VIDEO_MGMT_SRC1_ADDR {
+        ///Bits \[30:8\]: Buffer address bits 30:8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x007f_ffff;
+            val as u32
+        }
+        ///Bits \[30:8\]: Buffer address bits 30:8.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x007f_ffff << 8usize))
+                | (((val as u32) & 0x007f_ffff) << 8usize);
+        }
+    }
+    impl Default for VIDEO_MGMT_SRC1_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO_MGMT_SRC1_ADDR {
+            VIDEO_MGMT_SRC1_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MGMT_SRC1_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MGMT_SRC1_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MGMT_SRC1_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIDEO_MGMT_SRC1_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Line distance of the management source buffers, coded like SRC_SCANLINE_OFFSET.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MGMT_SRC_SCANLINE_OFFSET(pub u32);
+    impl VIDEO_MGMT_SRC_SCANLINE_OFFSET {
+        ///Bits \[14:4\]: Offset in bytes, bits 14:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u16 {
+            let val = (self.0 >> 4usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[14:4\]: Offset in bytes, bits 14:4.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 4usize))
+                | (((val as u32) & 0x07ff) << 4usize);
+        }
+    }
+    impl Default for VIDEO_MGMT_SRC_SCANLINE_OFFSET {
+        #[inline(always)]
+        fn default() -> VIDEO_MGMT_SRC_SCANLINE_OFFSET {
+            VIDEO_MGMT_SRC_SCANLINE_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MGMT_SRC_SCANLINE_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MGMT_SRC_SCANLINE_OFFSET")
+                .field("OFFSET", &self.OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MGMT_SRC_SCANLINE_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_MGMT_SRC_SCANLINE_OFFSET {{ OFFSET: {=u16:?} }}", self.OFFSET()
+            )
+        }
+    }
+    ///Value that goes into the header of every management frame of the proprietary format.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MGMT_USER_HEADER_PARAM(pub u32);
+    impl VIDEO_MGMT_USER_HEADER_PARAM {
+        ///Bits \[15:0\]: Header value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Header value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for VIDEO_MGMT_USER_HEADER_PARAM {
+        #[inline(always)]
+        fn default() -> VIDEO_MGMT_USER_HEADER_PARAM {
+            VIDEO_MGMT_USER_HEADER_PARAM(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MGMT_USER_HEADER_PARAM {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MGMT_USER_HEADER_PARAM")
+                .field("VALUE", &self.VALUE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MGMT_USER_HEADER_PARAM {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_MGMT_USER_HEADER_PARAM {{ VALUE: {=u16:?} }}", self.VALUE()
+            )
+        }
+    }
+    ///Tuning of the mode detection.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MODE_DETECT(pub u32);
+    impl VIDEO_MODE_DETECT {
+        ///Bits \[15:8\]: Smallest RGB value of a pixel that counts as the edge of the picture, to ignore noise.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EDG_THROD(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Smallest RGB value of a pixel that counts as the edge of the picture, to ignore noise.
+        #[inline(always)]
+        pub const fn set_EDG_THROD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[19:16\]: Matches needed to call VSYNC stable, at least 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VER_STABLE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Matches needed to call VSYNC stable, at least 3.
+        #[inline(always)]
+        pub const fn set_VER_STABLE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bits \[23:20\]: Matches needed to call HSYNC stable, at least 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOR_STABLE(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\]: Matches needed to call HSYNC stable, at least 3.
+        #[inline(always)]
+        pub const fn set_HOR_STABLE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+        ///Bits \[27:24\]: Tolerance for a stable vertical signal, in lines.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VER_TOLER(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\]: Tolerance for a stable vertical signal, in lines.
+        #[inline(always)]
+        pub const fn set_VER_TOLER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+        ///Bits \[31:28\]: Tolerance for a stable horizontal signal, in 25 MHz clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOR_TOLER(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[31:28\]: Tolerance for a stable horizontal signal, in 25 MHz clocks.
+        #[inline(always)]
+        pub const fn set_HOR_TOLER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 28usize)) | (((val as u32) & 0x0f) << 28usize);
+        }
+    }
+    impl Default for VIDEO_MODE_DETECT {
+        #[inline(always)]
+        fn default() -> VIDEO_MODE_DETECT {
+            VIDEO_MODE_DETECT(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MODE_DETECT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MODE_DETECT")
+                .field("EDG_THROD", &self.EDG_THROD())
+                .field("VER_STABLE", &self.VER_STABLE())
+                .field("HOR_STABLE", &self.HOR_STABLE())
+                .field("VER_TOLER", &self.VER_TOLER())
+                .field("HOR_TOLER", &self.HOR_TOLER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MODE_DETECT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_MODE_DETECT {{ EDG_THROD: {=u8:?}, VER_STABLE: {=u8:?}, HOR_STABLE: {=u8:?}, VER_TOLER: {=u8:?}, HOR_TOLER: {=u8:?} }}",
+                self.EDG_THROD(), self.VER_STABLE(), self.HOR_STABLE(), self.VER_TOLER(),
+                self.HOR_TOLER()
+            )
+        }
+    }
+    ///Result of the mode detection.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MODE_DETECT_STATUS(pub u32);
+    impl VIDEO_MODE_DETECT_STATUS {
+        ///Bits \[11:0\] (read-only): HSYNC period in 25 MHz clocks, valid when H_STABLE is 1, all ones if no HSYNC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_PERIOD(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\] (read-only): HSYNC period in 25 MHz clocks, valid when H_STABLE is 1, all ones if no HSYNC.
+        #[inline(always)]
+        pub const fn set_H_PERIOD(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bit \[12\] (read-only): Type of external digital source: 0 = DVI receiver (has a data enable signal), 1 = ADC output (has none).
+        #[must_use]
+        #[inline(always)]
+        pub const fn EXTSRC_ADC(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): Type of external digital source: 0 = DVI receiver (has a data enable signal), 1 = ADC output (has none).
+        #[inline(always)]
+        pub const fn set_EXTSRC_ADC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Horizontal signal is stable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_STABLE(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Horizontal signal is stable.
+        #[inline(always)]
+        pub const fn set_H_STABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): Vertical signal is stable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_STABLE(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): Vertical signal is stable.
+        #[inline(always)]
+        pub const fn set_V_STABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): 1 = the source changed its mode. Only valid with SEQ_CTRL.EN_WATCHDOG set. Trigger mode detection again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OUT_OF_SYNC(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): 1 = the source changed its mode. Only valid with SEQ_CTRL.EN_WATCHDOG set. Trigger mode detection again.
+        #[inline(always)]
+        pub const fn set_OUT_OF_SYNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[27:16\] (read-only): Lines between two VSYNC pulses, all ones if no VSYNC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_LINES(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\] (read-only): Lines between two VSYNC pulses, all ones if no VSYNC.
+        #[inline(always)]
+        pub const fn set_V_LINES(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+        ///Bit \[28\] (read-only): VSYNC polarity: 0 = positive, 1 = negative.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): VSYNC polarity: 0 = positive, 1 = negative.
+        #[inline(always)]
+        pub const fn set_VSYNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (read-only): HSYNC polarity: 0 = positive, 1 = negative.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSYNC(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (read-only): HSYNC polarity: 0 = positive, 1 = negative.
+        #[inline(always)]
+        pub const fn set_HSYNC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\] (read-only): VSYNC seen, not necessarily stable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC_RDY(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\] (read-only): VSYNC seen, not necessarily stable.
+        #[inline(always)]
+        pub const fn set_VSYNC_RDY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\] (read-only): HSYNC seen, not necessarily stable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSYNC_RDY(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): HSYNC seen, not necessarily stable.
+        #[inline(always)]
+        pub const fn set_HSYNC_RDY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for VIDEO_MODE_DETECT_STATUS {
+        #[inline(always)]
+        fn default() -> VIDEO_MODE_DETECT_STATUS {
+            VIDEO_MODE_DETECT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MODE_DETECT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MODE_DETECT_STATUS")
+                .field("H_PERIOD", &self.H_PERIOD())
+                .field("EXTSRC_ADC", &self.EXTSRC_ADC())
+                .field("H_STABLE", &self.H_STABLE())
+                .field("V_STABLE", &self.V_STABLE())
+                .field("OUT_OF_SYNC", &self.OUT_OF_SYNC())
+                .field("V_LINES", &self.V_LINES())
+                .field("VSYNC", &self.VSYNC())
+                .field("HSYNC", &self.HSYNC())
+                .field("VSYNC_RDY", &self.VSYNC_RDY())
+                .field("HSYNC_RDY", &self.HSYNC_RDY())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MODE_DETECT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_MODE_DETECT_STATUS {{ H_PERIOD: {=u16:?}, EXTSRC_ADC: {=bool:?}, H_STABLE: {=bool:?}, V_STABLE: {=bool:?}, OUT_OF_SYNC: {=bool:?}, V_LINES: {=u16:?}, VSYNC: {=bool:?}, HSYNC: {=bool:?}, VSYNC_RDY: {=bool:?}, HSYNC_RDY: {=bool:?} }}",
+                self.H_PERIOD(), self.EXTSRC_ADC(), self.H_STABLE(), self.V_STABLE(),
+                self.OUT_OF_SYNC(), self.V_LINES(), self.VSYNC(), self.HSYNC(), self
+                .VSYNC_RDY(), self.HSYNC_RDY()
+            )
+        }
+    }
+    ///Counters of the mode detection for large frames. A read gives the detected value, a write sets the start value of the watchdog. Write whole words only and read back to check.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_MODE_DETECT_STATUS_4K2K(pub u32);
+    impl VIDEO_MODE_DETECT_STATUS_4K2K {
+        ///Bits \[12:0\]: Horizontal counter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_COUNT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\]: Horizontal counter.
+        #[inline(always)]
+        pub const fn set_H_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+        ///Bits \[28:16\]: Vertical counter in lines.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_COUNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[28:16\]: Vertical counter in lines.
+        #[inline(always)]
+        pub const fn set_V_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 16usize))
+                | (((val as u32) & 0x1fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO_MODE_DETECT_STATUS_4K2K {
+        #[inline(always)]
+        fn default() -> VIDEO_MODE_DETECT_STATUS_4K2K {
+            VIDEO_MODE_DETECT_STATUS_4K2K(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_MODE_DETECT_STATUS_4K2K {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_MODE_DETECT_STATUS_4K2K")
+                .field("H_COUNT", &self.H_COUNT())
+                .field("V_COUNT", &self.V_COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_MODE_DETECT_STATUS_4K2K {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_MODE_DETECT_STATUS_4K2K {{ H_COUNT: {=u16:?}, V_COUNT: {=u16:?} }}",
+                self.H_COUNT(), self.V_COUNT()
+            )
+        }
+    }
+    ///Quantization factors, fixed point with 1 integer bit and 14 fraction bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_QUANTIZATION_VALUE(pub u32);
+    impl VIDEO_QUANTIZATION_VALUE {
+        ///Bits \[14:0\]: Factor of best quality mode. For decoding use the reciprocal of the factor of HQ_DCT_LUM.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BQ_QUANT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[14:0\]: Factor of best quality mode. For decoding use the reciprocal of the factor of HQ_DCT_LUM.
+        #[inline(always)]
+        pub const fn set_BQ_QUANT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 0usize))
+                | (((val as u32) & 0x7fff) << 0usize);
+        }
+        ///Bits \[30:16\]: Factor of high quality mode. For decoding use the reciprocal of the factor of HQ_DCT_CHR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HQ_QUANT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[30:16\]: Factor of high quality mode. For decoding use the reciprocal of the factor of HQ_DCT_CHR.
+        #[inline(always)]
+        pub const fn set_HQ_QUANT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 16usize))
+                | (((val as u32) & 0x7fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO_QUANTIZATION_VALUE {
+        #[inline(always)]
+        fn default() -> VIDEO_QUANTIZATION_VALUE {
+            VIDEO_QUANTIZATION_VALUE(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_QUANTIZATION_VALUE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_QUANTIZATION_VALUE")
+                .field("BQ_QUANT", &self.BQ_QUANT())
+                .field("HQ_QUANT", &self.HQ_QUANT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_QUANTIZATION_VALUE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_QUANTIZATION_VALUE {{ BQ_QUANT: {=u16:?}, HQ_QUANT: {=u16:?} }}",
+                self.BQ_QUANT(), self.HQ_QUANT()
+            )
+        }
+    }
+    ///Down scaling. 0x1000 means no scaling. Output size = input size * 0x1000 / factor, so the factor must be at least 0x1000.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_SCALING_FACTOR(pub u32);
+    impl VIDEO_SCALING_FACTOR {
+        ///Bits \[15:0\]: Horizontal factor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HORIZONTAL(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Horizontal factor.
+        #[inline(always)]
+        pub const fn set_HORIZONTAL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Vertical factor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VERTICAL(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Vertical factor.
+        #[inline(always)]
+        pub const fn set_VERTICAL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for VIDEO_SCALING_FACTOR {
+        #[inline(always)]
+        fn default() -> VIDEO_SCALING_FACTOR {
+            VIDEO_SCALING_FACTOR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_SCALING_FACTOR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_SCALING_FACTOR")
+                .field("HORIZONTAL", &self.HORIZONTAL())
+                .field("VERTICAL", &self.VERTICAL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_SCALING_FACTOR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_SCALING_FACTOR {{ HORIZONTAL: {=u16:?}, VERTICAL: {=u16:?} }}",
+                self.HORIZONTAL(), self.VERTICAL()
+            )
+        }
+    }
+    ///First video source buffer. Capture and compression use two buffers for double buffering.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_SRC0_ADDR(pub u32);
+    impl VIDEO_SRC0_ADDR {
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[31:8\]: Buffer address bits 31:8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:8\]: Buffer address bits 31:8.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 8usize))
+                | (((val as u32) & 0x00ff_ffff) << 8usize);
+        }
+    }
+    impl Default for VIDEO_SRC0_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO_SRC0_ADDR {
+            VIDEO_SRC0_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_SRC0_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_SRC0_ADDR")
+                .field("ADDR_HI", &self.ADDR_HI())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_SRC0_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_SRC0_ADDR {{ ADDR_HI: {=u8:?}, ADDR: {=u32:?} }}", self
+                .ADDR_HI(), self.ADDR()
+            )
+        }
+    }
+    ///Second video source buffer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_SRC1_ADDR(pub u32);
+    impl VIDEO_SRC1_ADDR {
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_HI(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[2:0\] (read-only): Buffer address bits 34:32.
+        #[inline(always)]
+        pub const fn set_ADDR_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 0usize)) | (((val as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[31:8\]: Buffer address bits 31:8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 8usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[31:8\]: Buffer address bits 31:8.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 8usize))
+                | (((val as u32) & 0x00ff_ffff) << 8usize);
+        }
+    }
+    impl Default for VIDEO_SRC1_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO_SRC1_ADDR {
+            VIDEO_SRC1_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_SRC1_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_SRC1_ADDR")
+                .field("ADDR_HI", &self.ADDR_HI())
+                .field("ADDR", &self.ADDR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_SRC1_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_SRC1_ADDR {{ ADDR_HI: {=u8:?}, ADDR: {=u32:?} }}", self
+                .ADDR_HI(), self.ADDR()
+            )
+        }
+    }
+    ///Detected left and right edge of the external video source.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_SRC_LR_EDGE_DET(pub u32);
+    impl VIDEO_SRC_LR_EDGE_DET {
+        ///Bits \[11:0\] (read-only): Pixels from the rising HSYNC edge to the left edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEFT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\] (read-only): Pixels from the rising HSYNC edge to the left edge.
+        #[inline(always)]
+        pub const fn set_LEFT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bit \[12\] (read-only): 1 = no VSYNC found.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_V(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): 1 = no VSYNC found.
+        #[inline(always)]
+        pub const fn set_NO_V(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): 1 = no HSYNC found.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NO_H(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): 1 = no HSYNC found.
+        #[inline(always)]
+        pub const fn set_NO_H(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): 1 = active display data is present.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DISP_OK(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): 1 = active display data is present.
+        #[inline(always)]
+        pub const fn set_DISP_OK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): 1 = a display clock is present.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_OK(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): 1 = a display clock is present.
+        #[inline(always)]
+        pub const fn set_CLK_OK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[27:16\] (read-only): Pixels from the rising HSYNC edge to the right edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RIGHT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\] (read-only): Pixels from the rising HSYNC edge to the right edge.
+        #[inline(always)]
+        pub const fn set_RIGHT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+        ///Bit \[31\] (read-only): 0 = progressive, 1 = interlaced.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INTERLACE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): 0 = progressive, 1 = interlaced.
+        #[inline(always)]
+        pub const fn set_INTERLACE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for VIDEO_SRC_LR_EDGE_DET {
+        #[inline(always)]
+        fn default() -> VIDEO_SRC_LR_EDGE_DET {
+            VIDEO_SRC_LR_EDGE_DET(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_SRC_LR_EDGE_DET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_SRC_LR_EDGE_DET")
+                .field("LEFT", &self.LEFT())
+                .field("NO_V", &self.NO_V())
+                .field("NO_H", &self.NO_H())
+                .field("DISP_OK", &self.DISP_OK())
+                .field("CLK_OK", &self.CLK_OK())
+                .field("RIGHT", &self.RIGHT())
+                .field("INTERLACE", &self.INTERLACE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_SRC_LR_EDGE_DET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_SRC_LR_EDGE_DET {{ LEFT: {=u16:?}, NO_V: {=bool:?}, NO_H: {=bool:?}, DISP_OK: {=bool:?}, CLK_OK: {=bool:?}, RIGHT: {=u16:?}, INTERLACE: {=bool:?} }}",
+                self.LEFT(), self.NO_V(), self.NO_H(), self.DISP_OK(), self.CLK_OK(),
+                self.RIGHT(), self.INTERLACE()
+            )
+        }
+    }
+    ///Left and right edge for large frames, like SRC_LR_EDGE_DET with wider fields.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_SRC_LR_EDGE_DET_4K2K(pub u32);
+    impl VIDEO_SRC_LR_EDGE_DET_4K2K {
+        ///Bits \[12:0\] (read-only): Left edge in pixels.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEFT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\] (read-only): Left edge in pixels.
+        #[inline(always)]
+        pub const fn set_LEFT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+        ///Bits \[28:16\] (read-only): Right edge in pixels.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RIGHT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[28:16\] (read-only): Right edge in pixels.
+        #[inline(always)]
+        pub const fn set_RIGHT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 16usize))
+                | (((val as u32) & 0x1fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO_SRC_LR_EDGE_DET_4K2K {
+        #[inline(always)]
+        fn default() -> VIDEO_SRC_LR_EDGE_DET_4K2K {
+            VIDEO_SRC_LR_EDGE_DET_4K2K(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_SRC_LR_EDGE_DET_4K2K {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_SRC_LR_EDGE_DET_4K2K")
+                .field("LEFT", &self.LEFT())
+                .field("RIGHT", &self.RIGHT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_SRC_LR_EDGE_DET_4K2K {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_SRC_LR_EDGE_DET_4K2K {{ LEFT: {=u16:?}, RIGHT: {=u16:?} }}",
+                self.LEFT(), self.RIGHT()
+            )
+        }
+    }
+    ///Distance from one line to the next in both source buffers: pixels per line, rounded up to a multiple of 8, times 4 bytes.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_SRC_SCANLINE_OFFSET(pub u32);
+    impl VIDEO_SRC_SCANLINE_OFFSET {
+        ///Bits \[14:4\]: Offset in bytes, bits 14:4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn OFFSET(&self) -> u16 {
+            let val = (self.0 >> 4usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[14:4\]: Offset in bytes, bits 14:4.
+        #[inline(always)]
+        pub const fn set_OFFSET(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 4usize))
+                | (((val as u32) & 0x07ff) << 4usize);
+        }
+    }
+    impl Default for VIDEO_SRC_SCANLINE_OFFSET {
+        #[inline(always)]
+        fn default() -> VIDEO_SRC_SCANLINE_OFFSET {
+            VIDEO_SRC_SCANLINE_OFFSET(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_SRC_SCANLINE_OFFSET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_SRC_SCANLINE_OFFSET")
+                .field("OFFSET", &self.OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_SRC_SCANLINE_OFFSET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_SRC_SCANLINE_OFFSET {{ OFFSET: {=u16:?} }}", self.OFFSET()
+            )
+        }
+    }
+    ///Detected top and bottom edge of the external video source.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_SRC_TB_EDGE_DET(pub u32);
+    impl VIDEO_SRC_TB_EDGE_DET {
+        ///Bits \[12:0\] (read-only): Lines from the rising VSYNC edge to the top edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TOP(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\] (read-only): Lines from the rising VSYNC edge to the top edge.
+        #[inline(always)]
+        pub const fn set_TOP(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+        ///Bits \[28:16\] (read-only): Lines from the rising VSYNC edge to the bottom edge.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BOTTOM(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[28:16\] (read-only): Lines from the rising VSYNC edge to the bottom edge.
+        #[inline(always)]
+        pub const fn set_BOTTOM(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 16usize))
+                | (((val as u32) & 0x1fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO_SRC_TB_EDGE_DET {
+        #[inline(always)]
+        fn default() -> VIDEO_SRC_TB_EDGE_DET {
+            VIDEO_SRC_TB_EDGE_DET(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_SRC_TB_EDGE_DET {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_SRC_TB_EDGE_DET")
+                .field("TOP", &self.TOP())
+                .field("BOTTOM", &self.BOTTOM())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_SRC_TB_EDGE_DET {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_SRC_TB_EDGE_DET {{ TOP: {=u16:?}, BOTTOM: {=u16:?} }}", self
+                .TOP(), self.BOTTOM()
+            )
+        }
+    }
+    ///Size of the stream buffer as packets of equal size.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_STREAM_BUF_SIZE(pub u32);
+    impl VIDEO_STREAM_BUF_SIZE {
+        ///Bits \[2:0\]: Size of one packet.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PACKET_SIZE(&self) -> VIDEO_PKT_SIZE {
+            let val = (self.0 >> 0usize) & 0x07;
+            VIDEO_PKT_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[2:0\]: Size of one packet.
+        #[inline(always)]
+        pub const fn set_PACKET_SIZE(&mut self, val: VIDEO_PKT_SIZE) {
+            self.0 = (self.0 & !(0x07 << 0usize))
+                | (((val.to_bits() as u32) & 0x07) << 0usize);
+        }
+        ///Bits \[5:3\]: Number of packets.
+        #[must_use]
+        #[inline(always)]
+        pub const fn N_PACKETS(&self) -> VIDEO_PKT_COUNT {
+            let val = (self.0 >> 3usize) & 0x07;
+            VIDEO_PKT_COUNT::from_bits(val as u8)
+        }
+        ///Bits \[5:3\]: Number of packets.
+        #[inline(always)]
+        pub const fn set_N_PACKETS(&mut self, val: VIDEO_PKT_COUNT) {
+            self.0 = (self.0 & !(0x07 << 3usize))
+                | (((val.to_bits() as u32) & 0x07) << 3usize);
+        }
+    }
+    impl Default for VIDEO_STREAM_BUF_SIZE {
+        #[inline(always)]
+        fn default() -> VIDEO_STREAM_BUF_SIZE {
+            VIDEO_STREAM_BUF_SIZE(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_STREAM_BUF_SIZE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_STREAM_BUF_SIZE")
+                .field("PACKET_SIZE", &self.PACKET_SIZE())
+                .field("N_PACKETS", &self.N_PACKETS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_STREAM_BUF_SIZE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_STREAM_BUF_SIZE {{ PACKET_SIZE: {:?}, N_PACKETS: {:?} }}", self
+                .PACKET_SIZE(), self.N_PACKETS()
+            )
+        }
+    }
+    ///End of the sync pulses of the external video source.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_SYNC_STATUS(pub u32);
+    impl VIDEO_SYNC_STATUS {
+        ///Bits \[11:0\] (read-only): Pixels from the rising to the falling edge of HSYNC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HSYNC(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\] (read-only): Pixels from the rising to the falling edge of HSYNC.
+        #[inline(always)]
+        pub const fn set_HSYNC(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[27:16\] (read-only): Lines from the rising to the falling edge of VSYNC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VSYNC(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[27:16\] (read-only): Lines from the rising to the falling edge of VSYNC.
+        #[inline(always)]
+        pub const fn set_VSYNC(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 16usize))
+                | (((val as u32) & 0x0fff) << 16usize);
+        }
+    }
+    impl Default for VIDEO_SYNC_STATUS {
+        #[inline(always)]
+        fn default() -> VIDEO_SYNC_STATUS {
+            VIDEO_SYNC_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_SYNC_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_SYNC_STATUS")
+                .field("HSYNC", &self.HSYNC())
+                .field("VSYNC", &self.VSYNC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_SYNC_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_SYNC_STATUS {{ HSYNC: {=u16:?}, VSYNC: {=u16:?} }}", self
+                .HSYNC(), self.VSYNC()
+            )
+        }
+    }
+    ///Value that goes into the header of every frame of the proprietary format.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_USER_HEADER_PARAM(pub u32);
+    impl VIDEO_USER_HEADER_PARAM {
+        ///Bits \[15:0\]: Header value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Header value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for VIDEO_USER_HEADER_PARAM {
+        #[inline(always)]
+        fn default() -> VIDEO_USER_HEADER_PARAM {
+            VIDEO_USER_HEADER_PARAM(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_USER_HEADER_PARAM {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_USER_HEADER_PARAM")
+                .field("VALUE", &self.VALUE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_USER_HEADER_PARAM {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_USER_HEADER_PARAM {{ VALUE: {=u16:?} }}", self.VALUE()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_VALUE32(pub u32);
+    impl VIDEO_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for VIDEO_VALUE32 {
+        #[inline(always)]
+        fn default() -> VIDEO_VALUE32 {
+            VIDEO_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIDEO_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Copy of the VGA scratch registers CR8C to CR8F.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_VGA_CR8C(pub u32);
+    impl VIDEO_VGA_CR8C {
+        ///Bits \[7:0\] (read-only): Copy of CR8C.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR8C(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Copy of CR8C.
+        #[inline(always)]
+        pub const fn set_CR8C(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR8D.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR8D(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR8D.
+        #[inline(always)]
+        pub const fn set_CR8D(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR8E.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR8E(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR8E.
+        #[inline(always)]
+        pub const fn set_CR8E(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Copy of CR8F.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR8F(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Copy of CR8F.
+        #[inline(always)]
+        pub const fn set_CR8F(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for VIDEO_VGA_CR8C {
+        #[inline(always)]
+        fn default() -> VIDEO_VGA_CR8C {
+            VIDEO_VGA_CR8C(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_VGA_CR8C {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_VGA_CR8C")
+                .field("CR8C", &self.CR8C())
+                .field("CR8D", &self.CR8D())
+                .field("CR8E", &self.CR8E())
+                .field("CR8F", &self.CR8F())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_VGA_CR8C {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_VGA_CR8C {{ CR8C: {=u8:?}, CR8D: {=u8:?}, CR8E: {=u8:?}, CR8F: {=u8:?} }}",
+                self.CR8C(), self.CR8D(), self.CR8E(), self.CR8F()
+            )
+        }
+    }
+    ///Copy of the VGA scratch registers CR90 to CR93.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_VGA_CR90(pub u32);
+    impl VIDEO_VGA_CR90 {
+        ///Bits \[7:0\] (read-only): Copy of CR90.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR90(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Copy of CR90.
+        #[inline(always)]
+        pub const fn set_CR90(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR91.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR91(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR91.
+        #[inline(always)]
+        pub const fn set_CR91(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR92.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR92(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR92.
+        #[inline(always)]
+        pub const fn set_CR92(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Copy of CR93.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR93(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Copy of CR93.
+        #[inline(always)]
+        pub const fn set_CR93(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for VIDEO_VGA_CR90 {
+        #[inline(always)]
+        fn default() -> VIDEO_VGA_CR90 {
+            VIDEO_VGA_CR90(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_VGA_CR90 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_VGA_CR90")
+                .field("CR90", &self.CR90())
+                .field("CR91", &self.CR91())
+                .field("CR92", &self.CR92())
+                .field("CR93", &self.CR93())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_VGA_CR90 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_VGA_CR90 {{ CR90: {=u8:?}, CR91: {=u8:?}, CR92: {=u8:?}, CR93: {=u8:?} }}",
+                self.CR90(), self.CR91(), self.CR92(), self.CR93()
+            )
+        }
+    }
+    ///Copy of the VGA scratch registers CR94 to CR97.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_VGA_CR94(pub u32);
+    impl VIDEO_VGA_CR94 {
+        ///Bits \[7:0\] (read-only): Copy of CR94.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR94(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Copy of CR94.
+        #[inline(always)]
+        pub const fn set_CR94(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR95.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR95(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR95.
+        #[inline(always)]
+        pub const fn set_CR95(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR96.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR96(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR96.
+        #[inline(always)]
+        pub const fn set_CR96(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Copy of CR97.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR97(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Copy of CR97.
+        #[inline(always)]
+        pub const fn set_CR97(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for VIDEO_VGA_CR94 {
+        #[inline(always)]
+        fn default() -> VIDEO_VGA_CR94 {
+            VIDEO_VGA_CR94(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_VGA_CR94 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_VGA_CR94")
+                .field("CR94", &self.CR94())
+                .field("CR95", &self.CR95())
+                .field("CR96", &self.CR96())
+                .field("CR97", &self.CR97())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_VGA_CR94 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_VGA_CR94 {{ CR94: {=u8:?}, CR95: {=u8:?}, CR96: {=u8:?}, CR97: {=u8:?} }}",
+                self.CR94(), self.CR95(), self.CR96(), self.CR97()
+            )
+        }
+    }
+    ///Copy of the VGA scratch registers CR98 to CR9B.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_VGA_CR98(pub u32);
+    impl VIDEO_VGA_CR98 {
+        ///Bits \[7:0\] (read-only): Copy of CR98.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR98(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Copy of CR98.
+        #[inline(always)]
+        pub const fn set_CR98(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR99.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR99(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR99.
+        #[inline(always)]
+        pub const fn set_CR99(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR9A.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR9A(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR9A.
+        #[inline(always)]
+        pub const fn set_CR9A(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Copy of CR9B.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR9B(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Copy of CR9B.
+        #[inline(always)]
+        pub const fn set_CR9B(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for VIDEO_VGA_CR98 {
+        #[inline(always)]
+        fn default() -> VIDEO_VGA_CR98 {
+            VIDEO_VGA_CR98(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_VGA_CR98 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_VGA_CR98")
+                .field("CR98", &self.CR98())
+                .field("CR99", &self.CR99())
+                .field("CR9A", &self.CR9A())
+                .field("CR9B", &self.CR9B())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_VGA_CR98 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_VGA_CR98 {{ CR98: {=u8:?}, CR99: {=u8:?}, CR9A: {=u8:?}, CR9B: {=u8:?} }}",
+                self.CR98(), self.CR99(), self.CR9A(), self.CR9B()
+            )
+        }
+    }
+    ///Copy of the VGA scratch registers CR9C to CR9E and of VGA state bits.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_VGA_CR9C(pub u32);
+    impl VIDEO_VGA_CR9C {
+        ///Bits \[7:0\] (read-only): Copy of CR9C.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR9C(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Copy of CR9C.
+        #[inline(always)]
+        pub const fn set_CR9C(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR9D.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR9D(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Copy of CR9D.
+        #[inline(always)]
+        pub const fn set_CR9D(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR9E.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR9E(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Copy of CR9E.
+        #[inline(always)]
+        pub const fn set_CR9E(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bit \[24\] (read-only): VGA enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): VGA enable.
+        #[inline(always)]
+        pub const fn set_VGA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (read-only): VGA reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VGA_RESET(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (read-only): VGA reset.
+        #[inline(always)]
+        pub const fn set_VGA_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (read-only): VGA screen off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SCREEN_OFF(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (read-only): VGA screen off.
+        #[inline(always)]
+        pub const fn set_SCREEN_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\] (read-only): VGA CRT reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRT_RESET(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\] (read-only): VGA CRT reset.
+        #[inline(always)]
+        pub const fn set_CRT_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\] (read-only): VGA mask register is not 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASK_NONZERO(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): VGA mask register is not 0.
+        #[inline(always)]
+        pub const fn set_MASK_NONZERO(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (read-only): Bit 5 of the VGA attribute index.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ATTR_INDEX_B5(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (read-only): Bit 5 of the VGA attribute index.
+        #[inline(always)]
+        pub const fn set_ATTR_INDEX_B5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bits \[31:30\] (read-only): VGA power state.
+        #[must_use]
+        #[inline(always)]
+        pub const fn POWER_STATE(&self) -> u8 {
+            let val = (self.0 >> 30usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[31:30\] (read-only): VGA power state.
+        #[inline(always)]
+        pub const fn set_POWER_STATE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 30usize)) | (((val as u32) & 0x03) << 30usize);
+        }
+    }
+    impl Default for VIDEO_VGA_CR9C {
+        #[inline(always)]
+        fn default() -> VIDEO_VGA_CR9C {
+            VIDEO_VGA_CR9C(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_VGA_CR9C {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_VGA_CR9C")
+                .field("CR9C", &self.CR9C())
+                .field("CR9D", &self.CR9D())
+                .field("CR9E", &self.CR9E())
+                .field("VGA_EN", &self.VGA_EN())
+                .field("VGA_RESET", &self.VGA_RESET())
+                .field("SCREEN_OFF", &self.SCREEN_OFF())
+                .field("CRT_RESET", &self.CRT_RESET())
+                .field("MASK_NONZERO", &self.MASK_NONZERO())
+                .field("ATTR_INDEX_B5", &self.ATTR_INDEX_B5())
+                .field("POWER_STATE", &self.POWER_STATE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_VGA_CR9C {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_VGA_CR9C {{ CR9C: {=u8:?}, CR9D: {=u8:?}, CR9E: {=u8:?}, VGA_EN: {=bool:?}, VGA_RESET: {=bool:?}, SCREEN_OFF: {=bool:?}, CRT_RESET: {=bool:?}, MASK_NONZERO: {=bool:?}, ATTR_INDEX_B5: {=bool:?}, POWER_STATE: {=u8:?} }}",
+                self.CR9C(), self.CR9D(), self.CR9E(), self.VGA_EN(), self.VGA_RESET(),
+                self.SCREEN_OFF(), self.CRT_RESET(), self.MASK_NONZERO(), self
+                .ATTR_INDEX_B5(), self.POWER_STATE()
+            )
+        }
+    }
+    ///Copy of the address of the cursor pattern.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_VGA_CURSOR_ADDR(pub u32);
+    impl VIDEO_VGA_CURSOR_ADDR {
+        ///Bits \[25:3\] (read-only): Pattern address bits 25:3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 3usize) & 0x007f_ffff;
+            val as u32
+        }
+        ///Bits \[25:3\] (read-only): Pattern address bits 25:3.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x007f_ffff << 3usize))
+                | (((val as u32) & 0x007f_ffff) << 3usize);
+        }
+    }
+    impl Default for VIDEO_VGA_CURSOR_ADDR {
+        #[inline(always)]
+        fn default() -> VIDEO_VGA_CURSOR_ADDR {
+            VIDEO_VGA_CURSOR_ADDR(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_VGA_CURSOR_ADDR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_VGA_CURSOR_ADDR").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_VGA_CURSOR_ADDR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "VIDEO_VGA_CURSOR_ADDR {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Copy of VGA cursor settings.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_VGA_CURSOR_CFG(pub u32);
+    impl VIDEO_VGA_CURSOR_CFG {
+        ///Bits \[7:0\] (read-only): Copy of VGA register CR80.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CR80(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Copy of VGA register CR80.
+        #[inline(always)]
+        pub const fn set_CR80(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bit \[8\] (read-only): 1 = hardware cursor enabled.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CUR_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): 1 = hardware cursor enabled.
+        #[inline(always)]
+        pub const fn set_CUR_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): 0 = monochrome cursor, 1 = colour cursor.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CUR_COLOR(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): 0 = monochrome cursor, 1 = colour cursor.
+        #[inline(always)]
+        pub const fn set_CUR_COLOR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bits \[21:16\] (read-only): Cursor hotspot Y offset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CUR_Y_OFFSET(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[21:16\] (read-only): Cursor hotspot Y offset.
+        #[inline(always)]
+        pub const fn set_CUR_Y_OFFSET(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 16usize)) | (((val as u32) & 0x3f) << 16usize);
+        }
+        ///Bits \[29:24\] (read-only): Cursor hotspot X offset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CUR_X_OFFSET(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[29:24\] (read-only): Cursor hotspot X offset.
+        #[inline(always)]
+        pub const fn set_CUR_X_OFFSET(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 24usize)) | (((val as u32) & 0x3f) << 24usize);
+        }
+    }
+    impl Default for VIDEO_VGA_CURSOR_CFG {
+        #[inline(always)]
+        fn default() -> VIDEO_VGA_CURSOR_CFG {
+            VIDEO_VGA_CURSOR_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_VGA_CURSOR_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_VGA_CURSOR_CFG")
+                .field("CR80", &self.CR80())
+                .field("CUR_EN", &self.CUR_EN())
+                .field("CUR_COLOR", &self.CUR_COLOR())
+                .field("CUR_Y_OFFSET", &self.CUR_Y_OFFSET())
+                .field("CUR_X_OFFSET", &self.CUR_X_OFFSET())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_VGA_CURSOR_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "VIDEO_VGA_CURSOR_CFG {{ CR80: {=u8:?}, CUR_EN: {=bool:?}, CUR_COLOR: {=bool:?}, CUR_Y_OFFSET: {=u8:?}, CUR_X_OFFSET: {=u8:?} }}",
+                self.CR80(), self.CUR_EN(), self.CUR_COLOR(), self.CUR_Y_OFFSET(), self
+                .CUR_X_OFFSET()
+            )
+        }
+    }
+    ///Copy of the VGA cursor position.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_VGA_CURSOR_POS(pub u32);
+    impl VIDEO_VGA_CURSOR_POS {
+        ///Bits \[11:0\] (read-only): Cursor X position.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CUR_X(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\] (read-only): Cursor X position.
+        #[inline(always)]
+        pub const fn set_CUR_X(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[26:16\] (read-only): Cursor Y position.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CUR_Y(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\] (read-only): Cursor Y position.
+        #[inline(always)]
+        pub const fn set_CUR_Y(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for VIDEO_VGA_CURSOR_POS {
+        #[inline(always)]
+        fn default() -> VIDEO_VGA_CURSOR_POS {
+            VIDEO_VGA_CURSOR_POS(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_VGA_CURSOR_POS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_VGA_CURSOR_POS")
+                .field("CUR_X", &self.CUR_X())
+                .field("CUR_Y", &self.CUR_Y())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_VGA_CURSOR_POS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_VGA_CURSOR_POS {{ CUR_X: {=u16:?}, CUR_Y: {=u16:?} }}", self
+                .CUR_X(), self.CUR_Y()
+            )
+        }
+    }
+    ///Copy of the horizontal timing of the VGA.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_VGA_H_TIMING(pub u32);
+    impl VIDEO_VGA_H_TIMING {
+        ///Bits \[8:0\] (read-only): Horizontal end.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_END(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[8:0\] (read-only): Horizontal end.
+        #[inline(always)]
+        pub const fn set_H_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 0usize))
+                | (((val as u32) & 0x01ff) << 0usize);
+        }
+        ///Bits \[24:16\] (read-only): Horizontal total.
+        #[must_use]
+        #[inline(always)]
+        pub const fn H_TOTAL(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x01ff;
+            val as u16
+        }
+        ///Bits \[24:16\] (read-only): Horizontal total.
+        #[inline(always)]
+        pub const fn set_H_TOTAL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x01ff << 16usize))
+                | (((val as u32) & 0x01ff) << 16usize);
+        }
+    }
+    impl Default for VIDEO_VGA_H_TIMING {
+        #[inline(always)]
+        fn default() -> VIDEO_VGA_H_TIMING {
+            VIDEO_VGA_H_TIMING(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_VGA_H_TIMING {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_VGA_H_TIMING")
+                .field("H_END", &self.H_END())
+                .field("H_TOTAL", &self.H_TOTAL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_VGA_H_TIMING {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_VGA_H_TIMING {{ H_END: {=u16:?}, H_TOTAL: {=u16:?} }}", self
+                .H_END(), self.H_TOTAL()
+            )
+        }
+    }
+    ///Copy of the vertical timing of the VGA.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_VGA_V_TIMING(pub u32);
+    impl VIDEO_VGA_V_TIMING {
+        ///Bits \[10:0\] (read-only): Vertical end.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_END(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[10:0\] (read-only): Vertical end.
+        #[inline(always)]
+        pub const fn set_V_END(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 0usize))
+                | (((val as u32) & 0x07ff) << 0usize);
+        }
+        ///Bits \[26:16\] (read-only): Vertical total.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V_TOTAL(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x07ff;
+            val as u16
+        }
+        ///Bits \[26:16\] (read-only): Vertical total.
+        #[inline(always)]
+        pub const fn set_V_TOTAL(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x07ff << 16usize))
+                | (((val as u32) & 0x07ff) << 16usize);
+        }
+    }
+    impl Default for VIDEO_VGA_V_TIMING {
+        #[inline(always)]
+        fn default() -> VIDEO_VGA_V_TIMING {
+            VIDEO_VGA_V_TIMING(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_VGA_V_TIMING {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_VGA_V_TIMING")
+                .field("V_END", &self.V_END())
+                .field("V_TOTAL", &self.V_TOTAL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_VGA_V_TIMING {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_VGA_V_TIMING {{ V_END: {=u16:?}, V_TOTAL: {=u16:?} }}", self
+                .V_END(), self.V_TOTAL()
+            )
+        }
+    }
+    ///Mode detection watchdog timer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct VIDEO_WATCHDOG_READ_BACK(pub u32);
+    impl VIDEO_WATCHDOG_READ_BACK {
+        ///Bits \[23:0\] (read-only): Time in microseconds.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIME(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[23:0\] (read-only): Time in microseconds.
+        #[inline(always)]
+        pub const fn set_TIME(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 0usize))
+                | (((val as u32) & 0x00ff_ffff) << 0usize);
+        }
+    }
+    impl Default for VIDEO_WATCHDOG_READ_BACK {
+        #[inline(always)]
+        fn default() -> VIDEO_WATCHDOG_READ_BACK {
+            VIDEO_WATCHDOG_READ_BACK(0)
+        }
+    }
+    impl core::fmt::Debug for VIDEO_WATCHDOG_READ_BACK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("VIDEO_WATCHDOG_READ_BACK")
+                .field("TIME", &self.TIME())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for VIDEO_WATCHDOG_READ_BACK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "VIDEO_WATCHDOG_READ_BACK {{ TIME: {=u32:?} }}", self.TIME()
+            )
+        }
+    }
+    ///Window size.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct WINDOW(pub u32);
+    impl WINDOW {
+        ///Bits \[12:0\]: Height in lines.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HEIGHT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[12:0\]: Height in lines.
+        #[inline(always)]
+        pub const fn set_HEIGHT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 0usize))
+                | (((val as u32) & 0x1fff) << 0usize);
+        }
+        ///Bits \[28:16\]: Width in pixels.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WIDTH(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0x1fff;
+            val as u16
+        }
+        ///Bits \[28:16\]: Width in pixels.
+        #[inline(always)]
+        pub const fn set_WIDTH(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x1fff << 16usize))
+                | (((val as u32) & 0x1fff) << 16usize);
+        }
+    }
+    impl Default for WINDOW {
+        #[inline(always)]
+        fn default() -> WINDOW {
+            WINDOW(0)
+        }
+    }
+    impl core::fmt::Debug for WINDOW {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("WINDOW")
+                .field("HEIGHT", &self.HEIGHT())
+                .field("WIDTH", &self.WIDTH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for WINDOW {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "WINDOW {{ HEIGHT: {=u16:?}, WIDTH: {=u16:?} }}", self.HEIGHT(), self
+                .WIDTH()
+            )
+        }
+    }
+    ///Colour format of captured data.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum VIDEO_CAPTURE_FMT {
+        ///CCIR601 YUV for the proprietary format, JPEG YUV for JPEG.
+        YUV_CCIR601 = 0x0,
+        ///JFIF YUV for both formats.
+        YUV_JFIF = 0x01,
+        ///RGB, proprietary format only, for debugging.
+        RGB = 0x02,
+        ///Gray, both formats.
+        GRAY = 0x03,
+    }
+    impl VIDEO_CAPTURE_FMT {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> VIDEO_CAPTURE_FMT {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for VIDEO_CAPTURE_FMT {
+        #[inline(always)]
+        fn from(val: u8) -> VIDEO_CAPTURE_FMT {
+            VIDEO_CAPTURE_FMT::from_bits(val)
+        }
+    }
+    impl From<VIDEO_CAPTURE_FMT> for u8 {
+        #[inline(always)]
+        fn from(val: VIDEO_CAPTURE_FMT) -> u8 {
+            VIDEO_CAPTURE_FMT::to_bits(val)
+        }
+    }
+    ///Clock of the capture engine.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum VIDEO_CLK_SRC {
+        ///25 MHz.
+        CLK_25M = 0x0,
+        ///D1CLK.
+        D1CLK = 0x01,
+        ///D2CLK.
+        D2CLK = 0x02,
+        ///CRT1CLK.
+        CRT1CLK = 0x03,
+        ///CRT2CLK.
+        CRT2CLK = 0x04,
+        ///HPLL divided by 8.
+        HPLL_DIV8 = 0x05,
+        ///MPLL divided by 8.
+        MPLL_DIV8 = 0x06,
+        ///48 MHz.
+        CLK_48M = 0x07,
+    }
+    impl VIDEO_CLK_SRC {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> VIDEO_CLK_SRC {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for VIDEO_CLK_SRC {
+        #[inline(always)]
+        fn from(val: u8) -> VIDEO_CLK_SRC {
+            VIDEO_CLK_SRC::from_bits(val)
+        }
+    }
+    impl From<VIDEO_CLK_SRC> for u8 {
+        #[inline(always)]
+        fn from(val: VIDEO_CLK_SRC) -> u8 {
+            VIDEO_CLK_SRC::to_bits(val)
+        }
+    }
+    ///Format for compression.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum VIDEO_COMP_FMT {
+        ///Full colour resolution, better quality.
+        YUV444 = 0x0,
+        ///Half colour resolution, smaller stream.
+        YUV420 = 0x01,
+        _RESERVED_2 = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl VIDEO_COMP_FMT {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> VIDEO_COMP_FMT {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for VIDEO_COMP_FMT {
+        #[inline(always)]
+        fn from(val: u8) -> VIDEO_COMP_FMT {
+            VIDEO_COMP_FMT::from_bits(val)
+        }
+    }
+    impl From<VIDEO_COMP_FMT> for u8 {
+        #[inline(always)]
+        fn from(val: VIDEO_COMP_FMT) -> u8 {
+            VIDEO_COMP_FMT::to_bits(val)
+        }
+    }
+    ///Pixel format of a frame buffer.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum VIDEO_FB_MODE {
+        ///32 bit per pixel, YUV444 tiles.
+        YUV444_32 = 0x0,
+        ///24 bit per pixel, YUV444 tiles.
+        YUV444_24 = 0x01,
+        _RESERVED_2 = 0x02,
+        ///16 bit per pixel, YUV422 tiles.
+        YUV422_16 = 0x03,
+    }
+    impl VIDEO_FB_MODE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> VIDEO_FB_MODE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for VIDEO_FB_MODE {
+        #[inline(always)]
+        fn from(val: u8) -> VIDEO_FB_MODE {
+            VIDEO_FB_MODE::from_bits(val)
+        }
+    }
+    impl From<VIDEO_FB_MODE> for u8 {
+        #[inline(always)]
+        fn from(val: VIDEO_FB_MODE) -> u8 {
+            VIDEO_FB_MODE::to_bits(val)
+        }
+    }
+    ///Huffman tables used in compression.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum VIDEO_HUFF_SEL {
+        ///Luminance and chrominance tables.
+        Y_UV = 0x0,
+        ///Luminance table only.
+        Y_ONLY = 0x01,
+        ///Chrominance table only.
+        UV_ONLY = 0x02,
+        ///Chrominance table only.
+        UV_ONLY2 = 0x03,
+    }
+    impl VIDEO_HUFF_SEL {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> VIDEO_HUFF_SEL {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for VIDEO_HUFF_SEL {
+        #[inline(always)]
+        fn from(val: u8) -> VIDEO_HUFF_SEL {
+            VIDEO_HUFF_SEL::from_bits(val)
+        }
+    }
+    impl From<VIDEO_HUFF_SEL> for u8 {
+        #[inline(always)]
+        fn from(val: VIDEO_HUFF_SEL) -> u8 {
+            VIDEO_HUFF_SEL::to_bits(val)
+        }
+    }
+    ///Valid bits per sample.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum VIDEO_JPEG_BITS {
+        ///8 bits.
+        BITS8 = 0x0,
+        ///7 bits.
+        BITS7 = 0x01,
+        ///6 bits.
+        BITS6 = 0x02,
+        ///5 bits.
+        BITS5 = 0x03,
+    }
+    impl VIDEO_JPEG_BITS {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> VIDEO_JPEG_BITS {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for VIDEO_JPEG_BITS {
+        #[inline(always)]
+        fn from(val: u8) -> VIDEO_JPEG_BITS {
+            VIDEO_JPEG_BITS::from_bits(val)
+        }
+    }
+    impl From<VIDEO_JPEG_BITS> for u8 {
+        #[inline(always)]
+        fn from(val: VIDEO_JPEG_BITS) -> u8 {
+            VIDEO_JPEG_BITS::to_bits(val)
+        }
+    }
+    ///Linear capture format.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum VIDEO_LINEAR_FMT {
+        ///Normal YUV tiles.
+        YUV_TILE = 0x0,
+        ///Linear RGB 555.
+        RGB555 = 0x01,
+        ///Linear RGB 888.
+        RGB888 = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl VIDEO_LINEAR_FMT {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> VIDEO_LINEAR_FMT {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for VIDEO_LINEAR_FMT {
+        #[inline(always)]
+        fn from(val: u8) -> VIDEO_LINEAR_FMT {
+            VIDEO_LINEAR_FMT::from_bits(val)
+        }
+    }
+    impl From<VIDEO_LINEAR_FMT> for u8 {
+        #[inline(always)]
+        fn from(val: VIDEO_LINEAR_FMT) -> u8 {
+            VIDEO_LINEAR_FMT::to_bits(val)
+        }
+    }
+    ///Packets in the stream buffer.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum VIDEO_PKT_COUNT {
+        ///4 packets.
+        N4 = 0x0,
+        ///8 packets.
+        N8 = 0x01,
+        ///16 packets.
+        N16 = 0x02,
+        ///32 packets.
+        N32 = 0x03,
+        ///64 packets.
+        N64 = 0x04,
+        ///128 packets.
+        N128 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl VIDEO_PKT_COUNT {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> VIDEO_PKT_COUNT {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for VIDEO_PKT_COUNT {
+        #[inline(always)]
+        fn from(val: u8) -> VIDEO_PKT_COUNT {
+            VIDEO_PKT_COUNT::from_bits(val)
+        }
+    }
+    impl From<VIDEO_PKT_COUNT> for u8 {
+        #[inline(always)]
+        fn from(val: VIDEO_PKT_COUNT) -> u8 {
+            VIDEO_PKT_COUNT::to_bits(val)
+        }
+    }
+    ///Size of one stream packet.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum VIDEO_PKT_SIZE {
+        ///1 KB.
+        KB1 = 0x0,
+        ///2 KB.
+        KB2 = 0x01,
+        ///4 KB.
+        KB4 = 0x02,
+        ///8 KB.
+        KB8 = 0x03,
+        ///16 KB.
+        KB16 = 0x04,
+        ///32 KB.
+        KB32 = 0x05,
+        ///64 KB.
+        KB64 = 0x06,
+        ///128 KB.
+        KB128 = 0x07,
+    }
+    impl VIDEO_PKT_SIZE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> VIDEO_PKT_SIZE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for VIDEO_PKT_SIZE {
+        #[inline(always)]
+        fn from(val: u8) -> VIDEO_PKT_SIZE {
+            VIDEO_PKT_SIZE::from_bits(val)
+        }
+    }
+    impl From<VIDEO_PKT_SIZE> for u8 {
+        #[inline(always)]
+        fn from(val: VIDEO_PKT_SIZE) -> u8 {
+            VIDEO_PKT_SIZE::to_bits(val)
+        }
+    }
+    ///Decoder output orientation.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum VIDEO_ROTATE {
+        ///Normal.
+        NORMAL = 0x0,
+        ///Vertical flip.
+        FLIP_V = 0x01,
+        ///Horizontal flip.
+        FLIP_H = 0x02,
+        ///Rotate by 180 degrees.
+        ROT180 = 0x03,
+        ///Mirror along the main diagonal.
+        BACKSLASH = 0x04,
+        ///Rotate by 90 degrees clockwise.
+        ROT90 = 0x05,
+        ///Rotate by 270 degrees clockwise.
+        ROT270 = 0x06,
+        ///Mirror along the other diagonal.
+        SLASH = 0x07,
+    }
+    impl VIDEO_ROTATE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> VIDEO_ROTATE {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for VIDEO_ROTATE {
+        #[inline(always)]
+        fn from(val: u8) -> VIDEO_ROTATE {
+            VIDEO_ROTATE::from_bits(val)
+        }
+    }
+    impl From<VIDEO_ROTATE> for u8 {
+        #[inline(always)]
+        fn from(val: VIDEO_ROTATE) -> u8 {
+            VIDEO_ROTATE::to_bits(val)
+        }
+    }
+    ///Table shown in the window TABLE_SRAM.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum VIDEO_TABLE_SEL {
+        _RESERVED_0 = 0x0,
+        ///Quantization tables.
+        QUANT = 0x01,
+        ///Huffman tables.
+        HUFFMAN = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl VIDEO_TABLE_SEL {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> VIDEO_TABLE_SEL {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for VIDEO_TABLE_SEL {
+        #[inline(always)]
+        fn from(val: u8) -> VIDEO_TABLE_SEL {
+            VIDEO_TABLE_SEL::from_bits(val)
+        }
+    }
+    impl From<VIDEO_TABLE_SEL> for u8 {
+        #[inline(always)]
+        fn from(val: VIDEO_TABLE_SEL) -> u8 {
+            VIDEO_TABLE_SEL::to_bits(val)
+        }
+    }
+    ///Delay of the internal VSYNC.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum VIDEO_VSYNC_DELAY {
+        ///No delay.
+        NONE = 0x0,
+        ///12 line times.
+        H12 = 0x01,
+        ///Automatic.
+        AUTO = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl VIDEO_VSYNC_DELAY {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> VIDEO_VSYNC_DELAY {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for VIDEO_VSYNC_DELAY {
+        #[inline(always)]
+        fn from(val: u8) -> VIDEO_VSYNC_DELAY {
+            VIDEO_VSYNC_DELAY::from_bits(val)
+        }
+    }
+    impl From<VIDEO_VSYNC_DELAY> for u8 {
+        #[inline(always)]
+        fn from(val: VIDEO_VSYNC_DELAY) -> u8 {
+            VIDEO_VSYNC_DELAY::to_bits(val)
         }
     }
 }

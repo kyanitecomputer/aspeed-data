@@ -399,6 +399,16 @@ peripherals:
     address: 0x14C04400
     description: "Battery backed SRAM, 64 bytes"
 
+  - name:    VIDEO0
+    block:   video_ast2700_v1::VIDEO
+    address: 0x120A0000
+    description: "Video engine 0"
+
+  - name:    VIDEO1
+    block:   video_ast2700_v1::VIDEO1
+    address: 0x120A1000
+    description: "Video engine 1"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
