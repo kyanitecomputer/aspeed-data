@@ -326,6 +326,10 @@ pub const FSI1: fsi_ast2600_v1::FSI_OPB = unsafe {
 pub const FSI2: fsi_ast2600_v1::FSI_OPB = unsafe {
     fsi_ast2600_v1::FSI_OPB::from_ptr(0x1e79_b100usize as _)
 };
+///DMA controller of the UARTs
+pub const UDMA: udma_ast2600_v1::UDMA = unsafe {
+    udma_ast2600_v1::UDMA::from_ptr(0x1e79_e000usize as _)
+};
 ///I3C global registers
 pub const I3C_GLOBAL: i3c_ast2600_v1::I3C_GLOBAL = unsafe {
     i3c_ast2600_v1::I3C_GLOBAL::from_ptr(0x1e7a_0000usize as _)
@@ -114090,6 +114094,1442 @@ pub mod uart_ast2600_v1 {
         #[inline(always)]
         fn from(val: UART_CHAR_LEN) -> u8 {
             UART_CHAR_LEN::to_bits(val)
+        }
+    }
+}
+pub mod udma_ast2600_v1 {
+    ///DMA engine that moves bytes between memory buffers and UARTs, with a read and a write pointer per buffer.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for UDMA {}
+    unsafe impl Sync for UDMA {}
+    impl UDMA {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Switches the transmit DMA of each channel on. Reset 0.
+        #[inline(always)]
+        pub const fn TX_ENABLE(
+            self,
+        ) -> crate::common::Reg<UDMA_CHANNELS, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Switches the receive DMA of each channel on. Reset 0.
+        #[inline(always)]
+        pub const fn RX_ENABLE(
+            self,
+        ) -> crate::common::Reg<UDMA_CHANNELS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Time-out timer shared by all channels. Undefined after reset.
+        #[inline(always)]
+        pub const fn TIMEOUT(
+            self,
+        ) -> crate::common::Reg<UDMA_TIMEOUT, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Resets the transmit DMA of each channel: write 1 to reset it. Reset 0.
+        #[inline(always)]
+        pub const fn TX_RESET(
+            self,
+        ) -> crate::common::Reg<UDMA_CHANNELS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Resets the receive DMA of each channel: write 1 to reset it. Reset 0.
+        #[inline(always)]
+        pub const fn RX_RESET(
+            self,
+        ) -> crate::common::Reg<UDMA_CHANNELS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Transmit interrupt enable. The interrupt is raised when the TX buffer goes from not empty to empty (read pointer equals write pointer). Reset 0.
+        #[inline(always)]
+        pub const fn TX_IRQ_ENABLE(
+            self,
+        ) -> crate::common::Reg<UDMA_CHANNELS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Transmit interrupt status, write 1 to clear. Reset 0.
+        #[inline(always)]
+        pub const fn TX_IRQ_STATUS(
+            self,
+        ) -> crate::common::Reg<UDMA_CHANNELS_W1C, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Receive interrupt enable. The interrupt is raised when the RX buffer becomes full, or when it holds data and the time-out expires. Reset 0.
+        #[inline(always)]
+        pub const fn RX_IRQ_ENABLE(
+            self,
+        ) -> crate::common::Reg<UDMA_CHANNELS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Receive interrupt status, write 1 to clear. Reset 0.
+        #[inline(always)]
+        pub const fn RX_IRQ_STATUS(
+            self,
+        ) -> crate::common::Reg<UDMA_CHANNELS_W1C, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Read pointer of the transmit buffer, in bytes. The hardware moves it. Undefined after reset.
+        #[inline(always)]
+        pub const fn UART_TX_RPTR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<UDMA_UART_TX_RPTR, crate::common::R> {
+            assert!(n < 12usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x40usize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Write pointer of the transmit buffer, in bytes. Software moves it to hand data to the UART. Undefined after reset.
+        #[inline(always)]
+        pub const fn UART_TX_WPTR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<UDMA_UART_TX_WPTR, crate::common::RW> {
+            assert!(n < 12usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x44usize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Physical address of the transmit buffer, 4-byte aligned. Entries 0 to 11 are the UARTs, entries 12 and 13 the virtual UARTs. Undefined after reset.
+        #[inline(always)]
+        pub const fn TX_BASE(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<UDMA_TX_BASE, crate::common::RW> {
+            assert!(n < 14usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x48usize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Transmit buffer settings. Reset 0.
+        #[inline(always)]
+        pub const fn UART_TX_CTRL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<UDMA_UART_TX_CTRL, crate::common::RW> {
+            assert!(n < 12usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x4cusize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Read pointer of the receive buffer, in bytes. Software moves it after it has taken data. Undefined after reset.
+        #[inline(always)]
+        pub const fn UART_RX_RPTR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<UDMA_UART_RX_RPTR, crate::common::RW> {
+            assert!(n < 12usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x50usize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Write pointer of the receive buffer, in bytes. The hardware moves it. Undefined after reset.
+        #[inline(always)]
+        pub const fn UART_RX_WPTR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<UDMA_UART_RX_WPTR, crate::common::R> {
+            assert!(n < 12usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x54usize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Physical address of the receive buffer, 4-byte aligned. Entries 0 to 11 are the UARTs, entries 12 and 13 the virtual UARTs. Undefined after reset.
+        #[inline(always)]
+        pub const fn RX_BASE(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<UDMA_RX_BASE, crate::common::RW> {
+            assert!(n < 14usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x58usize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Receive buffer settings. Reset 0.
+        #[inline(always)]
+        pub const fn UART_RX_CTRL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<UDMA_UART_RX_CTRL, crate::common::RW> {
+            assert!(n < 12usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x5cusize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Read pointer of the transmit buffer of a virtual UART, in bytes. The hardware moves it. Undefined after reset.
+        #[inline(always)]
+        pub const fn VUART_TX_RPTR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<UDMA_VUART_TX_RPTR, crate::common::R> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x01c0usize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Write pointer of the transmit buffer of a virtual UART, in bytes. Software moves it. Undefined after reset.
+        #[inline(always)]
+        pub const fn VUART_TX_WPTR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<UDMA_VUART_TX_WPTR, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x01c4usize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Transmit buffer settings of a virtual UART. Reset 0.
+        #[inline(always)]
+        pub const fn VUART_TX_CTRL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<UDMA_VUART_TX_CTRL, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x01ccusize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Read pointer of the receive buffer of a virtual UART, in bytes. Software moves it. Undefined after reset.
+        #[inline(always)]
+        pub const fn VUART_RX_RPTR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<UDMA_VUART_RX_RPTR, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x01d0usize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Write pointer of the receive buffer of a virtual UART, in bytes. The hardware moves it. Undefined after reset.
+        #[inline(always)]
+        pub const fn VUART_RX_WPTR(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<UDMA_VUART_RX_WPTR, crate::common::R> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x01d4usize + n * 32usize) as _,
+                )
+            }
+        }
+        ///Receive buffer settings of a virtual UART. Reset 0.
+        #[inline(always)]
+        pub const fn VUART_RX_CTRL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<UDMA_VUART_RX_CTRL, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x01dcusize + n * 32usize) as _,
+                )
+            }
+        }
+    }
+    ///One bit per channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA_CHANNELS(pub u32);
+    impl UDMA_CHANNELS {
+        ///Bit \[0\]: UART1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART1(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: UART1.
+        #[inline(always)]
+        pub const fn set_UART1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: UART2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART2(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: UART2.
+        #[inline(always)]
+        pub const fn set_UART2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: UART3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART3(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: UART3.
+        #[inline(always)]
+        pub const fn set_UART3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: UART4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART4(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: UART4.
+        #[inline(always)]
+        pub const fn set_UART4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: UART6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART6(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: UART6.
+        #[inline(always)]
+        pub const fn set_UART6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: UART7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART7(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: UART7.
+        #[inline(always)]
+        pub const fn set_UART7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: UART8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART8(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: UART8.
+        #[inline(always)]
+        pub const fn set_UART8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: UART9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART9(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: UART9.
+        #[inline(always)]
+        pub const fn set_UART9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: UART10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART10(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: UART10.
+        #[inline(always)]
+        pub const fn set_UART10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: UART11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART11(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: UART11.
+        #[inline(always)]
+        pub const fn set_UART11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: UART12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART12(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: UART12.
+        #[inline(always)]
+        pub const fn set_UART12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: UART13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART13(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: UART13.
+        #[inline(always)]
+        pub const fn set_UART13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Virtual UART 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VUART1(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Virtual UART 1.
+        #[inline(always)]
+        pub const fn set_VUART1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Virtual UART 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VUART2(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Virtual UART 2.
+        #[inline(always)]
+        pub const fn set_VUART2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+    }
+    impl Default for UDMA_CHANNELS {
+        #[inline(always)]
+        fn default() -> UDMA_CHANNELS {
+            UDMA_CHANNELS(0)
+        }
+    }
+    impl core::fmt::Debug for UDMA_CHANNELS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UDMA_CHANNELS")
+                .field("UART1", &self.UART1())
+                .field("UART2", &self.UART2())
+                .field("UART3", &self.UART3())
+                .field("UART4", &self.UART4())
+                .field("UART6", &self.UART6())
+                .field("UART7", &self.UART7())
+                .field("UART8", &self.UART8())
+                .field("UART9", &self.UART9())
+                .field("UART10", &self.UART10())
+                .field("UART11", &self.UART11())
+                .field("UART12", &self.UART12())
+                .field("UART13", &self.UART13())
+                .field("VUART1", &self.VUART1())
+                .field("VUART2", &self.VUART2())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UDMA_CHANNELS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "UDMA_CHANNELS {{ UART1: {=bool:?}, UART2: {=bool:?}, UART3: {=bool:?}, UART4: {=bool:?}, UART6: {=bool:?}, UART7: {=bool:?}, UART8: {=bool:?}, UART9: {=bool:?}, UART10: {=bool:?}, UART11: {=bool:?}, UART12: {=bool:?}, UART13: {=bool:?}, VUART1: {=bool:?}, VUART2: {=bool:?} }}",
+                self.UART1(), self.UART2(), self.UART3(), self.UART4(), self.UART6(),
+                self.UART7(), self.UART8(), self.UART9(), self.UART10(), self.UART11(),
+                self.UART12(), self.UART13(), self.VUART1(), self.VUART2()
+            )
+        }
+    }
+    ///One status bit per channel.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA_CHANNELS_W1C(pub u32);
+    impl UDMA_CHANNELS_W1C {
+        ///Bit \[0\] (write 1 to clear): UART1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART1(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): UART1.
+        #[inline(always)]
+        pub const fn set_UART1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): UART2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART2(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): UART2.
+        #[inline(always)]
+        pub const fn set_UART2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): UART3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART3(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): UART3.
+        #[inline(always)]
+        pub const fn set_UART3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): UART4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART4(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): UART4.
+        #[inline(always)]
+        pub const fn set_UART4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): UART6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART6(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): UART6.
+        #[inline(always)]
+        pub const fn set_UART6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): UART7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART7(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): UART7.
+        #[inline(always)]
+        pub const fn set_UART7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): UART8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART8(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): UART8.
+        #[inline(always)]
+        pub const fn set_UART8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): UART9.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART9(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): UART9.
+        #[inline(always)]
+        pub const fn set_UART9(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (write 1 to clear): UART10.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART10(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (write 1 to clear): UART10.
+        #[inline(always)]
+        pub const fn set_UART10(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (write 1 to clear): UART11.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART11(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): UART11.
+        #[inline(always)]
+        pub const fn set_UART11(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): UART12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART12(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): UART12.
+        #[inline(always)]
+        pub const fn set_UART12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (write 1 to clear): UART13.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UART13(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (write 1 to clear): UART13.
+        #[inline(always)]
+        pub const fn set_UART13(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (write 1 to clear): Virtual UART 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VUART1(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write 1 to clear): Virtual UART 1.
+        #[inline(always)]
+        pub const fn set_VUART1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (write 1 to clear): Virtual UART 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VUART2(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (write 1 to clear): Virtual UART 2.
+        #[inline(always)]
+        pub const fn set_VUART2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+    }
+    impl Default for UDMA_CHANNELS_W1C {
+        #[inline(always)]
+        fn default() -> UDMA_CHANNELS_W1C {
+            UDMA_CHANNELS_W1C(0)
+        }
+    }
+    impl core::fmt::Debug for UDMA_CHANNELS_W1C {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UDMA_CHANNELS_W1C")
+                .field("UART1", &self.UART1())
+                .field("UART2", &self.UART2())
+                .field("UART3", &self.UART3())
+                .field("UART4", &self.UART4())
+                .field("UART6", &self.UART6())
+                .field("UART7", &self.UART7())
+                .field("UART8", &self.UART8())
+                .field("UART9", &self.UART9())
+                .field("UART10", &self.UART10())
+                .field("UART11", &self.UART11())
+                .field("UART12", &self.UART12())
+                .field("UART13", &self.UART13())
+                .field("VUART1", &self.VUART1())
+                .field("VUART2", &self.VUART2())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UDMA_CHANNELS_W1C {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "UDMA_CHANNELS_W1C {{ UART1: {=bool:?}, UART2: {=bool:?}, UART3: {=bool:?}, UART4: {=bool:?}, UART6: {=bool:?}, UART7: {=bool:?}, UART8: {=bool:?}, UART9: {=bool:?}, UART10: {=bool:?}, UART11: {=bool:?}, UART12: {=bool:?}, UART13: {=bool:?}, VUART1: {=bool:?}, VUART2: {=bool:?} }}",
+                self.UART1(), self.UART2(), self.UART3(), self.UART4(), self.UART6(),
+                self.UART7(), self.UART8(), self.UART9(), self.UART10(), self.UART11(),
+                self.UART12(), self.UART13(), self.VUART1(), self.VUART2()
+            )
+        }
+    }
+    ///Physical address of the receive buffer, 4-byte aligned. Entries 0 to 11 are the UARTs, entries 12 and 13 the virtual UARTs.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA_RX_BASE(pub u32);
+    impl UDMA_RX_BASE {
+        ///Bits \[31:2\]: Address bits 31:2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Address bits 31:2.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for UDMA_RX_BASE {
+        #[inline(always)]
+        fn default() -> UDMA_RX_BASE {
+            UDMA_RX_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for UDMA_RX_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UDMA_RX_BASE").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UDMA_RX_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UDMA_RX_BASE {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Time-out timer shared by all channels.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA_TIMEOUT(pub u32);
+    impl UDMA_TIMEOUT {
+        ///Bits \[15:0\]: Time-out in units of 14400 APB clock cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Time-out in units of 14400 APB clock cycles.
+        #[inline(always)]
+        pub const fn set_TIMEOUT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for UDMA_TIMEOUT {
+        #[inline(always)]
+        fn default() -> UDMA_TIMEOUT {
+            UDMA_TIMEOUT(0)
+        }
+    }
+    impl core::fmt::Debug for UDMA_TIMEOUT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UDMA_TIMEOUT").field("TIMEOUT", &self.TIMEOUT()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UDMA_TIMEOUT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UDMA_TIMEOUT {{ TIMEOUT: {=u16:?} }}", self.TIMEOUT())
+        }
+    }
+    ///Physical address of the transmit buffer, 4-byte aligned. Entries 0 to 11 are the UARTs, entries 12 and 13 the virtual UARTs.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA_TX_BASE(pub u32);
+    impl UDMA_TX_BASE {
+        ///Bits \[31:2\]: Address bits 31:2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u32 {
+            let val = (self.0 >> 2usize) & 0x3fff_ffff;
+            val as u32
+        }
+        ///Bits \[31:2\]: Address bits 31:2.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x3fff_ffff << 2usize))
+                | (((val as u32) & 0x3fff_ffff) << 2usize);
+        }
+    }
+    impl Default for UDMA_TX_BASE {
+        #[inline(always)]
+        fn default() -> UDMA_TX_BASE {
+            UDMA_TX_BASE(0)
+        }
+    }
+    impl core::fmt::Debug for UDMA_TX_BASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UDMA_TX_BASE").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UDMA_TX_BASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UDMA_TX_BASE {{ ADDR: {=u32:?} }}", self.ADDR())
+        }
+    }
+    ///Receive buffer settings.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA_UART_RX_CTRL(pub u32);
+    impl UDMA_UART_RX_CTRL {
+        ///Bits \[1:0\]: Buffer size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> UDMA_SIZE {
+            let val = (self.0 >> 0usize) & 0x03;
+            UDMA_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Buffer size.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: UDMA_SIZE) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+        ///Bit \[4\]: 0 = interrupt when the buffer is full or holds data and the time-out expires, 1 = interrupt only when the buffer is full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_DIS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 0 = interrupt when the buffer is full or holds data and the time-out expires, 1 = interrupt only when the buffer is full.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 0 = ring buffer, full when the read pointer is one behind the write pointer, 1 = single buffer, full when the pointers are equal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FULL_MODE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 0 = ring buffer, full when the read pointer is one behind the write pointer, 1 = single buffer, full when the pointers are equal.
+        #[inline(always)]
+        pub const fn set_FULL_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for UDMA_UART_RX_CTRL {
+        #[inline(always)]
+        fn default() -> UDMA_UART_RX_CTRL {
+            UDMA_UART_RX_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for UDMA_UART_RX_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UDMA_UART_RX_CTRL")
+                .field("SIZE", &self.SIZE())
+                .field("TIMEOUT_DIS", &self.TIMEOUT_DIS())
+                .field("FULL_MODE", &self.FULL_MODE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UDMA_UART_RX_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "UDMA_UART_RX_CTRL {{ SIZE: {:?}, TIMEOUT_DIS: {=bool:?}, FULL_MODE: {=bool:?} }}",
+                self.SIZE(), self.TIMEOUT_DIS(), self.FULL_MODE()
+            )
+        }
+    }
+    ///Read pointer of the receive buffer, in bytes. Software moves it after it has taken data.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA_UART_RX_RPTR(pub u32);
+    impl UDMA_UART_RX_RPTR {
+        ///Bits \[15:0\]: Byte offset in the buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Byte offset in the buffer.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for UDMA_UART_RX_RPTR {
+        #[inline(always)]
+        fn default() -> UDMA_UART_RX_RPTR {
+            UDMA_UART_RX_RPTR(0)
+        }
+    }
+    impl core::fmt::Debug for UDMA_UART_RX_RPTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UDMA_UART_RX_RPTR").field("PTR", &self.PTR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UDMA_UART_RX_RPTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UDMA_UART_RX_RPTR {{ PTR: {=u16:?} }}", self.PTR())
+        }
+    }
+    ///Write pointer of the receive buffer, in bytes. The hardware moves it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA_UART_RX_WPTR(pub u32);
+    impl UDMA_UART_RX_WPTR {
+        ///Bits \[15:0\] (read-only): Byte offset in the buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Byte offset in the buffer.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for UDMA_UART_RX_WPTR {
+        #[inline(always)]
+        fn default() -> UDMA_UART_RX_WPTR {
+            UDMA_UART_RX_WPTR(0)
+        }
+    }
+    impl core::fmt::Debug for UDMA_UART_RX_WPTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UDMA_UART_RX_WPTR").field("PTR", &self.PTR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UDMA_UART_RX_WPTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UDMA_UART_RX_WPTR {{ PTR: {=u16:?} }}", self.PTR())
+        }
+    }
+    ///Transmit buffer settings.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA_UART_TX_CTRL(pub u32);
+    impl UDMA_UART_TX_CTRL {
+        ///Bits \[1:0\]: Buffer size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> UDMA_SIZE {
+            let val = (self.0 >> 0usize) & 0x03;
+            UDMA_SIZE::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: Buffer size.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: UDMA_SIZE) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+        ///Bit \[4\]: 0 = transmission waits until a whole 32-bit word is in the buffer or the time-out expires, 1 = time-out off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_DIS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 0 = transmission waits until a whole 32-bit word is in the buffer or the time-out expires, 1 = time-out off.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+    }
+    impl Default for UDMA_UART_TX_CTRL {
+        #[inline(always)]
+        fn default() -> UDMA_UART_TX_CTRL {
+            UDMA_UART_TX_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for UDMA_UART_TX_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UDMA_UART_TX_CTRL")
+                .field("SIZE", &self.SIZE())
+                .field("TIMEOUT_DIS", &self.TIMEOUT_DIS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UDMA_UART_TX_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "UDMA_UART_TX_CTRL {{ SIZE: {:?}, TIMEOUT_DIS: {=bool:?} }}", self
+                .SIZE(), self.TIMEOUT_DIS()
+            )
+        }
+    }
+    ///Read pointer of the transmit buffer, in bytes. The hardware moves it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA_UART_TX_RPTR(pub u32);
+    impl UDMA_UART_TX_RPTR {
+        ///Bits \[15:0\] (read-only): Byte offset in the buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Byte offset in the buffer.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for UDMA_UART_TX_RPTR {
+        #[inline(always)]
+        fn default() -> UDMA_UART_TX_RPTR {
+            UDMA_UART_TX_RPTR(0)
+        }
+    }
+    impl core::fmt::Debug for UDMA_UART_TX_RPTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UDMA_UART_TX_RPTR").field("PTR", &self.PTR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UDMA_UART_TX_RPTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UDMA_UART_TX_RPTR {{ PTR: {=u16:?} }}", self.PTR())
+        }
+    }
+    ///Write pointer of the transmit buffer, in bytes. Software moves it to hand data to the UART.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA_UART_TX_WPTR(pub u32);
+    impl UDMA_UART_TX_WPTR {
+        ///Bits \[15:0\]: Byte offset in the buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Byte offset in the buffer.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for UDMA_UART_TX_WPTR {
+        #[inline(always)]
+        fn default() -> UDMA_UART_TX_WPTR {
+            UDMA_UART_TX_WPTR(0)
+        }
+    }
+    impl core::fmt::Debug for UDMA_UART_TX_WPTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UDMA_UART_TX_WPTR").field("PTR", &self.PTR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UDMA_UART_TX_WPTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UDMA_UART_TX_WPTR {{ PTR: {=u16:?} }}", self.PTR())
+        }
+    }
+    ///Receive buffer settings of a virtual UART.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA_VUART_RX_CTRL(pub u32);
+    impl UDMA_VUART_RX_CTRL {
+        ///Bits \[3:0\]: Buffer size, values above 11 are not used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> UDMA_VSIZE {
+            let val = (self.0 >> 0usize) & 0x0f;
+            UDMA_VSIZE::from_bits(val as u8)
+        }
+        ///Bits \[3:0\]: Buffer size, values above 11 are not used.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: UDMA_VSIZE) {
+            self.0 = (self.0 & !(0x0f << 0usize))
+                | (((val.to_bits() as u32) & 0x0f) << 0usize);
+        }
+        ///Bit \[4\]: 0 = interrupt when the buffer is full or holds data and the time-out expires, 1 = interrupt only when the buffer is full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_DIS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 0 = interrupt when the buffer is full or holds data and the time-out expires, 1 = interrupt only when the buffer is full.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 0 = ring buffer, full when the read pointer is one behind the write pointer, 1 = single buffer, full when the pointers are equal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FULL_MODE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 0 = ring buffer, full when the read pointer is one behind the write pointer, 1 = single buffer, full when the pointers are equal.
+        #[inline(always)]
+        pub const fn set_FULL_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for UDMA_VUART_RX_CTRL {
+        #[inline(always)]
+        fn default() -> UDMA_VUART_RX_CTRL {
+            UDMA_VUART_RX_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for UDMA_VUART_RX_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UDMA_VUART_RX_CTRL")
+                .field("SIZE", &self.SIZE())
+                .field("TIMEOUT_DIS", &self.TIMEOUT_DIS())
+                .field("FULL_MODE", &self.FULL_MODE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UDMA_VUART_RX_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "UDMA_VUART_RX_CTRL {{ SIZE: {:?}, TIMEOUT_DIS: {=bool:?}, FULL_MODE: {=bool:?} }}",
+                self.SIZE(), self.TIMEOUT_DIS(), self.FULL_MODE()
+            )
+        }
+    }
+    ///Read pointer of the receive buffer of a virtual UART, in bytes. Software moves it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA_VUART_RX_RPTR(pub u32);
+    impl UDMA_VUART_RX_RPTR {
+        ///Bits \[23:0\]: Byte offset in the buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[23:0\]: Byte offset in the buffer.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 0usize))
+                | (((val as u32) & 0x00ff_ffff) << 0usize);
+        }
+    }
+    impl Default for UDMA_VUART_RX_RPTR {
+        #[inline(always)]
+        fn default() -> UDMA_VUART_RX_RPTR {
+            UDMA_VUART_RX_RPTR(0)
+        }
+    }
+    impl core::fmt::Debug for UDMA_VUART_RX_RPTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UDMA_VUART_RX_RPTR").field("PTR", &self.PTR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UDMA_VUART_RX_RPTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UDMA_VUART_RX_RPTR {{ PTR: {=u32:?} }}", self.PTR())
+        }
+    }
+    ///Write pointer of the receive buffer of a virtual UART, in bytes. The hardware moves it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA_VUART_RX_WPTR(pub u32);
+    impl UDMA_VUART_RX_WPTR {
+        ///Bits \[23:0\] (read-only): Byte offset in the buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[23:0\] (read-only): Byte offset in the buffer.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 0usize))
+                | (((val as u32) & 0x00ff_ffff) << 0usize);
+        }
+    }
+    impl Default for UDMA_VUART_RX_WPTR {
+        #[inline(always)]
+        fn default() -> UDMA_VUART_RX_WPTR {
+            UDMA_VUART_RX_WPTR(0)
+        }
+    }
+    impl core::fmt::Debug for UDMA_VUART_RX_WPTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UDMA_VUART_RX_WPTR").field("PTR", &self.PTR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UDMA_VUART_RX_WPTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UDMA_VUART_RX_WPTR {{ PTR: {=u32:?} }}", self.PTR())
+        }
+    }
+    ///Transmit buffer settings of a virtual UART.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA_VUART_TX_CTRL(pub u32);
+    impl UDMA_VUART_TX_CTRL {
+        ///Bits \[3:0\]: Buffer size, values above 11 are not used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIZE(&self) -> UDMA_VSIZE {
+            let val = (self.0 >> 0usize) & 0x0f;
+            UDMA_VSIZE::from_bits(val as u8)
+        }
+        ///Bits \[3:0\]: Buffer size, values above 11 are not used.
+        #[inline(always)]
+        pub const fn set_SIZE(&mut self, val: UDMA_VSIZE) {
+            self.0 = (self.0 & !(0x0f << 0usize))
+                | (((val.to_bits() as u32) & 0x0f) << 0usize);
+        }
+        ///Bit \[4\]: 0 = transmission waits until a whole 32-bit word is in the buffer or the time-out expires, 1 = time-out off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_DIS(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 0 = transmission waits until a whole 32-bit word is in the buffer or the time-out expires, 1 = time-out off.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_DIS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+    }
+    impl Default for UDMA_VUART_TX_CTRL {
+        #[inline(always)]
+        fn default() -> UDMA_VUART_TX_CTRL {
+            UDMA_VUART_TX_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for UDMA_VUART_TX_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UDMA_VUART_TX_CTRL")
+                .field("SIZE", &self.SIZE())
+                .field("TIMEOUT_DIS", &self.TIMEOUT_DIS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UDMA_VUART_TX_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "UDMA_VUART_TX_CTRL {{ SIZE: {:?}, TIMEOUT_DIS: {=bool:?} }}", self
+                .SIZE(), self.TIMEOUT_DIS()
+            )
+        }
+    }
+    ///Read pointer of the transmit buffer of a virtual UART, in bytes. The hardware moves it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA_VUART_TX_RPTR(pub u32);
+    impl UDMA_VUART_TX_RPTR {
+        ///Bits \[23:0\] (read-only): Byte offset in the buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[23:0\] (read-only): Byte offset in the buffer.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 0usize))
+                | (((val as u32) & 0x00ff_ffff) << 0usize);
+        }
+    }
+    impl Default for UDMA_VUART_TX_RPTR {
+        #[inline(always)]
+        fn default() -> UDMA_VUART_TX_RPTR {
+            UDMA_VUART_TX_RPTR(0)
+        }
+    }
+    impl core::fmt::Debug for UDMA_VUART_TX_RPTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UDMA_VUART_TX_RPTR").field("PTR", &self.PTR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UDMA_VUART_TX_RPTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UDMA_VUART_TX_RPTR {{ PTR: {=u32:?} }}", self.PTR())
+        }
+    }
+    ///Write pointer of the transmit buffer of a virtual UART, in bytes. Software moves it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct UDMA_VUART_TX_WPTR(pub u32);
+    impl UDMA_VUART_TX_WPTR {
+        ///Bits \[23:0\]: Byte offset in the buffer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PTR(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[23:0\]: Byte offset in the buffer.
+        #[inline(always)]
+        pub const fn set_PTR(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 0usize))
+                | (((val as u32) & 0x00ff_ffff) << 0usize);
+        }
+    }
+    impl Default for UDMA_VUART_TX_WPTR {
+        #[inline(always)]
+        fn default() -> UDMA_VUART_TX_WPTR {
+            UDMA_VUART_TX_WPTR(0)
+        }
+    }
+    impl core::fmt::Debug for UDMA_VUART_TX_WPTR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("UDMA_VUART_TX_WPTR").field("PTR", &self.PTR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for UDMA_VUART_TX_WPTR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "UDMA_VUART_TX_WPTR {{ PTR: {=u32:?} }}", self.PTR())
+        }
+    }
+    ///Buffer size of a UART channel.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum UDMA_SIZE {
+        ///1 KiB.
+        SIZE_1K = 0x0,
+        ///4 KiB.
+        SIZE_4K = 0x01,
+        ///16 KiB.
+        SIZE_16K = 0x02,
+        ///64 KiB.
+        SIZE_64K = 0x03,
+    }
+    impl UDMA_SIZE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> UDMA_SIZE {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for UDMA_SIZE {
+        #[inline(always)]
+        fn from(val: u8) -> UDMA_SIZE {
+            UDMA_SIZE::from_bits(val)
+        }
+    }
+    impl From<UDMA_SIZE> for u8 {
+        #[inline(always)]
+        fn from(val: UDMA_SIZE) -> u8 {
+            UDMA_SIZE::to_bits(val)
+        }
+    }
+    ///Buffer size of a virtual UART channel.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum UDMA_VSIZE {
+        ///1 KiB.
+        SIZE_1K = 0x0,
+        ///4 KiB.
+        SIZE_4K = 0x01,
+        ///16 KiB.
+        SIZE_16K = 0x02,
+        ///64 KiB.
+        SIZE_64K = 0x03,
+        ///128 KiB.
+        SIZE_128K = 0x04,
+        ///256 KiB.
+        SIZE_256K = 0x05,
+        ///512 KiB.
+        SIZE_512K = 0x06,
+        ///1 MiB.
+        SIZE_1M = 0x07,
+        ///2 MiB.
+        SIZE_2M = 0x08,
+        ///4 MiB.
+        SIZE_4M = 0x09,
+        ///8 MiB.
+        SIZE_8M = 0x0a,
+        ///16 MiB.
+        SIZE_16M = 0x0b,
+        _RESERVED_c = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        _RESERVED_f = 0x0f,
+    }
+    impl UDMA_VSIZE {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> UDMA_VSIZE {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for UDMA_VSIZE {
+        #[inline(always)]
+        fn from(val: u8) -> UDMA_VSIZE {
+            UDMA_VSIZE::from_bits(val)
+        }
+    }
+    impl From<UDMA_VSIZE> for u8 {
+        #[inline(always)]
+        fn from(val: UDMA_VSIZE) -> u8 {
+            UDMA_VSIZE::to_bits(val)
         }
     }
 }

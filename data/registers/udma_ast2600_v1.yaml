@@ -1,0 +1,630 @@
+# AST2600 UART DMA: one ring or single buffer per direction for 12 UARTs (UART5 has none) and the 2 virtual UARTs.
+# Base 0x1E79E000. Pointers of the virtual UART channels are 24 bits wide, those of UARTs 16 bits. The control registers sit in the same bit order in all channel bit registers.
+
+block/UDMA:
+  description: >
+    DMA engine that moves bytes between memory buffers and UARTs, with a read
+    and a write pointer per buffer.
+  items:
+    - name: TX_ENABLE
+      description: >
+        Switches the transmit DMA of each channel on. Reset 0.
+      byte_offset: 0x0
+      fieldset: UDMA_CHANNELS
+
+    - name: RX_ENABLE
+      description: >
+        Switches the receive DMA of each channel on. Reset 0.
+      byte_offset: 0x4
+      fieldset: UDMA_CHANNELS
+
+    - name: TIMEOUT
+      description: >
+        Time-out timer shared by all channels. Undefined after reset.
+      byte_offset: 0xc
+      fieldset: UDMA_TIMEOUT
+
+    - name: TX_RESET
+      description: >
+        Resets the transmit DMA of each channel: write 1 to reset it. Reset 0.
+      byte_offset: 0x20
+      fieldset: UDMA_CHANNELS
+
+    - name: RX_RESET
+      description: >
+        Resets the receive DMA of each channel: write 1 to reset it. Reset 0.
+      byte_offset: 0x24
+      fieldset: UDMA_CHANNELS
+
+    - name: TX_IRQ_ENABLE
+      description: >
+        Transmit interrupt enable. The interrupt is raised when the TX buffer
+        goes from not empty to empty (read pointer equals write pointer).
+        Reset 0.
+      byte_offset: 0x30
+      fieldset: UDMA_CHANNELS
+
+    - name: TX_IRQ_STATUS
+      description: >
+        Transmit interrupt status, write 1 to clear. Reset 0.
+      byte_offset: 0x34
+      fieldset: UDMA_CHANNELS_W1C
+
+    - name: RX_IRQ_ENABLE
+      description: >
+        Receive interrupt enable. The interrupt is raised when the RX buffer
+        becomes full, or when it holds data and the time-out expires. Reset 0.
+      byte_offset: 0x38
+      fieldset: UDMA_CHANNELS
+
+    - name: RX_IRQ_STATUS
+      description: >
+        Receive interrupt status, write 1 to clear. Reset 0.
+      byte_offset: 0x3c
+      fieldset: UDMA_CHANNELS_W1C
+
+    - name: UART_TX_RPTR
+      description: >
+        Read pointer of the transmit buffer, in bytes. The hardware moves it.
+        Undefined after reset.
+      array:
+        len: 12
+        stride: 0x20
+      byte_offset: 0x40
+      access: Read
+      fieldset: UDMA_UART_TX_RPTR
+
+    - name: UART_TX_WPTR
+      description: >
+        Write pointer of the transmit buffer, in bytes. Software moves it to
+        hand data to the UART. Undefined after reset.
+      array:
+        len: 12
+        stride: 0x20
+      byte_offset: 0x44
+      fieldset: UDMA_UART_TX_WPTR
+
+    - name: TX_BASE
+      description: >
+        Physical address of the transmit buffer, 4-byte aligned. Entries 0 to
+        11 are the UARTs, entries 12 and 13 the virtual UARTs. Undefined after
+        reset.
+      array:
+        len: 14
+        stride: 0x20
+      byte_offset: 0x48
+      fieldset: UDMA_TX_BASE
+
+    - name: UART_TX_CTRL
+      description: >
+        Transmit buffer settings. Reset 0.
+      array:
+        len: 12
+        stride: 0x20
+      byte_offset: 0x4c
+      fieldset: UDMA_UART_TX_CTRL
+
+    - name: UART_RX_RPTR
+      description: >
+        Read pointer of the receive buffer, in bytes. Software moves it after
+        it has taken data. Undefined after reset.
+      array:
+        len: 12
+        stride: 0x20
+      byte_offset: 0x50
+      fieldset: UDMA_UART_RX_RPTR
+
+    - name: UART_RX_WPTR
+      description: >
+        Write pointer of the receive buffer, in bytes. The hardware moves it.
+        Undefined after reset.
+      array:
+        len: 12
+        stride: 0x20
+      byte_offset: 0x54
+      access: Read
+      fieldset: UDMA_UART_RX_WPTR
+
+    - name: RX_BASE
+      description: >
+        Physical address of the receive buffer, 4-byte aligned. Entries 0 to
+        11 are the UARTs, entries 12 and 13 the virtual UARTs. Undefined after
+        reset.
+      array:
+        len: 14
+        stride: 0x20
+      byte_offset: 0x58
+      fieldset: UDMA_RX_BASE
+
+    - name: UART_RX_CTRL
+      description: >
+        Receive buffer settings. Reset 0.
+      array:
+        len: 12
+        stride: 0x20
+      byte_offset: 0x5c
+      fieldset: UDMA_UART_RX_CTRL
+
+    - name: VUART_TX_RPTR
+      description: >
+        Read pointer of the transmit buffer of a virtual UART, in bytes. The
+        hardware moves it. Undefined after reset.
+      array:
+        len: 2
+        stride: 0x20
+      byte_offset: 0x1c0
+      access: Read
+      fieldset: UDMA_VUART_TX_RPTR
+
+    - name: VUART_TX_WPTR
+      description: >
+        Write pointer of the transmit buffer of a virtual UART, in bytes.
+        Software moves it. Undefined after reset.
+      array:
+        len: 2
+        stride: 0x20
+      byte_offset: 0x1c4
+      fieldset: UDMA_VUART_TX_WPTR
+
+    - name: VUART_TX_CTRL
+      description: >
+        Transmit buffer settings of a virtual UART. Reset 0.
+      array:
+        len: 2
+        stride: 0x20
+      byte_offset: 0x1cc
+      fieldset: UDMA_VUART_TX_CTRL
+
+    - name: VUART_RX_RPTR
+      description: >
+        Read pointer of the receive buffer of a virtual UART, in bytes.
+        Software moves it. Undefined after reset.
+      array:
+        len: 2
+        stride: 0x20
+      byte_offset: 0x1d0
+      fieldset: UDMA_VUART_RX_RPTR
+
+    - name: VUART_RX_WPTR
+      description: >
+        Write pointer of the receive buffer of a virtual UART, in bytes. The
+        hardware moves it. Undefined after reset.
+      array:
+        len: 2
+        stride: 0x20
+      byte_offset: 0x1d4
+      access: Read
+      fieldset: UDMA_VUART_RX_WPTR
+
+    - name: VUART_RX_CTRL
+      description: >
+        Receive buffer settings of a virtual UART. Reset 0.
+      array:
+        len: 2
+        stride: 0x20
+      byte_offset: 0x1dc
+      fieldset: UDMA_VUART_RX_CTRL
+
+fieldset/UDMA_CHANNELS:
+  description: >
+    One bit per channel.
+  fields:
+    - name: UART1
+      description: >
+        Bit [0]: UART1.
+      bit_offset: 0
+      bit_size: 1
+    - name: UART2
+      description: >
+        Bit [1]: UART2.
+      bit_offset: 1
+      bit_size: 1
+    - name: UART3
+      description: >
+        Bit [2]: UART3.
+      bit_offset: 2
+      bit_size: 1
+    - name: UART4
+      description: >
+        Bit [3]: UART4.
+      bit_offset: 3
+      bit_size: 1
+    - name: UART6
+      description: >
+        Bit [4]: UART6.
+      bit_offset: 4
+      bit_size: 1
+    - name: UART7
+      description: >
+        Bit [5]: UART7.
+      bit_offset: 5
+      bit_size: 1
+    - name: UART8
+      description: >
+        Bit [6]: UART8.
+      bit_offset: 6
+      bit_size: 1
+    - name: UART9
+      description: >
+        Bit [7]: UART9.
+      bit_offset: 7
+      bit_size: 1
+    - name: UART10
+      description: >
+        Bit [8]: UART10.
+      bit_offset: 8
+      bit_size: 1
+    - name: UART11
+      description: >
+        Bit [9]: UART11.
+      bit_offset: 9
+      bit_size: 1
+    - name: UART12
+      description: >
+        Bit [10]: UART12.
+      bit_offset: 10
+      bit_size: 1
+    - name: UART13
+      description: >
+        Bit [11]: UART13.
+      bit_offset: 11
+      bit_size: 1
+    - name: VUART1
+      description: >
+        Bit [12]: Virtual UART 1.
+      bit_offset: 12
+      bit_size: 1
+    - name: VUART2
+      description: >
+        Bit [13]: Virtual UART 2.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/UDMA_CHANNELS_W1C:
+  description: >
+    One status bit per channel.
+  fields:
+    - name: UART1
+      description: >
+        Bit [0] (write 1 to clear): UART1.
+      bit_offset: 0
+      bit_size: 1
+    - name: UART2
+      description: >
+        Bit [1] (write 1 to clear): UART2.
+      bit_offset: 1
+      bit_size: 1
+    - name: UART3
+      description: >
+        Bit [2] (write 1 to clear): UART3.
+      bit_offset: 2
+      bit_size: 1
+    - name: UART4
+      description: >
+        Bit [3] (write 1 to clear): UART4.
+      bit_offset: 3
+      bit_size: 1
+    - name: UART6
+      description: >
+        Bit [4] (write 1 to clear): UART6.
+      bit_offset: 4
+      bit_size: 1
+    - name: UART7
+      description: >
+        Bit [5] (write 1 to clear): UART7.
+      bit_offset: 5
+      bit_size: 1
+    - name: UART8
+      description: >
+        Bit [6] (write 1 to clear): UART8.
+      bit_offset: 6
+      bit_size: 1
+    - name: UART9
+      description: >
+        Bit [7] (write 1 to clear): UART9.
+      bit_offset: 7
+      bit_size: 1
+    - name: UART10
+      description: >
+        Bit [8] (write 1 to clear): UART10.
+      bit_offset: 8
+      bit_size: 1
+    - name: UART11
+      description: >
+        Bit [9] (write 1 to clear): UART11.
+      bit_offset: 9
+      bit_size: 1
+    - name: UART12
+      description: >
+        Bit [10] (write 1 to clear): UART12.
+      bit_offset: 10
+      bit_size: 1
+    - name: UART13
+      description: >
+        Bit [11] (write 1 to clear): UART13.
+      bit_offset: 11
+      bit_size: 1
+    - name: VUART1
+      description: >
+        Bit [12] (write 1 to clear): Virtual UART 1.
+      bit_offset: 12
+      bit_size: 1
+    - name: VUART2
+      description: >
+        Bit [13] (write 1 to clear): Virtual UART 2.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/UDMA_TIMEOUT:
+  description: >
+    Time-out timer shared by all channels.
+  fields:
+    - name: TIMEOUT
+      description: >
+        Bits [15:0]: Time-out in units of 14400 APB clock cycles.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/UDMA_UART_TX_RPTR:
+  description: >
+    Read pointer of the transmit buffer, in bytes. The hardware moves it.
+  fields:
+    - name: PTR
+      description: >
+        Bits [15:0] (read-only): Byte offset in the buffer.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/UDMA_UART_TX_WPTR:
+  description: >
+    Write pointer of the transmit buffer, in bytes. Software moves it to hand
+    data to the UART.
+  fields:
+    - name: PTR
+      description: >
+        Bits [15:0]: Byte offset in the buffer.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/UDMA_UART_TX_CTRL:
+  description: >
+    Transmit buffer settings.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [1:0]: Buffer size.
+      bit_offset: 0
+      bit_size: 2
+      enum: UDMA_SIZE
+    - name: TIMEOUT_DIS
+      description: >
+        Bit [4]: 0 = transmission waits until a whole 32-bit word is in the
+        buffer or the time-out expires, 1 = time-out off.
+      bit_offset: 4
+      bit_size: 1
+
+fieldset/UDMA_UART_RX_RPTR:
+  description: >
+    Read pointer of the receive buffer, in bytes. Software moves it after it
+    has taken data.
+  fields:
+    - name: PTR
+      description: >
+        Bits [15:0]: Byte offset in the buffer.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/UDMA_UART_RX_WPTR:
+  description: >
+    Write pointer of the receive buffer, in bytes. The hardware moves it.
+  fields:
+    - name: PTR
+      description: >
+        Bits [15:0] (read-only): Byte offset in the buffer.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/UDMA_UART_RX_CTRL:
+  description: >
+    Receive buffer settings.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [1:0]: Buffer size.
+      bit_offset: 0
+      bit_size: 2
+      enum: UDMA_SIZE
+    - name: TIMEOUT_DIS
+      description: >
+        Bit [4]: 0 = interrupt when the buffer is full or holds data and the
+        time-out expires, 1 = interrupt only when the buffer is full.
+      bit_offset: 4
+      bit_size: 1
+    - name: FULL_MODE
+      description: >
+        Bit [5]: 0 = ring buffer, full when the read pointer is one behind the
+        write pointer, 1 = single buffer, full when the pointers are equal.
+      bit_offset: 5
+      bit_size: 1
+
+fieldset/UDMA_VUART_TX_RPTR:
+  description: >
+    Read pointer of the transmit buffer of a virtual UART, in bytes. The
+    hardware moves it.
+  fields:
+    - name: PTR
+      description: >
+        Bits [23:0] (read-only): Byte offset in the buffer.
+      bit_offset: 0
+      bit_size: 24
+
+fieldset/UDMA_VUART_TX_WPTR:
+  description: >
+    Write pointer of the transmit buffer of a virtual UART, in bytes. Software
+    moves it.
+  fields:
+    - name: PTR
+      description: >
+        Bits [23:0]: Byte offset in the buffer.
+      bit_offset: 0
+      bit_size: 24
+
+fieldset/UDMA_VUART_TX_CTRL:
+  description: >
+    Transmit buffer settings of a virtual UART.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [3:0]: Buffer size, values above 11 are not used.
+      bit_offset: 0
+      bit_size: 4
+      enum: UDMA_VSIZE
+    - name: TIMEOUT_DIS
+      description: >
+        Bit [4]: 0 = transmission waits until a whole 32-bit word is in the
+        buffer or the time-out expires, 1 = time-out off.
+      bit_offset: 4
+      bit_size: 1
+
+fieldset/UDMA_VUART_RX_RPTR:
+  description: >
+    Read pointer of the receive buffer of a virtual UART, in bytes. Software
+    moves it.
+  fields:
+    - name: PTR
+      description: >
+        Bits [23:0]: Byte offset in the buffer.
+      bit_offset: 0
+      bit_size: 24
+
+fieldset/UDMA_VUART_RX_WPTR:
+  description: >
+    Write pointer of the receive buffer of a virtual UART, in bytes. The
+    hardware moves it.
+  fields:
+    - name: PTR
+      description: >
+        Bits [23:0] (read-only): Byte offset in the buffer.
+      bit_offset: 0
+      bit_size: 24
+
+fieldset/UDMA_VUART_RX_CTRL:
+  description: >
+    Receive buffer settings of a virtual UART.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [3:0]: Buffer size, values above 11 are not used.
+      bit_offset: 0
+      bit_size: 4
+      enum: UDMA_VSIZE
+    - name: TIMEOUT_DIS
+      description: >
+        Bit [4]: 0 = interrupt when the buffer is full or holds data and the
+        time-out expires, 1 = interrupt only when the buffer is full.
+      bit_offset: 4
+      bit_size: 1
+    - name: FULL_MODE
+      description: >
+        Bit [5]: 0 = ring buffer, full when the read pointer is one behind the
+        write pointer, 1 = single buffer, full when the pointers are equal.
+      bit_offset: 5
+      bit_size: 1
+
+fieldset/UDMA_TX_BASE:
+  description: >
+    Physical address of the transmit buffer, 4-byte aligned. Entries 0 to 11
+    are the UARTs, entries 12 and 13 the virtual UARTs.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:2]: Address bits 31:2.
+      bit_offset: 2
+      bit_size: 30
+
+fieldset/UDMA_RX_BASE:
+  description: >
+    Physical address of the receive buffer, 4-byte aligned. Entries 0 to 11
+    are the UARTs, entries 12 and 13 the virtual UARTs.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:2]: Address bits 31:2.
+      bit_offset: 2
+      bit_size: 30
+
+enum/UDMA_SIZE:
+  description: >
+    Buffer size of a UART channel.
+  bit_size: 2
+  variants:
+    - name: SIZE_1K
+      description: >
+        1 KiB.
+      value: 0
+    - name: SIZE_4K
+      description: >
+        4 KiB.
+      value: 1
+    - name: SIZE_16K
+      description: >
+        16 KiB.
+      value: 2
+    - name: SIZE_64K
+      description: >
+        64 KiB.
+      value: 3
+
+enum/UDMA_VSIZE:
+  description: >
+    Buffer size of a virtual UART channel.
+  bit_size: 4
+  variants:
+    - name: SIZE_1K
+      description: >
+        1 KiB.
+      value: 0
+    - name: SIZE_4K
+      description: >
+        4 KiB.
+      value: 1
+    - name: SIZE_16K
+      description: >
+        16 KiB.
+      value: 2
+    - name: SIZE_64K
+      description: >
+        64 KiB.
+      value: 3
+    - name: SIZE_128K
+      description: >
+        128 KiB.
+      value: 4
+    - name: SIZE_256K
+      description: >
+        256 KiB.
+      value: 5
+    - name: SIZE_512K
+      description: >
+        512 KiB.
+      value: 6
+    - name: SIZE_1M
+      description: >
+        1 MiB.
+      value: 7
+    - name: SIZE_2M
+      description: >
+        2 MiB.
+      value: 8
+    - name: SIZE_4M
+      description: >
+        4 MiB.
+      value: 9
+    - name: SIZE_8M
+      description: >
+        8 MiB.
+      value: 10
+    - name: SIZE_16M
+      description: >
+        16 MiB.
+      value: 11
