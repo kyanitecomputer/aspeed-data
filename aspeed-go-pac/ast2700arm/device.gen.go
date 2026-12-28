@@ -29,6 +29,8 @@ const (
 	FMCFilterBase = 0x14000400
 	// Privilege controller of the CPU die
 	Pric0Base = 0x12140000
+	// Privilege controller of the I/O die
+	Pric1Base = 0x14100000
 )
 
 // Interrupt numbers.
