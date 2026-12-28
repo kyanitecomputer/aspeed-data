@@ -17,4 +17,6 @@ const (
 	SPI1Base = 0x1e630000
 	// SPI controller 2
 	SPI2Base = 0x1e631000
+	// Timers 1 to 8
+	TimerBase = 0x1e782000
 )
