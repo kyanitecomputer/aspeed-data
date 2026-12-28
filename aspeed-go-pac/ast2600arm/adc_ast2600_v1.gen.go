@@ -34,19 +34,19 @@ func (p ADC) ReadClkCtrl() ADCClkCtrl { return ADCClkCtrl(reg.Read32(p.Base + 0x
 func (p ADC) WriteClkCtrl(v ADCClkCtrl) { reg.Write32(p.Base+0xc, uint32(v)) }
 
 // ReadData reads DATA n, 0 to 3: Results of channel pair 2n and 2n+1. Reset 0.
-func (p ADC) ReadData(n int) ADCData { return ADCData(reg.Read32(p.Base + 0x10 + uintptr(n)*0x4)) }
+func (p ADC) ReadData(n int) ADCData { return ADCData(reg.Read32(p.Base + 0x10 + index(n, 4)*0x4)) }
 
 // ReadBound reads BOUND n, 0 to 7: Bounds of channel n. Reset 0.
-func (p ADC) ReadBound(n int) ADCBound { return ADCBound(reg.Read32(p.Base + 0x30 + uintptr(n)*0x4)) }
+func (p ADC) ReadBound(n int) ADCBound { return ADCBound(reg.Read32(p.Base + 0x30 + index(n, 8)*0x4)) }
 
 // WriteBound writes BOUND n, 0 to 7.
-func (p ADC) WriteBound(n int, v ADCBound) { reg.Write32(p.Base+0x30+uintptr(n)*0x4, uint32(v)) }
+func (p ADC) WriteBound(n int, v ADCBound) { reg.Write32(p.Base+0x30+index(n, 8)*0x4, uint32(v)) }
 
 // ReadHyst reads HYST n, 0 to 7: Hysteresis control and second bounds of channel n. Reset 0.
-func (p ADC) ReadHyst(n int) ADCHyst { return ADCHyst(reg.Read32(p.Base + 0x70 + uintptr(n)*0x4)) }
+func (p ADC) ReadHyst(n int) ADCHyst { return ADCHyst(reg.Read32(p.Base + 0x70 + index(n, 8)*0x4)) }
 
 // WriteHyst writes HYST n, 0 to 7.
-func (p ADC) WriteHyst(n int, v ADCHyst) { reg.Write32(p.Base+0x70+uintptr(n)*0x4, uint32(v)) }
+func (p ADC) WriteHyst(n int, v ADCHyst) { reg.Write32(p.Base+0x70+index(n, 8)*0x4, uint32(v)) }
 
 // ReadIntrSrc reads INTR_SRC: Which processor gets the interrupt of each channel. Reset 0.
 func (p ADC) ReadIntrSrc() ADCIntrSrc { return ADCIntrSrc(reg.Read32(p.Base + 0xc0)) }

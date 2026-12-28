@@ -10,7 +10,7 @@ type Xip struct {
 }
 
 // ReadWord reads WORD n, 0 to 134217727: SPI flash data word array for the 0x20000000..0x3fffffff BootMCU XIP window.
-func (p Xip) ReadWord(n int) uint32 { return reg.Read32(p.Base + uintptr(n)*0x4) }
+func (p Xip) ReadWord(n int) uint32 { return reg.Read32(p.Base + index(n, 134217728)*0x4) }
 
 // WriteWord writes WORD n, 0 to 134217727.
-func (p Xip) WriteWord(n int, v uint32) { reg.Write32(p.Base+uintptr(n)*0x4, v) }
+func (p Xip) WriteWord(n int, v uint32) { reg.Write32(p.Base+index(n, 134217728)*0x4, v) }

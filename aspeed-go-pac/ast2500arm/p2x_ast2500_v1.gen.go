@@ -29,18 +29,18 @@ func (p P2x) WriteTargetTag(v P2xTargetTag) { reg.Write32(p.Base+0x8, uint32(v))
 
 // ReadTXDesc reads TX_DESC n, 0 to 3: Header of the packet to send. Index 0 is bits 127:96, index 3 is bits 31:0. Writing index 3 latches the header. Reset 0.
 func (p P2x) ReadTXDesc(n int) P2xValue32 {
-	return P2xValue32(reg.Read32(p.Base + 0x10 + uintptr(n)*0x4))
+	return P2xValue32(reg.Read32(p.Base + 0x10 + index(n, 4)*0x4))
 }
 
 // WriteTXDesc writes TX_DESC n, 0 to 3.
-func (p P2x) WriteTXDesc(n int, v P2xValue32) { reg.Write32(p.Base+0x10+uintptr(n)*0x4, uint32(v)) }
+func (p P2x) WriteTXDesc(n int, v P2xValue32) { reg.Write32(p.Base+0x10+index(n, 4)*0x4, uint32(v)) }
 
 // WriteTXData writes TX_DATA: Payload port of the packet to send, one dword per write. Reset 0.
 func (p P2x) WriteTXData(v P2xValue32) { reg.Write32(p.Base+0x20, uint32(v)) }
 
 // ReadRXDesc reads RX_DESC n, 0 to 3: Header of the received packet. Index 0 is bits 127:96, index 3 is bits 31:0. Reset 0.
 func (p P2x) ReadRXDesc(n int) P2xValue32 {
-	return P2xValue32(reg.Read32(p.Base + 0x40 + uintptr(n)*0x4))
+	return P2xValue32(reg.Read32(p.Base + 0x40 + index(n, 4)*0x4))
 }
 
 // ReadRXData reads RX_DATA: Payload port of the received packet, one dword per read. Reset 0.

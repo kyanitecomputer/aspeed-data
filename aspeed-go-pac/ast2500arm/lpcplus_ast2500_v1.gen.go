@@ -20,28 +20,30 @@ func (p Lpcp) ReadCalData() LpcpValue32 { return LpcpValue32(reg.Read32(p.Base +
 
 // ReadByteArea reads BYTE_AREA n, 0 to 3: Byte area of companion chip 1 to 4. Element n is chip n + 1. Reset 0x2000.
 func (p Lpcp) ReadByteArea(n int) LpcpByteArea {
-	return LpcpByteArea(reg.Read32(p.Base + 0x8 + uintptr(n)*0x4))
+	return LpcpByteArea(reg.Read32(p.Base + 0x8 + index(n, 4)*0x4))
 }
 
 // WriteByteArea writes BYTE_AREA n, 0 to 3.
-func (p Lpcp) WriteByteArea(n int, v LpcpByteArea) { reg.Write32(p.Base+0x8+uintptr(n)*0x4, uint32(v)) }
+func (p Lpcp) WriteByteArea(n int, v LpcpByteArea) {
+	reg.Write32(p.Base+0x8+index(n, 4)*0x4, uint32(v))
+}
 
 // ReadExtWait reads EXT_WAIT n, 0 to 3: Extra wait cycles of companion chip 1 to 4. Element n is chip n + 1. Reset 0x06005000.
 func (p Lpcp) ReadExtWait(n int) LpcpExtWait {
-	return LpcpExtWait(reg.Read32(p.Base + 0x18 + uintptr(n)*0x4))
+	return LpcpExtWait(reg.Read32(p.Base + 0x18 + index(n, 4)*0x4))
 }
 
 // WriteExtWait writes EXT_WAIT n, 0 to 3.
-func (p Lpcp) WriteExtWait(n int, v LpcpExtWait) { reg.Write32(p.Base+0x18+uintptr(n)*0x4, uint32(v)) }
+func (p Lpcp) WriteExtWait(n int, v LpcpExtWait) { reg.Write32(p.Base+0x18+index(n, 4)*0x4, uint32(v)) }
 
 // ReadUARTWait reads UART_WAIT n, 0 to 3: Address limit for the UART wait cycles of companion chip 1 to 4. Element n is chip n + 1. Reset 0x1000.
 func (p Lpcp) ReadUARTWait(n int) LpcpUARTWait {
-	return LpcpUARTWait(reg.Read32(p.Base + 0x28 + uintptr(n)*0x4))
+	return LpcpUARTWait(reg.Read32(p.Base + 0x28 + index(n, 4)*0x4))
 }
 
 // WriteUARTWait writes UART_WAIT n, 0 to 3.
 func (p Lpcp) WriteUARTWait(n int, v LpcpUARTWait) {
-	reg.Write32(p.Base+0x28+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x28+index(n, 4)*0x4, uint32(v))
 }
 
 // LpcpByteArea: Byte area of one companion chip.

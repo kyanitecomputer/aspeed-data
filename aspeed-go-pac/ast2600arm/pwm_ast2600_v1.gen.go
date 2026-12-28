@@ -10,7 +10,7 @@ type PWM struct {
 }
 
 // Ch returns CH n, 0 to 15: The PWM channels.
-func (p PWM) Ch(n int) PWMCh { return PWMCh{p.Base + uintptr(n)*0x10} }
+func (p PWM) Ch(n int) PWMCh { return PWMCh{p.Base + index(n, 16)*0x10} }
 
 // ReadClkGate reads CLK_GATE: Clock gating of the PWM channels, bit n for channel n. Reset 0.
 func (p PWM) ReadClkGate() PWMClkGate { return PWMClkGate(reg.Read32(p.Base + 0x100)) }

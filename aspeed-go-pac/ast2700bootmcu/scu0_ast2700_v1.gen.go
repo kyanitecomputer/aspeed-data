@@ -28,22 +28,22 @@ func (p SCU0) ReadHwstrap1Lock() uint32 { return reg.Read32(p.Base + 0x20) }
 func (p SCU0) WriteHwstrap1Lock(v uint32) { reg.Write32(p.Base+0x20, v) }
 
 // ReadHwstrap1Secure reads HWSTRAP1_SECURE n, 0 to 2: Hardware Strap 1 secure-control registers.
-func (p SCU0) ReadHwstrap1Secure(n int) uint32 { return reg.Read32(p.Base + 0x24 + uintptr(n)*0x4) }
+func (p SCU0) ReadHwstrap1Secure(n int) uint32 { return reg.Read32(p.Base + 0x24 + index(n, 3)*0x4) }
 
 // WriteHwstrap1Secure writes HWSTRAP1_SECURE n, 0 to 2.
-func (p SCU0) WriteHwstrap1Secure(n int, v uint32) { reg.Write32(p.Base+0x24+uintptr(n)*0x4, v) }
+func (p SCU0) WriteHwstrap1Secure(n int, v uint32) { reg.Write32(p.Base+0x24+index(n, 3)*0x4, v) }
 
 // ReadOTPStrapExt reads OTP_STRAP_EXT n, 0 to 1: Extended OTP strap registers.
-func (p SCU0) ReadOTPStrapExt(n int) uint32 { return reg.Read32(p.Base + 0x30 + uintptr(n)*0x4) }
+func (p SCU0) ReadOTPStrapExt(n int) uint32 { return reg.Read32(p.Base + 0x30 + index(n, 2)*0x4) }
 
 // WriteOTPStrapExt writes OTP_STRAP_EXT n, 0 to 1.
-func (p SCU0) WriteOTPStrapExt(n int, v uint32) { reg.Write32(p.Base+0x30+uintptr(n)*0x4, v) }
+func (p SCU0) WriteOTPStrapExt(n int, v uint32) { reg.Write32(p.Base+0x30+index(n, 2)*0x4, v) }
 
 // ReadResetLog reads RESET_LOG n, 0 to 11: System reset event log and secure-control registers.
-func (p SCU0) ReadResetLog(n int) uint32 { return reg.Read32(p.Base + 0x50 + uintptr(n)*0x4) }
+func (p SCU0) ReadResetLog(n int) uint32 { return reg.Read32(p.Base + 0x50 + index(n, 12)*0x4) }
 
 // WriteResetLog writes RESET_LOG n, 0 to 11.
-func (p SCU0) WriteResetLog(n int, v uint32) { reg.Write32(p.Base+0x50+uintptr(n)*0x4, v) }
+func (p SCU0) WriteResetLog(n int, v uint32) { reg.Write32(p.Base+0x50+index(n, 12)*0x4, v) }
 
 // ReadResetLog1 reads RESET_LOG1: Reset log register 1.
 func (p SCU0) ReadResetLog1() uint32 { return reg.Read32(p.Base + 0x50) }
@@ -52,16 +52,16 @@ func (p SCU0) ReadResetLog1() uint32 { return reg.Read32(p.Base + 0x50) }
 func (p SCU0) WriteResetLog1(v uint32) { reg.Write32(p.Base+0x50, v) }
 
 // ReadDebugMisc reads DEBUG_MISC n, 0 to 17: Probe, UART debug, miscellaneous, and free-run counter registers.
-func (p SCU0) ReadDebugMisc(n int) uint32 { return reg.Read32(p.Base + 0xa0 + uintptr(n)*0x4) }
+func (p SCU0) ReadDebugMisc(n int) uint32 { return reg.Read32(p.Base + 0xa0 + index(n, 18)*0x4) }
 
 // WriteDebugMisc writes DEBUG_MISC n, 0 to 17.
-func (p SCU0) WriteDebugMisc(n int, v uint32) { reg.Write32(p.Base+0xa0+uintptr(n)*0x4, v) }
+func (p SCU0) WriteDebugMisc(n int, v uint32) { reg.Write32(p.Base+0xa0+index(n, 18)*0x4, v) }
 
 // ReadPspCtrl reads PSP_CTRL n, 0 to 2: PSP processor control registers.
-func (p SCU0) ReadPspCtrl(n int) uint32 { return reg.Read32(p.Base + 0x100 + uintptr(n)*0x4) }
+func (p SCU0) ReadPspCtrl(n int) uint32 { return reg.Read32(p.Base + 0x100 + index(n, 3)*0x4) }
 
 // WritePspCtrl writes PSP_CTRL n, 0 to 2.
-func (p SCU0) WritePspCtrl(n int, v uint32) { reg.Write32(p.Base+0x100+uintptr(n)*0x4, v) }
+func (p SCU0) WritePspCtrl(n int, v uint32) { reg.Write32(p.Base+0x100+index(n, 3)*0x4, v) }
 
 // ReadCa35Rel reads CA35_REL: CA35 core reset release register.
 func (p SCU0) ReadCa35Rel() uint32 { return reg.Read32(p.Base + 0x10c) }
@@ -70,10 +70,10 @@ func (p SCU0) ReadCa35Rel() uint32 { return reg.Read32(p.Base + 0x10c) }
 func (p SCU0) WriteCa35Rel(v uint32) { reg.Write32(p.Base+0x10c, v) }
 
 // ReadCa35Rvbar reads CA35_RVBAR n, 0 to 3: CA35 reset vector base address registers, one per core.
-func (p SCU0) ReadCa35Rvbar(n int) uint32 { return reg.Read32(p.Base + 0x110 + uintptr(n)*0x4) }
+func (p SCU0) ReadCa35Rvbar(n int) uint32 { return reg.Read32(p.Base + 0x110 + index(n, 4)*0x4) }
 
 // WriteCa35Rvbar writes CA35_RVBAR n, 0 to 3.
-func (p SCU0) WriteCa35Rvbar(n int, v uint32) { reg.Write32(p.Base+0x110+uintptr(n)*0x4, v) }
+func (p SCU0) WriteCa35Rvbar(n int, v uint32) { reg.Write32(p.Base+0x110+index(n, 4)*0x4, v) }
 
 // ReadSSPCtrl reads SSP_CTRL: SSP coprocessor control register.
 func (p SCU0) ReadSSPCtrl() uint32 { return reg.Read32(p.Base + 0x120) }
@@ -94,16 +94,16 @@ func (p SCU0) ReadSSPDRAMRemap1() uint32 { return reg.Read32(p.Base + 0x128) }
 func (p SCU0) WriteSSPDRAMRemap1(v uint32) { reg.Write32(p.Base+0x128, v) }
 
 // ReadSSPCacheCtrl reads SSP_CACHE_CTRL n, 0 to 3: SSP cache control registers.
-func (p SCU0) ReadSSPCacheCtrl(n int) uint32 { return reg.Read32(p.Base + 0x12c + uintptr(n)*0x4) }
+func (p SCU0) ReadSSPCacheCtrl(n int) uint32 { return reg.Read32(p.Base + 0x12c + index(n, 4)*0x4) }
 
 // WriteSSPCacheCtrl writes SSP_CACHE_CTRL n, 0 to 3.
-func (p SCU0) WriteSSPCacheCtrl(n int, v uint32) { reg.Write32(p.Base+0x12c+uintptr(n)*0x4, v) }
+func (p SCU0) WriteSSPCacheCtrl(n int, v uint32) { reg.Write32(p.Base+0x12c+index(n, 4)*0x4, v) }
 
 // ReadSSPWindow reads SSP_WINDOW n, 0 to 5: SSP memory window registers.
-func (p SCU0) ReadSSPWindow(n int) uint32 { return reg.Read32(p.Base + 0x140 + uintptr(n)*0x4) }
+func (p SCU0) ReadSSPWindow(n int) uint32 { return reg.Read32(p.Base + 0x140 + index(n, 6)*0x4) }
 
 // WriteSSPWindow writes SSP_WINDOW n, 0 to 5.
-func (p SCU0) WriteSSPWindow(n int, v uint32) { reg.Write32(p.Base+0x140+uintptr(n)*0x4, v) }
+func (p SCU0) WriteSSPWindow(n int, v uint32) { reg.Write32(p.Base+0x140+index(n, 6)*0x4, v) }
 
 // ReadTSPCtrl reads TSP_CTRL: TSP coprocessor control register.
 func (p SCU0) ReadTSPCtrl() uint32 { return reg.Read32(p.Base + 0x160) }
@@ -118,22 +118,22 @@ func (p SCU0) ReadTSPDRAMRemap() uint32 { return reg.Read32(p.Base + 0x168) }
 func (p SCU0) WriteTSPDRAMRemap(v uint32) { reg.Write32(p.Base+0x168, v) }
 
 // ReadTSPCacheCtrl reads TSP_CACHE_CTRL n, 0 to 3: TSP cache control registers.
-func (p SCU0) ReadTSPCacheCtrl(n int) uint32 { return reg.Read32(p.Base + 0x16c + uintptr(n)*0x4) }
+func (p SCU0) ReadTSPCacheCtrl(n int) uint32 { return reg.Read32(p.Base + 0x16c + index(n, 4)*0x4) }
 
 // WriteTSPCacheCtrl writes TSP_CACHE_CTRL n, 0 to 3.
-func (p SCU0) WriteTSPCacheCtrl(n int, v uint32) { reg.Write32(p.Base+0x16c+uintptr(n)*0x4, v) }
+func (p SCU0) WriteTSPCacheCtrl(n int, v uint32) { reg.Write32(p.Base+0x16c+index(n, 4)*0x4, v) }
 
 // ReadTSPWindow reads TSP_WINDOW n, 0 to 1: TSP memory window registers.
-func (p SCU0) ReadTSPWindow(n int) uint32 { return reg.Read32(p.Base + 0x190 + uintptr(n)*0x4) }
+func (p SCU0) ReadTSPWindow(n int) uint32 { return reg.Read32(p.Base + 0x190 + index(n, 2)*0x4) }
 
 // WriteTSPWindow writes TSP_WINDOW n, 0 to 1.
-func (p SCU0) WriteTSPWindow(n int, v uint32) { reg.Write32(p.Base+0x190+uintptr(n)*0x4, v) }
+func (p SCU0) WriteTSPWindow(n int, v uint32) { reg.Write32(p.Base+0x190+index(n, 2)*0x4, v) }
 
 // ReadSCUIntr reads SCU_INTR n, 0 to 10: SCU and host interrupt enable/status/log registers.
-func (p SCU0) ReadSCUIntr(n int) uint32 { return reg.Read32(p.Base + 0x1c0 + uintptr(n)*0x4) }
+func (p SCU0) ReadSCUIntr(n int) uint32 { return reg.Read32(p.Base + 0x1c0 + index(n, 11)*0x4) }
 
 // WriteSCUIntr writes SCU_INTR n, 0 to 10.
-func (p SCU0) WriteSCUIntr(n int, v uint32) { reg.Write32(p.Base+0x1c0+uintptr(n)*0x4, v) }
+func (p SCU0) WriteSCUIntr(n int, v uint32) { reg.Write32(p.Base+0x1c0+index(n, 11)*0x4, v) }
 
 // ReadRstCtrl1 reads RST_CTRL1: System Reset Control Register 1. Write 1 to assert reset to the corresponding peripheral. Write corresponding bit to RST_CLR1 to de-assert. Key bit: [1]=DDRPHY async reset — assert before PHY power sequence.
 func (p SCU0) ReadRstCtrl1() SCU0RstCtrl1 { return SCU0RstCtrl1(reg.Read32(p.Base + 0x200)) }
@@ -148,10 +148,10 @@ func (p SCU0) ReadRstClr1() SCU0RstCtrl1 { return SCU0RstCtrl1(reg.Read32(p.Base
 func (p SCU0) WriteRstClr1(v SCU0RstCtrl1) { reg.Write32(p.Base+0x204, uint32(v)) }
 
 // ReadResetPolicy reads RESET_POLICY n, 0 to 10: Reset policy programming window.
-func (p SCU0) ReadResetPolicy(n int) uint32 { return reg.Read32(p.Base + 0x214 + uintptr(n)*0x4) }
+func (p SCU0) ReadResetPolicy(n int) uint32 { return reg.Read32(p.Base + 0x214 + index(n, 11)*0x4) }
 
 // WriteResetPolicy writes RESET_POLICY n, 0 to 10.
-func (p SCU0) WriteResetPolicy(n int, v uint32) { reg.Write32(p.Base+0x214+uintptr(n)*0x4, v) }
+func (p SCU0) WriteResetPolicy(n int, v uint32) { reg.Write32(p.Base+0x214+index(n, 11)*0x4, v) }
 
 // ReadRstCtrl2 reads RST_CTRL2: System Reset Control Register 2. Write 1 to assert reset to the corresponding peripheral.
 func (p SCU0) ReadRstCtrl2() SCU0RstCtrl2 { return SCU0RstCtrl2(reg.Read32(p.Base + 0x220)) }
@@ -178,32 +178,32 @@ func (p SCU0) ReadClkgate1Clr() Clkgate1 { return Clkgate1(reg.Read32(p.Base + 0
 func (p SCU0) WriteClkgate1Clr(v Clkgate1) { reg.Write32(p.Base+0x244, uint32(v)) }
 
 // ReadClockPolicy reads CLOCK_POLICY n, 0 to 13: Clock policy programming window.
-func (p SCU0) ReadClockPolicy(n int) uint32 { return reg.Read32(p.Base + 0x254 + uintptr(n)*0x4) }
+func (p SCU0) ReadClockPolicy(n int) uint32 { return reg.Read32(p.Base + 0x254 + index(n, 14)*0x4) }
 
 // WriteClockPolicy writes CLOCK_POLICY n, 0 to 13.
-func (p SCU0) WriteClockPolicy(n int, v uint32) { reg.Write32(p.Base+0x254+uintptr(n)*0x4, v) }
+func (p SCU0) WriteClockPolicy(n int, v uint32) { reg.Write32(p.Base+0x254+index(n, 14)*0x4, v) }
 
 // ReadClockSelect reads CLOCK_SELECT n, 0 to 2: Clock selection registers 1-3.
-func (p SCU0) ReadClockSelect(n int) uint32 { return reg.Read32(p.Base + 0x280 + uintptr(n)*0x4) }
+func (p SCU0) ReadClockSelect(n int) uint32 { return reg.Read32(p.Base + 0x280 + index(n, 3)*0x4) }
 
 // WriteClockSelect writes CLOCK_SELECT n, 0 to 2.
-func (p SCU0) WriteClockSelect(n int, v uint32) { reg.Write32(p.Base+0x280+uintptr(n)*0x4, v) }
+func (p SCU0) WriteClockSelect(n int, v uint32) { reg.Write32(p.Base+0x280+index(n, 3)*0x4, v) }
 
 // ReadClockSelectPolicyLock reads CLOCK_SELECT_POLICY_LOCK n, 0 to 2: Clock-select policy lock registers.
 func (p SCU0) ReadClockSelectPolicyLock(n int) uint32 {
-	return reg.Read32(p.Base + 0x290 + uintptr(n)*0x4)
+	return reg.Read32(p.Base + 0x290 + index(n, 3)*0x4)
 }
 
 // WriteClockSelectPolicyLock writes CLOCK_SELECT_POLICY_LOCK n, 0 to 2.
 func (p SCU0) WriteClockSelectPolicyLock(n int, v uint32) {
-	reg.Write32(p.Base+0x290+uintptr(n)*0x4, v)
+	reg.Write32(p.Base+0x290+index(n, 3)*0x4, v)
 }
 
 // ReadExtrstMask reads EXTRST_MASK n, 0 to 1: External reset mask registers.
-func (p SCU0) ReadExtrstMask(n int) uint32 { return reg.Read32(p.Base + 0x2f0 + uintptr(n)*0x4) }
+func (p SCU0) ReadExtrstMask(n int) uint32 { return reg.Read32(p.Base + 0x2f0 + index(n, 2)*0x4) }
 
 // WriteExtrstMask writes EXTRST_MASK n, 0 to 1.
-func (p SCU0) WriteExtrstMask(n int, v uint32) { reg.Write32(p.Base+0x2f0+uintptr(n)*0x4, v) }
+func (p SCU0) WriteExtrstMask(n int, v uint32) { reg.Write32(p.Base+0x2f0+index(n, 2)*0x4, v) }
 
 // ReadHpllParam reads HPLL_PARAM: HPLL (Host PLL) Parameter Register. Primary PLL for CPU-die high-speed clocks. Typical: 1600 MHz (M=127, N=3, P=0 → 25×128/4/1 = 800 MHz → ×2 = 1600 MHz). [12:0]=M (multiplier−1), [18:13]=N (pre-divider−1), [22:19]=P (post-divider−1), [23]=off, [24]=bypass, [25]=reset.
 func (p SCU0) ReadHpllParam() SCU0PLLParam { return SCU0PLLParam(reg.Read32(p.Base + 0x300)) }
@@ -242,76 +242,76 @@ func (p SCU0) ReadMpllExt() SCU0PLLExt { return SCU0PLLExt(reg.Read32(p.Base + 0
 func (p SCU0) WriteMpllExt(v SCU0PLLExt) { reg.Write32(p.Base+0x314, uint32(v)) }
 
 // ReadDerivedClkParam reads DERIVED_CLK_PARAM n, 0 to 3: D1CLK, D2CLK, CRT1CLK and CRT2CLK parameter registers.
-func (p SCU0) ReadDerivedClkParam(n int) uint32 { return reg.Read32(p.Base + 0x320 + uintptr(n)*0x10) }
+func (p SCU0) ReadDerivedClkParam(n int) uint32 { return reg.Read32(p.Base + 0x320 + index(n, 4)*0x10) }
 
 // WriteDerivedClkParam writes DERIVED_CLK_PARAM n, 0 to 3.
-func (p SCU0) WriteDerivedClkParam(n int, v uint32) { reg.Write32(p.Base+0x320+uintptr(n)*0x10, v) }
+func (p SCU0) WriteDerivedClkParam(n int, v uint32) { reg.Write32(p.Base+0x320+index(n, 4)*0x10, v) }
 
 // ReadFreqCounter reads FREQ_COUNTER n, 0 to 4: Frequency counter, comparison, delay-ring, and readback registers.
-func (p SCU0) ReadFreqCounter(n int) uint32 { return reg.Read32(p.Base + 0x3a0 + uintptr(n)*0x4) }
+func (p SCU0) ReadFreqCounter(n int) uint32 { return reg.Read32(p.Base + 0x3a0 + index(n, 5)*0x4) }
 
 // WriteFreqCounter writes FREQ_COUNTER n, 0 to 4.
-func (p SCU0) WriteFreqCounter(n int, v uint32) { reg.Write32(p.Base+0x3a0+uintptr(n)*0x4, v) }
+func (p SCU0) WriteFreqCounter(n int, v uint32) { reg.Write32(p.Base+0x3a0+index(n, 5)*0x4, v) }
 
 // ReadPinmuxCtrl reads PINMUX_CTRL n, 0 to 5: Multi-function pin control registers.
-func (p SCU0) ReadPinmuxCtrl(n int) uint32 { return reg.Read32(p.Base + 0x400 + uintptr(n)*0x4) }
+func (p SCU0) ReadPinmuxCtrl(n int) uint32 { return reg.Read32(p.Base + 0x400 + index(n, 6)*0x4) }
 
 // WritePinmuxCtrl writes PINMUX_CTRL n, 0 to 5.
-func (p SCU0) WritePinmuxCtrl(n int, v uint32) { reg.Write32(p.Base+0x400+uintptr(n)*0x4, v) }
+func (p SCU0) WritePinmuxCtrl(n int, v uint32) { reg.Write32(p.Base+0x400+index(n, 6)*0x4, v) }
 
 // ReadPinmuxLock reads PINMUX_LOCK n, 0 to 4: Pinmux register lock registers.
-func (p SCU0) ReadPinmuxLock(n int) uint32 { return reg.Read32(p.Base + 0x420 + uintptr(n)*0x4) }
+func (p SCU0) ReadPinmuxLock(n int) uint32 { return reg.Read32(p.Base + 0x420 + index(n, 5)*0x4) }
 
 // WritePinmuxLock writes PINMUX_LOCK n, 0 to 4.
-func (p SCU0) WritePinmuxLock(n int, v uint32) { reg.Write32(p.Base+0x420+uintptr(n)*0x4, v) }
+func (p SCU0) WritePinmuxLock(n int, v uint32) { reg.Write32(p.Base+0x420+index(n, 5)*0x4, v) }
 
 // ReadIOCtrl reads IO_CTRL n, 0 to 14: GPIO/JTAG/UART/MISC IO control registers.
-func (p SCU0) ReadIOCtrl(n int) uint32 { return reg.Read32(p.Base + 0x480 + uintptr(n)*0x4) }
+func (p SCU0) ReadIOCtrl(n int) uint32 { return reg.Read32(p.Base + 0x480 + index(n, 15)*0x4) }
 
 // WriteIOCtrl writes IO_CTRL n, 0 to 14.
-func (p SCU0) WriteIOCtrl(n int, v uint32) { reg.Write32(p.Base+0x480+uintptr(n)*0x4, v) }
+func (p SCU0) WriteIOCtrl(n int, v uint32) { reg.Write32(p.Base+0x480+index(n, 15)*0x4, v) }
 
 // ReadCPUSmpEp reads CPU_SMP_EP n, 0 to 3: CA35 SMP entry point registers, one 64-bit value per core.
-func (p SCU0) ReadCPUSmpEp(n int) uint32 { return reg.Read32(p.Base + 0x780 + uintptr(n)*0x8) }
+func (p SCU0) ReadCPUSmpEp(n int) uint32 { return reg.Read32(p.Base + 0x780 + index(n, 4)*0x8) }
 
 // WriteCPUSmpEp writes CPU_SMP_EP n, 0 to 3.
-func (p SCU0) WriteCPUSmpEp(n int, v uint32) { reg.Write32(p.Base+0x780+uintptr(n)*0x8, v) }
+func (p SCU0) WriteCPUSmpEp(n int, v uint32) { reg.Write32(p.Base+0x780+index(n, 4)*0x8, v) }
 
 // ReadCPUScratch reads CPU_SCRATCH n, 0 to 3: CPU-die scratch registers used for SLI and boot handoff.
-func (p SCU0) ReadCPUScratch(n int) uint32 { return reg.Read32(p.Base + 0x7f0 + uintptr(n)*0x4) }
+func (p SCU0) ReadCPUScratch(n int) uint32 { return reg.Read32(p.Base + 0x7f0 + index(n, 4)*0x4) }
 
 // WriteCPUScratch writes CPU_SCRATCH n, 0 to 3.
-func (p SCU0) WriteCPUScratch(n int, v uint32) { reg.Write32(p.Base+0x7f0+uintptr(n)*0x4, v) }
+func (p SCU0) WriteCPUScratch(n int, v uint32) { reg.Write32(p.Base+0x7f0+index(n, 4)*0x4, v) }
 
 // ReadVGA0Handshake reads VGA0_HANDSHAKE n, 0 to 3: VGA0 function handshake registers.
-func (p SCU0) ReadVGA0Handshake(n int) uint32 { return reg.Read32(p.Base + 0x900 + uintptr(n)*0x4) }
+func (p SCU0) ReadVGA0Handshake(n int) uint32 { return reg.Read32(p.Base + 0x900 + index(n, 4)*0x4) }
 
 // WriteVGA0Handshake writes VGA0_HANDSHAKE n, 0 to 3.
-func (p SCU0) WriteVGA0Handshake(n int, v uint32) { reg.Write32(p.Base+0x900+uintptr(n)*0x4, v) }
+func (p SCU0) WriteVGA0Handshake(n int, v uint32) { reg.Write32(p.Base+0x900+index(n, 4)*0x4, v) }
 
 // ReadVGA1Handshake reads VGA1_HANDSHAKE n, 0 to 3: VGA1 function handshake registers.
-func (p SCU0) ReadVGA1Handshake(n int) uint32 { return reg.Read32(p.Base + 0x910 + uintptr(n)*0x4) }
+func (p SCU0) ReadVGA1Handshake(n int) uint32 { return reg.Read32(p.Base + 0x910 + index(n, 4)*0x4) }
 
 // WriteVGA1Handshake writes VGA1_HANDSHAKE n, 0 to 3.
-func (p SCU0) WriteVGA1Handshake(n int, v uint32) { reg.Write32(p.Base+0x910+uintptr(n)*0x4, v) }
+func (p SCU0) WriteVGA1Handshake(n int, v uint32) { reg.Write32(p.Base+0x910+index(n, 4)*0x4, v) }
 
 // ReadVGA0Scratch reads VGA0_SCRATCH n, 0 to 7: VGA0 scratch registers.
-func (p SCU0) ReadVGA0Scratch(n int) uint32 { return reg.Read32(p.Base + 0x920 + uintptr(n)*0x4) }
+func (p SCU0) ReadVGA0Scratch(n int) uint32 { return reg.Read32(p.Base + 0x920 + index(n, 8)*0x4) }
 
 // WriteVGA0Scratch writes VGA0_SCRATCH n, 0 to 7.
-func (p SCU0) WriteVGA0Scratch(n int, v uint32) { reg.Write32(p.Base+0x920+uintptr(n)*0x4, v) }
+func (p SCU0) WriteVGA0Scratch(n int, v uint32) { reg.Write32(p.Base+0x920+index(n, 8)*0x4, v) }
 
 // ReadVGA1Scratch reads VGA1_SCRATCH n, 0 to 7: VGA1 scratch registers.
-func (p SCU0) ReadVGA1Scratch(n int) uint32 { return reg.Read32(p.Base + 0x940 + uintptr(n)*0x4) }
+func (p SCU0) ReadVGA1Scratch(n int) uint32 { return reg.Read32(p.Base + 0x940 + index(n, 8)*0x4) }
 
 // WriteVGA1Scratch writes VGA1_SCRATCH n, 0 to 7.
-func (p SCU0) WriteVGA1Scratch(n int, v uint32) { reg.Write32(p.Base+0x940+uintptr(n)*0x4, v) }
+func (p SCU0) WriteVGA1Scratch(n int, v uint32) { reg.Write32(p.Base+0x940+index(n, 8)*0x4, v) }
 
 // ReadPCIMisc reads PCI_MISC n, 0 to 63: SCU PCI miscellaneous registers.
-func (p SCU0) ReadPCIMisc(n int) uint32 { return reg.Read32(p.Base + 0xa00 + uintptr(n)*0x4) }
+func (p SCU0) ReadPCIMisc(n int) uint32 { return reg.Read32(p.Base + 0xa00 + index(n, 64)*0x4) }
 
 // WritePCIMisc writes PCI_MISC n, 0 to 63.
-func (p SCU0) WritePCIMisc(n int, v uint32) { reg.Write32(p.Base+0xa00+uintptr(n)*0x4, v) }
+func (p SCU0) WritePCIMisc(n int, v uint32) { reg.Write32(p.Base+0xa00+index(n, 64)*0x4, v) }
 
 // ReadPCI0Misc70 reads PCI0_MISC70: PCIe node 0 miscellaneous register 0x70.
 func (p SCU0) ReadPCI0Misc70() uint32 { return reg.Read32(p.Base + 0xa70) }
@@ -326,28 +326,28 @@ func (p SCU0) ReadPCI1Misc70() uint32 { return reg.Read32(p.Base + 0xaf0) }
 func (p SCU0) WritePCI1Misc70(v uint32) { reg.Write32(p.Base+0xaf0, v) }
 
 // ReadWriteSecure0 reads WRITE_SECURE0 n, 0 to 21: Write secure-control set 0 registers.
-func (p SCU0) ReadWriteSecure0(n int) uint32 { return reg.Read32(p.Base + 0xb00 + uintptr(n)*0x4) }
+func (p SCU0) ReadWriteSecure0(n int) uint32 { return reg.Read32(p.Base + 0xb00 + index(n, 22)*0x4) }
 
 // WriteWriteSecure0 writes WRITE_SECURE0 n, 0 to 21.
-func (p SCU0) WriteWriteSecure0(n int, v uint32) { reg.Write32(p.Base+0xb00+uintptr(n)*0x4, v) }
+func (p SCU0) WriteWriteSecure0(n int, v uint32) { reg.Write32(p.Base+0xb00+index(n, 22)*0x4, v) }
 
 // ReadWriteSecure1 reads WRITE_SECURE1 n, 0 to 21: Write secure-control set 1 registers.
-func (p SCU0) ReadWriteSecure1(n int) uint32 { return reg.Read32(p.Base + 0xc00 + uintptr(n)*0x4) }
+func (p SCU0) ReadWriteSecure1(n int) uint32 { return reg.Read32(p.Base + 0xc00 + index(n, 22)*0x4) }
 
 // WriteWriteSecure1 writes WRITE_SECURE1 n, 0 to 21.
-func (p SCU0) WriteWriteSecure1(n int, v uint32) { reg.Write32(p.Base+0xc00+uintptr(n)*0x4, v) }
+func (p SCU0) WriteWriteSecure1(n int, v uint32) { reg.Write32(p.Base+0xc00+index(n, 22)*0x4, v) }
 
 // ReadWriteSecure2 reads WRITE_SECURE2 n, 0 to 21: Write secure-control set 2 registers.
-func (p SCU0) ReadWriteSecure2(n int) uint32 { return reg.Read32(p.Base + 0xd00 + uintptr(n)*0x4) }
+func (p SCU0) ReadWriteSecure2(n int) uint32 { return reg.Read32(p.Base + 0xd00 + index(n, 22)*0x4) }
 
 // WriteWriteSecure2 writes WRITE_SECURE2 n, 0 to 21.
-func (p SCU0) WriteWriteSecure2(n int, v uint32) { reg.Write32(p.Base+0xd00+uintptr(n)*0x4, v) }
+func (p SCU0) WriteWriteSecure2(n int, v uint32) { reg.Write32(p.Base+0xd00+index(n, 22)*0x4, v) }
 
 // ReadWriteProtect reads WRITE_PROTECT n, 0 to 31: Write-protection registers.
-func (p SCU0) ReadWriteProtect(n int) uint32 { return reg.Read32(p.Base + 0xe00 + uintptr(n)*0x4) }
+func (p SCU0) ReadWriteProtect(n int) uint32 { return reg.Read32(p.Base + 0xe00 + index(n, 32)*0x4) }
 
 // WriteWriteProtect writes WRITE_PROTECT n, 0 to 31.
-func (p SCU0) WriteWriteProtect(n int, v uint32) { reg.Write32(p.Base+0xe00+uintptr(n)*0x4, v) }
+func (p SCU0) WriteWriteProtect(n int, v uint32) { reg.Write32(p.Base+0xe00+index(n, 32)*0x4, v) }
 
 // ReadResetPolicyLock reads RESET_POLICY_LOCK: Reset and clock policy lock register.
 func (p SCU0) ReadResetPolicyLock() uint32 { return reg.Read32(p.Base + 0xe10) }
@@ -356,10 +356,10 @@ func (p SCU0) ReadResetPolicyLock() uint32 { return reg.Read32(p.Base + 0xe10) }
 func (p SCU0) WriteResetPolicyLock(v uint32) { reg.Write32(p.Base+0xe10, v) }
 
 // ReadResetSourceCtrl reads RESET_SOURCE_CTRL n, 0 to 31: Reset source control registers.
-func (p SCU0) ReadResetSourceCtrl(n int) uint32 { return reg.Read32(p.Base + 0xf00 + uintptr(n)*0x4) }
+func (p SCU0) ReadResetSourceCtrl(n int) uint32 { return reg.Read32(p.Base + 0xf00 + index(n, 32)*0x4) }
 
 // WriteResetSourceCtrl writes RESET_SOURCE_CTRL n, 0 to 31.
-func (p SCU0) WriteResetSourceCtrl(n int, v uint32) { reg.Write32(p.Base+0xf00+uintptr(n)*0x4, v) }
+func (p SCU0) WriteResetSourceCtrl(n int, v uint32) { reg.Write32(p.Base+0xf00+index(n, 32)*0x4, v) }
 
 // Clkgate1: Clock gate control register 1. Shared layout for CLKGATE1 (stop) and CLKGATE1_CLR (enable). Bit n = 1 stops (CLKGATE1) or enables (CLKGATE1_CLR) the clock for the corresponding peripheral.
 type Clkgate1 uint32

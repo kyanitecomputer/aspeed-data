@@ -70,11 +70,13 @@ type I2CBuf struct {
 
 // ReadData reads DATA n, 0 to 511: Buffer words, 4 bytes each. Undefined after reset.
 func (p I2CBuf) ReadData(n int) I2CGlobalValue32 {
-	return I2CGlobalValue32(reg.Read32(p.Base + uintptr(n)*0x4))
+	return I2CGlobalValue32(reg.Read32(p.Base + index(n, 512)*0x4))
 }
 
 // WriteData writes DATA n, 0 to 511.
-func (p I2CBuf) WriteData(n int, v I2CGlobalValue32) { reg.Write32(p.Base+uintptr(n)*0x4, uint32(v)) }
+func (p I2CBuf) WriteData(n int, v I2CGlobalValue32) {
+	reg.Write32(p.Base+index(n, 512)*0x4, uint32(v))
+}
 
 // I2CGlobal: Global registers of the 14 I2C buses: interrupt summary and the target processor of each bus.
 type I2CGlobal struct {
@@ -91,10 +93,10 @@ func (p I2CGlobal) ReadOwner() I2CDevOwner { return I2CDevOwner(reg.Read32(p.Bas
 func (p I2CGlobal) WriteOwner(v I2CDevOwner) { reg.Write32(p.Base+0x8, uint32(v)) }
 
 // Dev1_7 returns DEV1_7 n, 0 to 6: Devices 1 to 7.
-func (p I2CGlobal) Dev1_7(n int) I2C { return I2C{p.Base + 0x40 + uintptr(n)*0x40} }
+func (p I2CGlobal) Dev1_7(n int) I2C { return I2C{p.Base + 0x40 + index(n, 7)*0x40} }
 
 // Dev8_14 returns DEV8_14 n, 0 to 6: Devices 8 to 14.
-func (p I2CGlobal) Dev8_14(n int) I2C { return I2C{p.Base + 0x300 + uintptr(n)*0x40} }
+func (p I2CGlobal) Dev8_14(n int) I2C { return I2C{p.Base + 0x300 + index(n, 7)*0x40} }
 
 // Buf returns BUF: Pool buffer shared by the devices.
 func (p I2CGlobal) Buf() I2CBuf { return I2CBuf{p.Base + 0x800} }

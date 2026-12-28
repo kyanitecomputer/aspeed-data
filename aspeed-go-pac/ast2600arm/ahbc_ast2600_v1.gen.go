@@ -41,7 +41,7 @@ func (p AHBC) ReadFIFOMerge() AHBCValue32 { return AHBCValue32(reg.Read32(p.Base
 
 // ReadFIFO reads FIFO n, 0 to 7: Stages of the recorder FIFO, 0 to 7. Undefined after reset.
 func (p AHBC) ReadFIFO(n int) AHBCValue32 {
-	return AHBCValue32(reg.Read32(p.Base + 0x60 + uintptr(n)*0x4))
+	return AHBCValue32(reg.Read32(p.Base + 0x60 + index(n, 8)*0x4))
 }
 
 // ReadPriority reads PRIORITY: Arbiter level of each bus master. Key protected. Masters at the higher level win over those at the lower level, inside a level they take turns. Reset 0x1.
@@ -214,7 +214,7 @@ func (p AHBC) ReadTzWrite4() AHBCRanges4 { return AHBCRanges4(reg.Read32(p.Base 
 func (p AHBC) WriteTzWrite4(v AHBCRanges4) { reg.Write32(p.Base+0x29c, uint32(v)) }
 
 // Tzregion returns TZREGION n, 0 to 11: Memory regions of the DRAM protection.
-func (p AHBC) Tzregion(n int) AHBCTzregion { return AHBCTzregion{p.Base + 0x300 + uintptr(n)*0x10} }
+func (p AHBC) Tzregion(n int) AHBCTzregion { return AHBCTzregion{p.Base + 0x300 + index(n, 12)*0x10} }
 
 // AHBCTzregion: Memory region of the DRAM protection. Twelve of these sit 0x10 apart, from 0x300 of the controller, the registers are locked by TZ_WP.
 type AHBCTzregion struct {

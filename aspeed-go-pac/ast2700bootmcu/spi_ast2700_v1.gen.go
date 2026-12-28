@@ -37,22 +37,22 @@ func (p SPI) WriteCmdCtrl(v Ast2700SPICmdCtrl) { reg.Write32(p.Base+0xc, uint32(
 
 // ReadCeCtrlN reads CE_CTRL_N n, 0 to 3: CE0-CE3 control registers (SPI010-SPI01C).
 func (p SPI) ReadCeCtrlN(n int) Ast2700SPICeNCtrl {
-	return Ast2700SPICeNCtrl(reg.Read32(p.Base + 0x10 + uintptr(n)*0x4))
+	return Ast2700SPICeNCtrl(reg.Read32(p.Base + 0x10 + index(n, 4)*0x4))
 }
 
 // WriteCeCtrlN writes CE_CTRL_N n, 0 to 3.
 func (p SPI) WriteCeCtrlN(n int, v Ast2700SPICeNCtrl) {
-	reg.Write32(p.Base+0x10+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x10+index(n, 4)*0x4, uint32(v))
 }
 
 // ReadCeAddrRange reads CE_ADDR_RANGE n, 0 to 3: CE0-CE3 address decoding range registers (SPI030-SPI03C).
 func (p SPI) ReadCeAddrRange(n int) Ast2700SPIAddrRange {
-	return Ast2700SPIAddrRange(reg.Read32(p.Base + 0x30 + uintptr(n)*0x4))
+	return Ast2700SPIAddrRange(reg.Read32(p.Base + 0x30 + index(n, 4)*0x4))
 }
 
 // WriteCeAddrRange writes CE_ADDR_RANGE n, 0 to 3.
 func (p SPI) WriteCeAddrRange(n int, v Ast2700SPIAddrRange) {
-	reg.Write32(p.Base+0x30+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x30+index(n, 4)*0x4, uint32(v))
 }
 
 // ReadDummyCycleData reads DUMMY_CYCLE_DATA: SPI dummy cycle data register (SPI054).
@@ -100,12 +100,12 @@ func (p SPI) ReadDMAChecksum() uint32 { return reg.Read32(p.Base + 0x90) }
 
 // ReadCeReadTiming reads CE_READ_TIMING n, 0 to 3: CE0-CE3 read timing compensation registers (SPI094-SPI0A0).
 func (p SPI) ReadCeReadTiming(n int) Ast2700SPIReadTiming {
-	return Ast2700SPIReadTiming(reg.Read32(p.Base + 0x94 + uintptr(n)*0x4))
+	return Ast2700SPIReadTiming(reg.Read32(p.Base + 0x94 + index(n, 4)*0x4))
 }
 
 // WriteCeReadTiming writes CE_READ_TIMING n, 0 to 3.
 func (p SPI) WriteCeReadTiming(n int, v Ast2700SPIReadTiming) {
-	reg.Write32(p.Base+0x94+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x94+index(n, 4)*0x4, uint32(v))
 }
 
 // ReadDMAFIFOLen reads DMA_FIFO_LEN: DMA FIFO length/status register (SPI1C0).

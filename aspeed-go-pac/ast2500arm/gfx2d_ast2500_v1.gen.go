@@ -137,11 +137,11 @@ func (p GFX2D) WriteIntCtrl(v GFX2DIntCtrl) { reg.Write32(p.Base+0x50, uint32(v)
 
 // ReadTag reads TAG n, 0 to 1: Tag register for software, for example to mark commands. Reset 0.
 func (p GFX2D) ReadTag(n int) GFX2DValue32 {
-	return GFX2DValue32(reg.Read32(p.Base + 0x58 + uintptr(n)*0x4))
+	return GFX2DValue32(reg.Read32(p.Base + 0x58 + index(n, 2)*0x4))
 }
 
 // WriteTag writes TAG n, 0 to 1.
-func (p GFX2D) WriteTag(n int, v GFX2DValue32) { reg.Write32(p.Base+0x58+uintptr(n)*0x4, uint32(v)) }
+func (p GFX2D) WriteTag(n int, v GFX2DValue32) { reg.Write32(p.Base+0x58+index(n, 2)*0x4, uint32(v)) }
 
 // ReadFeature reads FEATURE: Mode bits of the engine. Reset 0.
 func (p GFX2D) ReadFeature() GFX2DFeature { return GFX2DFeature(reg.Read32(p.Base + 0x60)) }
@@ -151,12 +151,12 @@ func (p GFX2D) WriteFeature(v GFX2DFeature) { reg.Write32(p.Base+0x60, uint32(v)
 
 // ReadPattern reads PATTERN n, 0 to 63: Pattern registers for raster operations. They also hold the monochrome bitmap of font expansion. For line drawing with the setup engine they hold the line points, X in bits 31:16 and Y in bits 15:0, coded as CMD.COORD_INT says. Undefined after reset.
 func (p GFX2D) ReadPattern(n int) GFX2DValue32 {
-	return GFX2DValue32(reg.Read32(p.Base + 0x100 + uintptr(n)*0x4))
+	return GFX2DValue32(reg.Read32(p.Base + 0x100 + index(n, 64)*0x4))
 }
 
 // WritePattern writes PATTERN n, 0 to 63.
 func (p GFX2D) WritePattern(n int, v GFX2DValue32) {
-	reg.Write32(p.Base+0x100+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x100+index(n, 64)*0x4, uint32(v))
 }
 
 // GFX2DClipBr: Bottom-right corner of the clipping rectangle.

@@ -29,20 +29,20 @@ func (p FMC) WriteIRQCtrl(v FMCIRQCtrl) { reg.Write32(p.Base+0x8, uint32(v)) }
 
 // ReadCeNCtrl reads CE_N_CTRL n, 0 to 4: CE0-CE4 Control Registers (FMC10-FMC20). Init = 0. SPI flash interface layout.
 func (p FMC) ReadCeNCtrl(n int) FMCCeNCtrl {
-	return FMCCeNCtrl(reg.Read32(p.Base + 0x10 + uintptr(n)*0x4))
+	return FMCCeNCtrl(reg.Read32(p.Base + 0x10 + index(n, 5)*0x4))
 }
 
 // WriteCeNCtrl writes CE_N_CTRL n, 0 to 4.
-func (p FMC) WriteCeNCtrl(n int, v FMCCeNCtrl) { reg.Write32(p.Base+0x10+uintptr(n)*0x4, uint32(v)) }
+func (p FMC) WriteCeNCtrl(n int, v FMCCeNCtrl) { reg.Write32(p.Base+0x10+index(n, 5)*0x4, uint32(v)) }
 
 // ReadCeNAddrRange reads CE_N_ADDR_RANGE n, 0 to 4: CE0-CE4 Segment Address Registers (FMC30-FMC40). Init = 0x4840_0000 / 0x4C48_0000 / 0x504C_0000 / 0x5450_0000 / 0x5854_0000.
 func (p FMC) ReadCeNAddrRange(n int) FMCAddrRange {
-	return FMCAddrRange(reg.Read32(p.Base + 0x30 + uintptr(n)*0x4))
+	return FMCAddrRange(reg.Read32(p.Base + 0x30 + index(n, 5)*0x4))
 }
 
 // WriteCeNAddrRange writes CE_N_ADDR_RANGE n, 0 to 4.
 func (p FMC) WriteCeNAddrRange(n int, v FMCAddrRange) {
-	reg.Write32(p.Base+0x30+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x30+index(n, 5)*0x4, uint32(v))
 }
 
 // ReadDummyCycleData reads DUMMY_CYCLE_DATA: Misc. Control Register #2 (FMC54). Init = 0. Data output at the head of dummy cycles, shared by all CEs.

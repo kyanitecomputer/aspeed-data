@@ -17,11 +17,13 @@ func (p BSRAM) WriteKey(v BSRAMValue32) { reg.Write32(p.Base, uint32(v)) }
 
 // ReadData reads DATA n, 0 to 15: Battery backed memory, 16 words. Contents are undefined until written once. Undefined after reset.
 func (p BSRAM) ReadData(n int) BSRAMValue32 {
-	return BSRAMValue32(reg.Read32(p.Base + 0x100 + uintptr(n)*0x4))
+	return BSRAMValue32(reg.Read32(p.Base + 0x100 + index(n, 16)*0x4))
 }
 
 // WriteData writes DATA n, 0 to 15.
-func (p BSRAM) WriteData(n int, v BSRAMValue32) { reg.Write32(p.Base+0x100+uintptr(n)*0x4, uint32(v)) }
+func (p BSRAM) WriteData(n int, v BSRAMValue32) {
+	reg.Write32(p.Base+0x100+index(n, 16)*0x4, uint32(v))
+}
 
 // BSRAMValue32: A plain 32-bit value.
 type BSRAMValue32 uint32

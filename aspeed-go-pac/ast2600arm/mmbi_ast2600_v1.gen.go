@@ -29,7 +29,7 @@ func (p MMBI) WriteIntrEn(v MMBIIntrEn) { reg.Write32(p.Base+0xc, uint32(v)) }
 
 // ReadHostRwp reads HOST_RWP n, 0 to 15: Host pointers. Element 2n is the first and element 2n+1 the second pointer word of instance n. The words of an instance together form a 64-bit value. Reset 0.
 func (p MMBI) ReadHostRwp(n int) MMBIValue32 {
-	return MMBIValue32(reg.Read32(p.Base + 0x10 + uintptr(n)*0x4))
+	return MMBIValue32(reg.Read32(p.Base + 0x10 + index(n, 16)*0x4))
 }
 
 // MMBICtrl: Control.

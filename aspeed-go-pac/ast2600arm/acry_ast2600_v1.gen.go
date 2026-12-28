@@ -17,19 +17,19 @@ func (p ACRY) WriteCtrl(v ACRYCtrl) { reg.Write32(p.Base, uint32(v)) }
 
 // ReadECCProgIdx reads ECC_PROG_IDX n, 0 to 7: Indexes of ECC program steps, two to a register. Register n holds steps 2n (low half) and 2n+1 (high half). Reset 0.
 func (p ACRY) ReadECCProgIdx(n int) ACRYPair {
-	return ACRYPair(reg.Read32(p.Base + 0x4 + uintptr(n)*0x4))
+	return ACRYPair(reg.Read32(p.Base + 0x4 + index(n, 8)*0x4))
 }
 
 // WriteECCProgIdx writes ECC_PROG_IDX n, 0 to 7.
-func (p ACRY) WriteECCProgIdx(n int, v ACRYPair) { reg.Write32(p.Base+0x4+uintptr(n)*0x4, uint32(v)) }
+func (p ACRY) WriteECCProgIdx(n int, v ACRYPair) { reg.Write32(p.Base+0x4+index(n, 8)*0x4, uint32(v)) }
 
 // ReadECCParam reads ECC_PARAM n, 0 to 7: ECC parameters, two to a register. Register n holds parameters 2n (low half) and 2n+1 (high half). Reset 0.
 func (p ACRY) ReadECCParam(n int) ACRYPair {
-	return ACRYPair(reg.Read32(p.Base + 0x24 + uintptr(n)*0x4))
+	return ACRYPair(reg.Read32(p.Base + 0x24 + index(n, 8)*0x4))
 }
 
 // WriteECCParam writes ECC_PARAM n, 0 to 7.
-func (p ACRY) WriteECCParam(n int, v ACRYPair) { reg.Write32(p.Base+0x24+uintptr(n)*0x4, uint32(v)) }
+func (p ACRY) WriteECCParam(n int, v ACRYPair) { reg.Write32(p.Base+0x24+index(n, 8)*0x4, uint32(v)) }
 
 // ReadECCCtrl reads ECC_CTRL: ECC settings. Reset 0.
 func (p ACRY) ReadECCCtrl() ACRYECCCtrl { return ACRYECCCtrl(reg.Read32(p.Base + 0x44)) }

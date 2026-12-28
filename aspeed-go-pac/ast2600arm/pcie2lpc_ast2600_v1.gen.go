@@ -48,39 +48,39 @@ type XMBOX struct {
 }
 
 // ReadData0 reads DATA0 n, 0 to 7: Data bytes 0, 4, 8 ... 28. Element n holds byte 4n. Bits 31:8 show bytes 4n + 3 to 4n + 1 for reading, write those bytes through DATA1 to DATA3. Reset 0.
-func (p XMBOX) ReadData0(n int) XMBOXData0 { return XMBOXData0(reg.Read32(p.Base + uintptr(n)*0x10)) }
+func (p XMBOX) ReadData0(n int) XMBOXData0 { return XMBOXData0(reg.Read32(p.Base + index(n, 8)*0x10)) }
 
 // WriteData0 writes DATA0 n, 0 to 7.
-func (p XMBOX) WriteData0(n int, v XMBOXData0) { reg.Write32(p.Base+uintptr(n)*0x10, uint32(v)) }
+func (p XMBOX) WriteData0(n int, v XMBOXData0) { reg.Write32(p.Base+index(n, 8)*0x10, uint32(v)) }
 
 // ReadData1 reads DATA1 n, 0 to 7: Data bytes 1, 5, 9 ... 29. Element n holds byte 4n + 1. The host can read and write it too. Reset 0.
 func (p XMBOX) ReadData1(n int) Pcie2lpcMBOXByte {
-	return Pcie2lpcMBOXByte(reg.Read32(p.Base + 0x4 + uintptr(n)*0x10))
+	return Pcie2lpcMBOXByte(reg.Read32(p.Base + 0x4 + index(n, 8)*0x10))
 }
 
 // WriteData1 writes DATA1 n, 0 to 7.
 func (p XMBOX) WriteData1(n int, v Pcie2lpcMBOXByte) {
-	reg.Write32(p.Base+0x4+uintptr(n)*0x10, uint32(v))
+	reg.Write32(p.Base+0x4+index(n, 8)*0x10, uint32(v))
 }
 
 // ReadData2 reads DATA2 n, 0 to 7: Data bytes 2, 6, 10 ... 30. Element n holds byte 4n + 2. The host can read and write it too. Reset 0.
 func (p XMBOX) ReadData2(n int) Pcie2lpcMBOXByte {
-	return Pcie2lpcMBOXByte(reg.Read32(p.Base + 0x8 + uintptr(n)*0x10))
+	return Pcie2lpcMBOXByte(reg.Read32(p.Base + 0x8 + index(n, 8)*0x10))
 }
 
 // WriteData2 writes DATA2 n, 0 to 7.
 func (p XMBOX) WriteData2(n int, v Pcie2lpcMBOXByte) {
-	reg.Write32(p.Base+0x8+uintptr(n)*0x10, uint32(v))
+	reg.Write32(p.Base+0x8+index(n, 8)*0x10, uint32(v))
 }
 
 // ReadData3 reads DATA3 n, 0 to 7: Data bytes 3, 7, 11 ... 31. Element n holds byte 4n + 3. The host can read and write it too. Reset 0.
 func (p XMBOX) ReadData3(n int) Pcie2lpcMBOXByte {
-	return Pcie2lpcMBOXByte(reg.Read32(p.Base + 0xc + uintptr(n)*0x10))
+	return Pcie2lpcMBOXByte(reg.Read32(p.Base + 0xc + index(n, 8)*0x10))
 }
 
 // WriteData3 writes DATA3 n, 0 to 7.
 func (p XMBOX) WriteData3(n int, v Pcie2lpcMBOXByte) {
-	reg.Write32(p.Base+0xc+uintptr(n)*0x10, uint32(v))
+	reg.Write32(p.Base+0xc+index(n, 8)*0x10, uint32(v))
 }
 
 // ReadStatus0 reads STATUS0: Message status bits 7:0. Bits 31:8 show the other three status registers for reading. Write 1 to clear a bit of 7:0. Reset 0.
@@ -91,12 +91,12 @@ func (p XMBOX) WriteStatus0(v XMBOXStatus0) { reg.Write32(p.Base+0x80, uint32(v)
 
 // ReadStatus reads STATUS n, 0 to 2: Message status bits 15:8, 23:16 and 31:24 for elements 0, 1 and 2. Write 1 to clear a bit. The host can clear them too. Reset 0.
 func (p XMBOX) ReadStatus(n int) Pcie2lpcMBOXBits {
-	return Pcie2lpcMBOXBits(reg.Read32(p.Base + 0x84 + uintptr(n)*0x4))
+	return Pcie2lpcMBOXBits(reg.Read32(p.Base + 0x84 + index(n, 3)*0x4))
 }
 
 // WriteStatus writes STATUS n, 0 to 2.
 func (p XMBOX) WriteStatus(n int, v Pcie2lpcMBOXBits) {
-	reg.Write32(p.Base+0x84+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x84+index(n, 3)*0x4, uint32(v))
 }
 
 // ReadBMCCtrl reads BMC_CTRL: Interrupt control of the BMC side. Reset 0.
@@ -116,12 +116,12 @@ func (p XMBOX) WriteBMCIntEn0(v XMBOXBMCIntEn0) { reg.Write32(p.Base+0xa0, uint3
 
 // ReadBMCIntEn reads BMC_INT_EN n, 0 to 2: Interrupt enables of the BMC for status bits 15:8, 23:16 and 31:24 for elements 0, 1 and 2. Reset 0.
 func (p XMBOX) ReadBMCIntEn(n int) Pcie2lpcMBOXBitsEn {
-	return Pcie2lpcMBOXBitsEn(reg.Read32(p.Base + 0xa4 + uintptr(n)*0x4))
+	return Pcie2lpcMBOXBitsEn(reg.Read32(p.Base + 0xa4 + index(n, 3)*0x4))
 }
 
 // WriteBMCIntEn writes BMC_INT_EN n, 0 to 2.
 func (p XMBOX) WriteBMCIntEn(n int, v Pcie2lpcMBOXBitsEn) {
-	reg.Write32(p.Base+0xa4+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0xa4+index(n, 3)*0x4, uint32(v))
 }
 
 // ReadHostIntEn0 reads HOST_INT_EN0: Interrupt enable of the host for status bits 7:0, set by the host. Bits 31:8 show the other three registers. Reset 0.
@@ -129,7 +129,7 @@ func (p XMBOX) ReadHostIntEn0() XMBOXHostIntEn0 { return XMBOXHostIntEn0(reg.Rea
 
 // ReadHostIntEn reads HOST_INT_EN n, 0 to 2: Interrupt enables of the host for status bits 15:8, 23:16 and 31:24 for elements 0, 1 and 2. Reset 0.
 func (p XMBOX) ReadHostIntEn(n int) Pcie2lpcMBOXBitsHostEn {
-	return Pcie2lpcMBOXBitsHostEn(reg.Read32(p.Base + 0xb4 + uintptr(n)*0x4))
+	return Pcie2lpcMBOXBitsHostEn(reg.Read32(p.Base + 0xb4 + index(n, 3)*0x4))
 }
 
 // Pcie2lpcKCSStr: Status register of a KCS channel. The BMC can write the user bits and clear OBF, IBF and the command flag are read only.

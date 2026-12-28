@@ -222,12 +222,12 @@ func (p ESPI) WriteSysevt1(v ESPISysevt1) { reg.Write32(p.Base+0x104, uint32(v))
 
 // ReadSysevtIntrType reads SYSEVT_INTR_TYPE n, 0 to 2: Interrupt type of the system events of group 0, element n holds type bit n. Types: 100 or 110 or 101 or 111 = both edges, 011 = high level, 010 = low level, 001 = rising edge, 000 = falling edge, written as bit 2, bit 1, bit 0. Reset 0.
 func (p ESPI) ReadSysevtIntrType(n int) ESPISysevtBits {
-	return ESPISysevtBits(reg.Read32(p.Base + 0x110 + uintptr(n)*0x4))
+	return ESPISysevtBits(reg.Read32(p.Base + 0x110 + index(n, 3)*0x4))
 }
 
 // WriteSysevtIntrType writes SYSEVT_INTR_TYPE n, 0 to 2.
 func (p ESPI) WriteSysevtIntrType(n int, v ESPISysevtBits) {
-	reg.Write32(p.Base+0x110+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x110+index(n, 3)*0x4, uint32(v))
 }
 
 // ReadSysevtIntrStatus reads SYSEVT_INTR_STATUS: Interrupt flags of the system events of group 0. Write 1 to clear. Reset 0.
@@ -240,12 +240,12 @@ func (p ESPI) WriteSysevtIntrStatus(v ESPISysevtStatus) { reg.Write32(p.Base+0x1
 
 // ReadSysevt1IntrType reads SYSEVT1_INTR_TYPE n, 0 to 2: Interrupt type of the system events of group 1, element n holds type bit n. Coding as for SYSEVT_INTR_TYPE. Reset 0.
 func (p ESPI) ReadSysevt1IntrType(n int) ESPISysevt1Bits {
-	return ESPISysevt1Bits(reg.Read32(p.Base + 0x120 + uintptr(n)*0x4))
+	return ESPISysevt1Bits(reg.Read32(p.Base + 0x120 + index(n, 3)*0x4))
 }
 
 // WriteSysevt1IntrType writes SYSEVT1_INTR_TYPE n, 0 to 2.
 func (p ESPI) WriteSysevt1IntrType(n int, v ESPISysevt1Bits) {
-	reg.Write32(p.Base+0x120+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x120+index(n, 3)*0x4, uint32(v))
 }
 
 // ReadSysevt1IntrStatus reads SYSEVT1_INTR_STATUS: Interrupt flags of the system events of group 1. Write 1 to clear. Reset 0.

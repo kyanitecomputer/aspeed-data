@@ -52,10 +52,10 @@ func (p Ifc) ReadRstReason() RstReason { return RstReason(reg.Read32(p.Base + 0x
 func (p Ifc) WriteRstReason(v RstReason) { reg.Write32(p.Base+0x40, uint32(v)) }
 
 // ReadTrngData reads TRNG_DATA n, 0 to 11: External TRNG data words supplied by BootMCU.
-func (p Ifc) ReadTrngData(n int) uint32 { return reg.Read32(p.Base + 0x78 + uintptr(n)*0x4) }
+func (p Ifc) ReadTrngData(n int) uint32 { return reg.Read32(p.Base + 0x78 + index(n, 12)*0x4) }
 
 // WriteTrngData writes TRNG_DATA n, 0 to 11.
-func (p Ifc) WriteTrngData(n int, v uint32) { reg.Write32(p.Base+0x78+uintptr(n)*0x4, v) }
+func (p Ifc) WriteTrngData(n int, v uint32) { reg.Write32(p.Base+0x78+index(n, 12)*0x4, v) }
 
 // ReadTrngSts reads TRNG_STS: External TRNG request/completion status.
 func (p Ifc) ReadTrngSts() TrngSts { return TrngSts(reg.Read32(p.Base + 0xac)) }

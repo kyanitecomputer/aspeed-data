@@ -139,99 +139,101 @@ func (p H2X) WriteDirectTimeout(v H2XDirectTimeout) { reg.Write32(p.Base+0x7c, u
 
 // ReadRXCtrl reads RX_CTRL n, 0 to 1: Receive control of one root complex. Reset 0.
 func (p H2X) ReadRXCtrl(n int) H2XRXCtrl {
-	return H2XRXCtrl(reg.Read32(p.Base + 0x80 + uintptr(n)*0x40))
+	return H2XRXCtrl(reg.Read32(p.Base + 0x80 + index(n, 2)*0x40))
 }
 
 // WriteRXCtrl writes RX_CTRL n, 0 to 1.
-func (p H2X) WriteRXCtrl(n int, v H2XRXCtrl) { reg.Write32(p.Base+0x80+uintptr(n)*0x40, uint32(v)) }
+func (p H2X) WriteRXCtrl(n int, v H2XRXCtrl) { reg.Write32(p.Base+0x80+index(n, 2)*0x40, uint32(v)) }
 
 // ReadRXIntrEn reads RX_INTR_EN n, 0 to 1: Interrupt enables of one root complex. Reset 0.
 func (p H2X) ReadRXIntrEn(n int) H2XRXIntrEn {
-	return H2XRXIntrEn(reg.Read32(p.Base + 0x84 + uintptr(n)*0x40))
+	return H2XRXIntrEn(reg.Read32(p.Base + 0x84 + index(n, 2)*0x40))
 }
 
 // WriteRXIntrEn writes RX_INTR_EN n, 0 to 1.
-func (p H2X) WriteRXIntrEn(n int, v H2XRXIntrEn) { reg.Write32(p.Base+0x84+uintptr(n)*0x40, uint32(v)) }
+func (p H2X) WriteRXIntrEn(n int, v H2XRXIntrEn) {
+	reg.Write32(p.Base+0x84+index(n, 2)*0x40, uint32(v))
+}
 
 // ReadRXIntrStatus reads RX_INTR_STATUS n, 0 to 1: Interrupt status of one root complex. Reset 0.
 func (p H2X) ReadRXIntrStatus(n int) H2XRXIntrStatus {
-	return H2XRXIntrStatus(reg.Read32(p.Base + 0x88 + uintptr(n)*0x40))
+	return H2XRXIntrStatus(reg.Read32(p.Base + 0x88 + index(n, 2)*0x40))
 }
 
 // WriteRXIntrStatus writes RX_INTR_STATUS n, 0 to 1.
 func (p H2X) WriteRXIntrStatus(n int, v H2XRXIntrStatus) {
-	reg.Write32(p.Base+0x88+uintptr(n)*0x40, uint32(v))
+	reg.Write32(p.Base+0x88+index(n, 2)*0x40, uint32(v))
 }
 
 // ReadRXData reads RX_DATA n, 0 to 1: Data of the received request, of one root complex. Reset 0.
 func (p H2X) ReadRXData(n int) H2XRXData {
-	return H2XRXData(reg.Read32(p.Base + 0x8c + uintptr(n)*0x40))
+	return H2XRXData(reg.Read32(p.Base + 0x8c + index(n, 2)*0x40))
 }
 
 // ReadRXDescW3 reads RX_DESC_W3 n, 0 to 1: Received descriptor bits 127:96 of one root complex. Reset 0.
 func (p H2X) ReadRXDescW3(n int) H2XRXDescW3 {
-	return H2XRXDescW3(reg.Read32(p.Base + 0x90 + uintptr(n)*0x40))
+	return H2XRXDescW3(reg.Read32(p.Base + 0x90 + index(n, 2)*0x40))
 }
 
 // ReadRXDescW2 reads RX_DESC_W2 n, 0 to 1: Received descriptor bits 95:64 of one root complex. Reset 0.
 func (p H2X) ReadRXDescW2(n int) H2XRXDescW2 {
-	return H2XRXDescW2(reg.Read32(p.Base + 0x94 + uintptr(n)*0x40))
+	return H2XRXDescW2(reg.Read32(p.Base + 0x94 + index(n, 2)*0x40))
 }
 
 // ReadRXDescW1 reads RX_DESC_W1 n, 0 to 1: Received descriptor bits 63:32 of one root complex. Reset 0.
 func (p H2X) ReadRXDescW1(n int) H2XRXDescW1 {
-	return H2XRXDescW1(reg.Read32(p.Base + 0x98 + uintptr(n)*0x40))
+	return H2XRXDescW1(reg.Read32(p.Base + 0x98 + index(n, 2)*0x40))
 }
 
 // ReadRXDescW0 reads RX_DESC_W0 n, 0 to 1: Received descriptor bits 31:0 of one root complex. Reset 0.
 func (p H2X) ReadRXDescW0(n int) H2XRXDescW0 {
-	return H2XRXDescW0(reg.Read32(p.Base + 0x9c + uintptr(n)*0x40))
+	return H2XRXDescW0(reg.Read32(p.Base + 0x9c + index(n, 2)*0x40))
 }
 
 // ReadMSIEnLo reads MSI_EN_LO n, 0 to 1: MSI enables of one root complex, vectors 31:0. Reset 0.
 func (p H2X) ReadMSIEnLo(n int) H2XMSIEnLo {
-	return H2XMSIEnLo(reg.Read32(p.Base + 0xa0 + uintptr(n)*0x40))
+	return H2XMSIEnLo(reg.Read32(p.Base + 0xa0 + index(n, 2)*0x40))
 }
 
 // WriteMSIEnLo writes MSI_EN_LO n, 0 to 1.
-func (p H2X) WriteMSIEnLo(n int, v H2XMSIEnLo) { reg.Write32(p.Base+0xa0+uintptr(n)*0x40, uint32(v)) }
+func (p H2X) WriteMSIEnLo(n int, v H2XMSIEnLo) { reg.Write32(p.Base+0xa0+index(n, 2)*0x40, uint32(v)) }
 
 // ReadMSIEnHi reads MSI_EN_HI n, 0 to 1: MSI enables of one root complex, vectors 63:32. Reset 0.
 func (p H2X) ReadMSIEnHi(n int) H2XMSIEnHi {
-	return H2XMSIEnHi(reg.Read32(p.Base + 0xa4 + uintptr(n)*0x40))
+	return H2XMSIEnHi(reg.Read32(p.Base + 0xa4 + index(n, 2)*0x40))
 }
 
 // WriteMSIEnHi writes MSI_EN_HI n, 0 to 1.
-func (p H2X) WriteMSIEnHi(n int, v H2XMSIEnHi) { reg.Write32(p.Base+0xa4+uintptr(n)*0x40, uint32(v)) }
+func (p H2X) WriteMSIEnHi(n int, v H2XMSIEnHi) { reg.Write32(p.Base+0xa4+index(n, 2)*0x40, uint32(v)) }
 
 // ReadMSIStatusLo reads MSI_STATUS_LO n, 0 to 1: MSI status of one root complex, vectors 31:0. Reset 0.
 func (p H2X) ReadMSIStatusLo(n int) H2XMSIStatusLo {
-	return H2XMSIStatusLo(reg.Read32(p.Base + 0xa8 + uintptr(n)*0x40))
+	return H2XMSIStatusLo(reg.Read32(p.Base + 0xa8 + index(n, 2)*0x40))
 }
 
 // WriteMSIStatusLo writes MSI_STATUS_LO n, 0 to 1.
 func (p H2X) WriteMSIStatusLo(n int, v H2XMSIStatusLo) {
-	reg.Write32(p.Base+0xa8+uintptr(n)*0x40, uint32(v))
+	reg.Write32(p.Base+0xa8+index(n, 2)*0x40, uint32(v))
 }
 
 // ReadMSIStatusHi reads MSI_STATUS_HI n, 0 to 1: MSI status of one root complex, vectors 63:32. Reset 0.
 func (p H2X) ReadMSIStatusHi(n int) H2XMSIStatusHi {
-	return H2XMSIStatusHi(reg.Read32(p.Base + 0xac + uintptr(n)*0x40))
+	return H2XMSIStatusHi(reg.Read32(p.Base + 0xac + index(n, 2)*0x40))
 }
 
 // WriteMSIStatusHi writes MSI_STATUS_HI n, 0 to 1.
 func (p H2X) WriteMSIStatusHi(n int, v H2XMSIStatusHi) {
-	reg.Write32(p.Base+0xac+uintptr(n)*0x40, uint32(v))
+	reg.Write32(p.Base+0xac+index(n, 2)*0x40, uint32(v))
 }
 
 // ReadDirectTXTag reads DIRECT_TX_TAG n, 0 to 1: Tag used for direct requests to one root complex. Reset 0.
 func (p H2X) ReadDirectTXTag(n int) H2XDirectTXTag {
-	return H2XDirectTXTag(reg.Read32(p.Base + 0xbc + uintptr(n)*0x40))
+	return H2XDirectTXTag(reg.Read32(p.Base + 0xbc + index(n, 2)*0x40))
 }
 
 // WriteDirectTXTag writes DIRECT_TX_TAG n, 0 to 1.
 func (p H2X) WriteDirectTXTag(n int, v H2XDirectTXTag) {
-	reg.Write32(p.Base+0xbc+uintptr(n)*0x40, uint32(v))
+	reg.Write32(p.Base+0xbc+index(n, 2)*0x40, uint32(v))
 }
 
 // H2XCfgClassRev: Class code and revision of the bridge.

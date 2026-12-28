@@ -148,13 +148,13 @@ func (p DP) ReadAuxReqAddr() AuxReqAddr { return AuxReqAddr(reg.Read32(p.Base + 
 func (p DP) WriteAuxReqAddr(v AuxReqAddr) { reg.Write32(p.Base+0x8c, uint32(v)) }
 
 // ReadAuxReqData reads AUX_REQ_DATA n, 0 to 3: AUX request data bytes 0..15.
-func (p DP) ReadAuxReqData(n int) uint32 { return reg.Read32(p.Base + 0x90 + uintptr(n)*0x4) }
+func (p DP) ReadAuxReqData(n int) uint32 { return reg.Read32(p.Base + 0x90 + index(n, 4)*0x4) }
 
 // WriteAuxReqData writes AUX_REQ_DATA n, 0 to 3.
-func (p DP) WriteAuxReqData(n int, v uint32) { reg.Write32(p.Base+0x90+uintptr(n)*0x4, v) }
+func (p DP) WriteAuxReqData(n int, v uint32) { reg.Write32(p.Base+0x90+index(n, 4)*0x4, v) }
 
 // ReadAuxReplyData reads AUX_REPLY_DATA n, 0 to 3: AUX reply data bytes 0..15.
-func (p DP) ReadAuxReplyData(n int) uint32 { return reg.Read32(p.Base + 0xa0 + uintptr(n)*0x4) }
+func (p DP) ReadAuxReplyData(n int) uint32 { return reg.Read32(p.Base + 0xa0 + index(n, 4)*0x4) }
 
 // ReadAuxReplyStatus reads AUX_REPLY_STATUS: AUX reply command and status.
 func (p DP) ReadAuxReplyStatus() AuxReplyStatus { return AuxReplyStatus(reg.Read32(p.Base + 0xb0)) }
@@ -238,10 +238,10 @@ func (p DP) ReadDigitalPHYCfg() DigitalPHYCfg { return DigitalPHYCfg(reg.Read32(
 func (p DP) WriteDigitalPHYCfg(v DigitalPHYCfg) { reg.Write32(p.Base+0xe8, uint32(v)) }
 
 // ReadCustomPattern reads CUSTOM_PATTERN n, 0 to 2: 80-bit custom encoder test pattern.
-func (p DP) ReadCustomPattern(n int) uint32 { return reg.Read32(p.Base + 0xec + uintptr(n)*0x4) }
+func (p DP) ReadCustomPattern(n int) uint32 { return reg.Read32(p.Base + 0xec + index(n, 3)*0x4) }
 
 // WriteCustomPattern writes CUSTOM_PATTERN n, 0 to 2.
-func (p DP) WriteCustomPattern(n int, v uint32) { reg.Write32(p.Base+0xec+uintptr(n)*0x4, v) }
+func (p DP) WriteCustomPattern(n int, v uint32) { reg.Write32(p.Base+0xec+index(n, 3)*0x4, v) }
 
 // ReadLinkFwCfg reads LINK_FW_CFG: Firmware-defined main link configuration.
 func (p DP) ReadLinkFwCfg() LinkFwCfg { return LinkFwCfg(reg.Read32(p.Base + 0xf8)) }
@@ -286,10 +286,10 @@ func (p DP) WritePHYVendorCfg0(v PHYVendorCfg0) { reg.Write32(p.Base+0x110, uint
 func (p DP) ReadPHYVendorStatus() PHYVendorStatus { return PHYVendorStatus(reg.Read32(p.Base + 0x114)) }
 
 // ReadPHYVendorCfg reads PHY_VENDOR_CFG n, 0 to 4: DP PHY vendor reserved configuration words.
-func (p DP) ReadPHYVendorCfg(n int) uint32 { return reg.Read32(p.Base + 0x118 + uintptr(n)*0x4) }
+func (p DP) ReadPHYVendorCfg(n int) uint32 { return reg.Read32(p.Base + 0x118 + index(n, 5)*0x4) }
 
 // WritePHYVendorCfg writes PHY_VENDOR_CFG n, 0 to 4.
-func (p DP) WritePHYVendorCfg(n int, v uint32) { reg.Write32(p.Base+0x118+uintptr(n)*0x4, v) }
+func (p DP) WritePHYVendorCfg(n int, v uint32) { reg.Write32(p.Base+0x118+index(n, 5)*0x4, v) }
 
 // ReadPHYClkCfg reads PHY_CLK_CFG: DP PHY reference clock selection.
 func (p DP) ReadPHYClkCfg() PHYClkCfg { return PHYClkCfg(reg.Read32(p.Base + 0x12c)) }
@@ -309,10 +309,10 @@ func (p DP) ReadPHYRxdataLatchAuto() PHYRxdataLatchAuto {
 }
 
 // ReadPHYMain0Rxdata reads PHY_MAIN0_RXDATA n, 0 to 3: Latched feedback symbols for lane 0.
-func (p DP) ReadPHYMain0Rxdata(n int) uint32 { return reg.Read32(p.Base + 0x140 + uintptr(n)*0x4) }
+func (p DP) ReadPHYMain0Rxdata(n int) uint32 { return reg.Read32(p.Base + 0x140 + index(n, 4)*0x4) }
 
 // ReadPHYMain1Rxdata reads PHY_MAIN1_RXDATA n, 0 to 3: Latched feedback symbols for lane 1.
-func (p DP) ReadPHYMain1Rxdata(n int) uint32 { return reg.Read32(p.Base + 0x150 + uintptr(n)*0x4) }
+func (p DP) ReadPHYMain1Rxdata(n int) uint32 { return reg.Read32(p.Base + 0x150 + index(n, 4)*0x4) }
 
 // ReadVGAIntrCtrl reads VGA_INTR_CTRL: Interrupt-to-VGA configuration.
 func (p DP) ReadVGAIntrCtrl() IntrCtrl { return IntrCtrl(reg.Read32(p.Base + 0x160)) }
@@ -355,7 +355,7 @@ type DPMCUReg struct {
 }
 
 // ReadRegBank reads REG_BANK n, 0 to 31: DP MCU register bank words 0..31.
-func (p DPMCUReg) ReadRegBank(n int) uint32 { return reg.Read32(p.Base + uintptr(n)*0x4) }
+func (p DPMCUReg) ReadRegBank(n int) uint32 { return reg.Read32(p.Base + index(n, 32)*0x4) }
 
 // ReadPauseCtrl reads PAUSE_CTRL: DP MCU pause control and status.
 func (p DPMCUReg) ReadPauseCtrl() DPMCUPauseCtrl { return DPMCUPauseCtrl(reg.Read32(p.Base + 0x80)) }

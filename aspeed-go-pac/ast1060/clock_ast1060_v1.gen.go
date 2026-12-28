@@ -106,10 +106,10 @@ func (p SCU) ReadClkstop2Clr() SCUClkstop2 { return SCUClkstop2(reg.Read32(p.Bas
 func (p SCU) WriteClkstop2Clr(v SCUClkstop2) { reg.Write32(p.Base+0x94, uint32(v)) }
 
 // ReadRaw0d0 reads RAW_0D0 n, 0 to 2: SCU register range 0x0D0-0x0D8.
-func (p SCU) ReadRaw0d0(n int) uint32 { return reg.Read32(p.Base + 0xd0 + uintptr(n)*0x4) }
+func (p SCU) ReadRaw0d0(n int) uint32 { return reg.Read32(p.Base + 0xd0 + index(n, 3)*0x4) }
 
 // WriteRaw0d0 writes RAW_0D0 n, 0 to 2.
-func (p SCU) WriteRaw0d0(n int, v uint32) { reg.Write32(p.Base+0xd0+uintptr(n)*0x4, v) }
+func (p SCU) WriteRaw0d0(n int, v uint32) { reg.Write32(p.Base+0xd0+index(n, 3)*0x4, v) }
 
 // ReadRaw0f0 reads RAW_0F0: SCU register at offset 0x0F0.
 func (p SCU) ReadRaw0f0() uint32 { return reg.Read32(p.Base + 0xf0) }
@@ -142,16 +142,16 @@ func (p SCU) ReadRaw314() uint32 { return reg.Read32(p.Base + 0x314) }
 func (p SCU) WriteRaw314(v uint32) { reg.Write32(p.Base+0x314, v) }
 
 // ReadRaw330 reads RAW_330 n, 0 to 19: SCU register range 0x330-0x37C.
-func (p SCU) ReadRaw330(n int) uint32 { return reg.Read32(p.Base + 0x330 + uintptr(n)*0x4) }
+func (p SCU) ReadRaw330(n int) uint32 { return reg.Read32(p.Base + 0x330 + index(n, 20)*0x4) }
 
 // WriteRaw330 writes RAW_330 n, 0 to 19.
-func (p SCU) WriteRaw330(n int, v uint32) { reg.Write32(p.Base+0x330+uintptr(n)*0x4, v) }
+func (p SCU) WriteRaw330(n int, v uint32) { reg.Write32(p.Base+0x330+index(n, 20)*0x4, v) }
 
 // ReadRaw410 reads RAW_410 n, 0 to 177: SCU register range 0x410-0x6D4.
-func (p SCU) ReadRaw410(n int) uint32 { return reg.Read32(p.Base + 0x410 + uintptr(n)*0x4) }
+func (p SCU) ReadRaw410(n int) uint32 { return reg.Read32(p.Base + 0x410 + index(n, 178)*0x4) }
 
 // WriteRaw410 writes RAW_410 n, 0 to 177.
-func (p SCU) WriteRaw410(n int, v uint32) { reg.Write32(p.Base+0x410+uintptr(n)*0x4, v) }
+func (p SCU) WriteRaw410(n int, v uint32) { reg.Write32(p.Base+0x410+index(n, 178)*0x4, v) }
 
 // ReadCm4fMemBase reads CM4F_MEM_BASE: CM4F memory base address register (SCUA14). Configures the physical base address of the CM4F's SRAM window. Can only be changed while CM4F is in reset (SCU050[RST_bit]=1). Default 0x00000000 (SRAM at physical 0x0).
 func (p SCU) ReadCm4fMemBase() SCUCm4fAddr { return SCUCm4fAddr(reg.Read32(p.Base + 0xa14)) }
@@ -190,10 +190,10 @@ func (p SCU) ReadCm4fCacheFunc() SCUCacheFunc { return SCUCacheFunc(reg.Read32(p
 func (p SCU) WriteCm4fCacheFunc(v SCUCacheFunc) { reg.Write32(p.Base+0xa58, uint32(v)) }
 
 // ReadRawF00 reads RAW_F00 n, 0 to 63: SCU register range 0xF00-0xFFC.
-func (p SCU) ReadRawF00(n int) uint32 { return reg.Read32(p.Base + 0xf00 + uintptr(n)*0x4) }
+func (p SCU) ReadRawF00(n int) uint32 { return reg.Read32(p.Base + 0xf00 + index(n, 64)*0x4) }
 
 // WriteRawF00 writes RAW_F00 n, 0 to 63.
-func (p SCU) WriteRawF00(n int, v uint32) { reg.Write32(p.Base+0xf00+uintptr(n)*0x4, v) }
+func (p SCU) WriteRawF00(n int, v uint32) { reg.Write32(p.Base+0xf00+index(n, 64)*0x4, v) }
 
 // SCUCacheArea: CM4F cacheable area declaration (SCUA50). Each bit N=1 declares that the 32 MB region at (base + N×32 MB) is cacheable.
 type SCUCacheArea uint32

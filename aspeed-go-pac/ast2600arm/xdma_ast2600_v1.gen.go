@@ -107,22 +107,22 @@ func (p XDMA) WriteStatus(v XDMAStatus) { reg.Write32(p.Base+0x3c, uint32(v)) }
 
 // ReadDownCmdLo reads DOWN_CMD_LO n, 0 to 2: Command being run by the down-stream engine, bits 31:0, slots 0 to 2. Undefined after reset.
 func (p XDMA) ReadDownCmdLo(n int) XDMADownCmdLo {
-	return XDMADownCmdLo(reg.Read32(p.Base + 0x40 + uintptr(n)*0x8))
+	return XDMADownCmdLo(reg.Read32(p.Base + 0x40 + index(n, 3)*0x8))
 }
 
 // ReadDownCmdHi reads DOWN_CMD_HI n, 0 to 2: Command being run by the down-stream engine, bits 63:32, slots 0 to 2. Undefined after reset.
 func (p XDMA) ReadDownCmdHi(n int) XDMADownCmdHi {
-	return XDMADownCmdHi(reg.Read32(p.Base + 0x44 + uintptr(n)*0x8))
+	return XDMADownCmdHi(reg.Read32(p.Base + 0x44 + index(n, 3)*0x8))
 }
 
 // ReadUpCmdLo reads UP_CMD_LO n, 0 to 2: Command being run by the up-stream engine, bits 31:0, slots 0 to 2. Undefined after reset.
 func (p XDMA) ReadUpCmdLo(n int) XDMAUpCmdLo {
-	return XDMAUpCmdLo(reg.Read32(p.Base + 0x60 + uintptr(n)*0x8))
+	return XDMAUpCmdLo(reg.Read32(p.Base + 0x60 + index(n, 3)*0x8))
 }
 
 // ReadUpCmdHi reads UP_CMD_HI n, 0 to 2: Command being run by the up-stream engine, bits 63:32, slots 0 to 2. Undefined after reset.
 func (p XDMA) ReadUpCmdHi(n int) XDMAUpCmdHi {
-	return XDMAUpCmdHi(reg.Read32(p.Base + 0x64 + uintptr(n)*0x8))
+	return XDMAUpCmdHi(reg.Read32(p.Base + 0x64 + index(n, 3)*0x8))
 }
 
 // XDMABMCCqBase: BMC command queue, base address.

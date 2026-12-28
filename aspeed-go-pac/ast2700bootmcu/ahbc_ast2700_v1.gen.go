@@ -10,40 +10,42 @@ type AHBC struct {
 }
 
 // ReadPortStatus0 reads PORT_STATUS0 n, 0 to 7: Per-port reserved debug/status register 0.
-func (p AHBC) ReadPortStatus0(n int) uint32 { return reg.Read32(p.Base + uintptr(n)*0x40) }
+func (p AHBC) ReadPortStatus0(n int) uint32 { return reg.Read32(p.Base + index(n, 8)*0x40) }
 
 // ReadPortStatus1 reads PORT_STATUS1 n, 0 to 7: Per-port reserved debug/status register 1.
-func (p AHBC) ReadPortStatus1(n int) uint32 { return reg.Read32(p.Base + 0x4 + uintptr(n)*0x40) }
+func (p AHBC) ReadPortStatus1(n int) uint32 { return reg.Read32(p.Base + 0x4 + index(n, 8)*0x40) }
 
 // ReadPortStatus2 reads PORT_STATUS2 n, 0 to 7: Per-port reserved debug/status register 2.
-func (p AHBC) ReadPortStatus2(n int) uint32 { return reg.Read32(p.Base + 0x8 + uintptr(n)*0x40) }
+func (p AHBC) ReadPortStatus2(n int) uint32 { return reg.Read32(p.Base + 0x8 + index(n, 8)*0x40) }
 
 // ReadPortStatus3 reads PORT_STATUS3 n, 0 to 7: Per-port reserved debug/status register 3.
-func (p AHBC) ReadPortStatus3(n int) uint32 { return reg.Read32(p.Base + 0xc + uintptr(n)*0x40) }
+func (p AHBC) ReadPortStatus3(n int) uint32 { return reg.Read32(p.Base + 0xc + index(n, 8)*0x40) }
 
 // ReadPortStatus4 reads PORT_STATUS4 n, 0 to 7: Per-port reserved debug/status register 4.
-func (p AHBC) ReadPortStatus4(n int) uint32 { return reg.Read32(p.Base + 0x10 + uintptr(n)*0x40) }
+func (p AHBC) ReadPortStatus4(n int) uint32 { return reg.Read32(p.Base + 0x10 + index(n, 8)*0x40) }
 
 // ReadPortStatus5 reads PORT_STATUS5 n, 0 to 7: Per-port reserved debug/status register 5.
-func (p AHBC) ReadPortStatus5(n int) uint32 { return reg.Read32(p.Base + 0x14 + uintptr(n)*0x40) }
+func (p AHBC) ReadPortStatus5(n int) uint32 { return reg.Read32(p.Base + 0x14 + index(n, 8)*0x40) }
 
 // ReadTimeoutClear reads TIMEOUT_CLEAR n, 0 to 7: Per-port timeout clear registers.
-func (p AHBC) ReadTimeoutClear(n int) uint32 { return reg.Read32(p.Base + 0x30 + uintptr(n)*0x40) }
+func (p AHBC) ReadTimeoutClear(n int) uint32 { return reg.Read32(p.Base + 0x30 + index(n, 8)*0x40) }
 
 // WriteTimeoutClear writes TIMEOUT_CLEAR n, 0 to 7.
-func (p AHBC) WriteTimeoutClear(n int, v uint32) { reg.Write32(p.Base+0x30+uintptr(n)*0x40, v) }
+func (p AHBC) WriteTimeoutClear(n int, v uint32) { reg.Write32(p.Base+0x30+index(n, 8)*0x40, v) }
 
 // ReadTimeout reads TIMEOUT n, 0 to 7: Per-port timeout control registers.
-func (p AHBC) ReadTimeout(n int) Timeout { return Timeout(reg.Read32(p.Base + 0x34 + uintptr(n)*0x40)) }
+func (p AHBC) ReadTimeout(n int) Timeout {
+	return Timeout(reg.Read32(p.Base + 0x34 + index(n, 8)*0x40))
+}
 
 // WriteTimeout writes TIMEOUT n, 0 to 7.
-func (p AHBC) WriteTimeout(n int, v Timeout) { reg.Write32(p.Base+0x34+uintptr(n)*0x40, uint32(v)) }
+func (p AHBC) WriteTimeout(n int, v Timeout) { reg.Write32(p.Base+0x34+index(n, 8)*0x40, uint32(v)) }
 
 // ReadTimeoutStatus reads TIMEOUT_STATUS n, 0 to 7: Per-port timeout status registers.
-func (p AHBC) ReadTimeoutStatus(n int) uint32 { return reg.Read32(p.Base + 0x38 + uintptr(n)*0x40) }
+func (p AHBC) ReadTimeoutStatus(n int) uint32 { return reg.Read32(p.Base + 0x38 + index(n, 8)*0x40) }
 
 // ReadTimeoutSource reads TIMEOUT_SOURCE n, 0 to 7: Per-port timeout source/status registers.
-func (p AHBC) ReadTimeoutSource(n int) uint32 { return reg.Read32(p.Base + 0x3c + uintptr(n)*0x40) }
+func (p AHBC) ReadTimeoutSource(n int) uint32 { return reg.Read32(p.Base + 0x3c + index(n, 8)*0x40) }
 
 // ReadMasterCtrl0 reads MASTER_CTRL0: Reserved AHB matrix control register.
 func (p AHBC) ReadMasterCtrl0() MasterCtrl0 { return MasterCtrl0(reg.Read32(p.Base + 0x200)) }
@@ -76,22 +78,22 @@ func (p AHBC) ReadMasterConfig1() MasterConfig1 { return MasterConfig1(reg.Read3
 func (p AHBC) WriteMasterConfig1(v MasterConfig1) { reg.Write32(p.Base+0x214, uint32(v)) }
 
 // ReadMasterEnable reads MASTER_ENABLE n, 0 to 1: Reserved AHB matrix per-master enable registers.
-func (p AHBC) ReadMasterEnable(n int) uint32 { return reg.Read32(p.Base + 0x218 + uintptr(n)*0x4) }
+func (p AHBC) ReadMasterEnable(n int) uint32 { return reg.Read32(p.Base + 0x218 + index(n, 2)*0x4) }
 
 // WriteMasterEnable writes MASTER_ENABLE n, 0 to 1.
-func (p AHBC) WriteMasterEnable(n int, v uint32) { reg.Write32(p.Base+0x218+uintptr(n)*0x4, v) }
+func (p AHBC) WriteMasterEnable(n int, v uint32) { reg.Write32(p.Base+0x218+index(n, 2)*0x4, v) }
 
 // ReadWindowCfg reads WINDOW_CFG n, 0 to 7: Reserved AHB matrix window configuration registers.
-func (p AHBC) ReadWindowCfg(n int) uint32 { return reg.Read32(p.Base + 0x220 + uintptr(n)*0x4) }
+func (p AHBC) ReadWindowCfg(n int) uint32 { return reg.Read32(p.Base + 0x220 + index(n, 8)*0x4) }
 
 // WriteWindowCfg writes WINDOW_CFG n, 0 to 7.
-func (p AHBC) WriteWindowCfg(n int, v uint32) { reg.Write32(p.Base+0x220+uintptr(n)*0x4, v) }
+func (p AHBC) WriteWindowCfg(n int, v uint32) { reg.Write32(p.Base+0x220+index(n, 8)*0x4, v) }
 
 // ReadWindowCfgExt reads WINDOW_CFG_EXT n, 0 to 7: Reserved AHB matrix window configuration registers.
-func (p AHBC) ReadWindowCfgExt(n int) uint32 { return reg.Read32(p.Base + 0x260 + uintptr(n)*0x4) }
+func (p AHBC) ReadWindowCfgExt(n int) uint32 { return reg.Read32(p.Base + 0x260 + index(n, 8)*0x4) }
 
 // WriteWindowCfgExt writes WINDOW_CFG_EXT n, 0 to 7.
-func (p AHBC) WriteWindowCfgExt(n int, v uint32) { reg.Write32(p.Base+0x260+uintptr(n)*0x4, v) }
+func (p AHBC) WriteWindowCfgExt(n int, v uint32) { reg.Write32(p.Base+0x260+index(n, 8)*0x4, v) }
 
 // ReadInterruptCtrl reads INTERRUPT_CTRL: Reserved AHB matrix interrupt control register.
 func (p AHBC) ReadInterruptCtrl() InterruptCtrl { return InterruptCtrl(reg.Read32(p.Base + 0x2a0)) }

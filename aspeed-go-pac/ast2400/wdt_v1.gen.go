@@ -94,10 +94,10 @@ func (p WDT) ReadSwResetSel0() WDTSwResetMask1 { return WDTSwResetMask1(reg.Read
 func (p WDT) WriteSwResetSel0(v WDTSwResetMask1) { reg.Write32(p.Base+0x34, uint32(v)) }
 
 // ReadWriteProtect reads WRITE_PROTECT n, 0 to 3: Watchdog write protection registers.
-func (p WDT) ReadWriteProtect(n int) uint32 { return reg.Read32(p.Base + 0x40 + uintptr(n)*0x4) }
+func (p WDT) ReadWriteProtect(n int) uint32 { return reg.Read32(p.Base + 0x40 + index(n, 4)*0x4) }
 
 // WriteWriteProtect writes WRITE_PROTECT n, 0 to 3.
-func (p WDT) WriteWriteProtect(n int, v uint32) { reg.Write32(p.Base+0x40+uintptr(n)*0x4, v) }
+func (p WDT) WriteWriteProtect(n int, v uint32) { reg.Write32(p.Base+0x40+index(n, 4)*0x4, v) }
 
 // WDTCounter: 32-bit counter / reload value (WDT00 and WDT04 share this layout).
 type WDTCounter uint32

@@ -31,32 +31,32 @@ func (p DPTX) ReadSwintCPUStatus() DPTXSwintStatusF {
 
 // ReadCPUTimerCtrl reads CPU_TIMER_CTRL n, 0 to 2: Down counter timer, control. Three timers, 0x10 apart. Raises its interrupt at the warning value and at zero. Reset 0.
 func (p DPTX) ReadCPUTimerCtrl(n int) TimerCtrlF {
-	return TimerCtrlF(reg.Read32(p.Base + 0x10 + uintptr(n)*0x10))
+	return TimerCtrlF(reg.Read32(p.Base + 0x10 + index(n, 3)*0x10))
 }
 
 // WriteCPUTimerCtrl writes CPU_TIMER_CTRL n, 0 to 2.
 func (p DPTX) WriteCPUTimerCtrl(n int, v TimerCtrlF) {
-	reg.Write32(p.Base+0x10+uintptr(n)*0x10, uint32(v))
+	reg.Write32(p.Base+0x10+index(n, 3)*0x10, uint32(v))
 }
 
 // ReadCPUTimerInit reads CPU_TIMER_INIT n, 0 to 2: Timer start value and tick. Reset 0.
 func (p DPTX) ReadCPUTimerInit(n int) TimerInitF {
-	return TimerInitF(reg.Read32(p.Base + 0x14 + uintptr(n)*0x10))
+	return TimerInitF(reg.Read32(p.Base + 0x14 + index(n, 3)*0x10))
 }
 
 // WriteCPUTimerInit writes CPU_TIMER_INIT n, 0 to 2.
 func (p DPTX) WriteCPUTimerInit(n int, v TimerInitF) {
-	reg.Write32(p.Base+0x14+uintptr(n)*0x10, uint32(v))
+	reg.Write32(p.Base+0x14+index(n, 3)*0x10, uint32(v))
 }
 
 // ReadCPUTimerStatus reads CPU_TIMER_STATUS n, 0 to 2: Timer flags and current value. Reset 0.
 func (p DPTX) ReadCPUTimerStatus(n int) TimerStatusF {
-	return TimerStatusF(reg.Read32(p.Base + 0x18 + uintptr(n)*0x10))
+	return TimerStatusF(reg.Read32(p.Base + 0x18 + index(n, 3)*0x10))
 }
 
 // WriteCPUTimerStatus writes CPU_TIMER_STATUS n, 0 to 2.
 func (p DPTX) WriteCPUTimerStatus(n int, v TimerStatusF) {
-	reg.Write32(p.Base+0x18+uintptr(n)*0x10, uint32(v))
+	reg.Write32(p.Base+0x18+index(n, 3)*0x10, uint32(v))
 }
 
 // ReadVersion reads VERSION: Version number of the DP transmitter. Reset 0x20190815.
@@ -84,32 +84,32 @@ func (p DPTX) ReadSwintMCUStatus() DPTXSwintStatusF {
 
 // ReadMCUTimerCtrl reads MCU_TIMER_CTRL n, 0 to 2: Down counter timer, control. Three timers, 0x10 apart. Raises its interrupt at the warning value and at zero. Reset 0.
 func (p DPTX) ReadMCUTimerCtrl(n int) TimerCtrlF {
-	return TimerCtrlF(reg.Read32(p.Base + 0x50 + uintptr(n)*0x10))
+	return TimerCtrlF(reg.Read32(p.Base + 0x50 + index(n, 3)*0x10))
 }
 
 // WriteMCUTimerCtrl writes MCU_TIMER_CTRL n, 0 to 2.
 func (p DPTX) WriteMCUTimerCtrl(n int, v TimerCtrlF) {
-	reg.Write32(p.Base+0x50+uintptr(n)*0x10, uint32(v))
+	reg.Write32(p.Base+0x50+index(n, 3)*0x10, uint32(v))
 }
 
 // ReadMCUTimerInit reads MCU_TIMER_INIT n, 0 to 2: Timer start value and tick. Reset 0.
 func (p DPTX) ReadMCUTimerInit(n int) TimerInitF {
-	return TimerInitF(reg.Read32(p.Base + 0x54 + uintptr(n)*0x10))
+	return TimerInitF(reg.Read32(p.Base + 0x54 + index(n, 3)*0x10))
 }
 
 // WriteMCUTimerInit writes MCU_TIMER_INIT n, 0 to 2.
 func (p DPTX) WriteMCUTimerInit(n int, v TimerInitF) {
-	reg.Write32(p.Base+0x54+uintptr(n)*0x10, uint32(v))
+	reg.Write32(p.Base+0x54+index(n, 3)*0x10, uint32(v))
 }
 
 // ReadMCUTimerStatus reads MCU_TIMER_STATUS n, 0 to 2: Timer flags and current value. Reset 0.
 func (p DPTX) ReadMCUTimerStatus(n int) TimerStatusF {
-	return TimerStatusF(reg.Read32(p.Base + 0x58 + uintptr(n)*0x10))
+	return TimerStatusF(reg.Read32(p.Base + 0x58 + index(n, 3)*0x10))
 }
 
 // WriteMCUTimerStatus writes MCU_TIMER_STATUS n, 0 to 2.
 func (p DPTX) WriteMCUTimerStatus(n int, v TimerStatusF) {
-	reg.Write32(p.Base+0x58+uintptr(n)*0x10, uint32(v))
+	reg.Write32(p.Base+0x58+index(n, 3)*0x10, uint32(v))
 }
 
 // ReadHPDStatus reads HPD_STATUS: Hot plug detect state. Reset 0.
@@ -141,15 +141,15 @@ func (p DPTX) WriteAuxReqAddr(v DPTXAuxReqAddr) { reg.Write32(p.Base+0x8c, uint3
 
 // ReadAuxReqData reads AUX_REQ_DATA n, 0 to 3: Data bytes 0 to 15 of an AUX request, four per register, lowest byte first. Reset 0.
 func (p DPTX) ReadAuxReqData(n int) AuxDataF {
-	return AuxDataF(reg.Read32(p.Base + 0x90 + uintptr(n)*0x4))
+	return AuxDataF(reg.Read32(p.Base + 0x90 + index(n, 4)*0x4))
 }
 
 // WriteAuxReqData writes AUX_REQ_DATA n, 0 to 3.
-func (p DPTX) WriteAuxReqData(n int, v AuxDataF) { reg.Write32(p.Base+0x90+uintptr(n)*0x4, uint32(v)) }
+func (p DPTX) WriteAuxReqData(n int, v AuxDataF) { reg.Write32(p.Base+0x90+index(n, 4)*0x4, uint32(v)) }
 
 // ReadAuxReplyData reads AUX_REPLY_DATA n, 0 to 3: Data bytes 0 to 15 of an AUX reply, four per register, lowest byte first. Reset 0.
 func (p DPTX) ReadAuxReplyData(n int) AuxDataRF {
-	return AuxDataRF(reg.Read32(p.Base + 0xa0 + uintptr(n)*0x4))
+	return AuxDataRF(reg.Read32(p.Base + 0xa0 + index(n, 4)*0x4))
 }
 
 // ReadAuxReplyStatus reads AUX_REPLY_STATUS: Header and statistics of the last AUX reply. Reset 0.
@@ -297,12 +297,12 @@ func (p DPTX) ReadPHYXcfgo() DPTXPHYXcfgo { return DPTXPHYXcfgo(reg.Read32(p.Bas
 
 // ReadPHYXcfgi reads PHY_XCFGI n, 0 to 4: Vendor configuration input of the PHY, 160 bits, lowest word first. Reset 0.
 func (p DPTX) ReadPHYXcfgi(n int) DPTXValue32 {
-	return DPTXValue32(reg.Read32(p.Base + 0x118 + uintptr(n)*0x4))
+	return DPTXValue32(reg.Read32(p.Base + 0x118 + index(n, 5)*0x4))
 }
 
 // WritePHYXcfgi writes PHY_XCFGI n, 0 to 4.
 func (p DPTX) WritePHYXcfgi(n int, v DPTXValue32) {
-	reg.Write32(p.Base+0x118+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x118+index(n, 5)*0x4, uint32(v))
 }
 
 // ReadPHYClkSel reads PHY_CLK_SEL: Reference clock of the PHY. Reset 0.
@@ -329,12 +329,12 @@ func (p DPTX) WritePHYRxdataAuto(v DPTXPHYRxdataAuto) { reg.Write32(p.Base+0x13c
 
 // ReadPHYRxdataL0 reads PHY_RXDATA_L0 n, 0 to 3: Captured symbols of lane 0, 127 bits, lowest word first. Reset 0.
 func (p DPTX) ReadPHYRxdataL0(n int) DPTXValue32 {
-	return DPTXValue32(reg.Read32(p.Base + 0x140 + uintptr(n)*0x4))
+	return DPTXValue32(reg.Read32(p.Base + 0x140 + index(n, 4)*0x4))
 }
 
 // ReadPHYRxdataL1 reads PHY_RXDATA_L1 n, 0 to 3: Captured symbols of lane 1, 127 bits, lowest word first. Reset 0.
 func (p DPTX) ReadPHYRxdataL1(n int) DPTXValue32 {
-	return DPTXValue32(reg.Read32(p.Base + 0x150 + uintptr(n)*0x4))
+	return DPTXValue32(reg.Read32(p.Base + 0x150 + index(n, 4)*0x4))
 }
 
 // ReadIntVGACfg reads INT_VGA_CFG: Interrupts of the DP transmitter to the VGA. Only the AUX and hot plug sources exist. Reset 0x00FFFF00.

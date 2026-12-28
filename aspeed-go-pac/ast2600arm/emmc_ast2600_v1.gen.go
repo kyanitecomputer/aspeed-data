@@ -97,7 +97,7 @@ func (p EMMCSlot) WriteCmd(v EMMCSlotCmd) { reg.Write32(p.Base+0xc, uint32(v)) }
 
 // ReadResp reads RESP n, 0 to 3: Response of the card, 128 bits in four words, lowest word first. Short responses (R1, R3 to R6) are in word 0, the bits 39:8 of the response. R2 (CID, CSD) is in the bits 119:0, bits 127:8 of the response. The Auto CMD12 response is in word 3. Reset 0.
 func (p EMMCSlot) ReadResp(n int) EMMCValue32 {
-	return EMMCValue32(reg.Read32(p.Base + 0x10 + uintptr(n)*0x4))
+	return EMMCValue32(reg.Read32(p.Base + 0x10 + index(n, 4)*0x4))
 }
 
 // ReadBufData reads BUF_DATA: Data port: read or write the data buffer one word at a time when DMA is not used. Reset 0.

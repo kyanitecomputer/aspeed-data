@@ -56,43 +56,45 @@ func (p PECI) WriteIntStatus(v PECIIntStatus) { reg.Write32(p.Base+0x1c, uint32(
 
 // ReadWrData reads WR_DATA n, 0 to 3: Write data bytes 1 to 16, 4 per register, normal mode. Undefined after reset.
 func (p PECI) ReadWrData(n int) PECIValue32 {
-	return PECIValue32(reg.Read32(p.Base + 0x20 + uintptr(n)*0x4))
+	return PECIValue32(reg.Read32(p.Base + 0x20 + index(n, 4)*0x4))
 }
 
 // WriteWrData writes WR_DATA n, 0 to 3.
-func (p PECI) WriteWrData(n int, v PECIValue32) { reg.Write32(p.Base+0x20+uintptr(n)*0x4, uint32(v)) }
+func (p PECI) WriteWrData(n int, v PECIValue32) { reg.Write32(p.Base+0x20+index(n, 4)*0x4, uint32(v)) }
 
 // ReadRdData reads RD_DATA n, 0 to 3: Read data bytes 1 to 16, 4 per register, normal mode. Undefined after reset.
 func (p PECI) ReadRdData(n int) PECIValue32 {
-	return PECIValue32(reg.Read32(p.Base + 0x30 + uintptr(n)*0x4))
+	return PECIValue32(reg.Read32(p.Base + 0x30 + index(n, 4)*0x4))
 }
 
 // ReadWrDataHi reads WR_DATA_HI n, 0 to 3: Write data bytes 17 to 32, 4 per register, normal mode. Undefined after reset.
 func (p PECI) ReadWrDataHi(n int) PECIValue32 {
-	return PECIValue32(reg.Read32(p.Base + 0x40 + uintptr(n)*0x4))
+	return PECIValue32(reg.Read32(p.Base + 0x40 + index(n, 4)*0x4))
 }
 
 // WriteWrDataHi writes WR_DATA_HI n, 0 to 3.
-func (p PECI) WriteWrDataHi(n int, v PECIValue32) { reg.Write32(p.Base+0x40+uintptr(n)*0x4, uint32(v)) }
+func (p PECI) WriteWrDataHi(n int, v PECIValue32) {
+	reg.Write32(p.Base+0x40+index(n, 4)*0x4, uint32(v))
+}
 
 // ReadRdDataHi reads RD_DATA_HI n, 0 to 3: Read data bytes 17 to 32, 4 per register, normal mode. Undefined after reset.
 func (p PECI) ReadRdDataHi(n int) PECIValue32 {
-	return PECIValue32(reg.Read32(p.Base + 0x50 + uintptr(n)*0x4))
+	return PECIValue32(reg.Read32(p.Base + 0x50 + index(n, 4)*0x4))
 }
 
 // ReadWrDataExt reads WR_DATA_EXT n, 0 to 15: Write data bytes 1 to 64, 4 per register, 64-byte mode. Undefined after reset.
 func (p PECI) ReadWrDataExt(n int) PECIValue32 {
-	return PECIValue32(reg.Read32(p.Base + 0x80 + uintptr(n)*0x4))
+	return PECIValue32(reg.Read32(p.Base + 0x80 + index(n, 16)*0x4))
 }
 
 // WriteWrDataExt writes WR_DATA_EXT n, 0 to 15.
 func (p PECI) WriteWrDataExt(n int, v PECIValue32) {
-	reg.Write32(p.Base+0x80+uintptr(n)*0x4, uint32(v))
+	reg.Write32(p.Base+0x80+index(n, 16)*0x4, uint32(v))
 }
 
 // ReadRdDataExt reads RD_DATA_EXT n, 0 to 15: Read data bytes 1 to 64, 4 per register, 64-byte mode. Undefined after reset.
 func (p PECI) ReadRdDataExt(n int) PECIValue32 {
-	return PECIValue32(reg.Read32(p.Base + 0xc0 + uintptr(n)*0x4))
+	return PECIValue32(reg.Read32(p.Base + 0xc0 + index(n, 16)*0x4))
 }
 
 // PECICapFcs: Check bytes received from the target.

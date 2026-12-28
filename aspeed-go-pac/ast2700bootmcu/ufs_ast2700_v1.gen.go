@@ -60,19 +60,19 @@ func (p UFS) ReadMphyRelease() uint32 { return reg.Read32(p.Base + 0x1c) }
 func (p UFS) WriteMphyRelease(v uint32) { reg.Write32(p.Base+0x1c, v) }
 
 // ReadMphyXcfgd reads MPHY_XCFGD n, 0 to 4.
-func (p UFS) ReadMphyXcfgd(n int) uint32 { return reg.Read32(p.Base + 0x20 + uintptr(n)*0x4) }
+func (p UFS) ReadMphyXcfgd(n int) uint32 { return reg.Read32(p.Base + 0x20 + index(n, 5)*0x4) }
 
 // WriteMphyXcfgd writes MPHY_XCFGD n, 0 to 4.
-func (p UFS) WriteMphyXcfgd(n int, v uint32) { reg.Write32(p.Base+0x20+uintptr(n)*0x4, v) }
+func (p UFS) WriteMphyXcfgd(n int, v uint32) { reg.Write32(p.Base+0x20+index(n, 5)*0x4, v) }
 
 // ReadMphyXcfga reads MPHY_XCFGA n, 0 to 12.
-func (p UFS) ReadMphyXcfga(n int) uint32 { return reg.Read32(p.Base + 0x34 + uintptr(n)*0x4) }
+func (p UFS) ReadMphyXcfga(n int) uint32 { return reg.Read32(p.Base + 0x34 + index(n, 13)*0x4) }
 
 // WriteMphyXcfga writes MPHY_XCFGA n, 0 to 12.
-func (p UFS) WriteMphyXcfga(n int, v uint32) { reg.Write32(p.Base+0x34+uintptr(n)*0x4, v) }
+func (p UFS) WriteMphyXcfga(n int, v uint32) { reg.Write32(p.Base+0x34+index(n, 13)*0x4, v) }
 
 // ReadMphyXcfgo reads MPHY_XCFGO n, 0 to 8.
-func (p UFS) ReadMphyXcfgo(n int) uint32 { return reg.Read32(p.Base + 0x68 + uintptr(n)*0x4) }
+func (p UFS) ReadMphyXcfgo(n int) uint32 { return reg.Read32(p.Base + 0x68 + index(n, 9)*0x4) }
 
 // ReadMphyCaliIn0 reads MPHY_CALI_IN0.
 func (p UFS) ReadMphyCaliIn0() MphyCaliIn0 { return MphyCaliIn0(reg.Read32(p.Base + 0x8c)) }
@@ -150,7 +150,7 @@ func (p UFS) ReadHce() Hce { return Hce(reg.Read32(p.Base + 0x234)) }
 func (p UFS) WriteHce(v Hce) { reg.Write32(p.Base+0x234, uint32(v)) }
 
 // ReadUicError reads UIC_ERROR n, 0 to 4: UIC error code registers UECPA, UECDL, UECN, UECT, UECDME.
-func (p UFS) ReadUicError(n int) uint32 { return reg.Read32(p.Base + 0x238 + uintptr(n)*0x4) }
+func (p UFS) ReadUicError(n int) uint32 { return reg.Read32(p.Base + 0x238 + index(n, 5)*0x4) }
 
 // ReadUtriacr reads UTRIACR.
 func (p UFS) ReadUtriacr() Utriacr { return Utriacr(reg.Read32(p.Base + 0x24c)) }
@@ -231,10 +231,10 @@ func (p UFS) ReadUiccmd() Uiccmd { return Uiccmd(reg.Read32(p.Base + 0x290)) }
 func (p UFS) WriteUiccmd(v Uiccmd) { reg.Write32(p.Base+0x290, uint32(v)) }
 
 // ReadUiccmdarg reads UICCMDARG n, 0 to 2.
-func (p UFS) ReadUiccmdarg(n int) uint32 { return reg.Read32(p.Base + 0x294 + uintptr(n)*0x4) }
+func (p UFS) ReadUiccmdarg(n int) uint32 { return reg.Read32(p.Base + 0x294 + index(n, 3)*0x4) }
 
 // WriteUiccmdarg writes UICCMDARG n, 0 to 2.
-func (p UFS) WriteUiccmdarg(n int, v uint32) { reg.Write32(p.Base+0x294+uintptr(n)*0x4, v) }
+func (p UFS) WriteUiccmdarg(n int, v uint32) { reg.Write32(p.Base+0x294+index(n, 3)*0x4, v) }
 
 // ReadUmaba reads UMABA.
 func (p UFS) ReadUmaba() uint32 { return reg.Read32(p.Base + 0x2b0) }
@@ -273,13 +273,13 @@ func (p UFS) ReadCdacfg() Cdacfg { return Cdacfg(reg.Read32(p.Base + 0x2d0)) }
 func (p UFS) WriteCdacfg(v Cdacfg) { reg.Write32(p.Base+0x2d0, uint32(v)) }
 
 // ReadCdatx reads CDATX n, 0 to 1.
-func (p UFS) ReadCdatx(n int) uint32 { return reg.Read32(p.Base + 0x2d4 + uintptr(n)*0x4) }
+func (p UFS) ReadCdatx(n int) uint32 { return reg.Read32(p.Base + 0x2d4 + index(n, 2)*0x4) }
 
 // WriteCdatx writes CDATX n, 0 to 1.
-func (p UFS) WriteCdatx(n int, v uint32) { reg.Write32(p.Base+0x2d4+uintptr(n)*0x4, v) }
+func (p UFS) WriteCdatx(n int, v uint32) { reg.Write32(p.Base+0x2d4+index(n, 2)*0x4, v) }
 
 // ReadCdarx reads CDARX n, 0 to 1.
-func (p UFS) ReadCdarx(n int) uint32 { return reg.Read32(p.Base + 0x2dc + uintptr(n)*0x4) }
+func (p UFS) ReadCdarx(n int) uint32 { return reg.Read32(p.Base + 0x2dc + index(n, 2)*0x4) }
 
 // ReadCdasta reads CDASTA.
 func (p UFS) ReadCdasta() Cdasta { return Cdasta(reg.Read32(p.Base + 0x2e4)) }

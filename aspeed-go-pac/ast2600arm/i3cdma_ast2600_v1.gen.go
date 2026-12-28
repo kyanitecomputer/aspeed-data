@@ -10,46 +10,46 @@ type I3CDMA struct {
 }
 
 // Ch returns CH n, 0 to 7: The channels.
-func (p I3CDMA) Ch(n int) I3CDMACh { return I3CDMACh{p.Base + uintptr(n)*0x58} }
+func (p I3CDMA) Ch(n int) I3CDMACh { return I3CDMACh{p.Base + index(n, 8)*0x58} }
 
 // ReadIntRaw reads INT_RAW n, 0 to 4: Raw interrupt events, one bit per channel. Entry 0 transfer done, 1 block done, 2 source transaction, 3 destination transaction, 4 error. Clear through INT_CLEAR. Reset 0.
 func (p I3CDMA) ReadIntRaw(n int) I3CDMAIntRaw {
-	return I3CDMAIntRaw(reg.Read32(p.Base + 0x2c0 + uintptr(n)*0x8))
+	return I3CDMAIntRaw(reg.Read32(p.Base + 0x2c0 + index(n, 5)*0x8))
 }
 
 // WriteIntRaw writes INT_RAW n, 0 to 4.
 func (p I3CDMA) WriteIntRaw(n int, v I3CDMAIntRaw) {
-	reg.Write32(p.Base+0x2c0+uintptr(n)*0x8, uint32(v))
+	reg.Write32(p.Base+0x2c0+index(n, 5)*0x8, uint32(v))
 }
 
 // ReadIntStatus reads INT_STATUS n, 0 to 4: Interrupt events that are not masked, one bit per channel. Same entries as INT_RAW. Reset 0.
 func (p I3CDMA) ReadIntStatus(n int) I3CDMAIntStatus {
-	return I3CDMAIntStatus(reg.Read32(p.Base + 0x2e8 + uintptr(n)*0x8))
+	return I3CDMAIntStatus(reg.Read32(p.Base + 0x2e8 + index(n, 5)*0x8))
 }
 
 // WriteIntStatus writes INT_STATUS n, 0 to 4.
 func (p I3CDMA) WriteIntStatus(n int, v I3CDMAIntStatus) {
-	reg.Write32(p.Base+0x2e8+uintptr(n)*0x8, uint32(v))
+	reg.Write32(p.Base+0x2e8+index(n, 5)*0x8, uint32(v))
 }
 
 // ReadIntMask reads INT_MASK n, 0 to 4: Interrupt masks, same entries as INT_RAW. Reset 0.
 func (p I3CDMA) ReadIntMask(n int) I3CDMAIntMask {
-	return I3CDMAIntMask(reg.Read32(p.Base + 0x310 + uintptr(n)*0x8))
+	return I3CDMAIntMask(reg.Read32(p.Base + 0x310 + index(n, 5)*0x8))
 }
 
 // WriteIntMask writes INT_MASK n, 0 to 4.
 func (p I3CDMA) WriteIntMask(n int, v I3CDMAIntMask) {
-	reg.Write32(p.Base+0x310+uintptr(n)*0x8, uint32(v))
+	reg.Write32(p.Base+0x310+index(n, 5)*0x8, uint32(v))
 }
 
 // ReadIntClear reads INT_CLEAR n, 0 to 4: Clears interrupt events, same entries as INT_RAW. Reset 0.
 func (p I3CDMA) ReadIntClear(n int) I3CDMAIntClear {
-	return I3CDMAIntClear(reg.Read32(p.Base + 0x338 + uintptr(n)*0x8))
+	return I3CDMAIntClear(reg.Read32(p.Base + 0x338 + index(n, 5)*0x8))
 }
 
 // WriteIntClear writes INT_CLEAR n, 0 to 4.
 func (p I3CDMA) WriteIntClear(n int, v I3CDMAIntClear) {
-	reg.Write32(p.Base+0x338+uintptr(n)*0x8, uint32(v))
+	reg.Write32(p.Base+0x338+index(n, 5)*0x8, uint32(v))
 }
 
 // ReadIntStatusAll reads INT_STATUS_ALL: Which kinds of interrupt are active in any channel. Reset 0.

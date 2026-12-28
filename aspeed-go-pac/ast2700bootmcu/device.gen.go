@@ -124,3 +124,11 @@ const (
 	// vHubA0 generic endpoint 0 registers (stride 0x10, endpoints 0..20)
 	Vhuba0Ep0Base = 0x12060200
 )
+
+// index returns n and panics unless it is below count.
+func index(n, count int) uintptr {
+	if n < 0 || n >= count {
+		panic("register index out of range")
+	}
+	return uintptr(n)
+}

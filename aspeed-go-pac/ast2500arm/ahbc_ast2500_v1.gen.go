@@ -41,7 +41,7 @@ func (p AHBC) ReadFIFOMerge() AHBCValue32 { return AHBCValue32(reg.Read32(p.Base
 
 // ReadFIFO reads FIFO n, 0 to 7: Stages of the recorder FIFO, 0 to 7. Undefined after reset.
 func (p AHBC) ReadFIFO(n int) AHBCValue32 {
-	return AHBCValue32(reg.Read32(p.Base + 0x60 + uintptr(n)*0x4))
+	return AHBCValue32(reg.Read32(p.Base + 0x60 + index(n, 8)*0x4))
 }
 
 // ReadPriority reads PRIORITY: Arbiter level of each bus master. Key protected. Masters at the higher level win over those at the lower level, inside a level they take turns. Reset 0x1.

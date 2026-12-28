@@ -89,11 +89,11 @@ func (p USBDEV) WriteEp0Buf(v USBDEVEp0Buf) { reg.Write32(p.Base+0x34, uint32(v)
 
 // ReadSetupData reads SETUP_DATA n, 0 to 1: Eight-byte SETUP packet buffer as two words.
 func (p USBDEV) ReadSetupData(n int) USBDEVValue32 {
-	return USBDEVValue32(reg.Read32(p.Base + 0x80 + uintptr(n)*0x4))
+	return USBDEVValue32(reg.Read32(p.Base + 0x80 + index(n, 2)*0x4))
 }
 
 // Ep returns EP n, 0 to 3: Pool of programmable endpoints.
-func (p USBDEV) Ep(n int) USBDEVEp { return USBDEVEp{p.Base + 0x200 + uintptr(n)*0x10} }
+func (p USBDEV) Ep(n int) USBDEVEp { return USBDEVEp{p.Base + 0x200 + index(n, 4)*0x10} }
 
 // PHY returns PHY: PHY control.
 func (p USBDEV) PHY() USBDEVPHY { return USBDEVPHY{p.Base + 0x800} }
