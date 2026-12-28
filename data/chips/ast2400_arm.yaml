@@ -213,6 +213,11 @@ peripherals:
     address: 0x1E700000
     description: "Video engine"
 
+  - name:    XDMA
+    block:   xdma_ast2400_v1::XDMA
+    address: 0x1E6E7000
+    description: "DMA between the BMC and the host over PCIe"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }

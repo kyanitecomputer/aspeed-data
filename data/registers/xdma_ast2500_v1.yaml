@@ -1,0 +1,735 @@
+# AST2500 X-DMA at 0x1E6E7000 (BMC side). Moves 2D frames between BMC memory and the host over PCIe, driven by command queues in memory. The host sees the same registers at offset 0x1000 of its MMIO window.
+# Up is from BMC memory to the host, down is the other way. Registers are described as the BMC sees them: where the host view differs, the text says so.
+
+block/XDMA:
+  description: >
+    DMA engine that copies frames between BMC memory and PCIe host memory
+    using command queues in memory. One queue each for the host, the BMC and
+    the VGA.
+  items:
+    - name: HOST_CQ_BASE_LO
+      description: >
+        Host command queue, base address low part. Reset 0.
+      byte_offset: 0x0
+      fieldset: XDMA_HOST_CQ_BASE_LO
+
+    - name: HOST_CQ_END
+      description: >
+        Host command queue, end pointer. Reset 0.
+      byte_offset: 0x4
+      fieldset: XDMA_HOST_CQ_END
+
+    - name: HOST_CQ_WPTR
+      description: >
+        Host command queue, write pointer. Reset 0.
+      byte_offset: 0x8
+      fieldset: XDMA_HOST_CQ_WPTR
+
+    - name: HOST_CQ_RPTR
+      description: >
+        Host command queue, read pointer. Reset 0.
+      byte_offset: 0xc
+      fieldset: XDMA_HOST_CQ_RPTR
+
+    - name: BMC_CQ_BASE
+      description: >
+        BMC command queue, base address. Reset 0.
+      byte_offset: 0x10
+      fieldset: XDMA_BMC_CQ_BASE
+
+    - name: BMC_CQ_END
+      description: >
+        BMC command queue, end pointer. Reset 0.
+      byte_offset: 0x14
+      fieldset: XDMA_BMC_CQ_END
+
+    - name: BMC_CQ_WPTR
+      description: >
+        BMC command queue, write pointer. Reset 0.
+      byte_offset: 0x18
+      fieldset: XDMA_BMC_CQ_WPTR
+
+    - name: BMC_CQ_RPTR
+      description: >
+        BMC command queue, read pointer. Undefined after reset.
+      byte_offset: 0x1c
+      fieldset: XDMA_BMC_CQ_RPTR
+
+    - name: CTRL
+      description: >
+        Interrupt enables and engine control. Bits 6:4 belong to the BMC side,
+        bits 3:0 to the host side. Reset 0.
+      byte_offset: 0x20
+      fieldset: XDMA_CTRL
+
+    - name: STATUS
+      description: >
+        Interrupt flags and engine status. A dirty frame is a transfer that
+        ended with an error. The BMC clears bit 6 by writing 1 when
+        CTRL.DIRTY_CLEAR_MODE is 0, and bit 25 when it is 1. Undefined after
+        reset.
+      byte_offset: 0x24
+      fieldset: XDMA_STATUS
+
+    - name: DOWN_FRAME_SIZE
+      description: >
+        Size of the line that the down-stream engine is sending. Undefined
+        after reset.
+      byte_offset: 0x28
+      access: Read
+      fieldset: XDMA_DOWN_FRAME_SIZE
+
+    - name: DOWN_PROBE
+      description: >
+        Debug probe of the down-stream PCIe path. Undefined after reset.
+      byte_offset: 0x30
+      access: Read
+      fieldset: XDMA_DOWN_PROBE
+
+    - name: UP_PROBE
+      description: >
+        Debug probe of the up-stream PCIe path. Undefined after reset.
+      byte_offset: 0x34
+      access: Read
+      fieldset: XDMA_UP_PROBE
+
+    - name: DOWN_CMD1
+      description: >
+        Second word of the down-stream command being run. Undefined after
+        reset.
+      byte_offset: 0x38
+      access: Read
+      fieldset: XDMA_DOWN_CMD1
+
+    - name: DOWN_CMD2
+      description: >
+        Third word of the down-stream command being run. Undefined after
+        reset.
+      byte_offset: 0x3c
+      access: Read
+      fieldset: CMD_WORD2
+
+    - name: UP_CMD0_LO
+      description: >
+        First word of the up-stream command being run. Undefined after reset.
+      byte_offset: 0x40
+      access: Read
+      fieldset: XDMA_UP_CMD0_LO
+
+    - name: UP_CMD0_HI
+      description: >
+        First word of the up-stream command being run, upper half. Undefined
+        after reset.
+      byte_offset: 0x44
+      access: Read
+      fieldset: XDMA_UP_CMD0_HI
+
+    - name: UP_CMD1_LO
+      description: >
+        Second word of the up-stream command being run. Undefined after reset.
+      byte_offset: 0x48
+      access: Read
+      fieldset: XDMA_UP_CMD1_LO
+
+    - name: UP_CMD1_HI
+      description: >
+        Second word of the up-stream command being run, upper half. Undefined
+        after reset.
+      byte_offset: 0x4c
+      access: Read
+      fieldset: XDMA_UP_CMD1_HI
+
+    - name: UP_CMD2_LO
+      description: >
+        Third word of the up-stream command being run. Undefined after reset.
+      byte_offset: 0x50
+      access: Read
+      fieldset: CMD_WORD2
+
+    - name: UP_CMD2_HI
+      description: >
+        Third word of the up-stream command being run, upper half. Undefined
+        after reset.
+      byte_offset: 0x54
+      access: Read
+      fieldset: XDMA_UP_CMD2_HI
+
+    - name: HOST_CQ_BASE_HI
+      description: >
+        Host command queue, base address bits 63:32. Undefined after reset.
+      byte_offset: 0x60
+      fieldset: XDMA_HOST_CQ_BASE_HI
+
+    - name: VGA_CQ_BASE_LO
+      description: >
+        VGA command queue, base address low part. Reset 0.
+      byte_offset: 0x64
+      fieldset: XDMA_VGA_CQ_BASE_LO
+
+    - name: VGA_CQ_END
+      description: >
+        VGA command queue, end pointer. Reset 0.
+      byte_offset: 0x68
+      fieldset: XDMA_VGA_CQ_END
+
+    - name: VGA_CQ_WPTR
+      description: >
+        VGA command queue, write pointer. Reset 0.
+      byte_offset: 0x6c
+      fieldset: XDMA_VGA_CQ_WPTR
+
+    - name: VGA_CQ_RPTR
+      description: >
+        VGA command queue, read pointer. Reset 0.
+      byte_offset: 0x70
+      fieldset: XDMA_VGA_CQ_RPTR
+
+    - name: VGA_STATUS
+      description: >
+        Status of the VGA command queue. Undefined after reset.
+      byte_offset: 0x74
+      fieldset: XDMA_VGA_STATUS
+
+    - name: VGA_CQ_BASE_HI
+      description: >
+        VGA command queue, base address bits 63:32. Undefined after reset.
+      byte_offset: 0x78
+      fieldset: XDMA_VGA_CQ_BASE_HI
+
+fieldset/CMD_WORD2:
+  description: >
+    Third word of a command that is being run.
+  fields:
+    - name: LINE_SIZE
+      description: >
+        Bits [14:3]: Bytes per line, bits 14:3, in units of 8 bytes.
+      bit_offset: 3
+      bit_size: 12
+    - name: INT_DIR
+      description: >
+        Bit [15]: Interrupt target: 0 = host, 1 = BMC.
+      bit_offset: 15
+      bit_size: 1
+    - name: LINES
+      description: >
+        Bits [27:16]: Number of lines minus 1.
+      bit_offset: 16
+      bit_size: 12
+    - name: INT_EN
+      description: >
+        Bit [31]: 1 = raise an interrupt when the command finishes.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/XDMA_HOST_CQ_BASE_LO:
+  description: >
+    Host command queue, base address low part.
+  fields:
+    - name: BASE
+      description: >
+        Bits [31:3]: Address bits 31:3 of the queue, 8-byte aligned.
+      bit_offset: 3
+      bit_size: 29
+
+fieldset/XDMA_HOST_CQ_END:
+  description: >
+    Host command queue, end pointer.
+  fields:
+    - name: END
+      description: >
+        Bits [17:0]: Queue length in units of 8 bytes.
+      bit_offset: 0
+      bit_size: 18
+
+fieldset/XDMA_HOST_CQ_WPTR:
+  description: >
+    Host command queue, write pointer.
+  fields:
+    - name: WPTR
+      description: >
+        Bits [17:0]: Index of the next entry to be filled by software, in
+        units of 8 bytes.
+      bit_offset: 0
+      bit_size: 18
+
+fieldset/XDMA_HOST_CQ_RPTR:
+  description: >
+    Host command queue, read pointer.
+  fields:
+    - name: RPTR
+      description: >
+        Bits [17:0]: Index of the next entry the engine reads, in units of 8
+        bytes.
+      bit_offset: 0
+      bit_size: 18
+    - name: VALID
+      description: >
+        Bit [31] (read-only): Set when the pointers may be written.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/XDMA_BMC_CQ_BASE:
+  description: >
+    BMC command queue, base address.
+  fields:
+    - name: BASE
+      description: >
+        Bits [29:4]: Address bits 29:4 of the queue, 16-byte aligned.
+      bit_offset: 4
+      bit_size: 26
+
+fieldset/XDMA_BMC_CQ_END:
+  description: >
+    BMC command queue, end pointer.
+  fields:
+    - name: END
+      description: >
+        Bits [17:0]: Queue length in units of 8 bytes.
+      bit_offset: 0
+      bit_size: 18
+
+fieldset/XDMA_BMC_CQ_WPTR:
+  description: >
+    BMC command queue, write pointer.
+  fields:
+    - name: WPTR
+      description: >
+        Bits [17:0]: Index of the next entry to be filled by software, in
+        units of 8 bytes.
+      bit_offset: 0
+      bit_size: 18
+
+fieldset/XDMA_BMC_CQ_RPTR:
+  description: >
+    BMC command queue, read pointer.
+  fields:
+    - name: RPTR
+      description: >
+        Bits [17:0]: Index of the next entry the engine reads, in units of 8
+        bytes.
+      bit_offset: 0
+      bit_size: 18
+    - name: VALID
+      description: >
+        Bit [31] (read-only): Set when the pointers may be written.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/XDMA_CTRL:
+  description: >
+    Interrupt enables and engine control. Bits 6:4 belong to the BMC side,
+    bits 3:0 to the host side.
+  fields:
+    - name: EN_HOST_UP_DONE
+      description: >
+        Bit [0]: Interrupt when an up-stream transfer is done (host side
+        only).
+      bit_offset: 0
+      bit_size: 1
+    - name: EN_HOST_DOWN_DONE
+      description: >
+        Bit [1]: Interrupt when a down-stream transfer is done (host side
+        only).
+      bit_offset: 1
+      bit_size: 1
+    - name: EN_HOST_DOWN_DIRTY
+      description: >
+        Bit [2]: Interrupt for a dirty frame of a down-stream transfer (host
+        side only).
+      bit_offset: 2
+      bit_size: 1
+    - name: EN_HOST_CQ_DIRTY
+      description: >
+        Bit [3]: Interrupt for a dirty frame while fetching from the host
+        queue (host side only).
+      bit_offset: 3
+      bit_size: 1
+    - name: EN_UP_DONE
+      description: >
+        Bit [4]: Interrupt when an up-stream transfer is done (BMC side only).
+      bit_offset: 4
+      bit_size: 1
+    - name: EN_DOWN_DONE
+      description: >
+        Bit [5]: Interrupt when a down-stream transfer is done (BMC side
+        only).
+      bit_offset: 5
+      bit_size: 1
+    - name: EN_DOWN_DIRTY
+      description: >
+        Bit [6]: Interrupt on a dirty frame of a down-stream transfer (BMC
+        side only).
+      bit_offset: 6
+      bit_size: 1
+    - name: DIRTY_CLEAR_MODE
+      description: >
+        Bit [12]: Selects the bits that clear a dirty frame flag. 0 = the
+        flags in STATUS bits 6, 3 and 2 are cleared by writing 1. 1 = STATUS
+        bits 26 and 25 are cleared by writing 1.
+      bit_offset: 12
+      bit_size: 1
+    - name: INT_EDGE
+      description: >
+        Bit [13]: Interrupt type: 0 = level, 1 = edge.
+      bit_offset: 13
+      bit_size: 1
+    - name: DOWN_WR_DELAY
+      description: >
+        Bits [16:14]: Delay between down-stream write requests, encoded in 3
+        bits.
+      bit_offset: 14
+      bit_size: 3
+    - name: DOWN_REQ_SIZE
+      description: >
+        Bits [19:17]: Largest PCIe read request used for down-stream
+        transfers.
+      bit_offset: 17
+      bit_size: 3
+      enum: XDMA_REQ_SIZE
+    - name: DOWN_OUTSTANDING_DATA
+      description: >
+        Bits [23:21]: Number of outstanding data credits of down-stream
+        transfers, encoded in 3 bits.
+      bit_offset: 21
+      bit_size: 3
+    - name: DOWN_OUTSTANDING_HDR
+      description: >
+        Bits [25:24]: Number of outstanding headers of down-stream transfers,
+        encoded in 2 bits.
+      bit_offset: 24
+      bit_size: 2
+    - name: DOWN_BUF_THRESHOLD
+      description: >
+        Bits [27:26]: Threshold of the down-stream data buffer.
+      bit_offset: 26
+      bit_size: 2
+    - name: DOWN_BUF_TIMEOUT_EN
+      description: >
+        Bit [28]: 1 = enable the time-out of the down-stream data buffer.
+      bit_offset: 28
+      bit_size: 1
+    - name: DOWN_CMD_ID_CHECK_EN
+      description: >
+        Bit [29]: 1 = check the command ID of down-stream commands.
+      bit_offset: 29
+      bit_size: 1
+    - name: ADDR64_EN
+      description: >
+        Bit [31]: 1 = PCIe addresses have 64 bits.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/XDMA_STATUS:
+  description: >
+    Interrupt flags and engine status. A dirty frame is a transfer that ended
+    with an error. The BMC clears bit 6 by writing 1 when
+    CTRL.DIRTY_CLEAR_MODE is 0, and bit 25 when it is 1.
+  fields:
+    - name: HOST_UP_DONE
+      description: >
+        Bit [0] (read-only): Host interrupt flag: an up-stream transfer is
+        done.
+      bit_offset: 0
+      bit_size: 1
+    - name: HOST_DOWN_DONE
+      description: >
+        Bit [1] (read-only): Host interrupt flag: a down-stream transfer is
+        done.
+      bit_offset: 1
+      bit_size: 1
+    - name: HOST_DOWN_DIRTY
+      description: >
+        Bit [2] (read-only): Host interrupt flag: dirty frame in a down-stream
+        transfer.
+      bit_offset: 2
+      bit_size: 1
+    - name: HOST_CQ_DIRTY
+      description: >
+        Bit [3] (read-only): Host interrupt flag: dirty frame while fetching
+        from the host queue.
+      bit_offset: 3
+      bit_size: 1
+    - name: BMC_UP_DONE
+      description: >
+        Bit [4] (read-only): Interrupt flag: an up-stream transfer is done.
+      bit_offset: 4
+      bit_size: 1
+    - name: BMC_DOWN_DONE
+      description: >
+        Bit [5] (read-only): Interrupt flag: a down-stream transfer is done.
+      bit_offset: 5
+      bit_size: 1
+    - name: BMC_DOWN_DIRTY
+      description: >
+        Bit [6] (write 1 to clear): Interrupt flag: dirty frame in a
+        down-stream transfer. Cleared by writing 1 when CTRL.DIRTY_CLEAR_MODE
+        is 0.
+      bit_offset: 6
+      bit_size: 1
+    - name: DOWN_DIRTY_FRAME
+      description: >
+        Bit [25] (write 1 to clear): Dirty frame in a down-stream transfer.
+        Cleared by writing 1 when CTRL.DIRTY_CLEAR_MODE is 1.
+      bit_offset: 25
+      bit_size: 1
+    - name: HOST_CQ_DIRTY_FRAME
+      description: >
+        Bit [26] (read-only): Dirty frame while fetching from the host queue.
+        The host clears it.
+      bit_offset: 26
+      bit_size: 1
+    - name: UP_IDLE
+      description: >
+        Bit [27] (read-only): The up-stream engine is idle.
+      bit_offset: 27
+      bit_size: 1
+    - name: DOWN_IDLE
+      description: >
+        Bit [28] (read-only): The down-stream engine is idle.
+      bit_offset: 28
+      bit_size: 1
+    - name: BMC_CQ_IDLE
+      description: >
+        Bit [29] (read-only): The BMC queue is idle.
+      bit_offset: 29
+      bit_size: 1
+    - name: HOST_CQ_IDLE
+      description: >
+        Bit [30] (read-only): The host queue is idle.
+      bit_offset: 30
+      bit_size: 1
+    - name: ALL_IDLE
+      description: >
+        Bit [31] (read-only): All engines are idle.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/XDMA_DOWN_FRAME_SIZE:
+  description: >
+    Size of the line that the down-stream engine is sending.
+  fields:
+    - name: LINE_SIZE
+      description: >
+        Bits [14:3]: Byte size of the line being sent, in units of 8 bytes. 0
+        means 0 bytes, 1 means 8 bytes.
+      bit_offset: 3
+      bit_size: 12
+
+fieldset/XDMA_DOWN_PROBE:
+  description: >
+    Debug probe of the down-stream PCIe path.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [31:0]: Probe value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/XDMA_UP_PROBE:
+  description: >
+    Debug probe of the up-stream PCIe path.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [31:0]: Probe value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/XDMA_DOWN_CMD1:
+  description: >
+    Second word of the down-stream command being run.
+  fields:
+    - name: MBUS_ADDR
+      description: >
+        Bits [27:3]: Address bits 27:3 of the data in BMC memory.
+      bit_offset: 3
+      bit_size: 25
+    - name: FRAME_START
+      description: >
+        Bit [31]: Frame start.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/XDMA_UP_CMD0_LO:
+  description: >
+    First word of the up-stream command being run.
+  fields:
+    - name: PCIE_ADDR
+      description: >
+        Bits [31:3]: Address bits 31:3 of the data on the PCIe side.
+      bit_offset: 3
+      bit_size: 29
+
+fieldset/XDMA_UP_CMD0_HI:
+  description: >
+    First word of the up-stream command being run, upper half.
+  fields:
+    - name: PCIE_ADDR
+      description: >
+        Bits [31:0]: Address bits 63:32 of the data on the PCIe side.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/XDMA_UP_CMD1_LO:
+  description: >
+    Second word of the up-stream command being run.
+  fields:
+    - name: MBUS_ADDR
+      description: >
+        Bits [27:3]: Address bits 27:3 of the data in BMC memory.
+      bit_offset: 3
+      bit_size: 25
+    - name: FRAME_START
+      description: >
+        Bit [31]: Frame start.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/XDMA_UP_CMD1_HI:
+  description: >
+    Second word of the up-stream command being run, upper half.
+  fields:
+    - name: PCIE_PITCH
+      description: >
+        Bits [14:3]: Line pitch on the PCIe side, bits 14:3, in units of 8
+        bytes.
+      bit_offset: 3
+      bit_size: 12
+    - name: MBUS_PITCH
+      description: >
+        Bits [30:19]: Line pitch in BMC memory, bits 14:3, in units of 8
+        bytes.
+      bit_offset: 19
+      bit_size: 12
+
+fieldset/XDMA_UP_CMD2_HI:
+  description: >
+    Third word of the up-stream command being run, upper half.
+  fields:
+    - name: TAG
+      description: >
+        Bits [15:0]: Tag of the up-stream transfer.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/XDMA_HOST_CQ_BASE_HI:
+  description: >
+    Host command queue, base address bits 63:32.
+  fields:
+    - name: BASE
+      description: >
+        Bits [31:0]: Address bits 63:32 of the queue.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/XDMA_VGA_CQ_BASE_LO:
+  description: >
+    VGA command queue, base address low part.
+  fields:
+    - name: BASE
+      description: >
+        Bits [31:3]: Address bits 31:3 of the queue, 8-byte aligned.
+      bit_offset: 3
+      bit_size: 29
+
+fieldset/XDMA_VGA_CQ_END:
+  description: >
+    VGA command queue, end pointer.
+  fields:
+    - name: END
+      description: >
+        Bits [17:0]: Queue length in units of 8 bytes.
+      bit_offset: 0
+      bit_size: 18
+
+fieldset/XDMA_VGA_CQ_WPTR:
+  description: >
+    VGA command queue, write pointer.
+  fields:
+    - name: WPTR
+      description: >
+        Bits [17:0]: Index of the next entry to be filled by software, in
+        units of 8 bytes.
+      bit_offset: 0
+      bit_size: 18
+
+fieldset/XDMA_VGA_CQ_RPTR:
+  description: >
+    VGA command queue, read pointer.
+  fields:
+    - name: RPTR
+      description: >
+        Bits [17:0]: Index of the next entry the engine reads, in units of 8
+        bytes.
+      bit_offset: 0
+      bit_size: 18
+    - name: VALID
+      description: >
+        Bit [31] (read-only): Set when the pointers may be written.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/XDMA_VGA_STATUS:
+  description: >
+    Status of the VGA command queue.
+  fields:
+    - name: VGA_CQ_DIRTY_FRAME
+      description: >
+        Bit [26]: Dirty frame while fetching from the VGA queue.
+      bit_offset: 26
+      bit_size: 1
+    - name: UP_IDLE
+      description: >
+        Bit [27] (read-only): The up-stream engine is idle.
+      bit_offset: 27
+      bit_size: 1
+    - name: VGA_CQ_IDLE
+      description: >
+        Bit [30] (read-only): The VGA queue is idle.
+      bit_offset: 30
+      bit_size: 1
+    - name: ALL_IDLE
+      description: >
+        Bit [31] (read-only): All engines are idle.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/XDMA_VGA_CQ_BASE_HI:
+  description: >
+    VGA command queue, base address bits 63:32.
+  fields:
+    - name: BASE
+      description: >
+        Bits [31:0]: Address bits 63:32 of the queue.
+      bit_offset: 0
+      bit_size: 32
+
+enum/XDMA_REQ_SIZE:
+  description: >
+    Largest PCIe request.
+  bit_size: 3
+  variants:
+    - name: B128
+      description: >
+        128 bytes.
+      value: 0
+    - name: B256
+      description: >
+        256 bytes.
+      value: 1
+    - name: B512
+      description: >
+        512 bytes.
+      value: 2
+    - name: B1K
+      description: >
+        1024 bytes.
+      value: 3
+    - name: B2K
+      description: >
+        2048 bytes.
+      value: 4
+    - name: B4K
+      description: >
+        4096 bytes.
+      value: 5
