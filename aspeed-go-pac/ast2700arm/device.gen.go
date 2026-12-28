@@ -233,6 +233,10 @@ const (
 	EhciaPCIBase = 0x12061800
 	// USB 2.0 host controller of port B that the host sees on PCIe
 	EhcibPCIBase = 0x12063800
+	// USB 3.2 host controller of port A
+	XhciaBase = 0x12030000
+	// USB 3.2 host controller of port B
+	XhcibBase = 0x12050000
 )
 
 // Interrupt numbers.
