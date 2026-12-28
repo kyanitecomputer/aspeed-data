@@ -37,6 +37,8 @@ const (
 	MAC1Base = 0x1e660000
 	// Ethernet MAC 2
 	MAC2Base = 0x1e680000
+	// USB 2.0 virtual hub
+	USBHUBBase = 0x1e6a0000
 )
 
 // Interrupt numbers.

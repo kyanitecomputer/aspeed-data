@@ -108,6 +108,11 @@ peripherals:
     address: 0x1E680000
     description: "Ethernet MAC 2"
 
+  - name:    USBHUB
+    block:   usbhub_ast2400_v1::USBHUB
+    address: 0x1E6A0000
+    description: "USB 2.0 virtual hub"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
