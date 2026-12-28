@@ -188,6 +188,11 @@ peripherals:
     address: 0x1E780000
     description: "Parallel GPIO"
 
+  - name:    SGPIO
+    block:   sgpio_ast2400_v1::SGPIO
+    address: 0x1E780200
+    description: "Serial GPIO master"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }

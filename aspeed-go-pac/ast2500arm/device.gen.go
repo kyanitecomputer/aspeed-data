@@ -73,6 +73,8 @@ const (
 	SDHCIBase = 0x1e740000
 	// Parallel GPIO
 	GPIOBase = 0x1e780000
+	// Serial GPIO master
+	SGPIOBase = 0x1e780200
 )
 
 // Interrupt numbers.

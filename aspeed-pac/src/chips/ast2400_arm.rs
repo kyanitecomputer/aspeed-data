@@ -177,6 +177,10 @@ pub const SDHCI: sdhci_ast2400_v1::SDHCI = unsafe {
 pub const GPIO: gpio_ast2400_v1::GPIO = unsafe {
     gpio_ast2400_v1::GPIO::from_ptr(0x1e78_0000usize as _)
 };
+///Serial GPIO master
+pub const SGPIO: sgpio_ast2400_v1::SGPIO = unsafe {
+    sgpio_ast2400_v1::SGPIO::from_ptr(0x1e78_0200usize as _)
+};
 ///Real time clock
 pub const RTC: rtc_ast2400_v1::RTC = unsafe {
     rtc_ast2400_v1::RTC::from_ptr(0x1e78_1000usize as _)
@@ -24144,6 +24148,1310 @@ pub mod sdmc_ast2400_v1 {
     impl defmt::Format for SDMC_VALUE32 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(f, "SDMC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+}
+pub mod sgpio_ast2400_v1 {
+    ///Serial GPIO master: shifts pin data out and in, interrupts and watchdog tolerance for up to 80 pins.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SGPIO {}
+    unsafe impl Sync for SGPIO {}
+    impl SGPIO {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Pin data of serial ports A-D. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_DATA(
+            self,
+        ) -> crate::common::Reg<SGPIO_DATA_P4, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Interrupt enable of serial ports A-D. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_INT_EN(
+            self,
+        ) -> crate::common::Reg<SGPIO_INT_EN_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Interrupt polarity of serial ports A-D. Trigger mode of a pin from (TYPE2, TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low level, 011 high level, 1xx both edges. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_INT_TYPE0(
+            self,
+        ) -> crate::common::Reg<SGPIO_INT_TYPE0_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Interrupt edge or level choice of serial ports A-D. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_INT_TYPE1(
+            self,
+        ) -> crate::common::Reg<SGPIO_INT_TYPE1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Interrupt both-edges choice of serial ports A-D. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_INT_TYPE2(
+            self,
+        ) -> crate::common::Reg<SGPIO_INT_TYPE2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Interrupt status of serial ports A-D. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_INT_STATUS(
+            self,
+        ) -> crate::common::Reg<SGPIO_INT_STATUS_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Watchdog reset tolerance of serial ports A-D. A marked pin keeps its DATA bits over a watchdog reset. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_TOLERANT(
+            self,
+        ) -> crate::common::Reg<SGPIO_TOLERANT_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Pin data of serial ports E-H. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_DATA(
+            self,
+        ) -> crate::common::Reg<SGPIO_DATA_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Interrupt enable of serial ports E-H. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_INT_EN(
+            self,
+        ) -> crate::common::Reg<SGPIO_INT_EN_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Interrupt polarity of serial ports E-H. Trigger mode of a pin from (TYPE2, TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low level, 011 high level, 1xx both edges. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_INT_TYPE0(
+            self,
+        ) -> crate::common::Reg<SGPIO_INT_TYPE0_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Interrupt edge or level choice of serial ports E-H. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_INT_TYPE1(
+            self,
+        ) -> crate::common::Reg<SGPIO_INT_TYPE1_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Interrupt both-edges choice of serial ports E-H. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_INT_TYPE2(
+            self,
+        ) -> crate::common::Reg<SGPIO_INT_TYPE2_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Interrupt status of serial ports E-H. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_INT_STATUS(
+            self,
+        ) -> crate::common::Reg<SGPIO_INT_STATUS_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Watchdog reset tolerance of serial ports E-H. A marked pin keeps its DATA bits over a watchdog reset. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_TOLERANT(
+            self,
+        ) -> crate::common::Reg<SGPIO_TOLERANT_P4, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Pin data of serial ports I and J. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_DATA(
+            self,
+        ) -> crate::common::Reg<SGPIO_DATA_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Interrupt enable of serial ports I and J. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_INT_EN(
+            self,
+        ) -> crate::common::Reg<SGPIO_INT_EN_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Interrupt polarity of serial ports I and J. Trigger mode of a pin from (TYPE2, TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low level, 011 high level, 1xx both edges. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_INT_TYPE0(
+            self,
+        ) -> crate::common::Reg<SGPIO_INT_TYPE0_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Interrupt edge or level choice of serial ports I and J. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_INT_TYPE1(
+            self,
+        ) -> crate::common::Reg<SGPIO_INT_TYPE1_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Interrupt both-edges choice of serial ports I and J. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_INT_TYPE2(
+            self,
+        ) -> crate::common::Reg<SGPIO_INT_TYPE2_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Interrupt status of serial ports I and J. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_INT_STATUS(
+            self,
+        ) -> crate::common::Reg<SGPIO_INT_STATUS_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Watchdog reset tolerance of serial ports I and J. A marked pin keeps its DATA bits over a watchdog reset. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_TOLERANT(
+            self,
+        ) -> crate::common::Reg<SGPIO_TOLERANT_P2, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Serial clock and number of pins. Reset 0.
+        #[inline(always)]
+        pub const fn CONFIG(
+            self,
+        ) -> crate::common::Reg<SGPIO_CONFIG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///The last value written to the DATA register of serial ports A-D. Reset 0.
+        #[inline(always)]
+        pub const fn ABCD_DATA_READ(
+            self,
+        ) -> crate::common::Reg<SGPIO_DATA_READ, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///The last value written to the DATA register of serial ports E-H. Reset 0.
+        #[inline(always)]
+        pub const fn EFGH_DATA_READ(
+            self,
+        ) -> crate::common::Reg<SGPIO_DATA_READ, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///The last value written to the DATA register of serial ports I and J. Reset 0.
+        #[inline(always)]
+        pub const fn IJKL_DATA_READ(
+            self,
+        ) -> crate::common::Reg<SGPIO_DATA_READ, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
+            }
+        }
+    }
+    ///Serial GPIO master setup.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_CONFIG(pub u32);
+    impl SGPIO_CONFIG {
+        ///Bit \[0\]: 0 = off, 1 = run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ENABLE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = off, 1 = run.
+        #[inline(always)]
+        pub const fn set_ENABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Invert the serial clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_INVERT(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Invert the serial clock.
+        #[inline(always)]
+        pub const fn set_CLK_INVERT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Invert the load signal.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOAD_INVERT(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Invert the load signal.
+        #[inline(always)]
+        pub const fn set_LOAD_INVERT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[9:6\]: Number of pins in bytes, 1 to 10. Other values must not be used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIN_BYTES(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[9:6\]: Number of pins in bytes, 1 to 10. Other values must not be used.
+        #[inline(always)]
+        pub const fn set_PIN_BYTES(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 6usize)) | (((val as u32) & 0x0f) << 6usize);
+        }
+        ///Bits \[31:16\]: Serial clock period is PCLK period times 2 times (CLK_DIV + 1).
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_DIV(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Serial clock period is PCLK period times 2 times (CLK_DIV + 1).
+        #[inline(always)]
+        pub const fn set_CLK_DIV(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SGPIO_CONFIG {
+        #[inline(always)]
+        fn default() -> SGPIO_CONFIG {
+            SGPIO_CONFIG(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_CONFIG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_CONFIG")
+                .field("ENABLE", &self.ENABLE())
+                .field("CLK_INVERT", &self.CLK_INVERT())
+                .field("LOAD_INVERT", &self.LOAD_INVERT())
+                .field("PIN_BYTES", &self.PIN_BYTES())
+                .field("CLK_DIV", &self.CLK_DIV())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_CONFIG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIO_CONFIG {{ ENABLE: {=bool:?}, CLK_INVERT: {=bool:?}, LOAD_INVERT: {=bool:?}, PIN_BYTES: {=u8:?}, CLK_DIV: {=u16:?} }}",
+                self.ENABLE(), self.CLK_INVERT(), self.LOAD_INVERT(), self.PIN_BYTES(),
+                self.CLK_DIV()
+            )
+        }
+    }
+    ///DATA bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D, H, L, P, T, X, AB.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_DATA_P2(pub u32);
+    impl SGPIO_DATA_P2 {
+        ///Bits \[7:0\]: Data bits of the pins of the first port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Data bits of the pins of the first port.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Data bits of the pins of the second port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Data bits of the pins of the second port.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for SGPIO_DATA_P2 {
+        #[inline(always)]
+        fn default() -> SGPIO_DATA_P2 {
+            SGPIO_DATA_P2(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_DATA_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_DATA_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_DATA_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SGPIO_DATA_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self.PORT0(),
+                self.PORT1()
+            )
+        }
+    }
+    ///DATA bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D, H, L, P, T, X, AB.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_DATA_P4(pub u32);
+    impl SGPIO_DATA_P4 {
+        ///Bits \[7:0\]: Data bits of the pins of the first port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Data bits of the pins of the first port.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Data bits of the pins of the second port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Data bits of the pins of the second port.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Data bits of the pins of the third port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Data bits of the pins of the third port.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Data bits of the pins of the fourth port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Data bits of the pins of the fourth port.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SGPIO_DATA_P4 {
+        #[inline(always)]
+        fn default() -> SGPIO_DATA_P4 {
+            SGPIO_DATA_P4(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_DATA_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_DATA_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_DATA_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIO_DATA_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///Last written data.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_DATA_READ(pub u32);
+    impl SGPIO_DATA_READ {
+        ///Bits \[31:0\] (read-only): Bits of the last written DATA value, port by port.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///Bits \[31:0\] (read-only): Bits of the last written DATA value, port by port.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for SGPIO_DATA_READ {
+        #[inline(always)]
+        fn default() -> SGPIO_DATA_READ {
+            SGPIO_DATA_READ(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_DATA_READ {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_DATA_READ").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_DATA_READ {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SGPIO_DATA_READ {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///INT_EN bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D, H, L, P, T, X, AB.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_INT_EN_P2(pub u32);
+    impl SGPIO_INT_EN_P2 {
+        ///Bits \[7:0\]: Pins of the first port: 0 = no interrupt, 1 = interrupt allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 0 = no interrupt, 1 = interrupt allowed.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = no interrupt, 1 = interrupt allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = no interrupt, 1 = interrupt allowed.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for SGPIO_INT_EN_P2 {
+        #[inline(always)]
+        fn default() -> SGPIO_INT_EN_P2 {
+            SGPIO_INT_EN_P2(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_INT_EN_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_INT_EN_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_INT_EN_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SGPIO_INT_EN_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self.PORT0(),
+                self.PORT1()
+            )
+        }
+    }
+    ///INT_EN bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D, H, L, P, T, X, AB.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_INT_EN_P4(pub u32);
+    impl SGPIO_INT_EN_P4 {
+        ///Bits \[7:0\]: Pins of the first port: 0 = no interrupt, 1 = interrupt allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 0 = no interrupt, 1 = interrupt allowed.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = no interrupt, 1 = interrupt allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = no interrupt, 1 = interrupt allowed.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = no interrupt, 1 = interrupt allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = no interrupt, 1 = interrupt allowed.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 0 = no interrupt, 1 = interrupt allowed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 0 = no interrupt, 1 = interrupt allowed.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SGPIO_INT_EN_P4 {
+        #[inline(always)]
+        fn default() -> SGPIO_INT_EN_P4 {
+            SGPIO_INT_EN_P4(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_INT_EN_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_INT_EN_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_INT_EN_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIO_INT_EN_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///INT_STATUS bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D, H, L, P, T, X, AB.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_INT_STATUS_P2(pub u32);
+    impl SGPIO_INT_STATUS_P2 {
+        ///Bits \[7:0\] (write 1 to clear): Pins of the first port: 1 = interrupt pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (write 1 to clear): Pins of the first port: 1 = interrupt pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (write 1 to clear): Pins of the second port: 1 = interrupt pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (write 1 to clear): Pins of the second port: 1 = interrupt pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for SGPIO_INT_STATUS_P2 {
+        #[inline(always)]
+        fn default() -> SGPIO_INT_STATUS_P2 {
+            SGPIO_INT_STATUS_P2(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_INT_STATUS_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_INT_STATUS_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_INT_STATUS_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SGPIO_INT_STATUS_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self
+                .PORT0(), self.PORT1()
+            )
+        }
+    }
+    ///INT_STATUS bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D, H, L, P, T, X, AB.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_INT_STATUS_P4(pub u32);
+    impl SGPIO_INT_STATUS_P4 {
+        ///Bits \[7:0\] (write 1 to clear): Pins of the first port: 1 = interrupt pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (write 1 to clear): Pins of the first port: 1 = interrupt pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (write 1 to clear): Pins of the second port: 1 = interrupt pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (write 1 to clear): Pins of the second port: 1 = interrupt pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (write 1 to clear): Pins of the third port: 1 = interrupt pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (write 1 to clear): Pins of the third port: 1 = interrupt pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (write 1 to clear): Pins of the fourth port: 1 = interrupt pending, write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (write 1 to clear): Pins of the fourth port: 1 = interrupt pending, write 1 to clear.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SGPIO_INT_STATUS_P4 {
+        #[inline(always)]
+        fn default() -> SGPIO_INT_STATUS_P4 {
+            SGPIO_INT_STATUS_P4(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_INT_STATUS_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_INT_STATUS_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_INT_STATUS_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIO_INT_STATUS_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///INT_TYPE0 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D, H, L, P, T, X, AB.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_INT_TYPE0_P2(pub u32);
+    impl SGPIO_INT_TYPE0_P2 {
+        ///Bits \[7:0\]: Pins of the first port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for SGPIO_INT_TYPE0_P2 {
+        #[inline(always)]
+        fn default() -> SGPIO_INT_TYPE0_P2 {
+            SGPIO_INT_TYPE0_P2(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_INT_TYPE0_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_INT_TYPE0_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_INT_TYPE0_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SGPIO_INT_TYPE0_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self
+                .PORT0(), self.PORT1()
+            )
+        }
+    }
+    ///INT_TYPE0 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D, H, L, P, T, X, AB.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_INT_TYPE0_P4(pub u32);
+    impl SGPIO_INT_TYPE0_P4 {
+        ///Bits \[7:0\]: Pins of the first port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 0 = falling edge or low level, 1 = rising edge or high level.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SGPIO_INT_TYPE0_P4 {
+        #[inline(always)]
+        fn default() -> SGPIO_INT_TYPE0_P4 {
+            SGPIO_INT_TYPE0_P4(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_INT_TYPE0_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_INT_TYPE0_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_INT_TYPE0_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIO_INT_TYPE0_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///INT_TYPE1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D, H, L, P, T, X, AB.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_INT_TYPE1_P2(pub u32);
+    impl SGPIO_INT_TYPE1_P2 {
+        ///Bits \[7:0\]: Pins of the first port: 0 = edge, 1 = level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 0 = edge, 1 = level.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = edge, 1 = level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = edge, 1 = level.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for SGPIO_INT_TYPE1_P2 {
+        #[inline(always)]
+        fn default() -> SGPIO_INT_TYPE1_P2 {
+            SGPIO_INT_TYPE1_P2(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_INT_TYPE1_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_INT_TYPE1_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_INT_TYPE1_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SGPIO_INT_TYPE1_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self
+                .PORT0(), self.PORT1()
+            )
+        }
+    }
+    ///INT_TYPE1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D, H, L, P, T, X, AB.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_INT_TYPE1_P4(pub u32);
+    impl SGPIO_INT_TYPE1_P4 {
+        ///Bits \[7:0\]: Pins of the first port: 0 = edge, 1 = level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 0 = edge, 1 = level.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = edge, 1 = level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 0 = edge, 1 = level.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = edge, 1 = level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: 0 = edge, 1 = level.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 0 = edge, 1 = level.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 0 = edge, 1 = level.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SGPIO_INT_TYPE1_P4 {
+        #[inline(always)]
+        fn default() -> SGPIO_INT_TYPE1_P4 {
+            SGPIO_INT_TYPE1_P4(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_INT_TYPE1_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_INT_TYPE1_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_INT_TYPE1_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIO_INT_TYPE1_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///INT_TYPE2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D, H, L, P, T, X, AB.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_INT_TYPE2_P2(pub u32);
+    impl SGPIO_INT_TYPE2_P2 {
+        ///Bits \[7:0\]: Pins of the first port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for SGPIO_INT_TYPE2_P2 {
+        #[inline(always)]
+        fn default() -> SGPIO_INT_TYPE2_P2 {
+            SGPIO_INT_TYPE2_P2(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_INT_TYPE2_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_INT_TYPE2_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_INT_TYPE2_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SGPIO_INT_TYPE2_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self
+                .PORT0(), self.PORT1()
+            )
+        }
+    }
+    ///INT_TYPE2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D, H, L, P, T, X, AB.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_INT_TYPE2_P4(pub u32);
+    impl SGPIO_INT_TYPE2_P4 {
+        ///Bits \[7:0\]: Pins of the first port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 1 = both edges, 0 = what TYPE0 and TYPE1 say.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SGPIO_INT_TYPE2_P4 {
+        #[inline(always)]
+        fn default() -> SGPIO_INT_TYPE2_P4 {
+            SGPIO_INT_TYPE2_P4(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_INT_TYPE2_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_INT_TYPE2_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_INT_TYPE2_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIO_INT_TYPE2_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
+        }
+    }
+    ///TOLERANT bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D, H, L, P, T, X, AB.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_TOLERANT_P2(pub u32);
+    impl SGPIO_TOLERANT_P2 {
+        ///Bits \[7:0\]: Pins of the first port: 1 = keep the DATA bit over a watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 1 = keep the DATA bit over a watchdog reset.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = keep the DATA bit over a watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = keep the DATA bit over a watchdog reset.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+    }
+    impl Default for SGPIO_TOLERANT_P2 {
+        #[inline(always)]
+        fn default() -> SGPIO_TOLERANT_P2 {
+            SGPIO_TOLERANT_P2(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_TOLERANT_P2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_TOLERANT_P2")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_TOLERANT_P2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SGPIO_TOLERANT_P2 {{ PORT0: {=u8:?}, PORT1: {=u8:?} }}", self
+                .PORT0(), self.PORT1()
+            )
+        }
+    }
+    ///TOLERANT bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D, H, L, P, T, X, AB.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGPIO_TOLERANT_P4(pub u32);
+    impl SGPIO_TOLERANT_P4 {
+        ///Bits \[7:0\]: Pins of the first port: 1 = keep the DATA bit over a watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Pins of the first port: 1 = keep the DATA bit over a watchdog reset.
+        #[inline(always)]
+        pub const fn set_PORT0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = keep the DATA bit over a watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Pins of the second port: 1 = keep the DATA bit over a watchdog reset.
+        #[inline(always)]
+        pub const fn set_PORT1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\]: Pins of the third port: 1 = keep the DATA bit over a watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Pins of the third port: 1 = keep the DATA bit over a watchdog reset.
+        #[inline(always)]
+        pub const fn set_PORT2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 1 = keep the DATA bit over a watchdog reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PORT3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Pins of the fourth port: 1 = keep the DATA bit over a watchdog reset.
+        #[inline(always)]
+        pub const fn set_PORT3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SGPIO_TOLERANT_P4 {
+        #[inline(always)]
+        fn default() -> SGPIO_TOLERANT_P4 {
+            SGPIO_TOLERANT_P4(0)
+        }
+    }
+    impl core::fmt::Debug for SGPIO_TOLERANT_P4 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGPIO_TOLERANT_P4")
+                .field("PORT0", &self.PORT0())
+                .field("PORT1", &self.PORT1())
+                .field("PORT2", &self.PORT2())
+                .field("PORT3", &self.PORT3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGPIO_TOLERANT_P4 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGPIO_TOLERANT_P4 {{ PORT0: {=u8:?}, PORT1: {=u8:?}, PORT2: {=u8:?}, PORT3: {=u8:?} }}",
+                self.PORT0(), self.PORT1(), self.PORT2(), self.PORT3()
+            )
         }
     }
 }

@@ -1,0 +1,555 @@
+# AST2400 serial GPIO master, at offset 0x200 of the GPIO space. Offsets here start at its first register.
+#
+# Group registers have the names of the parallel GPIO. The registers of group IJKL cover the ports I and J only.
+# Pin data is shifted through up to 80 outputs and 80 inputs, 8 pins per port, ports A to J.
+
+block/SGPIO:
+  description: >
+    Serial GPIO master: shifts pin data out and in, interrupts and watchdog
+    tolerance for up to 80 pins.
+  items:
+    - name: ABCD_DATA
+      description: >
+        Pin data of serial ports A-D. Reset 0.
+      byte_offset: 0x0
+      fieldset: SGPIO_DATA_P4
+
+    - name: ABCD_INT_EN
+      description: >
+        Interrupt enable of serial ports A-D. Reset 0.
+      byte_offset: 0x4
+      fieldset: SGPIO_INT_EN_P4
+
+    - name: ABCD_INT_TYPE0
+      description: >
+        Interrupt polarity of serial ports A-D. Trigger mode of a pin from
+        (TYPE2, TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low
+        level, 011 high level, 1xx both edges. Reset 0.
+      byte_offset: 0x8
+      fieldset: SGPIO_INT_TYPE0_P4
+
+    - name: ABCD_INT_TYPE1
+      description: >
+        Interrupt edge or level choice of serial ports A-D. Reset 0.
+      byte_offset: 0xc
+      fieldset: SGPIO_INT_TYPE1_P4
+
+    - name: ABCD_INT_TYPE2
+      description: >
+        Interrupt both-edges choice of serial ports A-D. Reset 0.
+      byte_offset: 0x10
+      fieldset: SGPIO_INT_TYPE2_P4
+
+    - name: ABCD_INT_STATUS
+      description: >
+        Interrupt status of serial ports A-D. Reset 0.
+      byte_offset: 0x14
+      fieldset: SGPIO_INT_STATUS_P4
+
+    - name: ABCD_TOLERANT
+      description: >
+        Watchdog reset tolerance of serial ports A-D. A marked pin keeps its
+        DATA bits over a watchdog reset. Reset 0.
+      byte_offset: 0x18
+      fieldset: SGPIO_TOLERANT_P4
+
+    - name: EFGH_DATA
+      description: >
+        Pin data of serial ports E-H. Reset 0.
+      byte_offset: 0x1c
+      fieldset: SGPIO_DATA_P4
+
+    - name: EFGH_INT_EN
+      description: >
+        Interrupt enable of serial ports E-H. Reset 0.
+      byte_offset: 0x20
+      fieldset: SGPIO_INT_EN_P4
+
+    - name: EFGH_INT_TYPE0
+      description: >
+        Interrupt polarity of serial ports E-H. Trigger mode of a pin from
+        (TYPE2, TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low
+        level, 011 high level, 1xx both edges. Reset 0.
+      byte_offset: 0x24
+      fieldset: SGPIO_INT_TYPE0_P4
+
+    - name: EFGH_INT_TYPE1
+      description: >
+        Interrupt edge or level choice of serial ports E-H. Reset 0.
+      byte_offset: 0x28
+      fieldset: SGPIO_INT_TYPE1_P4
+
+    - name: EFGH_INT_TYPE2
+      description: >
+        Interrupt both-edges choice of serial ports E-H. Reset 0.
+      byte_offset: 0x2c
+      fieldset: SGPIO_INT_TYPE2_P4
+
+    - name: EFGH_INT_STATUS
+      description: >
+        Interrupt status of serial ports E-H. Reset 0.
+      byte_offset: 0x30
+      fieldset: SGPIO_INT_STATUS_P4
+
+    - name: EFGH_TOLERANT
+      description: >
+        Watchdog reset tolerance of serial ports E-H. A marked pin keeps its
+        DATA bits over a watchdog reset. Reset 0.
+      byte_offset: 0x34
+      fieldset: SGPIO_TOLERANT_P4
+
+    - name: IJKL_DATA
+      description: >
+        Pin data of serial ports I and J. Reset 0.
+      byte_offset: 0x38
+      fieldset: SGPIO_DATA_P2
+
+    - name: IJKL_INT_EN
+      description: >
+        Interrupt enable of serial ports I and J. Reset 0.
+      byte_offset: 0x3c
+      fieldset: SGPIO_INT_EN_P2
+
+    - name: IJKL_INT_TYPE0
+      description: >
+        Interrupt polarity of serial ports I and J. Trigger mode of a pin from
+        (TYPE2, TYPE1, TYPE0): 000 falling edge, 001 rising edge, 010 low
+        level, 011 high level, 1xx both edges. Reset 0.
+      byte_offset: 0x40
+      fieldset: SGPIO_INT_TYPE0_P2
+
+    - name: IJKL_INT_TYPE1
+      description: >
+        Interrupt edge or level choice of serial ports I and J. Reset 0.
+      byte_offset: 0x44
+      fieldset: SGPIO_INT_TYPE1_P2
+
+    - name: IJKL_INT_TYPE2
+      description: >
+        Interrupt both-edges choice of serial ports I and J. Reset 0.
+      byte_offset: 0x48
+      fieldset: SGPIO_INT_TYPE2_P2
+
+    - name: IJKL_INT_STATUS
+      description: >
+        Interrupt status of serial ports I and J. Reset 0.
+      byte_offset: 0x4c
+      fieldset: SGPIO_INT_STATUS_P2
+
+    - name: IJKL_TOLERANT
+      description: >
+        Watchdog reset tolerance of serial ports I and J. A marked pin keeps
+        its DATA bits over a watchdog reset. Reset 0.
+      byte_offset: 0x50
+      fieldset: SGPIO_TOLERANT_P2
+
+    - name: CONFIG
+      description: >
+        Serial clock and number of pins. Reset 0.
+      byte_offset: 0x54
+      fieldset: SGPIO_CONFIG
+
+    - name: ABCD_DATA_READ
+      description: >
+        The last value written to the DATA register of serial ports A-D. Reset
+        0.
+      byte_offset: 0x70
+      access: Read
+      fieldset: SGPIO_DATA_READ
+
+    - name: EFGH_DATA_READ
+      description: >
+        The last value written to the DATA register of serial ports E-H. Reset
+        0.
+      byte_offset: 0x74
+      access: Read
+      fieldset: SGPIO_DATA_READ
+
+    - name: IJKL_DATA_READ
+      description: >
+        The last value written to the DATA register of serial ports I and J.
+        Reset 0.
+      byte_offset: 0x78
+      access: Read
+      fieldset: SGPIO_DATA_READ
+
+fieldset/SGPIO_DATA_P4:
+  description: >
+    DATA bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y,
+    AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D,
+    H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Data bits of the pins of the first port.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Data bits of the pins of the second port.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Data bits of the pins of the third port.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24]: Data bits of the pins of the fourth port.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SGPIO_INT_EN_P4:
+  description: >
+    INT_EN bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U,
+    Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 =
+    D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = no interrupt, 1 = interrupt
+        allowed.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 0 = no interrupt, 1 = interrupt
+        allowed.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 0 = no interrupt, 1 = interrupt
+        allowed.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24]: Pins of the fourth port: 0 = no interrupt, 1 = interrupt
+        allowed.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SGPIO_INT_TYPE0_P4:
+  description: >
+    INT_TYPE0 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = falling edge or low level, 1 =
+        rising edge or high level.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 0 = falling edge or low level, 1
+        = rising edge or high level.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 0 = falling edge or low level, 1
+        = rising edge or high level.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24]: Pins of the fourth port: 0 = falling edge or low level,
+        1 = rising edge or high level.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SGPIO_INT_TYPE1_P4:
+  description: >
+    INT_TYPE1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = edge, 1 = level.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 0 = edge, 1 = level.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 0 = edge, 1 = level.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24]: Pins of the fourth port: 0 = edge, 1 = level.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SGPIO_INT_TYPE2_P4:
+  description: >
+    INT_TYPE2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 1 = both edges, 0 = what TYPE0 and
+        TYPE1 say.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 1 = both edges, 0 = what TYPE0
+        and TYPE1 say.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 1 = both edges, 0 = what TYPE0
+        and TYPE1 say.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24]: Pins of the fourth port: 1 = both edges, 0 = what TYPE0
+        and TYPE1 say.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SGPIO_INT_STATUS_P4:
+  description: >
+    INT_STATUS bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0] (write 1 to clear): Pins of the first port: 1 = interrupt
+        pending, write 1 to clear.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8] (write 1 to clear): Pins of the second port: 1 = interrupt
+        pending, write 1 to clear.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16] (write 1 to clear): Pins of the third port: 1 = interrupt
+        pending, write 1 to clear.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24] (write 1 to clear): Pins of the fourth port: 1 =
+        interrupt pending, write 1 to clear.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SGPIO_TOLERANT_P4:
+  description: >
+    TOLERANT bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U,
+    Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 =
+    D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 1 = keep the DATA bit over a
+        watchdog reset.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 1 = keep the DATA bit over a
+        watchdog reset.
+      bit_offset: 8
+      bit_size: 8
+    - name: PORT2
+      description: >
+        Bits [23:16]: Pins of the third port: 1 = keep the DATA bit over a
+        watchdog reset.
+      bit_offset: 16
+      bit_size: 8
+    - name: PORT3
+      description: >
+        Bits [31:24]: Pins of the fourth port: 1 = keep the DATA bit over a
+        watchdog reset.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SGPIO_DATA_READ:
+  description: >
+    Last written data.
+  fields:
+    - name: VALUE
+      description: >
+        Bits [31:0] (read-only): Bits of the last written DATA value, port by
+        port.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SGPIO_DATA_P2:
+  description: >
+    DATA bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U, Y,
+    AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 = D,
+    H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Data bits of the pins of the first port.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Data bits of the pins of the second port.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/SGPIO_INT_EN_P2:
+  description: >
+    INT_EN bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U,
+    Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 =
+    D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = no interrupt, 1 = interrupt
+        allowed.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 0 = no interrupt, 1 = interrupt
+        allowed.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/SGPIO_INT_TYPE0_P2:
+  description: >
+    INT_TYPE0 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = falling edge or low level, 1 =
+        rising edge or high level.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 0 = falling edge or low level, 1
+        = rising edge or high level.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/SGPIO_INT_TYPE1_P2:
+  description: >
+    INT_TYPE1 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 0 = edge, 1 = level.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 0 = edge, 1 = level.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/SGPIO_INT_TYPE2_P2:
+  description: >
+    INT_TYPE2 bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 1 = both edges, 0 = what TYPE0 and
+        TYPE1 say.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 1 = both edges, 0 = what TYPE0
+        and TYPE1 say.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/SGPIO_INT_STATUS_P2:
+  description: >
+    INT_STATUS bits per port. Port letters of a group: PORT0 = A, E, I, M, Q,
+    U, Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3
+    = D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0] (write 1 to clear): Pins of the first port: 1 = interrupt
+        pending, write 1 to clear.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8] (write 1 to clear): Pins of the second port: 1 = interrupt
+        pending, write 1 to clear.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/SGPIO_TOLERANT_P2:
+  description: >
+    TOLERANT bits per port. Port letters of a group: PORT0 = A, E, I, M, Q, U,
+    Y, AC; PORT1 = B, F, J, N, R, V, Z; PORT2 = C, G, K, O, S, W, AA; PORT3 =
+    D, H, L, P, T, X, AB.
+  fields:
+    - name: PORT0
+      description: >
+        Bits [7:0]: Pins of the first port: 1 = keep the DATA bit over a
+        watchdog reset.
+      bit_offset: 0
+      bit_size: 8
+    - name: PORT1
+      description: >
+        Bits [15:8]: Pins of the second port: 1 = keep the DATA bit over a
+        watchdog reset.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/SGPIO_CONFIG:
+  description: >
+    Serial GPIO master setup.
+  fields:
+    - name: ENABLE
+      description: >
+        Bit [0]: 0 = off, 1 = run.
+      bit_offset: 0
+      bit_size: 1
+    - name: CLK_INVERT
+      description: >
+        Bit [1]: Invert the serial clock.
+      bit_offset: 1
+      bit_size: 1
+    - name: LOAD_INVERT
+      description: >
+        Bit [2]: Invert the load signal.
+      bit_offset: 2
+      bit_size: 1
+    - name: PIN_BYTES
+      description: >
+        Bits [9:6]: Number of pins in bytes, 1 to 10. Other values must not be
+        used.
+      bit_offset: 6
+      bit_size: 4
+    - name: CLK_DIV
+      description: >
+        Bits [31:16]: Serial clock period is PCLK period times 2 times
+        (CLK_DIV + 1).
+      bit_offset: 16
+      bit_size: 16
