@@ -1,0 +1,187 @@
+# AST2500 LPC+ controller: a modified LPC bus to a companion chip, memory mapped on the APB. Up to four companion chips.
+# Instance: LPCP 0x1E6EC000. Use: set CTRL.EN, pick a bus timing, set the calibration bit of the chip and wait until it clears,
+# then CAL_DATA reads 0x5A5A5A5A when the timing works. Otherwise try the next timing.
+
+block/LPCP:
+  description: >
+    LPC+ bus master for companion chips, with timing calibration and tuning of
+    the access width and wait cycles.
+  items:
+    - name: CTRL
+      description: >
+        Engine enable, bus timing and calibration start for each companion
+        chip. Reset 0x80000000.
+      byte_offset: 0x0
+      fieldset: LPCP_CTRL
+
+    - name: CAL_DATA
+      description: >
+        Word received during the calibration. It is 0x5A5A5A5A when the
+        calibration worked. Reset 0.
+      byte_offset: 0x4
+      access: Read
+      fieldset: LPCP_VALUE32
+
+    - name: BYTE_AREA
+      description: >
+        Byte area of companion chip 1 to 4. Element n is chip n + 1. Reset
+        0x2000.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x8
+      fieldset: LPCP_BYTE_AREA
+
+    - name: EXT_WAIT
+      description: >
+        Extra wait cycles of companion chip 1 to 4. Element n is chip n + 1.
+        Reset 0x06005000.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x18
+      fieldset: LPCP_EXT_WAIT
+
+    - name: UART_WAIT
+      description: >
+        Address limit for the UART wait cycles of companion chip 1 to 4.
+        Element n is chip n + 1. Reset 0x1000.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x28
+      fieldset: LPCP_UART_WAIT
+
+fieldset/LPCP_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/LPCP_BYTE_AREA:
+  description: >
+    Byte area of one companion chip.
+  fields:
+    - name: LIMIT
+      description: >
+        Bits [15:0]: Addresses below this value use one byte accesses.
+      bit_offset: 0
+      bit_size: 16
+    - name: EN
+      description: >
+        Bit [31]: 1 = force accesses below the limit to one byte, which saves
+        data cycles.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/LPCP_EXT_WAIT:
+  description: >
+    Extra wait cycles of one companion chip.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [15:0]: Reads above this address wait for the extra cycles.
+      bit_offset: 0
+      bit_size: 16
+    - name: CYCLES
+      description: >
+        Bits [31:24]: Number of extra wait cycles.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LPCP_UART_WAIT:
+  description: >
+    Wait limit for the UART space of one companion chip.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [15:0]: Reads below this address wait for two more cycles.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/LPCP_CTRL:
+  description: >
+    Engine enable, bus timing and calibration start for each companion chip.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: 1 = enable the engine.
+      bit_offset: 0
+      bit_size: 1
+    - name: CAL1
+      description: >
+        Bit [8]: Write 1 to start the calibration of companion chip 1, read as
+        1 while it runs.
+      bit_offset: 8
+      bit_size: 1
+    - name: CAL2
+      description: >
+        Bit [9]: Write 1 to start the calibration of companion chip 2, read as
+        1 while it runs.
+      bit_offset: 9
+      bit_size: 1
+    - name: CAL3
+      description: >
+        Bit [10]: Write 1 to start the calibration of companion chip 3, read
+        as 1 while it runs.
+      bit_offset: 10
+      bit_size: 1
+    - name: CAL4
+      description: >
+        Bit [11]: Write 1 to start the calibration of companion chip 4, read
+        as 1 while it runs.
+      bit_offset: 11
+      bit_size: 1
+    - name: TIMING1
+      description: >
+        Bits [13:12]: Bus timing of companion chip 1.
+      bit_offset: 12
+      bit_size: 2
+      enum: LPCP_TIMING
+    - name: TIMING2
+      description: >
+        Bits [15:14]: Bus timing of companion chip 2.
+      bit_offset: 14
+      bit_size: 2
+      enum: LPCP_TIMING
+    - name: TIMING3
+      description: >
+        Bits [17:16]: Bus timing of companion chip 3.
+      bit_offset: 16
+      bit_size: 2
+      enum: LPCP_TIMING
+    - name: TIMING4
+      description: >
+        Bits [19:18]: Bus timing of companion chip 4.
+      bit_offset: 18
+      bit_size: 2
+      enum: LPCP_TIMING
+    - name: IDLE
+      description: >
+        Bit [31] (read-only): 1 = the engine is idle.
+      bit_offset: 31
+      bit_size: 1
+
+enum/LPCP_TIMING:
+  description: >
+    Bus timing of a companion chip.
+  bit_size: 2
+  variants:
+    - name: NORMAL
+      description: >
+        Normal timing.
+      value: 0
+    - name: HALF
+      description: >
+        Delay by half a cycle.
+      value: 1
+    - name: ONE
+      description: >
+        Delay by one cycle.
+      value: 2
+    - name: ONE_HALF
+      description: >
+        Delay by one and a half cycles.
+      value: 3

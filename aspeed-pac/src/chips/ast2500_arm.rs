@@ -195,6 +195,10 @@ pub const MCTP: mctp_ast2500_v1::MCTP = unsafe {
 pub const ADC: adc_ast2500_v1::ADC = unsafe {
     adc_ast2500_v1::ADC::from_ptr(0x1e6e_9000usize as _)
 };
+///LPC+ bus master
+pub const LPCP: lpcplus_ast2500_v1::LPCP = unsafe {
+    lpcplus_ast2500_v1::LPCP::from_ptr(0x1e6e_c000usize as _)
+};
 ///eSPI controller
 pub const ESPI: espi_ast2500_v1::ESPI = unsafe {
     espi_ast2500_v1::ESPI::from_ptr(0x1e6e_e000usize as _)
@@ -28761,6 +28765,457 @@ pub mod lpc_ast2500_v1 {
         #[inline(always)]
         fn from(val: LPC_SRC_UART5) -> u8 {
             LPC_SRC_UART5::to_bits(val)
+        }
+    }
+}
+pub mod lpcplus_ast2500_v1 {
+    ///LPC+ bus master for companion chips, with timing calibration and tuning of the access width and wait cycles.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPCP {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for LPCP {}
+    unsafe impl Sync for LPCP {}
+    impl LPCP {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Engine enable, bus timing and calibration start for each companion chip. Reset 0x80000000.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<LPCP_CTRL, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Word received during the calibration. It is 0x5A5A5A5A when the calibration worked. Reset 0.
+        #[inline(always)]
+        pub const fn CAL_DATA(
+            self,
+        ) -> crate::common::Reg<LPCP_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Byte area of companion chip 1 to 4. Element n is chip n + 1. Reset 0x2000.
+        #[inline(always)]
+        pub const fn BYTE_AREA(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LPCP_BYTE_AREA, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x08usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Extra wait cycles of companion chip 1 to 4. Element n is chip n + 1. Reset 0x06005000.
+        #[inline(always)]
+        pub const fn EXT_WAIT(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LPCP_EXT_WAIT, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x18usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Address limit for the UART wait cycles of companion chip 1 to 4. Element n is chip n + 1. Reset 0x1000.
+        #[inline(always)]
+        pub const fn UART_WAIT(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<LPCP_UART_WAIT, crate::common::RW> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x28usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Byte area of one companion chip.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPCP_BYTE_AREA(pub u32);
+    impl LPCP_BYTE_AREA {
+        ///Bits \[15:0\]: Addresses below this value use one byte accesses.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LIMIT(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Addresses below this value use one byte accesses.
+        #[inline(always)]
+        pub const fn set_LIMIT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bit \[31\]: 1 = force accesses below the limit to one byte, which saves data cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = force accesses below the limit to one byte, which saves data cycles.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for LPCP_BYTE_AREA {
+        #[inline(always)]
+        fn default() -> LPCP_BYTE_AREA {
+            LPCP_BYTE_AREA(0)
+        }
+    }
+    impl core::fmt::Debug for LPCP_BYTE_AREA {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPCP_BYTE_AREA")
+                .field("LIMIT", &self.LIMIT())
+                .field("EN", &self.EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPCP_BYTE_AREA {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LPCP_BYTE_AREA {{ LIMIT: {=u16:?}, EN: {=bool:?} }}", self.LIMIT(),
+                self.EN()
+            )
+        }
+    }
+    ///Engine enable, bus timing and calibration start for each companion chip.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPCP_CTRL(pub u32);
+    impl LPCP_CTRL {
+        ///Bit \[0\]: 1 = enable the engine.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = enable the engine.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[8\]: Write 1 to start the calibration of companion chip 1, read as 1 while it runs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAL1(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Write 1 to start the calibration of companion chip 1, read as 1 while it runs.
+        #[inline(always)]
+        pub const fn set_CAL1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Write 1 to start the calibration of companion chip 2, read as 1 while it runs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAL2(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Write 1 to start the calibration of companion chip 2, read as 1 while it runs.
+        #[inline(always)]
+        pub const fn set_CAL2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Write 1 to start the calibration of companion chip 3, read as 1 while it runs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAL3(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Write 1 to start the calibration of companion chip 3, read as 1 while it runs.
+        #[inline(always)]
+        pub const fn set_CAL3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Write 1 to start the calibration of companion chip 4, read as 1 while it runs.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CAL4(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Write 1 to start the calibration of companion chip 4, read as 1 while it runs.
+        #[inline(always)]
+        pub const fn set_CAL4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bits \[13:12\]: Bus timing of companion chip 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMING1(&self) -> LPCP_TIMING {
+            let val = (self.0 >> 12usize) & 0x03;
+            LPCP_TIMING::from_bits(val as u8)
+        }
+        ///Bits \[13:12\]: Bus timing of companion chip 1.
+        #[inline(always)]
+        pub const fn set_TIMING1(&mut self, val: LPCP_TIMING) {
+            self.0 = (self.0 & !(0x03 << 12usize))
+                | (((val.to_bits() as u32) & 0x03) << 12usize);
+        }
+        ///Bits \[15:14\]: Bus timing of companion chip 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMING2(&self) -> LPCP_TIMING {
+            let val = (self.0 >> 14usize) & 0x03;
+            LPCP_TIMING::from_bits(val as u8)
+        }
+        ///Bits \[15:14\]: Bus timing of companion chip 2.
+        #[inline(always)]
+        pub const fn set_TIMING2(&mut self, val: LPCP_TIMING) {
+            self.0 = (self.0 & !(0x03 << 14usize))
+                | (((val.to_bits() as u32) & 0x03) << 14usize);
+        }
+        ///Bits \[17:16\]: Bus timing of companion chip 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMING3(&self) -> LPCP_TIMING {
+            let val = (self.0 >> 16usize) & 0x03;
+            LPCP_TIMING::from_bits(val as u8)
+        }
+        ///Bits \[17:16\]: Bus timing of companion chip 3.
+        #[inline(always)]
+        pub const fn set_TIMING3(&mut self, val: LPCP_TIMING) {
+            self.0 = (self.0 & !(0x03 << 16usize))
+                | (((val.to_bits() as u32) & 0x03) << 16usize);
+        }
+        ///Bits \[19:18\]: Bus timing of companion chip 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMING4(&self) -> LPCP_TIMING {
+            let val = (self.0 >> 18usize) & 0x03;
+            LPCP_TIMING::from_bits(val as u8)
+        }
+        ///Bits \[19:18\]: Bus timing of companion chip 4.
+        #[inline(always)]
+        pub const fn set_TIMING4(&mut self, val: LPCP_TIMING) {
+            self.0 = (self.0 & !(0x03 << 18usize))
+                | (((val.to_bits() as u32) & 0x03) << 18usize);
+        }
+        ///Bit \[31\] (read-only): 1 = the engine is idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IDLE(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\] (read-only): 1 = the engine is idle.
+        #[inline(always)]
+        pub const fn set_IDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for LPCP_CTRL {
+        #[inline(always)]
+        fn default() -> LPCP_CTRL {
+            LPCP_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for LPCP_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPCP_CTRL")
+                .field("EN", &self.EN())
+                .field("CAL1", &self.CAL1())
+                .field("CAL2", &self.CAL2())
+                .field("CAL3", &self.CAL3())
+                .field("CAL4", &self.CAL4())
+                .field("TIMING1", &self.TIMING1())
+                .field("TIMING2", &self.TIMING2())
+                .field("TIMING3", &self.TIMING3())
+                .field("TIMING4", &self.TIMING4())
+                .field("IDLE", &self.IDLE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPCP_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "LPCP_CTRL {{ EN: {=bool:?}, CAL1: {=bool:?}, CAL2: {=bool:?}, CAL3: {=bool:?}, CAL4: {=bool:?}, TIMING1: {:?}, TIMING2: {:?}, TIMING3: {:?}, TIMING4: {:?}, IDLE: {=bool:?} }}",
+                self.EN(), self.CAL1(), self.CAL2(), self.CAL3(), self.CAL4(), self
+                .TIMING1(), self.TIMING2(), self.TIMING3(), self.TIMING4(), self.IDLE()
+            )
+        }
+    }
+    ///Extra wait cycles of one companion chip.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPCP_EXT_WAIT(pub u32);
+    impl LPCP_EXT_WAIT {
+        ///Bits \[15:0\]: Reads above this address wait for the extra cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Reads above this address wait for the extra cycles.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:24\]: Number of extra wait cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CYCLES(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: Number of extra wait cycles.
+        #[inline(always)]
+        pub const fn set_CYCLES(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for LPCP_EXT_WAIT {
+        #[inline(always)]
+        fn default() -> LPCP_EXT_WAIT {
+            LPCP_EXT_WAIT(0)
+        }
+    }
+    impl core::fmt::Debug for LPCP_EXT_WAIT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPCP_EXT_WAIT")
+                .field("ADDR", &self.ADDR())
+                .field("CYCLES", &self.CYCLES())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPCP_EXT_WAIT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "LPCP_EXT_WAIT {{ ADDR: {=u16:?}, CYCLES: {=u8:?} }}", self.ADDR(),
+                self.CYCLES()
+            )
+        }
+    }
+    ///Wait limit for the UART space of one companion chip.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPCP_UART_WAIT(pub u32);
+    impl LPCP_UART_WAIT {
+        ///Bits \[15:0\]: Reads below this address wait for two more cycles.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Reads below this address wait for two more cycles.
+        #[inline(always)]
+        pub const fn set_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for LPCP_UART_WAIT {
+        #[inline(always)]
+        fn default() -> LPCP_UART_WAIT {
+            LPCP_UART_WAIT(0)
+        }
+    }
+    impl core::fmt::Debug for LPCP_UART_WAIT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPCP_UART_WAIT").field("ADDR", &self.ADDR()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPCP_UART_WAIT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPCP_UART_WAIT {{ ADDR: {=u16:?} }}", self.ADDR())
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct LPCP_VALUE32(pub u32);
+    impl LPCP_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for LPCP_VALUE32 {
+        #[inline(always)]
+        fn default() -> LPCP_VALUE32 {
+            LPCP_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for LPCP_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("LPCP_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for LPCP_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "LPCP_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Bus timing of a companion chip.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum LPCP_TIMING {
+        ///Normal timing.
+        NORMAL = 0x0,
+        ///Delay by half a cycle.
+        HALF = 0x01,
+        ///Delay by one cycle.
+        ONE = 0x02,
+        ///Delay by one and a half cycles.
+        ONE_HALF = 0x03,
+    }
+    impl LPCP_TIMING {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> LPCP_TIMING {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for LPCP_TIMING {
+        #[inline(always)]
+        fn from(val: u8) -> LPCP_TIMING {
+            LPCP_TIMING::from_bits(val)
+        }
+    }
+    impl From<LPCP_TIMING> for u8 {
+        #[inline(always)]
+        fn from(val: LPCP_TIMING) -> u8 {
+            LPCP_TIMING::to_bits(val)
         }
     }
 }
