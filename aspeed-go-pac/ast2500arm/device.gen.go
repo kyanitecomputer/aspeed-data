@@ -97,6 +97,8 @@ const (
 	ADCBase = 0x1e6e9000
 	// LPC controller
 	LPCBase = 0x1e789000
+	// LPC+ bus master
+	LpcpBase = 0x1e6ec000
 )
 
 // Interrupt numbers.

@@ -233,6 +233,11 @@ peripherals:
     address: 0x1E789000
     description: "LPC controller"
 
+  - name:    LPCP
+    block:   lpcplus_ast2400_v1::LPCP
+    address: 0x1E6EC000
+    description: "LPC+ bus master"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }
