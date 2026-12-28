@@ -294,4 +294,9 @@ peripherals:
     address: 0x1E6EB000
     description: "DisplayPort transmitter"
 
+  - name:    DPMCU
+    block:   dpmcu_ast2600_v1::DPMCU
+    address: 0x18000000
+    description: "DisplayPort microcontroller"
+
 interrupts: []

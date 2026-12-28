@@ -6,6 +6,10 @@
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum Interrupt {}
+///DisplayPort microcontroller
+pub const DPMCU: dpmcu_ast2600_v1::DPMCU = unsafe {
+    dpmcu_ast2600_v1::DPMCU::from_ptr(0x1800_0000usize as _)
+};
 ///AHB bus controller
 pub const AHBC: ahbc_ast2600_v1::AHBC = unsafe {
     ahbc_ast2600_v1::AHBC::from_ptr(0x1e60_0000usize as _)
@@ -6762,6 +6766,1562 @@ pub mod common {
             let mut val = self.read();
             f(&mut val);
             self.write_value(val);
+        }
+    }
+}
+pub mod dpmcu_ast2600_v1 {
+    ///DisplayPort microcontroller: debug control, register bank, memory and reset control.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPMCU {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for DPMCU {}
+    unsafe impl Sync for DPMCU {}
+    impl DPMCU {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Register bank word 0, read-only for the bus. After reset it holds 0. Reset 0x00000000.
+        #[inline(always)]
+        pub const fn BANK00(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0000usize) as _,
+                )
+            }
+        }
+        ///Register bank word 1, read-only for the bus. After reset it holds 1. Reset 0x00000001.
+        #[inline(always)]
+        pub const fn BANK01(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0004usize) as _,
+                )
+            }
+        }
+        ///Register bank word 2, read-only for the bus. After reset it holds 2. Reset 0x00000002.
+        #[inline(always)]
+        pub const fn BANK02(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0008usize) as _,
+                )
+            }
+        }
+        ///Register bank word 3, read-only for the bus. After reset it holds 3. Reset 0x00000003.
+        #[inline(always)]
+        pub const fn BANK03(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_000cusize) as _,
+                )
+            }
+        }
+        ///Register bank word 4, read-only for the bus. After reset it holds 4. Reset 0x00000004.
+        #[inline(always)]
+        pub const fn BANK04(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0010usize) as _,
+                )
+            }
+        }
+        ///Register bank word 5, read-only for the bus. After reset it holds 5. Reset 0x00000005.
+        #[inline(always)]
+        pub const fn BANK05(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0014usize) as _,
+                )
+            }
+        }
+        ///Register bank word 6, read-only for the bus. After reset it holds 6. Reset 0x00000006.
+        #[inline(always)]
+        pub const fn BANK06(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0018usize) as _,
+                )
+            }
+        }
+        ///Register bank word 7, read-only for the bus. After reset it holds 7. Reset 0x00000007.
+        #[inline(always)]
+        pub const fn BANK07(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_001cusize) as _,
+                )
+            }
+        }
+        ///Register bank word 8, read-only for the bus. After reset it holds 8. Reset 0x00000008.
+        #[inline(always)]
+        pub const fn BANK08(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0020usize) as _,
+                )
+            }
+        }
+        ///Register bank word 9, read-only for the bus. After reset it holds 9. Reset 0x00000009.
+        #[inline(always)]
+        pub const fn BANK09(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0024usize) as _,
+                )
+            }
+        }
+        ///Register bank word 10, read-only for the bus. After reset it holds 10. Reset 0x0000000a.
+        #[inline(always)]
+        pub const fn BANK10(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0028usize) as _,
+                )
+            }
+        }
+        ///Register bank word 11, read-only for the bus. After reset it holds 11. Reset 0x0000000b.
+        #[inline(always)]
+        pub const fn BANK11(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_002cusize) as _,
+                )
+            }
+        }
+        ///Register bank word 12, read-only for the bus. After reset it holds 12. Reset 0x0000000c.
+        #[inline(always)]
+        pub const fn BANK12(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0030usize) as _,
+                )
+            }
+        }
+        ///Register bank word 13, read-only for the bus. After reset it holds 13. Reset 0x0000000d.
+        #[inline(always)]
+        pub const fn BANK13(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0034usize) as _,
+                )
+            }
+        }
+        ///Register bank word 14, read-only for the bus. After reset it holds 14. Reset 0x0000000e.
+        #[inline(always)]
+        pub const fn BANK14(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0038usize) as _,
+                )
+            }
+        }
+        ///Register bank word 15, read-only for the bus. After reset it holds 15. Reset 0x0000000f.
+        #[inline(always)]
+        pub const fn BANK15(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_003cusize) as _,
+                )
+            }
+        }
+        ///Register bank word 16, read-only for the bus. After reset it holds 16. Reset 0x00000010.
+        #[inline(always)]
+        pub const fn BANK16(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0040usize) as _,
+                )
+            }
+        }
+        ///Register bank word 17, read-only for the bus. After reset it holds 17. Reset 0x00000011.
+        #[inline(always)]
+        pub const fn BANK17(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0044usize) as _,
+                )
+            }
+        }
+        ///Register bank word 18, read-only for the bus. After reset it holds 18. Reset 0x00000012.
+        #[inline(always)]
+        pub const fn BANK18(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0048usize) as _,
+                )
+            }
+        }
+        ///Register bank word 19, read-only for the bus. After reset it holds 19. Reset 0x00000013.
+        #[inline(always)]
+        pub const fn BANK19(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_004cusize) as _,
+                )
+            }
+        }
+        ///Register bank word 20, read-only for the bus. After reset it holds 20. Reset 0x00000014.
+        #[inline(always)]
+        pub const fn BANK20(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0050usize) as _,
+                )
+            }
+        }
+        ///Register bank word 21, read-only for the bus. After reset it holds 21. Reset 0x00000015.
+        #[inline(always)]
+        pub const fn BANK21(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0054usize) as _,
+                )
+            }
+        }
+        ///Register bank word 22, read-only for the bus. After reset it holds 22. Reset 0x00000016.
+        #[inline(always)]
+        pub const fn BANK22(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0058usize) as _,
+                )
+            }
+        }
+        ///Register bank word 23, read-only for the bus. After reset it holds 23. Reset 0x00000017.
+        #[inline(always)]
+        pub const fn BANK23(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_005cusize) as _,
+                )
+            }
+        }
+        ///Register bank word 24, read-only for the bus. After reset it holds 24. Reset 0x00000018.
+        #[inline(always)]
+        pub const fn BANK24(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0060usize) as _,
+                )
+            }
+        }
+        ///Register bank word 25, read-only for the bus. After reset it holds 25. Reset 0x00000019.
+        #[inline(always)]
+        pub const fn BANK25(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0064usize) as _,
+                )
+            }
+        }
+        ///Register bank word 26, read-only for the bus. After reset it holds 26. Reset 0x0000001a.
+        #[inline(always)]
+        pub const fn BANK26(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0068usize) as _,
+                )
+            }
+        }
+        ///Register bank word 27, read-only for the bus. After reset it holds 27. Reset 0x0000001b.
+        #[inline(always)]
+        pub const fn BANK27(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_006cusize) as _,
+                )
+            }
+        }
+        ///Register bank word 28, read-only for the bus. After reset it holds 0. Reset 0.
+        #[inline(always)]
+        pub const fn BANK28(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0070usize) as _,
+                )
+            }
+        }
+        ///Register bank word 29, read-only for the bus. After reset it holds 0. Reset 0.
+        #[inline(always)]
+        pub const fn BANK29(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0074usize) as _,
+                )
+            }
+        }
+        ///Register bank word 30, read-only for the bus. After reset it holds 0. Reset 0.
+        #[inline(always)]
+        pub const fn BANK30(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0078usize) as _,
+                )
+            }
+        }
+        ///Register bank word 31, read-only for the bus. After reset it holds 0. Reset 0.
+        #[inline(always)]
+        pub const fn BANK31(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_007cusize) as _,
+                )
+            }
+        }
+        ///Pause control of the core. Reset 0.
+        #[inline(always)]
+        pub const fn PAUSE_CFG(
+            self,
+        ) -> crate::common::Reg<DPMCU_PAUSE_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0080usize) as _,
+                )
+            }
+        }
+        ///Breakpoint. Reset 0.
+        #[inline(always)]
+        pub const fn BP_CFG(
+            self,
+        ) -> crate::common::Reg<DPMCU_BP_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0084usize) as _,
+                )
+            }
+        }
+        ///Next program counter. Reset 0.
+        #[inline(always)]
+        pub const fn PC_NEXT(
+            self,
+        ) -> crate::common::Reg<DPMCU_PC_NEXT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0088usize) as _,
+                )
+            }
+        }
+        ///Current program counter. Reset 0.
+        #[inline(always)]
+        pub const fn PC_CURR(
+            self,
+        ) -> crate::common::Reg<DPMCU_PC_CURR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_008cusize) as _,
+                )
+            }
+        }
+        ///Instruction at the next program counter. Reset 0.
+        #[inline(always)]
+        pub const fn INST_NEXT(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0090usize) as _,
+                )
+            }
+        }
+        ///Instruction at the current program counter. Reset 0x2C000000.
+        #[inline(always)]
+        pub const fn INST_CURR(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0094usize) as _,
+                )
+            }
+        }
+        ///Interrupt enable bits, as set by the interrupt enable instruction of the core. Reset 0xFFFFFFFF.
+        #[inline(always)]
+        pub const fn INT_EN(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0098usize) as _,
+                )
+            }
+        }
+        ///Interrupt sources as the core sees them. Reset 0.
+        #[inline(always)]
+        pub const fn INT_SRC(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_009cusize) as _,
+                )
+            }
+        }
+        ///Version of the core. Reset 0x20190828.
+        #[inline(always)]
+        pub const fn VERSION(
+            self,
+        ) -> crate::common::Reg<DPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_00d0usize) as _,
+                )
+            }
+        }
+        ///Power, reset and memory access. The other bits change only while CFG_EN is 1. Reset 0x10550010.
+        #[inline(always)]
+        pub const fn CONFIG(
+            self,
+        ) -> crate::common::Reg<DPMCU_CONFIG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_00e0usize) as _,
+                )
+            }
+        }
+        ///Enable, mask and clear of the eight software interrupts to the VGA. The mask bit lets the raw status through, the clear bit (write 1) removes it. Reset 0x00FFFF00.
+        #[inline(always)]
+        pub const fn SWINT_VGA_CFG(
+            self,
+        ) -> crate::common::Reg<SWINT_CFG_F, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_00e8usize) as _,
+                )
+            }
+        }
+        ///Status of the software interrupts to the VGA. Reset 0.
+        #[inline(always)]
+        pub const fn SWINT_VGA_STATUS(
+            self,
+        ) -> crate::common::Reg<SWINT_STATUS_F, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_00ecusize) as _,
+                )
+            }
+        }
+    }
+    ///Breakpoint.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPMCU_BP_CFG(pub u32);
+    impl DPMCU_BP_CFG {
+        ///Bits \[16:2\]: Breakpoint address, bits 16:2 (bits 1:0 are 0).
+        #[must_use]
+        #[inline(always)]
+        pub const fn BP_ADDR(&self) -> u16 {
+            let val = (self.0 >> 2usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[16:2\]: Breakpoint address, bits 16:2 (bits 1:0 are 0).
+        #[inline(always)]
+        pub const fn set_BP_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 2usize))
+                | (((val as u32) & 0x7fff) << 2usize);
+        }
+        ///Bit \[20\]: 1 = pause the core when the program counter reaches BP_ADDR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BP_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = pause the core when the program counter reaches BP_ADDR.
+        #[inline(always)]
+        pub const fn set_BP_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+    }
+    impl Default for DPMCU_BP_CFG {
+        #[inline(always)]
+        fn default() -> DPMCU_BP_CFG {
+            DPMCU_BP_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for DPMCU_BP_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPMCU_BP_CFG")
+                .field("BP_ADDR", &self.BP_ADDR())
+                .field("BP_EN", &self.BP_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPMCU_BP_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DPMCU_BP_CFG {{ BP_ADDR: {=u16:?}, BP_EN: {=bool:?} }}", self
+                .BP_ADDR(), self.BP_EN()
+            )
+        }
+    }
+    ///Power, reset and memory access. The other bits change only while CFG_EN is 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPMCU_CONFIG(pub u32);
+    impl DPMCU_CONFIG {
+        ///Bit \[0\]: 0 = only the core reaches the instruction memory, 1 = bus masters can reach it, to load the program.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHBS_IMEM_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = only the core reaches the instruction memory, 1 = bus masters can reach it, to load the program.
+        #[inline(always)]
+        pub const fn set_AHBS_IMEM_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\]: 0 = hold the AHB slave port and its registers in reset, 1 = run them.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHBS_RESETN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 0 = hold the AHB slave port and its registers in reset, 1 = run them.
+        #[inline(always)]
+        pub const fn set_AHBS_RESETN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\]: 0 = hold the AHB master port in reset, 1 = run it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHBM_RESETN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 0 = hold the AHB master port in reset, 1 = run it.
+        #[inline(always)]
+        pub const fn set_AHBM_RESETN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[12\]: 0 = hold the core in reset, 1 = run it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CORE_RESETN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 0 = hold the core in reset, 1 = run it.
+        #[inline(always)]
+        pub const fn set_CORE_RESETN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[16\]: 1 = shut the data memory down.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMEM_SHUTDOWN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 1 = shut the data memory down.
+        #[inline(always)]
+        pub const fn set_DMEM_SHUTDOWN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: 1 = put the data memory to sleep.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMEM_SLEEP(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 1 = put the data memory to sleep.
+        #[inline(always)]
+        pub const fn set_DMEM_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: 1 = stop the clock of the data memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMEM_CLK_OFF(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: 1 = stop the clock of the data memory.
+        #[inline(always)]
+        pub const fn set_DMEM_CLK_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[20\]: 1 = shut the instruction memory down.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IMEM_SHUTDOWN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = shut the instruction memory down.
+        #[inline(always)]
+        pub const fn set_IMEM_SHUTDOWN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: 1 = put the instruction memory to sleep.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IMEM_SLEEP(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: 1 = put the instruction memory to sleep.
+        #[inline(always)]
+        pub const fn set_IMEM_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: 1 = stop the clock of the instruction memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IMEM_CLK_OFF(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: 1 = stop the clock of the instruction memory.
+        #[inline(always)]
+        pub const fn set_IMEM_CLK_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[28\]: 1 = the bits below can be changed, 0 = they are locked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CFG_EN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: 1 = the bits below can be changed, 0 = they are locked.
+        #[inline(always)]
+        pub const fn set_CFG_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for DPMCU_CONFIG {
+        #[inline(always)]
+        fn default() -> DPMCU_CONFIG {
+            DPMCU_CONFIG(0)
+        }
+    }
+    impl core::fmt::Debug for DPMCU_CONFIG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPMCU_CONFIG")
+                .field("AHBS_IMEM_EN", &self.AHBS_IMEM_EN())
+                .field("AHBS_RESETN", &self.AHBS_RESETN())
+                .field("AHBM_RESETN", &self.AHBM_RESETN())
+                .field("CORE_RESETN", &self.CORE_RESETN())
+                .field("DMEM_SHUTDOWN", &self.DMEM_SHUTDOWN())
+                .field("DMEM_SLEEP", &self.DMEM_SLEEP())
+                .field("DMEM_CLK_OFF", &self.DMEM_CLK_OFF())
+                .field("IMEM_SHUTDOWN", &self.IMEM_SHUTDOWN())
+                .field("IMEM_SLEEP", &self.IMEM_SLEEP())
+                .field("IMEM_CLK_OFF", &self.IMEM_CLK_OFF())
+                .field("CFG_EN", &self.CFG_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPMCU_CONFIG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPMCU_CONFIG {{ AHBS_IMEM_EN: {=bool:?}, AHBS_RESETN: {=bool:?}, AHBM_RESETN: {=bool:?}, CORE_RESETN: {=bool:?}, DMEM_SHUTDOWN: {=bool:?}, DMEM_SLEEP: {=bool:?}, DMEM_CLK_OFF: {=bool:?}, IMEM_SHUTDOWN: {=bool:?}, IMEM_SLEEP: {=bool:?}, IMEM_CLK_OFF: {=bool:?}, CFG_EN: {=bool:?} }}",
+                self.AHBS_IMEM_EN(), self.AHBS_RESETN(), self.AHBM_RESETN(), self
+                .CORE_RESETN(), self.DMEM_SHUTDOWN(), self.DMEM_SLEEP(), self
+                .DMEM_CLK_OFF(), self.IMEM_SHUTDOWN(), self.IMEM_SLEEP(), self
+                .IMEM_CLK_OFF(), self.CFG_EN()
+            )
+        }
+    }
+    ///Pause control of the core.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPMCU_PAUSE_CFG(pub u32);
+    impl DPMCU_PAUSE_CFG {
+        ///Bit \[0\] (read-only): 1 = the core is paused for any of the reasons above.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAUSED(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 1 = the core is paused for any of the reasons above.
+        #[inline(always)]
+        pub const fn set_PAUSED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\] (read-only): 1 = the core stopped at the breakpoint.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAUSED_BP(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): 1 = the core stopped at the breakpoint.
+        #[inline(always)]
+        pub const fn set_PAUSED_BP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\] (read-only): 1 = the core waits in a wait-for-interrupt instruction.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAUSED_WFI(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): 1 = the core waits in a wait-for-interrupt instruction.
+        #[inline(always)]
+        pub const fn set_PAUSED_WFI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[12\]: 1 = pause the core.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAUSE_FORCE(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = pause the core.
+        #[inline(always)]
+        pub const fn set_PAUSE_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[16\] (write-only): While the core is paused by PAUSE_FORCE or at a breakpoint, write 1 to run one instruction.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STEP(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write-only): While the core is paused by PAUSE_FORCE or at a breakpoint, write 1 to run one instruction.
+        #[inline(always)]
+        pub const fn set_STEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for DPMCU_PAUSE_CFG {
+        #[inline(always)]
+        fn default() -> DPMCU_PAUSE_CFG {
+            DPMCU_PAUSE_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for DPMCU_PAUSE_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPMCU_PAUSE_CFG")
+                .field("PAUSED", &self.PAUSED())
+                .field("PAUSED_BP", &self.PAUSED_BP())
+                .field("PAUSED_WFI", &self.PAUSED_WFI())
+                .field("PAUSE_FORCE", &self.PAUSE_FORCE())
+                .field("STEP", &self.STEP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPMCU_PAUSE_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "DPMCU_PAUSE_CFG {{ PAUSED: {=bool:?}, PAUSED_BP: {=bool:?}, PAUSED_WFI: {=bool:?}, PAUSE_FORCE: {=bool:?}, STEP: {=bool:?} }}",
+                self.PAUSED(), self.PAUSED_BP(), self.PAUSED_WFI(), self.PAUSE_FORCE(),
+                self.STEP()
+            )
+        }
+    }
+    ///Current program counter.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPMCU_PC_CURR(pub u32);
+    impl DPMCU_PC_CURR {
+        ///Bits \[16:0\] (read-only): Program counter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PC(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[16:0\] (read-only): Program counter.
+        #[inline(always)]
+        pub const fn set_PC(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 0usize))
+                | (((val as u32) & 0x0001_ffff) << 0usize);
+        }
+        ///Bits \[31:17\] (read-only): Upper 15 bits of the byte address of the instruction memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IMEM_BASE(&self) -> u16 {
+            let val = (self.0 >> 17usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[31:17\] (read-only): Upper 15 bits of the byte address of the instruction memory.
+        #[inline(always)]
+        pub const fn set_IMEM_BASE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 17usize))
+                | (((val as u32) & 0x7fff) << 17usize);
+        }
+    }
+    impl Default for DPMCU_PC_CURR {
+        #[inline(always)]
+        fn default() -> DPMCU_PC_CURR {
+            DPMCU_PC_CURR(0)
+        }
+    }
+    impl core::fmt::Debug for DPMCU_PC_CURR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPMCU_PC_CURR")
+                .field("PC", &self.PC())
+                .field("IMEM_BASE", &self.IMEM_BASE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPMCU_PC_CURR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DPMCU_PC_CURR {{ PC: {=u32:?}, IMEM_BASE: {=u16:?} }}", self.PC(),
+                self.IMEM_BASE()
+            )
+        }
+    }
+    ///Next program counter.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPMCU_PC_NEXT(pub u32);
+    impl DPMCU_PC_NEXT {
+        ///Bits \[16:0\] (read-only): Program counter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PC(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[16:0\] (read-only): Program counter.
+        #[inline(always)]
+        pub const fn set_PC(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 0usize))
+                | (((val as u32) & 0x0001_ffff) << 0usize);
+        }
+        ///Bits \[31:17\] (read-only): Upper 15 bits of the byte address of the instruction memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IMEM_BASE(&self) -> u16 {
+            let val = (self.0 >> 17usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[31:17\] (read-only): Upper 15 bits of the byte address of the instruction memory.
+        #[inline(always)]
+        pub const fn set_IMEM_BASE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 17usize))
+                | (((val as u32) & 0x7fff) << 17usize);
+        }
+    }
+    impl Default for DPMCU_PC_NEXT {
+        #[inline(always)]
+        fn default() -> DPMCU_PC_NEXT {
+            DPMCU_PC_NEXT(0)
+        }
+    }
+    impl core::fmt::Debug for DPMCU_PC_NEXT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPMCU_PC_NEXT")
+                .field("PC", &self.PC())
+                .field("IMEM_BASE", &self.IMEM_BASE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPMCU_PC_NEXT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "DPMCU_PC_NEXT {{ PC: {=u32:?}, IMEM_BASE: {=u16:?} }}", self.PC(),
+                self.IMEM_BASE()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct DPMCU_VALUE32(pub u32);
+    impl DPMCU_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for DPMCU_VALUE32 {
+        #[inline(always)]
+        fn default() -> DPMCU_VALUE32 {
+            DPMCU_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for DPMCU_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("DPMCU_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for DPMCU_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "DPMCU_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Software interrupt configuration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SWINT_CFG_F(pub u32);
+    impl SWINT_CFG_F {
+        ///Bit \[0\] (write-only): Write 1 to clear software interrupt 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW0_CLR(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Write 1 to clear software interrupt 0.
+        #[inline(always)]
+        pub const fn set_SW0_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write-only): Write 1 to clear software interrupt 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW1_CLR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write-only): Write 1 to clear software interrupt 1.
+        #[inline(always)]
+        pub const fn set_SW1_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write-only): Write 1 to clear software interrupt 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW2_CLR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write-only): Write 1 to clear software interrupt 2.
+        #[inline(always)]
+        pub const fn set_SW2_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write-only): Write 1 to clear software interrupt 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW3_CLR(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write-only): Write 1 to clear software interrupt 3.
+        #[inline(always)]
+        pub const fn set_SW3_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write-only): Write 1 to clear software interrupt 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW4_CLR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write-only): Write 1 to clear software interrupt 4.
+        #[inline(always)]
+        pub const fn set_SW4_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write-only): Write 1 to clear software interrupt 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW5_CLR(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write-only): Write 1 to clear software interrupt 5.
+        #[inline(always)]
+        pub const fn set_SW5_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write-only): Write 1 to clear software interrupt 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW6_CLR(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write-only): Write 1 to clear software interrupt 6.
+        #[inline(always)]
+        pub const fn set_SW6_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write-only): Write 1 to clear software interrupt 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW7_CLR(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write-only): Write 1 to clear software interrupt 7.
+        #[inline(always)]
+        pub const fn set_SW7_CLR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Software interrupt 0: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW0_MASK(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Software interrupt 0: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_SW0_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Software interrupt 1: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW1_MASK(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Software interrupt 1: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_SW1_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Software interrupt 2: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW2_MASK(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Software interrupt 2: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_SW2_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Software interrupt 3: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW3_MASK(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Software interrupt 3: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_SW3_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Software interrupt 4: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW4_MASK(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Software interrupt 4: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_SW4_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Software interrupt 5: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW5_MASK(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Software interrupt 5: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_SW5_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Software interrupt 6: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW6_MASK(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Software interrupt 6: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_SW6_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Software interrupt 7: 0 = raw status ignored, 1 = raw status passes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW7_MASK(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Software interrupt 7: 0 = raw status ignored, 1 = raw status passes.
+        #[inline(always)]
+        pub const fn set_SW7_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Enable software interrupt 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW0_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Enable software interrupt 0.
+        #[inline(always)]
+        pub const fn set_SW0_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Enable software interrupt 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW1_EN(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Enable software interrupt 1.
+        #[inline(always)]
+        pub const fn set_SW1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Enable software interrupt 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW2_EN(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Enable software interrupt 2.
+        #[inline(always)]
+        pub const fn set_SW2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Enable software interrupt 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW3_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Enable software interrupt 3.
+        #[inline(always)]
+        pub const fn set_SW3_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Enable software interrupt 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW4_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Enable software interrupt 4.
+        #[inline(always)]
+        pub const fn set_SW4_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Enable software interrupt 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW5_EN(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Enable software interrupt 5.
+        #[inline(always)]
+        pub const fn set_SW5_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Enable software interrupt 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW6_EN(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Enable software interrupt 6.
+        #[inline(always)]
+        pub const fn set_SW6_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Enable software interrupt 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW7_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Enable software interrupt 7.
+        #[inline(always)]
+        pub const fn set_SW7_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+    }
+    impl Default for SWINT_CFG_F {
+        #[inline(always)]
+        fn default() -> SWINT_CFG_F {
+            SWINT_CFG_F(0)
+        }
+    }
+    impl core::fmt::Debug for SWINT_CFG_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SWINT_CFG_F")
+                .field("SW0_CLR", &self.SW0_CLR())
+                .field("SW1_CLR", &self.SW1_CLR())
+                .field("SW2_CLR", &self.SW2_CLR())
+                .field("SW3_CLR", &self.SW3_CLR())
+                .field("SW4_CLR", &self.SW4_CLR())
+                .field("SW5_CLR", &self.SW5_CLR())
+                .field("SW6_CLR", &self.SW6_CLR())
+                .field("SW7_CLR", &self.SW7_CLR())
+                .field("SW0_MASK", &self.SW0_MASK())
+                .field("SW1_MASK", &self.SW1_MASK())
+                .field("SW2_MASK", &self.SW2_MASK())
+                .field("SW3_MASK", &self.SW3_MASK())
+                .field("SW4_MASK", &self.SW4_MASK())
+                .field("SW5_MASK", &self.SW5_MASK())
+                .field("SW6_MASK", &self.SW6_MASK())
+                .field("SW7_MASK", &self.SW7_MASK())
+                .field("SW0_EN", &self.SW0_EN())
+                .field("SW1_EN", &self.SW1_EN())
+                .field("SW2_EN", &self.SW2_EN())
+                .field("SW3_EN", &self.SW3_EN())
+                .field("SW4_EN", &self.SW4_EN())
+                .field("SW5_EN", &self.SW5_EN())
+                .field("SW6_EN", &self.SW6_EN())
+                .field("SW7_EN", &self.SW7_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SWINT_CFG_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SWINT_CFG_F {{ SW0_CLR: {=bool:?}, SW1_CLR: {=bool:?}, SW2_CLR: {=bool:?}, SW3_CLR: {=bool:?}, SW4_CLR: {=bool:?}, SW5_CLR: {=bool:?}, SW6_CLR: {=bool:?}, SW7_CLR: {=bool:?}, SW0_MASK: {=bool:?}, SW1_MASK: {=bool:?}, SW2_MASK: {=bool:?}, SW3_MASK: {=bool:?}, SW4_MASK: {=bool:?}, SW5_MASK: {=bool:?}, SW6_MASK: {=bool:?}, SW7_MASK: {=bool:?}, SW0_EN: {=bool:?}, SW1_EN: {=bool:?}, SW2_EN: {=bool:?}, SW3_EN: {=bool:?}, SW4_EN: {=bool:?}, SW5_EN: {=bool:?}, SW6_EN: {=bool:?}, SW7_EN: {=bool:?} }}",
+                self.SW0_CLR(), self.SW1_CLR(), self.SW2_CLR(), self.SW3_CLR(), self
+                .SW4_CLR(), self.SW5_CLR(), self.SW6_CLR(), self.SW7_CLR(), self
+                .SW0_MASK(), self.SW1_MASK(), self.SW2_MASK(), self.SW3_MASK(), self
+                .SW4_MASK(), self.SW5_MASK(), self.SW6_MASK(), self.SW7_MASK(), self
+                .SW0_EN(), self.SW1_EN(), self.SW2_EN(), self.SW3_EN(), self.SW4_EN(),
+                self.SW5_EN(), self.SW6_EN(), self.SW7_EN()
+            )
+        }
+    }
+    ///Software interrupt status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SWINT_STATUS_F(pub u32);
+    impl SWINT_STATUS_F {
+        ///Bit \[0\] (read-only): Status of software interrupt 0 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW0_MASKED(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): Status of software interrupt 0 after the mask.
+        #[inline(always)]
+        pub const fn set_SW0_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): Status of software interrupt 1 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW1_MASKED(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): Status of software interrupt 1 after the mask.
+        #[inline(always)]
+        pub const fn set_SW1_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): Status of software interrupt 2 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW2_MASKED(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): Status of software interrupt 2 after the mask.
+        #[inline(always)]
+        pub const fn set_SW2_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): Status of software interrupt 3 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW3_MASKED(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): Status of software interrupt 3 after the mask.
+        #[inline(always)]
+        pub const fn set_SW3_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Status of software interrupt 4 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW4_MASKED(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Status of software interrupt 4 after the mask.
+        #[inline(always)]
+        pub const fn set_SW4_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Status of software interrupt 5 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW5_MASKED(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Status of software interrupt 5 after the mask.
+        #[inline(always)]
+        pub const fn set_SW5_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): Status of software interrupt 6 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW6_MASKED(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Status of software interrupt 6 after the mask.
+        #[inline(always)]
+        pub const fn set_SW6_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (read-only): Status of software interrupt 7 after the mask.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW7_MASKED(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): Status of software interrupt 7 after the mask.
+        #[inline(always)]
+        pub const fn set_SW7_MASKED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): Raw status of software interrupt 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW0_RAW(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Raw status of software interrupt 0.
+        #[inline(always)]
+        pub const fn set_SW0_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): Raw status of software interrupt 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW1_RAW(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): Raw status of software interrupt 1.
+        #[inline(always)]
+        pub const fn set_SW1_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (read-only): Raw status of software interrupt 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW2_RAW(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): Raw status of software interrupt 2.
+        #[inline(always)]
+        pub const fn set_SW2_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (read-only): Raw status of software interrupt 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW3_RAW(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Raw status of software interrupt 3.
+        #[inline(always)]
+        pub const fn set_SW3_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\] (read-only): Raw status of software interrupt 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW4_RAW(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): Raw status of software interrupt 4.
+        #[inline(always)]
+        pub const fn set_SW4_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\] (read-only): Raw status of software interrupt 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW5_RAW(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Raw status of software interrupt 5.
+        #[inline(always)]
+        pub const fn set_SW5_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\] (read-only): Raw status of software interrupt 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW6_RAW(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\] (read-only): Raw status of software interrupt 6.
+        #[inline(always)]
+        pub const fn set_SW6_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\] (read-only): Raw status of software interrupt 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW7_RAW(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): Raw status of software interrupt 7.
+        #[inline(always)]
+        pub const fn set_SW7_RAW(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for SWINT_STATUS_F {
+        #[inline(always)]
+        fn default() -> SWINT_STATUS_F {
+            SWINT_STATUS_F(0)
+        }
+    }
+    impl core::fmt::Debug for SWINT_STATUS_F {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SWINT_STATUS_F")
+                .field("SW0_MASKED", &self.SW0_MASKED())
+                .field("SW1_MASKED", &self.SW1_MASKED())
+                .field("SW2_MASKED", &self.SW2_MASKED())
+                .field("SW3_MASKED", &self.SW3_MASKED())
+                .field("SW4_MASKED", &self.SW4_MASKED())
+                .field("SW5_MASKED", &self.SW5_MASKED())
+                .field("SW6_MASKED", &self.SW6_MASKED())
+                .field("SW7_MASKED", &self.SW7_MASKED())
+                .field("SW0_RAW", &self.SW0_RAW())
+                .field("SW1_RAW", &self.SW1_RAW())
+                .field("SW2_RAW", &self.SW2_RAW())
+                .field("SW3_RAW", &self.SW3_RAW())
+                .field("SW4_RAW", &self.SW4_RAW())
+                .field("SW5_RAW", &self.SW5_RAW())
+                .field("SW6_RAW", &self.SW6_RAW())
+                .field("SW7_RAW", &self.SW7_RAW())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SWINT_STATUS_F {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SWINT_STATUS_F {{ SW0_MASKED: {=bool:?}, SW1_MASKED: {=bool:?}, SW2_MASKED: {=bool:?}, SW3_MASKED: {=bool:?}, SW4_MASKED: {=bool:?}, SW5_MASKED: {=bool:?}, SW6_MASKED: {=bool:?}, SW7_MASKED: {=bool:?}, SW0_RAW: {=bool:?}, SW1_RAW: {=bool:?}, SW2_RAW: {=bool:?}, SW3_RAW: {=bool:?}, SW4_RAW: {=bool:?}, SW5_RAW: {=bool:?}, SW6_RAW: {=bool:?}, SW7_RAW: {=bool:?} }}",
+                self.SW0_MASKED(), self.SW1_MASKED(), self.SW2_MASKED(), self
+                .SW3_MASKED(), self.SW4_MASKED(), self.SW5_MASKED(), self.SW6_MASKED(),
+                self.SW7_MASKED(), self.SW0_RAW(), self.SW1_RAW(), self.SW2_RAW(), self
+                .SW3_RAW(), self.SW4_RAW(), self.SW5_RAW(), self.SW6_RAW(), self
+                .SW7_RAW()
+            )
         }
     }
 }

@@ -115,4 +115,6 @@ const (
 	SRAMCtrlBase = 0x1e720000
 	// DisplayPort transmitter
 	DPTXBase = 0x1e6eb000
+	// DisplayPort microcontroller
+	DPMCUBase = 0x18000000
 )

@@ -1,0 +1,719 @@
+# AST2600 DisplayPort microcontroller (DPMCU): a small core that runs the DP link
+# training and AUX handling. The registers sit at 0x10000 above the base of the block,
+# the memory of the core is below. The core starts held in reset with its memories
+# switched off: CONFIG has the bits to power the memories, load the program and
+# release the core.
+
+block/DPMCU:
+  description: >
+    DisplayPort microcontroller: debug control, register bank, memory and
+    reset control.
+  items:
+    - name: BANK00
+      description: >
+        Register bank word 0, read-only for the bus. After reset it holds 0.
+        Reset 0x00000000.
+      byte_offset: 0x10000
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK01
+      description: >
+        Register bank word 1, read-only for the bus. After reset it holds 1.
+        Reset 0x00000001.
+      byte_offset: 0x10004
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK02
+      description: >
+        Register bank word 2, read-only for the bus. After reset it holds 2.
+        Reset 0x00000002.
+      byte_offset: 0x10008
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK03
+      description: >
+        Register bank word 3, read-only for the bus. After reset it holds 3.
+        Reset 0x00000003.
+      byte_offset: 0x1000c
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK04
+      description: >
+        Register bank word 4, read-only for the bus. After reset it holds 4.
+        Reset 0x00000004.
+      byte_offset: 0x10010
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK05
+      description: >
+        Register bank word 5, read-only for the bus. After reset it holds 5.
+        Reset 0x00000005.
+      byte_offset: 0x10014
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK06
+      description: >
+        Register bank word 6, read-only for the bus. After reset it holds 6.
+        Reset 0x00000006.
+      byte_offset: 0x10018
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK07
+      description: >
+        Register bank word 7, read-only for the bus. After reset it holds 7.
+        Reset 0x00000007.
+      byte_offset: 0x1001c
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK08
+      description: >
+        Register bank word 8, read-only for the bus. After reset it holds 8.
+        Reset 0x00000008.
+      byte_offset: 0x10020
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK09
+      description: >
+        Register bank word 9, read-only for the bus. After reset it holds 9.
+        Reset 0x00000009.
+      byte_offset: 0x10024
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK10
+      description: >
+        Register bank word 10, read-only for the bus. After reset it holds 10.
+        Reset 0x0000000a.
+      byte_offset: 0x10028
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK11
+      description: >
+        Register bank word 11, read-only for the bus. After reset it holds 11.
+        Reset 0x0000000b.
+      byte_offset: 0x1002c
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK12
+      description: >
+        Register bank word 12, read-only for the bus. After reset it holds 12.
+        Reset 0x0000000c.
+      byte_offset: 0x10030
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK13
+      description: >
+        Register bank word 13, read-only for the bus. After reset it holds 13.
+        Reset 0x0000000d.
+      byte_offset: 0x10034
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK14
+      description: >
+        Register bank word 14, read-only for the bus. After reset it holds 14.
+        Reset 0x0000000e.
+      byte_offset: 0x10038
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK15
+      description: >
+        Register bank word 15, read-only for the bus. After reset it holds 15.
+        Reset 0x0000000f.
+      byte_offset: 0x1003c
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK16
+      description: >
+        Register bank word 16, read-only for the bus. After reset it holds 16.
+        Reset 0x00000010.
+      byte_offset: 0x10040
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK17
+      description: >
+        Register bank word 17, read-only for the bus. After reset it holds 17.
+        Reset 0x00000011.
+      byte_offset: 0x10044
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK18
+      description: >
+        Register bank word 18, read-only for the bus. After reset it holds 18.
+        Reset 0x00000012.
+      byte_offset: 0x10048
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK19
+      description: >
+        Register bank word 19, read-only for the bus. After reset it holds 19.
+        Reset 0x00000013.
+      byte_offset: 0x1004c
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK20
+      description: >
+        Register bank word 20, read-only for the bus. After reset it holds 20.
+        Reset 0x00000014.
+      byte_offset: 0x10050
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK21
+      description: >
+        Register bank word 21, read-only for the bus. After reset it holds 21.
+        Reset 0x00000015.
+      byte_offset: 0x10054
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK22
+      description: >
+        Register bank word 22, read-only for the bus. After reset it holds 22.
+        Reset 0x00000016.
+      byte_offset: 0x10058
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK23
+      description: >
+        Register bank word 23, read-only for the bus. After reset it holds 23.
+        Reset 0x00000017.
+      byte_offset: 0x1005c
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK24
+      description: >
+        Register bank word 24, read-only for the bus. After reset it holds 24.
+        Reset 0x00000018.
+      byte_offset: 0x10060
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK25
+      description: >
+        Register bank word 25, read-only for the bus. After reset it holds 25.
+        Reset 0x00000019.
+      byte_offset: 0x10064
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK26
+      description: >
+        Register bank word 26, read-only for the bus. After reset it holds 26.
+        Reset 0x0000001a.
+      byte_offset: 0x10068
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK27
+      description: >
+        Register bank word 27, read-only for the bus. After reset it holds 27.
+        Reset 0x0000001b.
+      byte_offset: 0x1006c
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK28
+      description: >
+        Register bank word 28, read-only for the bus. After reset it holds 0.
+        Reset 0.
+      byte_offset: 0x10070
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK29
+      description: >
+        Register bank word 29, read-only for the bus. After reset it holds 0.
+        Reset 0.
+      byte_offset: 0x10074
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK30
+      description: >
+        Register bank word 30, read-only for the bus. After reset it holds 0.
+        Reset 0.
+      byte_offset: 0x10078
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: BANK31
+      description: >
+        Register bank word 31, read-only for the bus. After reset it holds 0.
+        Reset 0.
+      byte_offset: 0x1007c
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: PAUSE_CFG
+      description: >
+        Pause control of the core. Reset 0.
+      byte_offset: 0x10080
+      fieldset: DPMCU_PAUSE_CFG
+
+    - name: BP_CFG
+      description: >
+        Breakpoint. Reset 0.
+      byte_offset: 0x10084
+      fieldset: DPMCU_BP_CFG
+
+    - name: PC_NEXT
+      description: >
+        Next program counter. Reset 0.
+      byte_offset: 0x10088
+      access: Read
+      fieldset: DPMCU_PC_NEXT
+
+    - name: PC_CURR
+      description: >
+        Current program counter. Reset 0.
+      byte_offset: 0x1008c
+      access: Read
+      fieldset: DPMCU_PC_CURR
+
+    - name: INST_NEXT
+      description: >
+        Instruction at the next program counter. Reset 0.
+      byte_offset: 0x10090
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: INST_CURR
+      description: >
+        Instruction at the current program counter. Reset 0x2C000000.
+      byte_offset: 0x10094
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: INT_EN
+      description: >
+        Interrupt enable bits, as set by the interrupt enable instruction of
+        the core. Reset 0xFFFFFFFF.
+      byte_offset: 0x10098
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: INT_SRC
+      description: >
+        Interrupt sources as the core sees them. Reset 0.
+      byte_offset: 0x1009c
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: VERSION
+      description: >
+        Version of the core. Reset 0x20190828.
+      byte_offset: 0x100d0
+      access: Read
+      fieldset: DPMCU_VALUE32
+
+    - name: CONFIG
+      description: >
+        Power, reset and memory access. The other bits change only while
+        CFG_EN is 1. Reset 0x10550010.
+      byte_offset: 0x100e0
+      fieldset: DPMCU_CONFIG
+
+    - name: SWINT_VGA_CFG
+      description: >
+        Enable, mask and clear of the eight software interrupts to the VGA.
+        The mask bit lets the raw status through, the clear bit (write 1)
+        removes it. Reset 0x00FFFF00.
+      byte_offset: 0x100e8
+      fieldset: SWINT_CFG_F
+
+    - name: SWINT_VGA_STATUS
+      description: >
+        Status of the software interrupts to the VGA. Reset 0.
+      byte_offset: 0x100ec
+      access: Read
+      fieldset: SWINT_STATUS_F
+
+fieldset/DPMCU_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/SWINT_CFG_F:
+  description: >
+    Software interrupt configuration.
+  fields:
+    - name: SW0_CLR
+      description: >
+        Bit [0] (write-only): Write 1 to clear software interrupt 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: SW1_CLR
+      description: >
+        Bit [1] (write-only): Write 1 to clear software interrupt 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: SW2_CLR
+      description: >
+        Bit [2] (write-only): Write 1 to clear software interrupt 2.
+      bit_offset: 2
+      bit_size: 1
+    - name: SW3_CLR
+      description: >
+        Bit [3] (write-only): Write 1 to clear software interrupt 3.
+      bit_offset: 3
+      bit_size: 1
+    - name: SW4_CLR
+      description: >
+        Bit [4] (write-only): Write 1 to clear software interrupt 4.
+      bit_offset: 4
+      bit_size: 1
+    - name: SW5_CLR
+      description: >
+        Bit [5] (write-only): Write 1 to clear software interrupt 5.
+      bit_offset: 5
+      bit_size: 1
+    - name: SW6_CLR
+      description: >
+        Bit [6] (write-only): Write 1 to clear software interrupt 6.
+      bit_offset: 6
+      bit_size: 1
+    - name: SW7_CLR
+      description: >
+        Bit [7] (write-only): Write 1 to clear software interrupt 7.
+      bit_offset: 7
+      bit_size: 1
+    - name: SW0_MASK
+      description: >
+        Bit [8]: Software interrupt 0: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 8
+      bit_size: 1
+    - name: SW1_MASK
+      description: >
+        Bit [9]: Software interrupt 1: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 9
+      bit_size: 1
+    - name: SW2_MASK
+      description: >
+        Bit [10]: Software interrupt 2: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 10
+      bit_size: 1
+    - name: SW3_MASK
+      description: >
+        Bit [11]: Software interrupt 3: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 11
+      bit_size: 1
+    - name: SW4_MASK
+      description: >
+        Bit [12]: Software interrupt 4: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 12
+      bit_size: 1
+    - name: SW5_MASK
+      description: >
+        Bit [13]: Software interrupt 5: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 13
+      bit_size: 1
+    - name: SW6_MASK
+      description: >
+        Bit [14]: Software interrupt 6: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 14
+      bit_size: 1
+    - name: SW7_MASK
+      description: >
+        Bit [15]: Software interrupt 7: 0 = raw status ignored, 1 = raw status
+        passes.
+      bit_offset: 15
+      bit_size: 1
+    - name: SW0_EN
+      description: >
+        Bit [16]: Enable software interrupt 0.
+      bit_offset: 16
+      bit_size: 1
+    - name: SW1_EN
+      description: >
+        Bit [17]: Enable software interrupt 1.
+      bit_offset: 17
+      bit_size: 1
+    - name: SW2_EN
+      description: >
+        Bit [18]: Enable software interrupt 2.
+      bit_offset: 18
+      bit_size: 1
+    - name: SW3_EN
+      description: >
+        Bit [19]: Enable software interrupt 3.
+      bit_offset: 19
+      bit_size: 1
+    - name: SW4_EN
+      description: >
+        Bit [20]: Enable software interrupt 4.
+      bit_offset: 20
+      bit_size: 1
+    - name: SW5_EN
+      description: >
+        Bit [21]: Enable software interrupt 5.
+      bit_offset: 21
+      bit_size: 1
+    - name: SW6_EN
+      description: >
+        Bit [22]: Enable software interrupt 6.
+      bit_offset: 22
+      bit_size: 1
+    - name: SW7_EN
+      description: >
+        Bit [23]: Enable software interrupt 7.
+      bit_offset: 23
+      bit_size: 1
+
+fieldset/SWINT_STATUS_F:
+  description: >
+    Software interrupt status.
+  fields:
+    - name: SW0_MASKED
+      description: >
+        Bit [0] (read-only): Status of software interrupt 0 after the mask.
+      bit_offset: 0
+      bit_size: 1
+    - name: SW1_MASKED
+      description: >
+        Bit [1] (read-only): Status of software interrupt 1 after the mask.
+      bit_offset: 1
+      bit_size: 1
+    - name: SW2_MASKED
+      description: >
+        Bit [2] (read-only): Status of software interrupt 2 after the mask.
+      bit_offset: 2
+      bit_size: 1
+    - name: SW3_MASKED
+      description: >
+        Bit [3] (read-only): Status of software interrupt 3 after the mask.
+      bit_offset: 3
+      bit_size: 1
+    - name: SW4_MASKED
+      description: >
+        Bit [4] (read-only): Status of software interrupt 4 after the mask.
+      bit_offset: 4
+      bit_size: 1
+    - name: SW5_MASKED
+      description: >
+        Bit [5] (read-only): Status of software interrupt 5 after the mask.
+      bit_offset: 5
+      bit_size: 1
+    - name: SW6_MASKED
+      description: >
+        Bit [6] (read-only): Status of software interrupt 6 after the mask.
+      bit_offset: 6
+      bit_size: 1
+    - name: SW7_MASKED
+      description: >
+        Bit [7] (read-only): Status of software interrupt 7 after the mask.
+      bit_offset: 7
+      bit_size: 1
+    - name: SW0_RAW
+      description: >
+        Bit [8] (read-only): Raw status of software interrupt 0.
+      bit_offset: 8
+      bit_size: 1
+    - name: SW1_RAW
+      description: >
+        Bit [9] (read-only): Raw status of software interrupt 1.
+      bit_offset: 9
+      bit_size: 1
+    - name: SW2_RAW
+      description: >
+        Bit [10] (read-only): Raw status of software interrupt 2.
+      bit_offset: 10
+      bit_size: 1
+    - name: SW3_RAW
+      description: >
+        Bit [11] (read-only): Raw status of software interrupt 3.
+      bit_offset: 11
+      bit_size: 1
+    - name: SW4_RAW
+      description: >
+        Bit [12] (read-only): Raw status of software interrupt 4.
+      bit_offset: 12
+      bit_size: 1
+    - name: SW5_RAW
+      description: >
+        Bit [13] (read-only): Raw status of software interrupt 5.
+      bit_offset: 13
+      bit_size: 1
+    - name: SW6_RAW
+      description: >
+        Bit [14] (read-only): Raw status of software interrupt 6.
+      bit_offset: 14
+      bit_size: 1
+    - name: SW7_RAW
+      description: >
+        Bit [15] (read-only): Raw status of software interrupt 7.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/DPMCU_PAUSE_CFG:
+  description: >
+    Pause control of the core.
+  fields:
+    - name: PAUSED
+      description: >
+        Bit [0] (read-only): 1 = the core is paused for any of the reasons
+        above.
+      bit_offset: 0
+      bit_size: 1
+    - name: PAUSED_BP
+      description: >
+        Bit [4] (read-only): 1 = the core stopped at the breakpoint.
+      bit_offset: 4
+      bit_size: 1
+    - name: PAUSED_WFI
+      description: >
+        Bit [8] (read-only): 1 = the core waits in a wait-for-interrupt
+        instruction.
+      bit_offset: 8
+      bit_size: 1
+    - name: PAUSE_FORCE
+      description: >
+        Bit [12]: 1 = pause the core.
+      bit_offset: 12
+      bit_size: 1
+    - name: STEP
+      description: >
+        Bit [16] (write-only): While the core is paused by PAUSE_FORCE or at a
+        breakpoint, write 1 to run one instruction.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/DPMCU_BP_CFG:
+  description: >
+    Breakpoint.
+  fields:
+    - name: BP_ADDR
+      description: >
+        Bits [16:2]: Breakpoint address, bits 16:2 (bits 1:0 are 0).
+      bit_offset: 2
+      bit_size: 15
+    - name: BP_EN
+      description: >
+        Bit [20]: 1 = pause the core when the program counter reaches BP_ADDR.
+      bit_offset: 20
+      bit_size: 1
+
+fieldset/DPMCU_PC_NEXT:
+  description: >
+    Next program counter.
+  fields:
+    - name: PC
+      description: >
+        Bits [16:0] (read-only): Program counter.
+      bit_offset: 0
+      bit_size: 17
+    - name: IMEM_BASE
+      description: >
+        Bits [31:17] (read-only): Upper 15 bits of the byte address of the
+        instruction memory.
+      bit_offset: 17
+      bit_size: 15
+
+fieldset/DPMCU_PC_CURR:
+  description: >
+    Current program counter.
+  fields:
+    - name: PC
+      description: >
+        Bits [16:0] (read-only): Program counter.
+      bit_offset: 0
+      bit_size: 17
+    - name: IMEM_BASE
+      description: >
+        Bits [31:17] (read-only): Upper 15 bits of the byte address of the
+        instruction memory.
+      bit_offset: 17
+      bit_size: 15
+
+fieldset/DPMCU_CONFIG:
+  description: >
+    Power, reset and memory access. The other bits change only while CFG_EN is
+    1.
+  fields:
+    - name: AHBS_IMEM_EN
+      description: >
+        Bit [0]: 0 = only the core reaches the instruction memory, 1 = bus
+        masters can reach it, to load the program.
+      bit_offset: 0
+      bit_size: 1
+    - name: AHBS_RESETN
+      description: >
+        Bit [4]: 0 = hold the AHB slave port and its registers in reset, 1 =
+        run them.
+      bit_offset: 4
+      bit_size: 1
+    - name: AHBM_RESETN
+      description: >
+        Bit [8]: 0 = hold the AHB master port in reset, 1 = run it.
+      bit_offset: 8
+      bit_size: 1
+    - name: CORE_RESETN
+      description: >
+        Bit [12]: 0 = hold the core in reset, 1 = run it.
+      bit_offset: 12
+      bit_size: 1
+    - name: DMEM_SHUTDOWN
+      description: >
+        Bit [16]: 1 = shut the data memory down.
+      bit_offset: 16
+      bit_size: 1
+    - name: DMEM_SLEEP
+      description: >
+        Bit [17]: 1 = put the data memory to sleep.
+      bit_offset: 17
+      bit_size: 1
+    - name: DMEM_CLK_OFF
+      description: >
+        Bit [18]: 1 = stop the clock of the data memory.
+      bit_offset: 18
+      bit_size: 1
+    - name: IMEM_SHUTDOWN
+      description: >
+        Bit [20]: 1 = shut the instruction memory down.
+      bit_offset: 20
+      bit_size: 1
+    - name: IMEM_SLEEP
+      description: >
+        Bit [21]: 1 = put the instruction memory to sleep.
+      bit_offset: 21
+      bit_size: 1
+    - name: IMEM_CLK_OFF
+      description: >
+        Bit [22]: 1 = stop the clock of the instruction memory.
+      bit_offset: 22
+      bit_size: 1
+    - name: CFG_EN
+      description: >
+        Bit [28]: 1 = the bits below can be changed, 0 = they are locked.
+      bit_offset: 28
+      bit_size: 1
