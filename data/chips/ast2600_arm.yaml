@@ -204,4 +204,9 @@ peripherals:
     address: 0x1E750000
     description: "eMMC host controller"
 
+  - name:    EMMC_BOOT
+    block:   emmc_boot_ast2600_v1::EMMC_BOOT
+    address: 0x1E6F5000
+    description: "eMMC boot controller"
+
 interrupts: []
