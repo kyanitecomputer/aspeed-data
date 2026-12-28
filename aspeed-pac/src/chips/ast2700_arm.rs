@@ -447,6 +447,10 @@ pub const MAC2: mac_ast2700_v1::MAC = unsafe {
 pub const PRIC1: pric1_ast2700_v1::PRIC1 = unsafe {
     pric1_ast2700_v1::PRIC1::from_ptr(0x1410_0000usize as _)
 };
+///SGMII of Ethernet MAC 2
+pub const SGMII: sgmii_ast2700_v1::SGMII = unsafe {
+    sgmii_ast2700_v1::SGMII::from_ptr(0x14c0_1000usize as _)
+};
 ///One-time programmable memory
 pub const OTP: otp_ast2700_v1::OTP = unsafe {
     otp_ast2700_v1::OTP::from_ptr(0x14c0_7000usize as _)
@@ -52734,6 +52738,962 @@ pub mod sdrammc_ast2700_v1 {
         #[inline(always)]
         fn from(val: PageHitLimit) -> u8 {
             PageHitLimit::to_bits(val)
+        }
+    }
+}
+pub mod sgmii_ast2700_v1 {
+    ///SGMII controller.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGMII {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SGMII {}
+    unsafe impl Sync for SGMII {}
+    impl SGMII {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Main configuration. Reset 0.
+        #[inline(always)]
+        pub const fn CFG(self) -> crate::common::Reg<SGMII_CFG, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Link status. Reset 0.
+        #[inline(always)]
+        pub const fn STATUS(self) -> crate::common::Reg<SGMII_STATUS, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Auto-negotiation link timer. Reset 0.
+        #[inline(always)]
+        pub const fn LINK_TIMER(
+            self,
+        ) -> crate::common::Reg<SGMII_LINK_TIMER, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Ability word that is sent during auto-negotiation. Its layout depends on the mode: in SGMII mode it carries the PHY side settings from PHY_CFG1, a set acknowledge bit in bit 14 and, on the PHY side, link, duplex and speed. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<SGMII_CTRL, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Link state received from the PHY side. Reset 0.
+        #[inline(always)]
+        pub const fn PHY_CFG0(
+            self,
+        ) -> crate::common::Reg<SGMII_PHY_CFG0, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Link state that is announced when this controller acts as the PHY side. Reset 0xA.
+        #[inline(always)]
+        pub const fn PHY_CFG1(
+            self,
+        ) -> crate::common::Reg<SGMII_PHY_CFG1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Speed and duplex state of the PHY side. Reset 0.
+        #[inline(always)]
+        pub const fn PHY_ST(
+            self,
+        ) -> crate::common::Reg<SGMII_PHY_ST, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Control signals of the PIPE interface to the PHY lane. Reset 0.
+        #[inline(always)]
+        pub const fn PIPE_CTRL(
+            self,
+        ) -> crate::common::Reg<SGMII_PIPE_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Status signals of the PIPE interface from the PHY lane. Reset 0.
+        #[inline(always)]
+        pub const fn PIPE_STATUS(
+            self,
+        ) -> crate::common::Reg<SGMII_PIPE_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Delay of the receive path. Reset 0.
+        #[inline(always)]
+        pub const fn RX_DELAY(
+            self,
+        ) -> crate::common::Reg<SGMII_RX_DELAY, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Operating mode. Reset 0.
+        #[inline(always)]
+        pub const fn MODE(self) -> crate::common::Reg<SGMII_MODE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+    }
+    ///Main configuration.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGMII_CFG(pub u32);
+    impl SGMII_CFG {
+        ///Bit \[0\]: Select the FIFO mode of the data path.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FIFO_MODE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Select the FIFO mode of the data path.
+        #[inline(always)]
+        pub const fn set_FIFO_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bits \[5:4\]: Speed when auto-negotiation is off.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPEED(&self) -> SgmiiSpeed {
+            let val = (self.0 >> 4usize) & 0x03;
+            SgmiiSpeed::from_bits(val as u8)
+        }
+        ///Bits \[5:4\]: Speed when auto-negotiation is off.
+        #[inline(always)]
+        pub const fn set_SPEED(&mut self, val: SgmiiSpeed) {
+            self.0 = (self.0 & !(0x03 << 4usize))
+                | (((val.to_bits() as u32) & 0x03) << 4usize);
+        }
+        ///Bit \[9\]: Start auto-negotiation.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AN_START(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Start auto-negotiation.
+        #[inline(always)]
+        pub const fn set_AN_START(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[11\]: Power down the PHY lane.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_PWRDWN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Power down the PHY lane.
+        #[inline(always)]
+        pub const fn set_PHY_PWRDWN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Use auto-negotiation.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AN_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Use auto-negotiation.
+        #[inline(always)]
+        pub const fn set_AN_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[14\]: Loop the PHY lane back on itself.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_LOOPBACK(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Loop the PHY lane back on itself.
+        #[inline(always)]
+        pub const fn set_PHY_LOOPBACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Reset the controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_RESET(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Reset the controller.
+        #[inline(always)]
+        pub const fn set_SW_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Receive clock: 0 = own receive clock, 1 = shared with the transmit clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_PATH_SEL(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Receive clock: 0 = own receive clock, 1 = shared with the transmit clock.
+        #[inline(always)]
+        pub const fn set_RX_PATH_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Loop the PCS back on itself.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PCS_LOOPBACK(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Loop the PCS back on itself.
+        #[inline(always)]
+        pub const fn set_PCS_LOOPBACK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+    }
+    impl Default for SGMII_CFG {
+        #[inline(always)]
+        fn default() -> SGMII_CFG {
+            SGMII_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for SGMII_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGMII_CFG")
+                .field("FIFO_MODE", &self.FIFO_MODE())
+                .field("SPEED", &self.SPEED())
+                .field("AN_START", &self.AN_START())
+                .field("PHY_PWRDWN", &self.PHY_PWRDWN())
+                .field("AN_EN", &self.AN_EN())
+                .field("PHY_LOOPBACK", &self.PHY_LOOPBACK())
+                .field("SW_RESET", &self.SW_RESET())
+                .field("RX_PATH_SEL", &self.RX_PATH_SEL())
+                .field("PCS_LOOPBACK", &self.PCS_LOOPBACK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGMII_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGMII_CFG {{ FIFO_MODE: {=bool:?}, SPEED: {:?}, AN_START: {=bool:?}, PHY_PWRDWN: {=bool:?}, AN_EN: {=bool:?}, PHY_LOOPBACK: {=bool:?}, SW_RESET: {=bool:?}, RX_PATH_SEL: {=bool:?}, PCS_LOOPBACK: {=bool:?} }}",
+                self.FIFO_MODE(), self.SPEED(), self.AN_START(), self.PHY_PWRDWN(), self
+                .AN_EN(), self.PHY_LOOPBACK(), self.SW_RESET(), self.RX_PATH_SEL(), self
+                .PCS_LOOPBACK()
+            )
+        }
+    }
+    ///Ability word that is sent during auto-negotiation. Its layout depends on the mode: in SGMII mode it carries the PHY side settings from PHY_CFG1, a set acknowledge bit in bit 14 and, on the PHY side, link, duplex and speed.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGMII_CTRL(pub u32);
+    impl SGMII_CTRL {
+        ///Bits \[15:0\] (read-only): Ability word.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ABILITY(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\] (read-only): Ability word.
+        #[inline(always)]
+        pub const fn set_ABILITY(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for SGMII_CTRL {
+        #[inline(always)]
+        fn default() -> SGMII_CTRL {
+            SGMII_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SGMII_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGMII_CTRL").field("ABILITY", &self.ABILITY()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGMII_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SGMII_CTRL {{ ABILITY: {=u16:?} }}", self.ABILITY())
+        }
+    }
+    ///Auto-negotiation link timer.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGMII_LINK_TIMER(pub u32);
+    impl SGMII_LINK_TIMER {
+        ///Bits \[20:0\]: Timer value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK_TIMER(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x001f_ffff;
+            val as u32
+        }
+        ///Bits \[20:0\]: Timer value.
+        #[inline(always)]
+        pub const fn set_LINK_TIMER(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x001f_ffff << 0usize))
+                | (((val as u32) & 0x001f_ffff) << 0usize);
+        }
+    }
+    impl Default for SGMII_LINK_TIMER {
+        #[inline(always)]
+        fn default() -> SGMII_LINK_TIMER {
+            SGMII_LINK_TIMER(0)
+        }
+    }
+    impl core::fmt::Debug for SGMII_LINK_TIMER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGMII_LINK_TIMER")
+                .field("LINK_TIMER", &self.LINK_TIMER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGMII_LINK_TIMER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SGMII_LINK_TIMER {{ LINK_TIMER: {=u32:?} }}", self.LINK_TIMER()
+            )
+        }
+    }
+    ///Operating mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGMII_MODE(pub u32);
+    impl SGMII_MODE {
+        ///Bit \[0\]: Enable the SGMII controller.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SGMII_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Enable the SGMII controller.
+        #[inline(always)]
+        pub const fn set_SGMII_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Role: 0 = MAC side, 1 = PHY side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SGMII_MODE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Role: 0 = MAC side, 1 = PHY side.
+        #[inline(always)]
+        pub const fn set_SGMII_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Use the local settings instead of the ones received in auto-negotiation.
+        #[must_use]
+        #[inline(always)]
+        pub const fn USE_LOCAL_CONFIG(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Use the local settings instead of the ones received in auto-negotiation.
+        #[inline(always)]
+        pub const fn set_USE_LOCAL_CONFIG(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for SGMII_MODE {
+        #[inline(always)]
+        fn default() -> SGMII_MODE {
+            SGMII_MODE(0)
+        }
+    }
+    impl core::fmt::Debug for SGMII_MODE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGMII_MODE")
+                .field("SGMII_EN", &self.SGMII_EN())
+                .field("SGMII_MODE", &self.SGMII_MODE())
+                .field("USE_LOCAL_CONFIG", &self.USE_LOCAL_CONFIG())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGMII_MODE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGMII_MODE {{ SGMII_EN: {=bool:?}, SGMII_MODE: {=bool:?}, USE_LOCAL_CONFIG: {=bool:?} }}",
+                self.SGMII_EN(), self.SGMII_MODE(), self.USE_LOCAL_CONFIG()
+            )
+        }
+    }
+    ///Link state received from the PHY side.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGMII_PHY_CFG0(pub u32);
+    impl SGMII_PHY_CFG0 {
+        ///Bits \[11:10\] (read-only): Speed of the link.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPEED(&self) -> SgmiiSpeed {
+            let val = (self.0 >> 10usize) & 0x03;
+            SgmiiSpeed::from_bits(val as u8)
+        }
+        ///Bits \[11:10\] (read-only): Speed of the link.
+        #[inline(always)]
+        pub const fn set_SPEED(&mut self, val: SgmiiSpeed) {
+            self.0 = (self.0 & !(0x03 << 10usize))
+                | (((val.to_bits() as u32) & 0x03) << 10usize);
+        }
+        ///Bit \[12\] (read-only): 0 = half duplex, 1 = full duplex.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DUPLEX(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (read-only): 0 = half duplex, 1 = full duplex.
+        #[inline(always)]
+        pub const fn set_DUPLEX(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[15\] (read-only): 0 = link down, 1 = link up.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LINK(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): 0 = link down, 1 = link up.
+        #[inline(always)]
+        pub const fn set_LINK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for SGMII_PHY_CFG0 {
+        #[inline(always)]
+        fn default() -> SGMII_PHY_CFG0 {
+            SGMII_PHY_CFG0(0)
+        }
+    }
+    impl core::fmt::Debug for SGMII_PHY_CFG0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGMII_PHY_CFG0")
+                .field("SPEED", &self.SPEED())
+                .field("DUPLEX", &self.DUPLEX())
+                .field("LINK", &self.LINK())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGMII_PHY_CFG0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGMII_PHY_CFG0 {{ SPEED: {:?}, DUPLEX: {=bool:?}, LINK: {=bool:?} }}",
+                self.SPEED(), self.DUPLEX(), self.LINK()
+            )
+        }
+    }
+    ///Link state that is announced when this controller acts as the PHY side.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGMII_PHY_CFG1(pub u32);
+    impl SGMII_PHY_CFG1 {
+        ///Bit \[0\]: Link to announce: 0 = down, 1 = up.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_LINK(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Link to announce: 0 = down, 1 = up.
+        #[inline(always)]
+        pub const fn set_PHY_LINK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Duplex to announce: 0 = half, 1 = full.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_DUPLEX(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Duplex to announce: 0 = half, 1 = full.
+        #[inline(always)]
+        pub const fn set_PHY_DUPLEX(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[3:2\]: Speed to announce.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_SPEED(&self) -> SgmiiSpeed {
+            let val = (self.0 >> 2usize) & 0x03;
+            SgmiiSpeed::from_bits(val as u8)
+        }
+        ///Bits \[3:2\]: Speed to announce.
+        #[inline(always)]
+        pub const fn set_PHY_SPEED(&mut self, val: SgmiiSpeed) {
+            self.0 = (self.0 & !(0x03 << 2usize))
+                | (((val.to_bits() as u32) & 0x03) << 2usize);
+        }
+    }
+    impl Default for SGMII_PHY_CFG1 {
+        #[inline(always)]
+        fn default() -> SGMII_PHY_CFG1 {
+            SGMII_PHY_CFG1(0)
+        }
+    }
+    impl core::fmt::Debug for SGMII_PHY_CFG1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGMII_PHY_CFG1")
+                .field("PHY_LINK", &self.PHY_LINK())
+                .field("PHY_DUPLEX", &self.PHY_DUPLEX())
+                .field("PHY_SPEED", &self.PHY_SPEED())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGMII_PHY_CFG1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGMII_PHY_CFG1 {{ PHY_LINK: {=bool:?}, PHY_DUPLEX: {=bool:?}, PHY_SPEED: {:?} }}",
+                self.PHY_LINK(), self.PHY_DUPLEX(), self.PHY_SPEED()
+            )
+        }
+    }
+    ///Speed and duplex state of the PHY side.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGMII_PHY_ST(pub u32);
+    impl SGMII_PHY_ST {
+        ///Bits \[1:0\]: Speed state of the PHY side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_SPEED_ST(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Speed state of the PHY side.
+        #[inline(always)]
+        pub const fn set_PHY_SPEED_ST(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bit \[2\]: Duplex state of the PHY side.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PHY_DUPLEX_ST(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Duplex state of the PHY side.
+        #[inline(always)]
+        pub const fn set_PHY_DUPLEX_ST(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for SGMII_PHY_ST {
+        #[inline(always)]
+        fn default() -> SGMII_PHY_ST {
+            SGMII_PHY_ST(0)
+        }
+    }
+    impl core::fmt::Debug for SGMII_PHY_ST {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGMII_PHY_ST")
+                .field("PHY_SPEED_ST", &self.PHY_SPEED_ST())
+                .field("PHY_DUPLEX_ST", &self.PHY_DUPLEX_ST())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGMII_PHY_ST {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SGMII_PHY_ST {{ PHY_SPEED_ST: {=u8:?}, PHY_DUPLEX_ST: {=bool:?} }}",
+                self.PHY_SPEED_ST(), self.PHY_DUPLEX_ST()
+            )
+        }
+    }
+    ///Control signals of the PIPE interface to the PHY lane.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGMII_PIPE_CTRL(pub u32);
+    impl SGMII_PIPE_CTRL {
+        ///Bit \[0\]: Lane rate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RATE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Lane rate.
+        #[inline(always)]
+        pub const fn set_RATE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Invert the receive polarity.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_POLARITY(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Invert the receive polarity.
+        #[inline(always)]
+        pub const fn set_RX_POLARITY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Turn off electrical idle detection of the receiver.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_ELECIDLE_DISABLE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Turn off electrical idle detection of the receiver.
+        #[inline(always)]
+        pub const fn set_RX_ELECIDLE_DISABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Send compliance patterns.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_COMPLIANCE(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Send compliance patterns.
+        #[inline(always)]
+        pub const fn set_TX_COMPLIANCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Put the transmitter in electrical idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_ELECIDLE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Put the transmitter in electrical idle.
+        #[inline(always)]
+        pub const fn set_TX_ELECIDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Turn off the transmit common mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_COMMON_MODE_DISABLE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Turn off the transmit common mode.
+        #[inline(always)]
+        pub const fn set_TX_COMMON_MODE_DISABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[7:6\]: Transmit de-emphasis.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DEEMPH(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[7:6\]: Transmit de-emphasis.
+        #[inline(always)]
+        pub const fn set_TX_DEEMPH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
+        }
+        ///Bits \[10:8\]: Transmit margin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_MARGIN(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[10:8\]: Transmit margin.
+        #[inline(always)]
+        pub const fn set_TX_MARGIN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 8usize)) | (((val as u32) & 0x07) << 8usize);
+        }
+        ///Bit \[11\]: Start receiver detection.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_DETECTRX(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Start receiver detection.
+        #[inline(always)]
+        pub const fn set_TX_DETECTRX(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Transmit swing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TX_SWING(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Transmit swing.
+        #[inline(always)]
+        pub const fn set_TX_SWING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+    }
+    impl Default for SGMII_PIPE_CTRL {
+        #[inline(always)]
+        fn default() -> SGMII_PIPE_CTRL {
+            SGMII_PIPE_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SGMII_PIPE_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGMII_PIPE_CTRL")
+                .field("RATE", &self.RATE())
+                .field("RX_POLARITY", &self.RX_POLARITY())
+                .field("RX_ELECIDLE_DISABLE", &self.RX_ELECIDLE_DISABLE())
+                .field("TX_COMPLIANCE", &self.TX_COMPLIANCE())
+                .field("TX_ELECIDLE", &self.TX_ELECIDLE())
+                .field("TX_COMMON_MODE_DISABLE", &self.TX_COMMON_MODE_DISABLE())
+                .field("TX_DEEMPH", &self.TX_DEEMPH())
+                .field("TX_MARGIN", &self.TX_MARGIN())
+                .field("TX_DETECTRX", &self.TX_DETECTRX())
+                .field("TX_SWING", &self.TX_SWING())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGMII_PIPE_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGMII_PIPE_CTRL {{ RATE: {=bool:?}, RX_POLARITY: {=bool:?}, RX_ELECIDLE_DISABLE: {=bool:?}, TX_COMPLIANCE: {=bool:?}, TX_ELECIDLE: {=bool:?}, TX_COMMON_MODE_DISABLE: {=bool:?}, TX_DEEMPH: {=u8:?}, TX_MARGIN: {=u8:?}, TX_DETECTRX: {=bool:?}, TX_SWING: {=bool:?} }}",
+                self.RATE(), self.RX_POLARITY(), self.RX_ELECIDLE_DISABLE(), self
+                .TX_COMPLIANCE(), self.TX_ELECIDLE(), self.TX_COMMON_MODE_DISABLE(), self
+                .TX_DEEMPH(), self.TX_MARGIN(), self.TX_DETECTRX(), self.TX_SWING()
+            )
+        }
+    }
+    ///Status signals of the PIPE interface from the PHY lane.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGMII_PIPE_STATUS(pub u32);
+    impl SGMII_PIPE_STATUS {
+        ///Bit \[0\]: PHY status flag.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIPE_PHY_STATUS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: PHY status flag.
+        #[inline(always)]
+        pub const fn set_PIPE_PHY_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Receiver sees electrical idle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIPE_RX_ELECIDLE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Receiver sees electrical idle.
+        #[inline(always)]
+        pub const fn set_PIPE_RX_ELECIDLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bits \[4:2\]: Receiver status code.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIPE_RX_STATUS(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x07;
+            val as u8
+        }
+        ///Bits \[4:2\]: Receiver status code.
+        #[inline(always)]
+        pub const fn set_PIPE_RX_STATUS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x07 << 2usize)) | (((val as u32) & 0x07) << 2usize);
+        }
+        ///Bit \[5\]: Receive data is valid.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PIPE_RX_VALID(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Receive data is valid.
+        #[inline(always)]
+        pub const fn set_PIPE_RX_VALID(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+    }
+    impl Default for SGMII_PIPE_STATUS {
+        #[inline(always)]
+        fn default() -> SGMII_PIPE_STATUS {
+            SGMII_PIPE_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for SGMII_PIPE_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGMII_PIPE_STATUS")
+                .field("PIPE_PHY_STATUS", &self.PIPE_PHY_STATUS())
+                .field("PIPE_RX_ELECIDLE", &self.PIPE_RX_ELECIDLE())
+                .field("PIPE_RX_STATUS", &self.PIPE_RX_STATUS())
+                .field("PIPE_RX_VALID", &self.PIPE_RX_VALID())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGMII_PIPE_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SGMII_PIPE_STATUS {{ PIPE_PHY_STATUS: {=bool:?}, PIPE_RX_ELECIDLE: {=bool:?}, PIPE_RX_STATUS: {=u8:?}, PIPE_RX_VALID: {=bool:?} }}",
+                self.PIPE_PHY_STATUS(), self.PIPE_RX_ELECIDLE(), self.PIPE_RX_STATUS(),
+                self.PIPE_RX_VALID()
+            )
+        }
+    }
+    ///Delay of the receive path.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGMII_RX_DELAY(pub u32);
+    impl SGMII_RX_DELAY {
+        ///Bits \[5:0\]: Delay count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RX_DELAY_CNT(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\]: Delay count.
+        #[inline(always)]
+        pub const fn set_RX_DELAY_CNT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+    }
+    impl Default for SGMII_RX_DELAY {
+        #[inline(always)]
+        fn default() -> SGMII_RX_DELAY {
+            SGMII_RX_DELAY(0)
+        }
+    }
+    impl core::fmt::Debug for SGMII_RX_DELAY {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGMII_RX_DELAY")
+                .field("RX_DELAY_CNT", &self.RX_DELAY_CNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGMII_RX_DELAY {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SGMII_RX_DELAY {{ RX_DELAY_CNT: {=u8:?} }}", self.RX_DELAY_CNT()
+            )
+        }
+    }
+    ///Link status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SGMII_STATUS(pub u32);
+    impl SGMII_STATUS {
+        ///Bit \[0\] (read-only): The receiver is in sync with the lane.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SYNC_STATUS(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The receiver is in sync with the lane.
+        #[inline(always)]
+        pub const fn set_SYNC_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\] (read-only): Auto-negotiation has finished.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AN_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Auto-negotiation has finished.
+        #[inline(always)]
+        pub const fn set_AN_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+    }
+    impl Default for SGMII_STATUS {
+        #[inline(always)]
+        fn default() -> SGMII_STATUS {
+            SGMII_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for SGMII_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SGMII_STATUS")
+                .field("SYNC_STATUS", &self.SYNC_STATUS())
+                .field("AN_COMPLETE", &self.AN_COMPLETE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SGMII_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SGMII_STATUS {{ SYNC_STATUS: {=bool:?}, AN_COMPLETE: {=bool:?} }}",
+                self.SYNC_STATUS(), self.AN_COMPLETE()
+            )
+        }
+    }
+    ///Speed.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum SgmiiSpeed {
+        ///10 Mbit/s.
+        M10 = 0x0,
+        ///100 Mbit/s.
+        M100 = 0x01,
+        ///1000 Mbit/s.
+        M1000 = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl SgmiiSpeed {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> SgmiiSpeed {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for SgmiiSpeed {
+        #[inline(always)]
+        fn from(val: u8) -> SgmiiSpeed {
+            SgmiiSpeed::from_bits(val)
+        }
+    }
+    impl From<SgmiiSpeed> for u8 {
+        #[inline(always)]
+        fn from(val: SgmiiSpeed) -> u8 {
+            SgmiiSpeed::to_bits(val)
         }
     }
 }

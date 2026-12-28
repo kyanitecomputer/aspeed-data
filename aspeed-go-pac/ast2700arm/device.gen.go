@@ -51,6 +51,8 @@ const (
 	MAC1Base = 0x14060000
 	// Ethernet MAC 2
 	MAC2Base = 0x14070000
+	// SGMII of Ethernet MAC 2
+	SgmiiBase = 0x14c01000
 )
 
 // Interrupt numbers.
