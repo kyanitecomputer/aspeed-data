@@ -119,4 +119,6 @@ const (
 	DPMCUBase = 0x18000000
 	// PCIe authentication microcontroller
 	GPMCUBase = 0x18800000
+	// 2D graphics engine
+	GFX2DBase = 0x1e760000
 )
