@@ -1,0 +1,445 @@
+# AST2600 timers: eight 32-bit down counters.
+#
+# Each counts from RELOAD to 0 and starts again. CTRL has set semantics:
+# writing 1 sets a bit, and only CTRL_CLR clears it.
+
+block/TIMER:
+  description: >
+    Timers.
+  items:
+    - name: T1_STATUS
+      description: >
+        Timer 1: current count. Loaded from RELOAD while the timer is off.
+        Reset 0.
+      byte_offset: 0x0
+      fieldset: TIMER_VALUE32
+
+    - name: T1_RELOAD
+      description: >
+        Timer 1: value it starts from. Reset 0.
+      byte_offset: 0x4
+      fieldset: TIMER_VALUE32
+
+    - name: T1_MATCH1
+      description: >
+        Timer 1: interrupt when the count reaches this value. Reset 0.
+      byte_offset: 0x8
+      fieldset: TIMER_VALUE32
+
+    - name: T1_MATCH2
+      description: >
+        Timer 1: interrupt when the count reaches this value. Reset 0.
+      byte_offset: 0xc
+      fieldset: TIMER_VALUE32
+
+    - name: T2_STATUS
+      description: >
+        Timer 2: current count. Loaded from RELOAD while the timer is off.
+        Reset 0.
+      byte_offset: 0x10
+      fieldset: TIMER_VALUE32
+
+    - name: T2_RELOAD
+      description: >
+        Timer 2: value it starts from. Reset 0.
+      byte_offset: 0x14
+      fieldset: TIMER_VALUE32
+
+    - name: T2_MATCH1
+      description: >
+        Timer 2: interrupt when the count reaches this value. Reset 0.
+      byte_offset: 0x18
+      fieldset: TIMER_VALUE32
+
+    - name: T2_MATCH2
+      description: >
+        Timer 2: interrupt when the count reaches this value. Reset 0.
+      byte_offset: 0x1c
+      fieldset: TIMER_VALUE32
+
+    - name: T3_STATUS
+      description: >
+        Timer 3: current count. Loaded from RELOAD while the timer is off.
+        Reset 0.
+      byte_offset: 0x20
+      fieldset: TIMER_VALUE32
+
+    - name: T3_RELOAD
+      description: >
+        Timer 3: value it starts from. Reset 0.
+      byte_offset: 0x24
+      fieldset: TIMER_VALUE32
+
+    - name: T3_MATCH1
+      description: >
+        Timer 3: interrupt when the count reaches this value. Reset 0.
+      byte_offset: 0x28
+      fieldset: TIMER_VALUE32
+
+    - name: T3_MATCH2
+      description: >
+        Timer 3: interrupt when the count reaches this value. Reset 0.
+      byte_offset: 0x2c
+      fieldset: TIMER_VALUE32
+
+    - name: CTRL
+      description: >
+        Control. Write 1 to set a bit. Reset 0.
+      byte_offset: 0x30
+      fieldset: TIMER_CTRL
+
+    - name: IRQ_STATUS
+      description: >
+        Pending interrupts. Reset 0.
+      byte_offset: 0x34
+      fieldset: TIMER_IRQ_STATUS
+
+    - name: CTRL_CLR
+      description: >
+        Clears the bits of CTRL that are written as 1. Reset 0.
+      byte_offset: 0x3c
+      access: Write
+      fieldset: TIMER_CTRL
+
+    - name: T4_STATUS
+      description: >
+        Timer 4: current count. Loaded from RELOAD while the timer is off.
+        Reset 0.
+      byte_offset: 0x40
+      fieldset: TIMER_VALUE32
+
+    - name: T4_RELOAD
+      description: >
+        Timer 4: value it starts from. Reset 0.
+      byte_offset: 0x44
+      fieldset: TIMER_VALUE32
+
+    - name: T4_MATCH1
+      description: >
+        Timer 4: interrupt when the count reaches this value. Reset 0.
+      byte_offset: 0x48
+      fieldset: TIMER_VALUE32
+
+    - name: T4_MATCH2
+      description: >
+        Timer 4: interrupt when the count reaches this value. Reset 0.
+      byte_offset: 0x4c
+      fieldset: TIMER_VALUE32
+
+    - name: T5_STATUS
+      description: >
+        Timer 5: current count. Loaded from RELOAD while the timer is off.
+        Reset 0.
+      byte_offset: 0x50
+      fieldset: TIMER_VALUE32
+
+    - name: T5_RELOAD
+      description: >
+        Timer 5: value it starts from. Reset 0.
+      byte_offset: 0x54
+      fieldset: TIMER_VALUE32
+
+    - name: T5_MATCH1
+      description: >
+        Timer 5: interrupt when the count reaches this value. Reset 0.
+      byte_offset: 0x58
+      fieldset: TIMER_VALUE32
+
+    - name: T5_MATCH2
+      description: >
+        Timer 5: interrupt when the count reaches this value. Reset 0.
+      byte_offset: 0x5c
+      fieldset: TIMER_VALUE32
+
+    - name: T6_STATUS
+      description: >
+        Timer 6: current count. Loaded from RELOAD while the timer is off.
+        Reset 0.
+      byte_offset: 0x60
+      fieldset: TIMER_VALUE32
+
+    - name: T6_RELOAD
+      description: >
+        Timer 6: value it starts from. Reset 0.
+      byte_offset: 0x64
+      fieldset: TIMER_VALUE32
+
+    - name: T6_MATCH1
+      description: >
+        Timer 6: interrupt when the count reaches this value. Reset 0.
+      byte_offset: 0x68
+      fieldset: TIMER_VALUE32
+
+    - name: T6_MATCH2
+      description: >
+        Timer 6: interrupt when the count reaches this value. Reset 0.
+      byte_offset: 0x6c
+      fieldset: TIMER_VALUE32
+
+    - name: T7_STATUS
+      description: >
+        Timer 7: current count. Loaded from RELOAD while the timer is off.
+        Reset 0.
+      byte_offset: 0x70
+      fieldset: TIMER_VALUE32
+
+    - name: T7_RELOAD
+      description: >
+        Timer 7: value it starts from. Reset 0.
+      byte_offset: 0x74
+      fieldset: TIMER_VALUE32
+
+    - name: T7_MATCH1
+      description: >
+        Timer 7: interrupt when the count reaches this value. Reset 0.
+      byte_offset: 0x78
+      fieldset: TIMER_VALUE32
+
+    - name: T7_MATCH2
+      description: >
+        Timer 7: interrupt when the count reaches this value. Reset 0.
+      byte_offset: 0x7c
+      fieldset: TIMER_VALUE32
+
+    - name: T8_STATUS
+      description: >
+        Timer 8: current count. Loaded from RELOAD while the timer is off.
+        Reset 0.
+      byte_offset: 0x80
+      fieldset: TIMER_VALUE32
+
+    - name: T8_RELOAD
+      description: >
+        Timer 8: value it starts from. Reset 0.
+      byte_offset: 0x84
+      fieldset: TIMER_VALUE32
+
+    - name: T8_MATCH1
+      description: >
+        Timer 8: interrupt when the count reaches this value. Reset 0.
+      byte_offset: 0x88
+      fieldset: TIMER_VALUE32
+
+    - name: T8_MATCH2
+      description: >
+        Timer 8: interrupt when the count reaches this value. Reset 0.
+      byte_offset: 0x8c
+      fieldset: TIMER_VALUE32
+
+fieldset/TIMER_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/TIMER_CTRL:
+  description: >
+    Control of the timers.
+  fields:
+    - name: T1_EN
+      description: >
+        Bit [0]: Timer 1: run.
+      bit_offset: 0
+      bit_size: 1
+    - name: T1_CLK_SEL
+      description: >
+        Bit [1]: Timer 1: 0 = PCLK, 1 = 1 MHz.
+      bit_offset: 1
+      bit_size: 1
+    - name: T1_OVF_INTR
+      description: >
+        Bit [2]: Timer 1: interrupt when it reaches 0.
+      bit_offset: 2
+      bit_size: 1
+    - name: T1_WDT_RST_EN
+      description: >
+        Bit [3]: Timer 1: a watchdog reset also resets it.
+      bit_offset: 3
+      bit_size: 1
+    - name: T2_EN
+      description: >
+        Bit [4]: Timer 2: run.
+      bit_offset: 4
+      bit_size: 1
+    - name: T2_CLK_SEL
+      description: >
+        Bit [5]: Timer 2: 0 = PCLK, 1 = 1 MHz.
+      bit_offset: 5
+      bit_size: 1
+    - name: T2_OVF_INTR
+      description: >
+        Bit [6]: Timer 2: interrupt when it reaches 0.
+      bit_offset: 6
+      bit_size: 1
+    - name: T2_WDT_RST_EN
+      description: >
+        Bit [7]: Timer 2: a watchdog reset also resets it.
+      bit_offset: 7
+      bit_size: 1
+    - name: T3_EN
+      description: >
+        Bit [8]: Timer 3: run.
+      bit_offset: 8
+      bit_size: 1
+    - name: T3_CLK_SEL
+      description: >
+        Bit [9]: Timer 3: 0 = PCLK, 1 = 1 MHz.
+      bit_offset: 9
+      bit_size: 1
+    - name: T3_OVF_INTR
+      description: >
+        Bit [10]: Timer 3: interrupt when it reaches 0.
+      bit_offset: 10
+      bit_size: 1
+    - name: T3_WDT_RST_EN
+      description: >
+        Bit [11]: Timer 3: a watchdog reset also resets it.
+      bit_offset: 11
+      bit_size: 1
+    - name: T4_EN
+      description: >
+        Bit [12]: Timer 4: run.
+      bit_offset: 12
+      bit_size: 1
+    - name: T4_CLK_SEL
+      description: >
+        Bit [13]: Timer 4: 0 = PCLK, 1 = 1 MHz.
+      bit_offset: 13
+      bit_size: 1
+    - name: T4_OVF_INTR
+      description: >
+        Bit [14]: Timer 4: interrupt when it reaches 0.
+      bit_offset: 14
+      bit_size: 1
+    - name: T4_WDT_RST_EN
+      description: >
+        Bit [15]: Timer 4: a watchdog reset also resets it.
+      bit_offset: 15
+      bit_size: 1
+    - name: T5_EN
+      description: >
+        Bit [16]: Timer 5: run.
+      bit_offset: 16
+      bit_size: 1
+    - name: T5_CLK_SEL
+      description: >
+        Bit [17]: Timer 5: 0 = PCLK, 1 = 1 MHz.
+      bit_offset: 17
+      bit_size: 1
+    - name: T5_OVF_INTR
+      description: >
+        Bit [18]: Timer 5: interrupt when it reaches 0.
+      bit_offset: 18
+      bit_size: 1
+    - name: T5_WDT_RST_EN
+      description: >
+        Bit [19]: Timer 5: a watchdog reset also resets it.
+      bit_offset: 19
+      bit_size: 1
+    - name: T6_EN
+      description: >
+        Bit [20]: Timer 6: run.
+      bit_offset: 20
+      bit_size: 1
+    - name: T6_CLK_SEL
+      description: >
+        Bit [21]: Timer 6: 0 = PCLK, 1 = 1 MHz.
+      bit_offset: 21
+      bit_size: 1
+    - name: T6_OVF_INTR
+      description: >
+        Bit [22]: Timer 6: interrupt when it reaches 0.
+      bit_offset: 22
+      bit_size: 1
+    - name: T6_WDT_RST_EN
+      description: >
+        Bit [23]: Timer 6: a watchdog reset also resets it.
+      bit_offset: 23
+      bit_size: 1
+    - name: T7_EN
+      description: >
+        Bit [24]: Timer 7: run.
+      bit_offset: 24
+      bit_size: 1
+    - name: T7_CLK_SEL
+      description: >
+        Bit [25]: Timer 7: 0 = PCLK, 1 = 1 MHz.
+      bit_offset: 25
+      bit_size: 1
+    - name: T7_OVF_INTR
+      description: >
+        Bit [26]: Timer 7: interrupt when it reaches 0.
+      bit_offset: 26
+      bit_size: 1
+    - name: T7_WDT_RST_EN
+      description: >
+        Bit [27]: Timer 7: a watchdog reset also resets it.
+      bit_offset: 27
+      bit_size: 1
+    - name: T8_EN
+      description: >
+        Bit [28]: Timer 8: run.
+      bit_offset: 28
+      bit_size: 1
+    - name: T8_CLK_SEL
+      description: >
+        Bit [29]: Timer 8: 0 = PCLK, 1 = 1 MHz.
+      bit_offset: 29
+      bit_size: 1
+    - name: T8_OVF_INTR
+      description: >
+        Bit [30]: Timer 8: interrupt when it reaches 0.
+      bit_offset: 30
+      bit_size: 1
+    - name: T8_WDT_RST_EN
+      description: >
+        Bit [31]: Timer 8: a watchdog reset also resets it.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/TIMER_IRQ_STATUS:
+  description: >
+    Pending interrupts.
+  fields:
+    - name: T1
+      description: >
+        Bit [0] (write 1 to clear): Timer 1.
+      bit_offset: 0
+      bit_size: 1
+    - name: T2
+      description: >
+        Bit [1] (write 1 to clear): Timer 2.
+      bit_offset: 1
+      bit_size: 1
+    - name: T3
+      description: >
+        Bit [2] (write 1 to clear): Timer 3.
+      bit_offset: 2
+      bit_size: 1
+    - name: T4
+      description: >
+        Bit [3] (write 1 to clear): Timer 4.
+      bit_offset: 3
+      bit_size: 1
+    - name: T5
+      description: >
+        Bit [4] (write 1 to clear): Timer 5.
+      bit_offset: 4
+      bit_size: 1
+    - name: T6
+      description: >
+        Bit [5] (write 1 to clear): Timer 6.
+      bit_offset: 5
+      bit_size: 1
+    - name: T7
+      description: >
+        Bit [6] (write 1 to clear): Timer 7.
+      bit_offset: 6
+      bit_size: 1
+    - name: T8
+      description: >
+        Bit [7] (write 1 to clear): Timer 8.
+      bit_offset: 7
+      bit_size: 1

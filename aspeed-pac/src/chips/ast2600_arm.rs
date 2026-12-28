@@ -26,6 +26,10 @@ pub const SDMC: sdmc_ast2600_v1::SDMC = unsafe {
 pub const SCU: scu_ast2600_v1::SCU = unsafe {
     scu_ast2600_v1::SCU::from_ptr(0x1e6e_2000usize as _)
 };
+///Timers 1 to 8
+pub const TIMER: timer_ast2600_v1::TIMER = unsafe {
+    timer_ast2600_v1::TIMER::from_ptr(0x1e78_2000usize as _)
+};
 ///UART5 (BMC debug UART, 16550, 4-byte stride)
 pub const UART5: uart_v1::UART = unsafe {
     uart_v1::UART::from_ptr(0x1e78_4000usize as _)
@@ -37245,6 +37249,955 @@ pub mod sdmc_ast2600_v1 {
         #[inline(always)]
         fn from(val: VgaMemSize) -> u8 {
             VgaMemSize::to_bits(val)
+        }
+    }
+}
+pub mod timer_ast2600_v1 {
+    ///Timers.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TIMER {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for TIMER {}
+    unsafe impl Sync for TIMER {}
+    impl TIMER {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Timer 1: current count. Loaded from RELOAD while the timer is off. Reset 0.
+        #[inline(always)]
+        pub const fn T1_STATUS(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Timer 1: value it starts from. Reset 0.
+        #[inline(always)]
+        pub const fn T1_RELOAD(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Timer 1: interrupt when the count reaches this value. Reset 0.
+        #[inline(always)]
+        pub const fn T1_MATCH1(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Timer 1: interrupt when the count reaches this value. Reset 0.
+        #[inline(always)]
+        pub const fn T1_MATCH2(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Timer 2: current count. Loaded from RELOAD while the timer is off. Reset 0.
+        #[inline(always)]
+        pub const fn T2_STATUS(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Timer 2: value it starts from. Reset 0.
+        #[inline(always)]
+        pub const fn T2_RELOAD(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Timer 2: interrupt when the count reaches this value. Reset 0.
+        #[inline(always)]
+        pub const fn T2_MATCH1(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Timer 2: interrupt when the count reaches this value. Reset 0.
+        #[inline(always)]
+        pub const fn T2_MATCH2(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x1cusize) as _)
+            }
+        }
+        ///Timer 3: current count. Loaded from RELOAD while the timer is off. Reset 0.
+        #[inline(always)]
+        pub const fn T3_STATUS(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///Timer 3: value it starts from. Reset 0.
+        #[inline(always)]
+        pub const fn T3_RELOAD(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Timer 3: interrupt when the count reaches this value. Reset 0.
+        #[inline(always)]
+        pub const fn T3_MATCH1(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Timer 3: interrupt when the count reaches this value. Reset 0.
+        #[inline(always)]
+        pub const fn T3_MATCH2(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Control. Write 1 to set a bit. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL(self) -> crate::common::Reg<TIMER_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Pending interrupts. Reset 0.
+        #[inline(always)]
+        pub const fn IRQ_STATUS(
+            self,
+        ) -> crate::common::Reg<TIMER_IRQ_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Clears the bits of CTRL that are written as 1. Reset 0.
+        #[inline(always)]
+        pub const fn CTRL_CLR(self) -> crate::common::Reg<TIMER_CTRL, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Timer 4: current count. Loaded from RELOAD while the timer is off. Reset 0.
+        #[inline(always)]
+        pub const fn T4_STATUS(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Timer 4: value it starts from. Reset 0.
+        #[inline(always)]
+        pub const fn T4_RELOAD(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Timer 4: interrupt when the count reaches this value. Reset 0.
+        #[inline(always)]
+        pub const fn T4_MATCH1(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Timer 4: interrupt when the count reaches this value. Reset 0.
+        #[inline(always)]
+        pub const fn T4_MATCH2(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x4cusize) as _)
+            }
+        }
+        ///Timer 5: current count. Loaded from RELOAD while the timer is off. Reset 0.
+        #[inline(always)]
+        pub const fn T5_STATUS(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///Timer 5: value it starts from. Reset 0.
+        #[inline(always)]
+        pub const fn T5_RELOAD(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Timer 5: interrupt when the count reaches this value. Reset 0.
+        #[inline(always)]
+        pub const fn T5_MATCH1(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+        ///Timer 5: interrupt when the count reaches this value. Reset 0.
+        #[inline(always)]
+        pub const fn T5_MATCH2(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x5cusize) as _)
+            }
+        }
+        ///Timer 6: current count. Loaded from RELOAD while the timer is off. Reset 0.
+        #[inline(always)]
+        pub const fn T6_STATUS(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x60usize) as _)
+            }
+        }
+        ///Timer 6: value it starts from. Reset 0.
+        #[inline(always)]
+        pub const fn T6_RELOAD(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x64usize) as _)
+            }
+        }
+        ///Timer 6: interrupt when the count reaches this value. Reset 0.
+        #[inline(always)]
+        pub const fn T6_MATCH1(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x68usize) as _)
+            }
+        }
+        ///Timer 6: interrupt when the count reaches this value. Reset 0.
+        #[inline(always)]
+        pub const fn T6_MATCH2(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x6cusize) as _)
+            }
+        }
+        ///Timer 7: current count. Loaded from RELOAD while the timer is off. Reset 0.
+        #[inline(always)]
+        pub const fn T7_STATUS(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x70usize) as _)
+            }
+        }
+        ///Timer 7: value it starts from. Reset 0.
+        #[inline(always)]
+        pub const fn T7_RELOAD(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x74usize) as _)
+            }
+        }
+        ///Timer 7: interrupt when the count reaches this value. Reset 0.
+        #[inline(always)]
+        pub const fn T7_MATCH1(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x78usize) as _)
+            }
+        }
+        ///Timer 7: interrupt when the count reaches this value. Reset 0.
+        #[inline(always)]
+        pub const fn T7_MATCH2(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x7cusize) as _)
+            }
+        }
+        ///Timer 8: current count. Loaded from RELOAD while the timer is off. Reset 0.
+        #[inline(always)]
+        pub const fn T8_STATUS(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Timer 8: value it starts from. Reset 0.
+        #[inline(always)]
+        pub const fn T8_RELOAD(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
+            }
+        }
+        ///Timer 8: interrupt when the count reaches this value. Reset 0.
+        #[inline(always)]
+        pub const fn T8_MATCH1(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
+            }
+        }
+        ///Timer 8: interrupt when the count reaches this value. Reset 0.
+        #[inline(always)]
+        pub const fn T8_MATCH2(
+            self,
+        ) -> crate::common::Reg<TIMER_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
+            }
+        }
+    }
+    ///Control of the timers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TIMER_CTRL(pub u32);
+    impl TIMER_CTRL {
+        ///Bit \[0\]: Timer 1: run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T1_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Timer 1: run.
+        #[inline(always)]
+        pub const fn set_T1_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Timer 1: 0 = PCLK, 1 = 1 MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T1_CLK_SEL(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Timer 1: 0 = PCLK, 1 = 1 MHz.
+        #[inline(always)]
+        pub const fn set_T1_CLK_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Timer 1: interrupt when it reaches 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T1_OVF_INTR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Timer 1: interrupt when it reaches 0.
+        #[inline(always)]
+        pub const fn set_T1_OVF_INTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Timer 1: a watchdog reset also resets it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T1_WDT_RST_EN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Timer 1: a watchdog reset also resets it.
+        #[inline(always)]
+        pub const fn set_T1_WDT_RST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: Timer 2: run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T2_EN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Timer 2: run.
+        #[inline(always)]
+        pub const fn set_T2_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Timer 2: 0 = PCLK, 1 = 1 MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T2_CLK_SEL(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Timer 2: 0 = PCLK, 1 = 1 MHz.
+        #[inline(always)]
+        pub const fn set_T2_CLK_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Timer 2: interrupt when it reaches 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T2_OVF_INTR(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Timer 2: interrupt when it reaches 0.
+        #[inline(always)]
+        pub const fn set_T2_OVF_INTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Timer 2: a watchdog reset also resets it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T2_WDT_RST_EN(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Timer 2: a watchdog reset also resets it.
+        #[inline(always)]
+        pub const fn set_T2_WDT_RST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Timer 3: run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T3_EN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Timer 3: run.
+        #[inline(always)]
+        pub const fn set_T3_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: Timer 3: 0 = PCLK, 1 = 1 MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T3_CLK_SEL(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: Timer 3: 0 = PCLK, 1 = 1 MHz.
+        #[inline(always)]
+        pub const fn set_T3_CLK_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: Timer 3: interrupt when it reaches 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T3_OVF_INTR(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Timer 3: interrupt when it reaches 0.
+        #[inline(always)]
+        pub const fn set_T3_OVF_INTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: Timer 3: a watchdog reset also resets it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T3_WDT_RST_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: Timer 3: a watchdog reset also resets it.
+        #[inline(always)]
+        pub const fn set_T3_WDT_RST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: Timer 4: run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T4_EN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: Timer 4: run.
+        #[inline(always)]
+        pub const fn set_T4_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: Timer 4: 0 = PCLK, 1 = 1 MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T4_CLK_SEL(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: Timer 4: 0 = PCLK, 1 = 1 MHz.
+        #[inline(always)]
+        pub const fn set_T4_CLK_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Timer 4: interrupt when it reaches 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T4_OVF_INTR(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Timer 4: interrupt when it reaches 0.
+        #[inline(always)]
+        pub const fn set_T4_OVF_INTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: Timer 4: a watchdog reset also resets it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T4_WDT_RST_EN(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: Timer 4: a watchdog reset also resets it.
+        #[inline(always)]
+        pub const fn set_T4_WDT_RST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\]: Timer 5: run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T5_EN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Timer 5: run.
+        #[inline(always)]
+        pub const fn set_T5_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Timer 5: 0 = PCLK, 1 = 1 MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T5_CLK_SEL(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Timer 5: 0 = PCLK, 1 = 1 MHz.
+        #[inline(always)]
+        pub const fn set_T5_CLK_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Timer 5: interrupt when it reaches 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T5_OVF_INTR(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Timer 5: interrupt when it reaches 0.
+        #[inline(always)]
+        pub const fn set_T5_OVF_INTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Timer 5: a watchdog reset also resets it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T5_WDT_RST_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Timer 5: a watchdog reset also resets it.
+        #[inline(always)]
+        pub const fn set_T5_WDT_RST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Timer 6: run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T6_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Timer 6: run.
+        #[inline(always)]
+        pub const fn set_T6_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: Timer 6: 0 = PCLK, 1 = 1 MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T6_CLK_SEL(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: Timer 6: 0 = PCLK, 1 = 1 MHz.
+        #[inline(always)]
+        pub const fn set_T6_CLK_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: Timer 6: interrupt when it reaches 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T6_OVF_INTR(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Timer 6: interrupt when it reaches 0.
+        #[inline(always)]
+        pub const fn set_T6_OVF_INTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Timer 6: a watchdog reset also resets it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T6_WDT_RST_EN(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Timer 6: a watchdog reset also resets it.
+        #[inline(always)]
+        pub const fn set_T6_WDT_RST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Timer 7: run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T7_EN(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Timer 7: run.
+        #[inline(always)]
+        pub const fn set_T7_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Timer 7: 0 = PCLK, 1 = 1 MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T7_CLK_SEL(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Timer 7: 0 = PCLK, 1 = 1 MHz.
+        #[inline(always)]
+        pub const fn set_T7_CLK_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Timer 7: interrupt when it reaches 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T7_OVF_INTR(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Timer 7: interrupt when it reaches 0.
+        #[inline(always)]
+        pub const fn set_T7_OVF_INTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[27\]: Timer 7: a watchdog reset also resets it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T7_WDT_RST_EN(&self) -> bool {
+            let val = (self.0 >> 27usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[27\]: Timer 7: a watchdog reset also resets it.
+        #[inline(always)]
+        pub const fn set_T7_WDT_RST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 27usize)) | (((val as u32) & 0x01) << 27usize);
+        }
+        ///Bit \[28\]: Timer 8: run.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T8_EN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: Timer 8: run.
+        #[inline(always)]
+        pub const fn set_T8_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\]: Timer 8: 0 = PCLK, 1 = 1 MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T8_CLK_SEL(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\]: Timer 8: 0 = PCLK, 1 = 1 MHz.
+        #[inline(always)]
+        pub const fn set_T8_CLK_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bit \[30\]: Timer 8: interrupt when it reaches 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T8_OVF_INTR(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Timer 8: interrupt when it reaches 0.
+        #[inline(always)]
+        pub const fn set_T8_OVF_INTR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Timer 8: a watchdog reset also resets it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T8_WDT_RST_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Timer 8: a watchdog reset also resets it.
+        #[inline(always)]
+        pub const fn set_T8_WDT_RST_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for TIMER_CTRL {
+        #[inline(always)]
+        fn default() -> TIMER_CTRL {
+            TIMER_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for TIMER_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TIMER_CTRL")
+                .field("T1_EN", &self.T1_EN())
+                .field("T1_CLK_SEL", &self.T1_CLK_SEL())
+                .field("T1_OVF_INTR", &self.T1_OVF_INTR())
+                .field("T1_WDT_RST_EN", &self.T1_WDT_RST_EN())
+                .field("T2_EN", &self.T2_EN())
+                .field("T2_CLK_SEL", &self.T2_CLK_SEL())
+                .field("T2_OVF_INTR", &self.T2_OVF_INTR())
+                .field("T2_WDT_RST_EN", &self.T2_WDT_RST_EN())
+                .field("T3_EN", &self.T3_EN())
+                .field("T3_CLK_SEL", &self.T3_CLK_SEL())
+                .field("T3_OVF_INTR", &self.T3_OVF_INTR())
+                .field("T3_WDT_RST_EN", &self.T3_WDT_RST_EN())
+                .field("T4_EN", &self.T4_EN())
+                .field("T4_CLK_SEL", &self.T4_CLK_SEL())
+                .field("T4_OVF_INTR", &self.T4_OVF_INTR())
+                .field("T4_WDT_RST_EN", &self.T4_WDT_RST_EN())
+                .field("T5_EN", &self.T5_EN())
+                .field("T5_CLK_SEL", &self.T5_CLK_SEL())
+                .field("T5_OVF_INTR", &self.T5_OVF_INTR())
+                .field("T5_WDT_RST_EN", &self.T5_WDT_RST_EN())
+                .field("T6_EN", &self.T6_EN())
+                .field("T6_CLK_SEL", &self.T6_CLK_SEL())
+                .field("T6_OVF_INTR", &self.T6_OVF_INTR())
+                .field("T6_WDT_RST_EN", &self.T6_WDT_RST_EN())
+                .field("T7_EN", &self.T7_EN())
+                .field("T7_CLK_SEL", &self.T7_CLK_SEL())
+                .field("T7_OVF_INTR", &self.T7_OVF_INTR())
+                .field("T7_WDT_RST_EN", &self.T7_WDT_RST_EN())
+                .field("T8_EN", &self.T8_EN())
+                .field("T8_CLK_SEL", &self.T8_CLK_SEL())
+                .field("T8_OVF_INTR", &self.T8_OVF_INTR())
+                .field("T8_WDT_RST_EN", &self.T8_WDT_RST_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TIMER_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "TIMER_CTRL {{ T1_EN: {=bool:?}, T1_CLK_SEL: {=bool:?}, T1_OVF_INTR: {=bool:?}, T1_WDT_RST_EN: {=bool:?}, T2_EN: {=bool:?}, T2_CLK_SEL: {=bool:?}, T2_OVF_INTR: {=bool:?}, T2_WDT_RST_EN: {=bool:?}, T3_EN: {=bool:?}, T3_CLK_SEL: {=bool:?}, T3_OVF_INTR: {=bool:?}, T3_WDT_RST_EN: {=bool:?}, T4_EN: {=bool:?}, T4_CLK_SEL: {=bool:?}, T4_OVF_INTR: {=bool:?}, T4_WDT_RST_EN: {=bool:?}, T5_EN: {=bool:?}, T5_CLK_SEL: {=bool:?}, T5_OVF_INTR: {=bool:?}, T5_WDT_RST_EN: {=bool:?}, T6_EN: {=bool:?}, T6_CLK_SEL: {=bool:?}, T6_OVF_INTR: {=bool:?}, T6_WDT_RST_EN: {=bool:?}, T7_EN: {=bool:?}, T7_CLK_SEL: {=bool:?}, T7_OVF_INTR: {=bool:?}, T7_WDT_RST_EN: {=bool:?}, T8_EN: {=bool:?}, T8_CLK_SEL: {=bool:?}, T8_OVF_INTR: {=bool:?}, T8_WDT_RST_EN: {=bool:?} }}",
+                self.T1_EN(), self.T1_CLK_SEL(), self.T1_OVF_INTR(), self
+                .T1_WDT_RST_EN(), self.T2_EN(), self.T2_CLK_SEL(), self.T2_OVF_INTR(),
+                self.T2_WDT_RST_EN(), self.T3_EN(), self.T3_CLK_SEL(), self
+                .T3_OVF_INTR(), self.T3_WDT_RST_EN(), self.T4_EN(), self.T4_CLK_SEL(),
+                self.T4_OVF_INTR(), self.T4_WDT_RST_EN(), self.T5_EN(), self
+                .T5_CLK_SEL(), self.T5_OVF_INTR(), self.T5_WDT_RST_EN(), self.T6_EN(),
+                self.T6_CLK_SEL(), self.T6_OVF_INTR(), self.T6_WDT_RST_EN(), self
+                .T7_EN(), self.T7_CLK_SEL(), self.T7_OVF_INTR(), self.T7_WDT_RST_EN(),
+                self.T8_EN(), self.T8_CLK_SEL(), self.T8_OVF_INTR(), self.T8_WDT_RST_EN()
+            )
+        }
+    }
+    ///Pending interrupts.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TIMER_IRQ_STATUS(pub u32);
+    impl TIMER_IRQ_STATUS {
+        ///Bit \[0\] (write 1 to clear): Timer 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T1(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): Timer 1.
+        #[inline(always)]
+        pub const fn set_T1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): Timer 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T2(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): Timer 2.
+        #[inline(always)]
+        pub const fn set_T2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): Timer 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T3(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): Timer 3.
+        #[inline(always)]
+        pub const fn set_T3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): Timer 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T4(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): Timer 4.
+        #[inline(always)]
+        pub const fn set_T4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): Timer 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T5(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): Timer 5.
+        #[inline(always)]
+        pub const fn set_T5(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): Timer 6.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T6(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): Timer 6.
+        #[inline(always)]
+        pub const fn set_T6(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): Timer 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T7(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): Timer 7.
+        #[inline(always)]
+        pub const fn set_T7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): Timer 8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn T8(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): Timer 8.
+        #[inline(always)]
+        pub const fn set_T8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for TIMER_IRQ_STATUS {
+        #[inline(always)]
+        fn default() -> TIMER_IRQ_STATUS {
+            TIMER_IRQ_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for TIMER_IRQ_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TIMER_IRQ_STATUS")
+                .field("T1", &self.T1())
+                .field("T2", &self.T2())
+                .field("T3", &self.T3())
+                .field("T4", &self.T4())
+                .field("T5", &self.T5())
+                .field("T6", &self.T6())
+                .field("T7", &self.T7())
+                .field("T8", &self.T8())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TIMER_IRQ_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "TIMER_IRQ_STATUS {{ T1: {=bool:?}, T2: {=bool:?}, T3: {=bool:?}, T4: {=bool:?}, T5: {=bool:?}, T6: {=bool:?}, T7: {=bool:?}, T8: {=bool:?} }}",
+                self.T1(), self.T2(), self.T3(), self.T4(), self.T5(), self.T6(), self
+                .T7(), self.T8()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct TIMER_VALUE32(pub u32);
+    impl TIMER_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for TIMER_VALUE32 {
+        #[inline(always)]
+        fn default() -> TIMER_VALUE32 {
+            TIMER_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for TIMER_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("TIMER_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for TIMER_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "TIMER_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
         }
     }
 }

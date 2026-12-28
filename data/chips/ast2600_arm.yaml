@@ -49,4 +49,9 @@ peripherals:
     address: 0x1E631000
     description: "SPI controller 2"
 
+  - name:    TIMER
+    block:   timer_ast2600_v1::TIMER
+    address: 0x1E782000
+    description: "Timers 1 to 8"
+
 interrupts: []
