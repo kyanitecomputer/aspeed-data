@@ -187,6 +187,8 @@ const (
 	SGPIO0Base = 0x14c0c000
 	// Serial GPIO master 1
 	SGPIO1Base = 0x14c0d000
+	// Serial GPIO slave
+	SgpiosBase = 0x14c3c000
 )
 
 // Interrupt numbers.
