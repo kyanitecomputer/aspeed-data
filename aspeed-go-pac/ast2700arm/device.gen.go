@@ -315,6 +315,10 @@ const (
 	VUART2Base = 0x14c30200
 	// Virtual UART 3
 	VUART3Base = 0x14c30300
+	// LPC controller of host node 0
+	LPC0Base = 0x14c31000
+	// LPC controller of host node 1
+	LPC1Base = 0x14c32000
 )
 
 // Interrupt numbers.

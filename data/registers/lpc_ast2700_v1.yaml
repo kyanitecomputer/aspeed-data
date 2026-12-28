@@ -1,0 +1,3911 @@
+# AST2700 LPC controller, BMC side: KCS channels 0 to 3, BT and iBT, serial IRQ, port 80h snooping, POST code capture,
+# LPC host mode, LPC-to-AHB bridge and UART routing. One per node: LPC0 0x14C3_1000 and LPC1 0x14C3_2000, both on the I/O die.
+# LPC1 serves the second set of UARTs: where the descriptions say UART0 to UART3 and I/O ports 0 to 3 LPC1 means UART5 to UART8 and ports 5 to 8,
+# and the extra UART and port are UART10 and port 10 instead of UART9 and port 9. UART12 is the same on both.
+# The mailbox that sits at LPC + 0x200 is block MBOX (mbox.reg).
+# Registers reached by the host through I/O ports (Super I/O configuration, index registers), the sleep and wake control block and the ACPI index
+# registers are not described here. Registers have one data byte per 32-bit word unless noted. Several fields keep the name of the LPC signal they report.
+# Status bits written with 0 to clear are plain rw fields, the others use w1c.
+
+block/LPC:
+  description: >
+    LPC slave controller for the host's I/O cycles, with IPMI interfaces,
+    snoop and POST code capture, and a host mode that lets the BMC master the
+    LPC bus.
+  items:
+    - name: CH_EN
+      description: >
+        Channel enables. Reset 0.
+      byte_offset: 0x0
+      fieldset: LPC_CH_EN
+
+    - name: LPC_CTRL
+      description: >
+        LPC bus control and busy flags. Reset 0.
+      byte_offset: 0x4
+      fieldset: LPC_LPC_CTRL
+
+    - name: LPC_INT
+      description: >
+        Status of LPC bus events and the enables of their interrupts. Reset 0.
+      byte_offset: 0x8
+      fieldset: LPC_LPC_INT
+
+    - name: PIN_STATUS
+      description: >
+        Level of the LPC pins. Undefined after reset.
+      byte_offset: 0xc
+      access: Read
+      fieldset: LPC_PIN_STATUS
+
+    - name: CH_MODE
+      description: >
+        Channel 2 mode, channel 0 and 1 address select, reset interrupt. Reset
+        0.
+      byte_offset: 0x10
+      fieldset: LPC_CH_MODE
+
+    - name: CH2_ADDR_HI
+      description: >
+        Channel 2 I/O address, high byte. Reset 0.
+      byte_offset: 0x14
+      fieldset: LPC_CH2_ADDR_HI
+
+    - name: CH2_ADDR_LO
+      description: >
+        Channel 2 I/O address, low byte. Reset 0.
+      byte_offset: 0x18
+      fieldset: LPC_CH2_ADDR_LO
+
+    - name: CH01_ADDR_HI
+      description: >
+        Channel 0 and 1 I/O address, high part. Reset 0x00620000.
+      byte_offset: 0x1c
+      fieldset: LPC_CH01_ADDR_HI
+
+    - name: CH01_ADDR_LO
+      description: >
+        Channel 0 and 1 I/O address, low part. Reset 0x00600060.
+      byte_offset: 0x20
+      fieldset: LPC_CH01_ADDR_LO
+
+    - name: KCS_IDR
+      description: >
+        Input data of KCS channel 0, 1 and 2, the byte the host wrote. Element
+        n is channel n. Undefined after reset.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x24
+      access: Read
+      fieldset: LPC_KCS_IDR
+
+    - name: KCS_ODR
+      description: >
+        Output data of KCS channel 0, 1 and 2, the byte the host reads.
+        Element n is channel n. Undefined after reset.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x30
+      fieldset: LPC_KCS_ODR
+
+    - name: KCS_STR
+      description: >
+        Status of KCS channel 0, 1 and 2, as the host sees it. Element n is
+        channel n. Reset 0.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x3c
+      fieldset: KCS_STR
+
+    - name: BT_STATUS0
+      description: >
+        BT interrupt status, part 0. Write 0 to clear a flag. Reset
+        0x10000000.
+      byte_offset: 0x48
+      fieldset: LPC_BT_STATUS0
+
+    - name: BT_STATUS1
+      description: >
+        BT interrupt status, part 1. Write 0 to clear a flag. Reset 0.
+      byte_offset: 0x4c
+      fieldset: LPC_BT_STATUS1
+
+    - name: BT_CSR0
+      description: >
+        BT interrupt enables and FIFO choice. Reset 0.
+      byte_offset: 0x50
+      fieldset: LPC_BT_CSR0
+
+    - name: BT_CSR1
+      description: >
+        BT interrupt enables. Reset 0.
+      byte_offset: 0x54
+      fieldset: LPC_BT_CSR1
+
+    - name: BT_CTRL
+      description: >
+        BT control. The host sees the same bits with other access rights.
+        Reset 0.
+      byte_offset: 0x58
+      fieldset: LPC_BT_CTRL
+
+    - name: BT_DATA
+      description: >
+        BT data buffer, one byte per access. Undefined after reset.
+      byte_offset: 0x5c
+      fieldset: LPC_BT_DATA
+
+    - name: BT_MASK
+      description: >
+        BT reset and user bits. Reset 0.
+      byte_offset: 0x60
+      fieldset: LPC_BT_MASK
+
+    - name: BT_H2B_SIZE
+      description: >
+        Number of valid bytes in the FIFO of the host write transfer. The FIFO
+        holds 256 bytes. Reset 0.
+      byte_offset: 0x64
+      access: Read
+      fieldset: LPC_BT_H2B_SIZE
+
+    - name: BT_B2H_SIZE
+      description: >
+        Number of valid bytes in the FIFO of the host read transfer. The FIFO
+        holds 256 bytes. Reset 0.
+      byte_offset: 0x68
+      access: Read
+      fieldset: LPC_BT_B2H_SIZE
+
+    - name: SIRQ_CTRL0
+      description: >
+        Serial IRQ control 0. Reset 0x56340000.
+      byte_offset: 0x70
+      fieldset: LPC_SIRQ_CTRL0
+
+    - name: SIRQ_CTRL1
+      description: >
+        Serial IRQ control 1 and write protection. Reset 0.
+      byte_offset: 0x74
+      fieldset: LPC_SIRQ_CTRL1
+
+    - name: SIRQ_CTRL2
+      description: >
+        Serial IRQ control 2, channel 0. Reset 0x100.
+      byte_offset: 0x78
+      fieldset: LPC_SIRQ_CTRL2
+
+    - name: SIRQ_CTRL3
+      description: >
+        Serial IRQ output selection. Undefined after reset.
+      byte_offset: 0x7c
+      fieldset: LPC_SIRQ_CTRL3
+
+    - name: SNOOP_CTRL
+      description: >
+        Port 80h snoop, POST code GPIO, serial IRQ of channel 1 and 2, bridge
+        enables. Undefined after reset.
+      byte_offset: 0x80
+      fieldset: LPC_SNOOP_CTRL
+
+    - name: SNOOP_STATUS
+      description: >
+        Snoop and UART interrupt status, 2-byte snoop and port 81h GPIO.
+        Undefined after reset.
+      byte_offset: 0x84
+      fieldset: LPC_SNOOP_STATUS
+
+    - name: L2H_BASE
+      description: >
+        LPC to AHB bridge, address base. Reset 0x3000FFF8.
+      byte_offset: 0x88
+      fieldset: LPC_L2H_BASE
+
+    - name: L2H_MASK
+      description: >
+        LPC to AHB bridge, address mask. Reset 0xFFF8F007.
+      byte_offset: 0x8c
+      fieldset: LPC_L2H_MASK
+
+    - name: SNOOP_ADDR
+      description: >
+        Addresses to watch for I/O writes. Typical are 0x80 and 0x81. Reset
+        0x00810080.
+      byte_offset: 0x90
+      fieldset: LPC_SNOOP_ADDR
+
+    - name: SNOOP_DATA
+      description: >
+        Data of the last two writes to each snoop address. Read it while no
+        write is coming in, or the value may be in transition. Reset
+        0xFFFFFFFF.
+      byte_offset: 0x94
+      access: Read
+      fieldset: LPC_SNOOP_DATA
+
+    - name: UART_ROUTE_A
+      description: >
+        Routing of the extra UART and extra I/O port, reset sources and
+        interrupt enables. UART numbers are those of LPC0, add 5 for LPC1 (the
+        extra UART is UART9 or UART10). Reset 0x00000A30.
+      byte_offset: 0x98
+      fieldset: LPC_UART_ROUTE_A
+
+    - name: UART_ROUTE_B
+      description: >
+        Routing of the four UARTs and four I/O ports, automatic baud rate
+        copy. UART and port numbers are those of LPC0, add 5 for LPC1. Reset
+        0.
+      byte_offset: 0x9c
+      fieldset: LPC_UART_ROUTE_B
+
+    - name: LHC_CTRL
+      description: >
+        LPC host mode control. In host mode the BMC is the bus master, which
+        is only allowed while the host platform is fully off. Undefined after
+        reset.
+      byte_offset: 0xa0
+      fieldset: LPC_LHC_CTRL
+
+    - name: LHC_FIRE
+      description: >
+        LPC host cycle start, abort and time-out limit. Undefined after reset.
+      byte_offset: 0xa4
+      fieldset: LPC_LHC_FIRE
+
+    - name: LHC_INT_EN
+      description: >
+        LPC host mode interrupt enables. Reset 0.
+      byte_offset: 0xa8
+      fieldset: LPC_LHC_INT_EN
+
+    - name: LHC_INT_STATUS
+      description: >
+        LPC host mode status. Write 1 to clear the interrupt bits. Reset 0.
+      byte_offset: 0xac
+      fieldset: LPC_LHC_INT_STATUS
+
+    - name: LHC_CMD
+      description: >
+        LPC host mode cycle type and bridge base. Undefined after reset.
+      byte_offset: 0xb0
+      fieldset: LPC_LHC_CMD
+
+    - name: LHC_ADDR
+      description: >
+        Address of the LPC host cycle. 16 or 32 bits are used, as the command
+        and header say. Also pattern A of the I/O pattern search: byte I in
+        bits 7:0, II in 15:8, III in 23:16, IV in 31:24. Undefined after
+        reset.
+      byte_offset: 0xb4
+      fieldset: LPC_LHC_ADDR
+
+    - name: LHC_WDATA
+      description: >
+        Data of the LPC host write cycle. The command says how many bytes
+        count. Also pattern B of the I/O pattern search, with its bytes in the
+        same places as pattern A. Undefined after reset.
+      byte_offset: 0xb8
+      fieldset: LPC_LHC_WDATA
+
+    - name: LHC_RDATA
+      description: >
+        Data latched at the end of the last LPC host read cycle. The command
+        says how many bytes count. Undefined after reset.
+      byte_offset: 0xbc
+      access: Read
+      fieldset: LPC_LHC_RDATA
+
+    - name: LHC_SIRQ_STATE
+      description: >
+        Serial IRQ frame tracker of the LPC host mode. Reset 0xE8000000.
+      byte_offset: 0xc0
+      access: Read
+      fieldset: LPC_LHC_SIRQ_STATE
+
+    - name: POSTCODE_DMA_STATUS
+      description: >
+        POST code DMA progress. Reset 0.
+      byte_offset: 0xc4
+      access: Read
+      fieldset: LPC_POSTCODE_DMA_STATUS
+
+    - name: LHC_SIRQ_EDGE
+      description: >
+        Edge or level mode of each host serial IRQ source. In pattern search
+        A: bits 18:17 length or count, bit 16 write cycle, 15:0 address.
+        Undefined after reset.
+      byte_offset: 0xc8
+      fieldset: LPC_LHC_SIRQ_EDGE
+
+    - name: LHC_SIRQ_HIGH
+      description: >
+        Polarity of each host serial IRQ source. In pattern search B: bits
+        18:17 length or count, bit 16 write cycle, 15:0 address. Undefined
+        after reset.
+      byte_offset: 0xcc
+      fieldset: LPC_LHC_SIRQ_HIGH
+
+    - name: POSTCODE_DMA_ADDR
+      description: >
+        POST code DMA buffer address, low part. Undefined after reset.
+      byte_offset: 0xd0
+      fieldset: LPC_POSTCODE_DMA_ADDR
+
+    - name: POSTCODE_DMA_LEN
+      description: >
+        POST code DMA buffer length and the top of its address. Undefined
+        after reset.
+      byte_offset: 0xd4
+      fieldset: LPC_POSTCODE_DMA_LEN
+
+    - name: SIO_CTRL
+      description: >
+        Super I/O device disables, snoop answers in eSPI mode, KCS channel 3
+        enable. Reset 0x20000040.
+      byte_offset: 0x100
+      fieldset: LPC_SIO_CTRL
+
+    - name: KCS3_CTRL
+      description: >
+        KCS channel 3 serial IRQ. Undefined after reset.
+      byte_offset: 0x104
+      fieldset: LPC_KCS3_CTRL
+
+    - name: SIO_INT_CTRL
+      description: >
+        RS485 direction control of the UARTs and BMC to Super I/O interrupt
+        bits. Reset 0.
+      byte_offset: 0x108
+      fieldset: LPC_SIO_INT_CTRL
+
+    - name: SIO_INT_STATUS
+      description: >
+        Super I/O to BMC interrupt status. Reset 0.
+      byte_offset: 0x10c
+      fieldset: LPC_SIO_INT_STATUS
+
+    - name: KCS3_ADDR
+      description: >
+        KCS channel 3 I/O addresses. Undefined after reset.
+      byte_offset: 0x110
+      fieldset: LPC_KCS3_ADDR
+
+    - name: KCS3_IDR
+      description: >
+        Input data of KCS channel 3, the byte the host wrote. Undefined after
+        reset.
+      byte_offset: 0x114
+      access: Read
+      fieldset: LPC_KCS3_IDR
+
+    - name: KCS3_ODR
+      description: >
+        Output data of KCS channel 3, the byte the host reads. Undefined after
+        reset.
+      byte_offset: 0x118
+      fieldset: LPC_KCS3_ODR
+
+    - name: KCS3_STR
+      description: >
+        Status of KCS channel 3, as the host sees it. Reset 0xC0.
+      byte_offset: 0x11c
+      fieldset: KCS_STR
+
+    - name: KCS01_STATUS_ADDR
+      description: >
+        Second I/O addresses of KCS channel 0 and 1, used when
+        SIO_CTRL.EN16_LADR0 and EN16_LADR1 are set. Undefined after reset.
+      byte_offset: 0x120
+      fieldset: LPC_KCS01_STATUS_ADDR
+
+    - name: POSTCODE_CTRL
+      description: >
+        POST code capture control. Undefined after reset.
+      byte_offset: 0x130
+      fieldset: LPC_POSTCODE_CTRL
+
+    - name: POSTCODE_ADDR
+      description: >
+        POST code capture address and FIFO read pointer. Undefined after
+        reset.
+      byte_offset: 0x134
+      fieldset: LPC_POSTCODE_ADDR
+
+    - name: POSTCODE_STATUS
+      description: >
+        POST code capture status. Reset 0.
+      byte_offset: 0x138
+      fieldset: LPC_POSTCODE_STATUS
+
+    - name: POSTCODE_FIFO
+      description: >
+        POST code FIFO window. An entry is the data byte, followed in the
+        wider modes by a flag byte with the address bits and cycle flags, then
+        address bytes and the remaining data bytes. Undefined after reset.
+      byte_offset: 0x13c
+      access: Read
+      fieldset: LPC_POSTCODE_FIFO
+
+    - name: IBT_CTRL
+      description: >
+        iBT control. Undefined after reset.
+      byte_offset: 0x140
+      fieldset: LPC_IBT_CTRL
+
+    - name: IBT_INT_EN
+      description: >
+        iBT interrupt enables and FIFO pointer bit 8. Reset 0x10000000.
+      byte_offset: 0x144
+      fieldset: LPC_IBT_INT_EN
+
+    - name: IBT_INT_STATUS
+      description: >
+        iBT interrupt status and FIFO data. Undefined after reset.
+      byte_offset: 0x148
+      fieldset: LPC_IBT_INT_STATUS
+
+    - name: IBT_PTRS
+      description: >
+        iBT FIFO pointers. Reset 0.
+      byte_offset: 0x14c
+      access: Read
+      fieldset: LPC_IBT_PTRS
+
+    - name: IBT_CSR
+      description: >
+        iBT control and status flags. The host sees them with other access
+        rights. Reset 0x80.
+      byte_offset: 0x150
+      fieldset: LPC_IBT_CSR
+
+    - name: IBT_DATA
+      description: >
+        iBT FIFO data. The FIFO holds 256 bytes. Undefined after reset.
+      byte_offset: 0x154
+      fieldset: LPC_IBT_DATA
+
+    - name: IBT_OEM
+      description: >
+        iBT reset and user bits. Reset 0.
+      byte_offset: 0x158
+      fieldset: LPC_IBT_OEM
+
+    - name: UART_STATUS
+      description: >
+        View of the host-side UART0 to 3 state. Element n is UART n. Reset
+        0x1000.
+      array:
+        len: 4
+        stride: 0x4
+      byte_offset: 0x160
+      access: Read
+      fieldset: LPC_UART_STATUS
+
+    - name: SIO_SCR0
+      description: >
+        Copies of Super I/O registers 0x28 to 0x2B. Reset 0xA8.
+      byte_offset: 0x170
+      fieldset: LPC_SIO_SCR0
+
+    - name: SIO_SCR1
+      description: >
+        Copies of Super I/O registers 0x2C to 0x2F. Reset 0.
+      byte_offset: 0x174
+      fieldset: LPC_SIO_SCR1
+
+    - name: SIO_SCR2
+      description: >
+        Copies of Super I/O registers 0x21 to 0x24. Reset 0.
+      byte_offset: 0x178
+      access: Read
+      fieldset: LPC_SIO_SCR2
+
+    - name: SIO_STATUS
+      description: >
+        Super I/O device enables and register copies. Reset 0.
+      byte_offset: 0x17c
+      access: Read
+      fieldset: LPC_SIO_STATUS
+
+    - name: SIO_SCR4
+      description: >
+        Copies of Super I/O registers 0x18 to 0x1B. Reset 0.
+      byte_offset: 0x1c0
+      fieldset: LPC_SIO_SCR4
+
+    - name: SIO_SCR5
+      description: >
+        Copies of Super I/O registers 0x1C to 0x1F. Reset 0.
+      byte_offset: 0x1c4
+      fieldset: LPC_SIO_SCR5
+
+    - name: SIO_SCR6
+      description: >
+        Copies of Super I/O registers 0x10 to 0x13. Reset 0.
+      byte_offset: 0x1c8
+      access: Read
+      fieldset: LPC_SIO_SCR6
+
+    - name: SIO_SCR7
+      description: >
+        Copies of Super I/O registers 0x14 to 0x17. Reset 0.
+      byte_offset: 0x1cc
+      access: Read
+      fieldset: LPC_SIO_SCR7
+
+    - name: SIO_SCR8
+      description: >
+        Interrupts between the Super I/O and the BMC. Reset 0.
+      byte_offset: 0x1d0
+      fieldset: LPC_SIO_SCR8
+
+    - name: SIO_SCRA
+      description: >
+        Copies of Super I/O registers 0x08 and 0x09. Reset 0.
+      byte_offset: 0x1d8
+      access: Read
+      fieldset: LPC_SIO_SCRA
+
+fieldset/KCS_STR:
+  description: >
+    Status register of a KCS channel. The BMC can write the user bits and
+    clear OBF, IBF and the command flag are read only.
+  fields:
+    - name: OBF
+      description: >
+        Bit [0]: 1 = the output register holds a byte that the host did not
+        read. Write 0 to clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: IBF
+      description: >
+        Bit [1] (read-only): 1 = the input register holds a byte that was not
+        read.
+      bit_offset: 1
+      bit_size: 1
+    - name: USER2
+      description: >
+        Bit [2]: Bit defined by the user.
+      bit_offset: 2
+      bit_size: 1
+    - name: CMD_DATA
+      description: >
+        Bit [3] (read-only): Tells whether the last host write went to the
+        command port or the data port.
+      bit_offset: 3
+      bit_size: 1
+    - name: USER4
+      description: >
+        Bit [4]: Bit defined by the user.
+      bit_offset: 4
+      bit_size: 1
+    - name: USER5
+      description: >
+        Bit [5]: Bit defined by the user.
+      bit_offset: 5
+      bit_size: 1
+    - name: USER6
+      description: >
+        Bit [6]: Bit defined by the user.
+      bit_offset: 6
+      bit_size: 1
+    - name: USER7
+      description: >
+        Bit [7]: Bit defined by the user.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/LPC_CH_EN:
+  description: >
+    Channel enables.
+  fields:
+    - name: PMEE
+      description: >
+        Bit [2]: 1 = allow the PME output.
+      bit_offset: 2
+      bit_size: 1
+    - name: SDWNE
+      description: >
+        Bit [3]: 1 = allow the software shutdown request.
+      bit_offset: 3
+      bit_size: 1
+    - name: LPC0E
+      description: >
+        Bit [5]: 1 = enable LPC channel 0.
+      bit_offset: 5
+      bit_size: 1
+    - name: LPC1E
+      description: >
+        Bit [6]: 1 = enable LPC channel 1.
+      bit_offset: 6
+      bit_size: 1
+    - name: LPC2E
+      description: >
+        Bit [7]: 1 = enable LPC channel 2.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/LPC_LPC_CTRL:
+  description: >
+    LPC bus control and busy flags.
+  fields:
+    - name: PMEB
+      description: >
+        Bit [2]: Drives the PME output.
+      bit_offset: 2
+      bit_size: 1
+    - name: SDWNB
+      description: >
+        Bit [3]: LPC software shutdown request.
+      bit_offset: 3
+      bit_size: 1
+    - name: LRSTB
+      description: >
+        Bit [4]: LPC software reset.
+      bit_offset: 4
+      bit_size: 1
+    - name: IRQBSY
+      description: >
+        Bit [5] (read-only): 1 = a serial IRQ frame is running.
+      bit_offset: 5
+      bit_size: 1
+    - name: LPCBSY
+      description: >
+        Bit [7] (read-only): 1 = the LPC bus is busy.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/LPC_LPC_INT:
+  description: >
+    Status of LPC bus events and the enables of their interrupts.
+  fields:
+    - name: ERRIE
+      description: >
+        Bit [0]: 1 = interrupt on the events in bits 6:4.
+      bit_offset: 0
+      bit_size: 1
+    - name: IBFIE0
+      description: >
+        Bit [1]: 1 = interrupt when the host has written the KCS channel 0
+        input register.
+      bit_offset: 1
+      bit_size: 1
+    - name: IBFIE1
+      description: >
+        Bit [2]: 1 = interrupt when the host has written the KCS channel 1
+        input register.
+      bit_offset: 2
+      bit_size: 1
+    - name: IBFIE2
+      description: >
+        Bit [3]: 1 = interrupt when the host has written the KCS channel 2
+        input register.
+      bit_offset: 3
+      bit_size: 1
+    - name: ABRT
+      description: >
+        Bit [4]: LPC abort event. Write 0 to clear.
+      bit_offset: 4
+      bit_size: 1
+    - name: SDWN
+      description: >
+        Bit [5]: LPC shutdown event. Write 0 to clear.
+      bit_offset: 5
+      bit_size: 1
+    - name: LRST
+      description: >
+        Bit [6]: LPC reset event. Write 0 to clear.
+      bit_offset: 6
+      bit_size: 1
+
+fieldset/LPC_PIN_STATUS:
+  description: >
+    Level of the LPC pins.
+  fields:
+    - name: PME
+      description: >
+        Bit [2]: PME pin.
+      bit_offset: 2
+      bit_size: 1
+    - name: LPCPD
+      description: >
+        Bit [3]: LPCPD pin.
+      bit_offset: 3
+      bit_size: 1
+    - name: LRESET
+      description: >
+        Bit [4]: LRESET pin.
+      bit_offset: 4
+      bit_size: 1
+    - name: SERIRQ
+      description: >
+        Bit [5]: SERIRQ pin.
+      bit_offset: 5
+      bit_size: 1
+    - name: LFRAME
+      description: >
+        Bit [7]: LFRAME pin.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/LPC_CH_MODE:
+  description: >
+    Channel 2 mode, channel 0 and 1 address select, reset interrupt.
+  fields:
+    - name: BTENBL
+      description: >
+        Bit [0]: 1 = channel 2 runs as a BT interface.
+      bit_offset: 0
+      bit_size: 1
+    - name: KCSENBL
+      description: >
+        Bit [2]: 1 = channel 2 runs as a KCS interface.
+      bit_offset: 2
+      bit_size: 1
+    - name: EN_LRST_RISE
+      description: >
+        Bit [4]: 1 = interrupt on an LRESET rising edge.
+      bit_offset: 4
+      bit_size: 1
+    - name: STS_LRST_RISE
+      description: >
+        Bit [5] (read-only): An LRESET rising edge happened.
+      bit_offset: 5
+      bit_size: 1
+    - name: CLR_LRST_RISE
+      description: >
+        Bit [6] (write 1 to clear): Write 1 to clear STS_LRST_RISE.
+      bit_offset: 6
+      bit_size: 1
+    - name: LADR01AS
+      description: >
+        Bit [7]: Selects whether CH01_ADDR_HI and CH01_ADDR_LO set the address
+        of channel 0 or of channel 1.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/LPC_CH2_ADDR_HI:
+  description: >
+    Channel 2 I/O address, high byte.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [7:0]: Address bits 15:8.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/LPC_CH2_ADDR_LO:
+  description: >
+    Channel 2 I/O address, low byte.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [7:4]: Address bits 7:4. The low four bits are fixed by the
+        interface type.
+      bit_offset: 4
+      bit_size: 4
+
+fieldset/LPC_CH01_ADDR_HI:
+  description: >
+    Channel 0 and 1 I/O address, high part.
+  fields:
+    - name: ADDR_HI
+      description: >
+        Bits [7:0]: Address bits 15:8 of the channel picked by
+        CH_MODE.LADR01AS.
+      bit_offset: 0
+      bit_size: 8
+    - name: CH1_ADDR
+      description: >
+        Bits [31:16] (read-only): I/O address of channel 1, as set last.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/LPC_CH01_ADDR_LO:
+  description: >
+    Channel 0 and 1 I/O address, low part.
+  fields:
+    - name: ADDR_LO
+      description: >
+        Bits [7:0]: Address bits 7:0 of the channel picked by
+        CH_MODE.LADR01AS.
+      bit_offset: 0
+      bit_size: 8
+    - name: CH0_ADDR
+      description: >
+        Bits [31:16] (read-only): I/O address of channel 0, as set last.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/LPC_KCS_IDR:
+  description: >
+    Input data of KCS channel 0, 1 and 2, the byte the host wrote. Element n
+    is channel n.
+  fields:
+    - name: DATA
+      description: >
+        Bits [7:0] (read-only): Byte written by the host.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/LPC_KCS_ODR:
+  description: >
+    Output data of KCS channel 0, 1 and 2, the byte the host reads. Element n
+    is channel n.
+  fields:
+    - name: DATA
+      description: >
+        Bits [7:0]: Byte for the host.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/LPC_BT_STATUS0:
+  description: >
+    BT interrupt status, part 0. Write 0 to clear a flag.
+  fields:
+    - name: HBTRI
+      description: >
+        Bit [0]: Host finished a read of BT_DATA.
+      bit_offset: 0
+      bit_size: 1
+    - name: HBTWI
+      description: >
+        Bit [1]: Host started a write to BT_DATA.
+      bit_offset: 1
+      bit_size: 1
+    - name: HWRI
+      description: >
+        Bit [2]: Host write.
+      bit_offset: 2
+      bit_size: 1
+    - name: HRDI
+      description: >
+        Bit [3]: Host read.
+      bit_offset: 3
+      bit_size: 1
+    - name: FRDI
+      description: >
+        Bit [4]: FIFO read request.
+      bit_offset: 4
+      bit_size: 1
+    - name: REV_ID
+      description: >
+        Bits [31:28] (read-only): Revision number of the block.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/LPC_BT_STATUS1:
+  description: >
+    BT interrupt status, part 1. Write 0 to clear a flag.
+  fields:
+    - name: CRWPI
+      description: >
+        Bit [0]: Write pointer was cleared.
+      bit_offset: 0
+      bit_size: 1
+    - name: CRRPI
+      description: >
+        Bit [1]: Read pointer was cleared.
+      bit_offset: 1
+      bit_size: 1
+    - name: H2BI
+      description: >
+        Bit [2]: Host finished writing the buffer.
+      bit_offset: 2
+      bit_size: 1
+    - name: B2HI
+      description: >
+        Bit [3]: Host finished reading the buffer.
+      bit_offset: 3
+      bit_size: 1
+    - name: BEVTI
+      description: >
+        Bit [4]: BEVT_ATN was cleared.
+      bit_offset: 4
+      bit_size: 1
+    - name: HRSTI
+      description: >
+        Bit [6]: BT reset.
+      bit_offset: 6
+      bit_size: 1
+
+fieldset/LPC_BT_CSR0:
+  description: >
+    BT interrupt enables and FIFO choice.
+  fields:
+    - name: HBTRIE
+      description: >
+        Bit [0]: 1 = interrupt for HBTRI.
+      bit_offset: 0
+      bit_size: 1
+    - name: HBTWIE
+      description: >
+        Bit [1]: 1 = interrupt for HBTWI.
+      bit_offset: 1
+      bit_size: 1
+    - name: HWRIE
+      description: >
+        Bit [2]: 1 = interrupt for HWRI.
+      bit_offset: 2
+      bit_size: 1
+    - name: HRDIE
+      description: >
+        Bit [3]: 1 = interrupt for HRDI.
+      bit_offset: 3
+      bit_size: 1
+    - name: FRDIE
+      description: >
+        Bit [4]: 1 = interrupt for FRDI.
+      bit_offset: 4
+      bit_size: 1
+    - name: FSEL0
+      description: >
+        Bit [5]: BT transfer FIFO selection, low bit.
+      bit_offset: 5
+      bit_size: 1
+    - name: FSEL1
+      description: >
+        Bit [6]: BT transfer FIFO selection, high bit.
+      bit_offset: 6
+      bit_size: 1
+
+fieldset/LPC_BT_CSR1:
+  description: >
+    BT interrupt enables.
+  fields:
+    - name: CRWPIE
+      description: >
+        Bit [0]: 1 = interrupt for CRWPI.
+      bit_offset: 0
+      bit_size: 1
+    - name: CRRPIE
+      description: >
+        Bit [1]: 1 = interrupt for CRRPI.
+      bit_offset: 1
+      bit_size: 1
+    - name: H2BIE
+      description: >
+        Bit [2]: 1 = interrupt for H2BI.
+      bit_offset: 2
+      bit_size: 1
+    - name: B2HIE
+      description: >
+        Bit [3]: 1 = interrupt for B2HI.
+      bit_offset: 3
+      bit_size: 1
+    - name: BEVTIE
+      description: >
+        Bit [4]: 1 = interrupt for BEVTI.
+      bit_offset: 4
+      bit_size: 1
+    - name: HRSTIE
+      description: >
+        Bit [6]: 1 = interrupt for HRSTI.
+      bit_offset: 6
+      bit_size: 1
+    - name: RSTREN
+      description: >
+        Bit [7]: 1 = allow the slave reset read.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/LPC_BT_CTRL:
+  description: >
+    BT control. The host sees the same bits with other access rights.
+  fields:
+    - name: CLR_WR_PTR
+      description: >
+        Bit [0]: Write pointer clear. Write 0 to clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: CLR_RD_PTR
+      description: >
+        Bit [1]: Read pointer clear. Write 0 to clear.
+      bit_offset: 1
+      bit_size: 1
+    - name: H2B_ATN
+      description: >
+        Bit [2]: The host buffer was written. Write 0 to clear.
+      bit_offset: 2
+      bit_size: 1
+    - name: B2H_ATN
+      description: >
+        Bit [3]: The BMC buffer was written. Write 1 to set.
+      bit_offset: 3
+      bit_size: 1
+    - name: BEVT_ATN
+      description: >
+        Bit [4]: Event interrupt. Write 1 to set.
+      bit_offset: 4
+      bit_size: 1
+    - name: OEM0
+      description: >
+        Bit [5]: Bit left to the user.
+      bit_offset: 5
+      bit_size: 1
+    - name: H_BUSY
+      description: >
+        Bit [6] (read-only): Host read transfer is busy.
+      bit_offset: 6
+      bit_size: 1
+    - name: B_BUSY
+      description: >
+        Bit [7]: BMC write transfer is busy.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/LPC_BT_DATA:
+  description: >
+    BT data buffer, one byte per access.
+  fields:
+    - name: DATA
+      description: >
+        Bits [7:0]: Byte read or written.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/LPC_BT_MASK:
+  description: >
+    BT reset and user bits.
+  fields:
+    - name: OEM1
+      description: >
+        Bit [2]: Bit left to the user.
+      bit_offset: 2
+      bit_size: 1
+    - name: OEM2
+      description: >
+        Bit [3]: Bit left to the user.
+      bit_offset: 3
+      bit_size: 1
+    - name: OEM3
+      description: >
+        Bit [4]: Bit left to the user.
+      bit_offset: 4
+      bit_size: 1
+    - name: BMC_HWRST
+      description: >
+        Bit [7]: BMC reset request. Write 0 to clear.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/LPC_BT_H2B_SIZE:
+  description: >
+    Number of valid bytes in the FIFO of the host write transfer. The FIFO
+    holds 256 bytes.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [8:0] (read-only): Byte count.
+      bit_offset: 0
+      bit_size: 9
+
+fieldset/LPC_BT_B2H_SIZE:
+  description: >
+    Number of valid bytes in the FIFO of the host read transfer. The FIFO
+    holds 256 bytes.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [8:0] (read-only): Byte count.
+      bit_offset: 0
+      bit_size: 9
+
+fieldset/LPC_SIRQ_CTRL0:
+  description: >
+    Serial IRQ control 0.
+  fields:
+    - name: IRQ1E0
+      description: >
+        Bit [0]: Host IRQ1 interrupt enable 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: IRQ12E0
+      description: >
+        Bit [1]: Host IRQ12 interrupt enable 0.
+      bit_offset: 1
+      bit_size: 1
+    - name: SMIE1
+      description: >
+        Bit [2]: Host SMI interrupt enable 1.
+      bit_offset: 2
+      bit_size: 1
+    - name: SMIE2A
+      description: >
+        Bit [3]: Host SMI interrupt enable 2A.
+      bit_offset: 3
+      bit_size: 1
+    - name: IEDIR
+      description: >
+        Bit [5]: Direct interrupt enable mode.
+      bit_offset: 5
+      bit_size: 1
+    - name: QC
+      description: >
+        Bit [7] (read-only): 1 = the serial IRQ runs in quiet mode, 0 =
+        continuous.
+      bit_offset: 7
+      bit_size: 1
+    - name: SIO2_INV
+      description: >
+        Bit [12] (read-only): Inverse of bit 0 of register 0x71 of logical
+        device 2.
+      bit_offset: 12
+      bit_size: 1
+    - name: SIO3_INV
+      description: >
+        Bit [13] (read-only): Inverse of bit 0 of register 0x71 of logical
+        device 3.
+      bit_offset: 13
+      bit_size: 1
+    - name: SIOB_INV
+      description: >
+        Bit [14] (read-only): Inverse of bit 0 of register 0x71 of logical
+        device B.
+      bit_offset: 14
+      bit_size: 1
+    - name: SIOC_INV
+      description: >
+        Bit [15] (read-only): Inverse of bit 0 of register 0x71 of logical
+        device C.
+      bit_offset: 15
+      bit_size: 1
+    - name: SIO2_ID
+      description: >
+        Bits [19:16] (read-only): Interrupt number the host set in logical
+        device 2.
+      bit_offset: 16
+      bit_size: 4
+    - name: SIO3_ID
+      description: >
+        Bits [23:20] (read-only): Interrupt number the host set in logical
+        device 3.
+      bit_offset: 20
+      bit_size: 4
+    - name: SIOB_ID
+      description: >
+        Bits [27:24] (read-only): Interrupt number the host set in logical
+        device B.
+      bit_offset: 24
+      bit_size: 4
+    - name: SIOC_ID
+      description: >
+        Bits [31:28] (read-only): Interrupt number the host set in Super I/O
+        logical device C (bits 3:0 of its register 0x70).
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/LPC_SIRQ_CTRL1:
+  description: >
+    Serial IRQ control 1 and write protection.
+  fields:
+    - name: IRQ6E1
+      description: >
+        Bit [0]: Host IRQ6 enable, channel 1.
+      bit_offset: 0
+      bit_size: 1
+    - name: IRQ9E1
+      description: >
+        Bit [1]: Host IRQ9 enable, channel 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: IRQ10E1
+      description: >
+        Bit [2]: Host IRQ10 enable, channel 1.
+      bit_offset: 2
+      bit_size: 1
+    - name: IRQ11E1
+      description: >
+        Bit [3]: Host IRQ11 enable, channel 1.
+      bit_offset: 3
+      bit_size: 1
+    - name: IRQ6E2
+      description: >
+        Bit [4]: Host IRQ6 enable, channel 2.
+      bit_offset: 4
+      bit_size: 1
+    - name: IRQ9E2
+      description: >
+        Bit [5]: Host IRQ9 enable, channel 2.
+      bit_offset: 5
+      bit_size: 1
+    - name: IRQ10E2
+      description: >
+        Bit [6]: Host IRQ10 enable, channel 2.
+      bit_offset: 6
+      bit_size: 1
+    - name: IRQ11E2
+      description: >
+        Bit [7]: Host IRQ11 enable, channel 2.
+      bit_offset: 7
+      bit_size: 1
+    - name: WP_HICR5
+      description: >
+        Bit [8]: 1 = write protect SNOOP_CTRL.
+      bit_offset: 8
+      bit_size: 1
+    - name: WP_HICR7
+      description: >
+        Bit [9]: 1 = write protect L2H_BASE.
+      bit_offset: 9
+      bit_size: 1
+    - name: WP_HICR8
+      description: >
+        Bit [10]: 1 = write protect L2H_MASK.
+      bit_offset: 10
+      bit_size: 1
+    - name: WP_PCCR4
+      description: >
+        Bit [11]: 1 = write protect POSTCODE_DMA_ADDR.
+      bit_offset: 11
+      bit_size: 1
+    - name: WP_PCCR5
+      description: >
+        Bit [12]: 1 = write protect POSTCODE_DMA_LEN.
+      bit_offset: 12
+      bit_size: 1
+    - name: WP_HICRB
+      description: >
+        Bit [13]: 1 = write protect SIO_CTRL.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/LPC_SIRQ_CTRL2:
+  description: >
+    Serial IRQ control 2, channel 0.
+  fields:
+    - name: IEDIR2
+      description: >
+        Bit [7]: Direct interrupt enable mode, channel 2.
+      bit_offset: 7
+      bit_size: 1
+    - name: IRQX_ID0
+      description: >
+        Bits [11:8]: Serial IRQ slot number of IRQX for channel 0.
+      bit_offset: 8
+      bit_size: 4
+    - name: IRQXE0
+      description: >
+        Bit [12]: Enable the host IRQX interrupt for channel 0.
+      bit_offset: 12
+      bit_size: 1
+    - name: SEL_IRQX0
+      description: >
+        Bit [13]: Selects the SERIRQX output for channel 0.
+      bit_offset: 13
+      bit_size: 1
+    - name: DIS_KCS0_STRETCH
+      description: >
+        Bit [14]: 1 = disable the low stretch of the KCS0 serial IRQ.
+      bit_offset: 14
+      bit_size: 1
+    - name: IEDIR0
+      description: >
+        Bit [15]: Direct interrupt enable mode, channel 0.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/LPC_SIRQ_CTRL3:
+  description: >
+    Serial IRQ output selection.
+  fields:
+    - name: SEL_IRQ1
+      description: >
+        Bit [0]: Select the SERIRQ1 output.
+      bit_offset: 0
+      bit_size: 1
+    - name: SEL_IRQ12
+      description: >
+        Bit [1]: Select the SERIRQ12 output.
+      bit_offset: 1
+      bit_size: 1
+    - name: SEL_SMI
+      description: >
+        Bit [2]: Select the SERSMI output.
+      bit_offset: 2
+      bit_size: 1
+    - name: SEL_IRQ6
+      description: >
+        Bit [3]: Select the SERIRQ6 output.
+      bit_offset: 3
+      bit_size: 1
+    - name: SEL_IRQ9
+      description: >
+        Bit [4]: Select the SERIRQ9 output.
+      bit_offset: 4
+      bit_size: 1
+    - name: SEL_IRQ10
+      description: >
+        Bit [5]: Select the SERIRQ10 output.
+      bit_offset: 5
+      bit_size: 1
+    - name: SEL_IRQ11
+      description: >
+        Bit [6]: Select the SERIRQ11 output.
+      bit_offset: 6
+      bit_size: 1
+    - name: DEBUG
+      description: >
+        Bits [28:8] (read-only): Hardware debug status.
+      bit_offset: 8
+      bit_size: 21
+
+fieldset/LPC_SNOOP_CTRL:
+  description: >
+    Port 80h snoop, POST code GPIO, serial IRQ of channel 1 and 2, bridge
+    enables.
+  fields:
+    - name: EN_SNP0
+      description: >
+        Bit [0]: 1 = snoop writes to snoop address 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: EN_SNP0_INT
+      description: >
+        Bit [1]: 1 = interrupt on a write to snoop address 0.
+      bit_offset: 1
+      bit_size: 1
+    - name: EN_SNP1
+      description: >
+        Bit [2]: 1 = snoop writes to snoop address 1.
+      bit_offset: 2
+      bit_size: 1
+    - name: EN_SNP1_INT
+      description: >
+        Bit [3]: 1 = interrupt on a write to snoop address 1.
+      bit_offset: 3
+      bit_size: 1
+    - name: ENSET_SF
+      description: >
+        Bit [5]: 1 = let the BMC make the chipset issue a serial IRQ start
+        frame.
+      bit_offset: 5
+      bit_size: 1
+    - name: DIS_LPCPD_SMI
+      description: >
+        Bit [6]: 1 = do not use the LPCPD function when the pin works as SMI.
+      bit_offset: 6
+      bit_size: 1
+    - name: EN_UART_RX_PEND_INT
+      description: >
+        Bit [7]: Interrupt when a UART0 to 3 receiver has a pending byte that
+        is not ready yet.
+      bit_offset: 7
+      bit_size: 1
+    - name: ENL2H
+      description: >
+        Bit [8]: 1 = enable the LPC to AHB bridge.
+      bit_offset: 8
+      bit_size: 1
+    - name: EN_PME_INT
+      description: >
+        Bit [9]: 1 = interrupt on PME.
+      bit_offset: 9
+      bit_size: 1
+    - name: ENFWH
+      description: >
+        Bit [10]: 1 = answer LPC firmware hub cycles.
+      bit_offset: 10
+      bit_size: 1
+    - name: EN_UART_BAUD_INT
+      description: >
+        Bit [11]: Interrupt when the host touches the baud rate of UART0 to 3.
+      bit_offset: 11
+      bit_size: 1
+    - name: IRQXE1
+      description: >
+        Bit [12]: Enable the host IRQX interrupt for channel 1.
+      bit_offset: 12
+      bit_size: 1
+    - name: SEL1_IRQX
+      description: >
+        Bit [13]: Selects the SERIRQX output for channel 1.
+      bit_offset: 13
+      bit_size: 1
+    - name: IRQXE2
+      description: >
+        Bit [14]: Enable the host IRQX interrupt for channel 2.
+      bit_offset: 14
+      bit_size: 1
+    - name: SEL2_IRQX
+      description: >
+        Bit [15]: Selects the SERIRQX output for channel 2.
+      bit_offset: 15
+      bit_size: 1
+    - name: ID1_IRQX
+      description: >
+        Bits [19:16]: Serial IRQ slot number of IRQX for channel 1.
+      bit_offset: 16
+      bit_size: 4
+    - name: ID2_IRQX
+      description: >
+        Bits [23:20]: Serial IRQ slot number of IRQX for channel 2.
+      bit_offset: 20
+      bit_size: 4
+    - name: SEL_80_GPIO
+      description: >
+        Bits [28:24]: GPIO group that shows the POST code.
+      bit_offset: 24
+      bit_size: 5
+      enum: LPC_GPIO_GROUP
+    - name: INV_80_GPIO
+      description: >
+        Bit [29]: Invert the polarity of the port 80h GPIO.
+      bit_offset: 29
+      bit_size: 1
+    - name: EN_80_GPIO
+      description: >
+        Bit [30]: Enable the port 80h GPIO, BMC side.
+      bit_offset: 30
+      bit_size: 1
+    - name: SIO80_GPIO_BMC
+      description: >
+        Bit [31]: 0 = the host side drives the port 80h GPIO controls, 1 = the
+        BMC side.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/LPC_SNOOP_STATUS:
+  description: >
+    Snoop and UART interrupt status, 2-byte snoop and port 81h GPIO.
+  fields:
+    - name: STS_SNP0
+      description: >
+        Bit [0] (write 1 to clear): Write to snoop address 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: STS_SNP1
+      description: >
+        Bit [1] (write 1 to clear): Write to snoop address 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: STS_PME
+      description: >
+        Bit [2] (write 1 to clear): PME event.
+      bit_offset: 2
+      bit_size: 1
+    - name: STS_BAUD
+      description: >
+        Bit [3] (write 1 to clear): Some UART baud rate was touched.
+      bit_offset: 3
+      bit_size: 1
+    - name: SIRQSTOP
+      description: >
+        Bit [7] (read-only): A serial IRQ frame has stopped.
+      bit_offset: 7
+      bit_size: 1
+    - name: STS_UART0_BAUD
+      description: >
+        Bit [8] (write 1 to clear): UART0 baud rate was touched.
+      bit_offset: 8
+      bit_size: 1
+    - name: STS_UART1_BAUD
+      description: >
+        Bit [9] (write 1 to clear): UART1 baud rate was touched.
+      bit_offset: 9
+      bit_size: 1
+    - name: STS_UART2_BAUD
+      description: >
+        Bit [10] (write 1 to clear): UART2 baud rate was touched.
+      bit_offset: 10
+      bit_size: 1
+    - name: STS_UART3_BAUD
+      description: >
+        Bit [11] (write 1 to clear): UART3 baud rate was touched.
+      bit_offset: 11
+      bit_size: 1
+    - name: STS_UART0_LCR
+      description: >
+        Bit [12] (write 1 to clear): UART0 line control was touched.
+      bit_offset: 12
+      bit_size: 1
+    - name: STS_UART1_LCR
+      description: >
+        Bit [13] (write 1 to clear): UART1 line control was touched.
+      bit_offset: 13
+      bit_size: 1
+    - name: STS_UART2_LCR
+      description: >
+        Bit [14] (write 1 to clear): UART2 line control was touched.
+      bit_offset: 14
+      bit_size: 1
+    - name: STS_UART3_LCR
+      description: >
+        Bit [15] (write 1 to clear): UART3 line control was touched.
+      bit_offset: 15
+      bit_size: 1
+    - name: STS_UART_RX_PEND
+      description: >
+        Bit [16] (write 1 to clear): A UART0 to 3 receiver has a pending byte
+        that is not ready.
+      bit_offset: 16
+      bit_size: 1
+    - name: SW_FWH2AHB
+      description: >
+        Bit [17]: Switch to the firmware hub to AHB mode.
+      bit_offset: 17
+      bit_size: 1
+    - name: SNOOP_2B
+      description: >
+        Bit [19]: 1 = 2-byte snoop. When both snoop addresses have bit 0 and
+        bit 16 clear, the data bytes 15:8 and 31:24 in SNOOP_DATA belong to
+        snoop address 0 and 1.
+      bit_offset: 19
+      bit_size: 1
+    - name: EN_81_SGPIO
+      description: >
+        Bit [23]: 1 = send port 81h to the serial GPIO when SIO81_GPIO_BMC is
+        1, in place of serial data bits 15:8.
+      bit_offset: 23
+      bit_size: 1
+    - name: SEL_81_GPIO
+      description: >
+        Bits [28:24]: GPIO group that shows port 81h.
+      bit_offset: 24
+      bit_size: 5
+      enum: LPC_GPIO_GROUP
+    - name: INV_81_GPIO
+      description: >
+        Bit [29]: Invert the polarity of the port 81h GPIO.
+      bit_offset: 29
+      bit_size: 1
+    - name: EN_81_GPIO
+      description: >
+        Bit [30]: Enable the port 81h GPIO, BMC side.
+      bit_offset: 30
+      bit_size: 1
+    - name: SIO81_GPIO_BMC
+      description: >
+        Bit [31]: 0 = the host side drives the port 81h GPIO controls, 1 = the
+        BMC side.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/LPC_L2H_BASE:
+  description: >
+    LPC to AHB bridge, address base.
+  fields:
+    - name: HWMBASE
+      description: >
+        Bits [15:0]: Decoding base of the bridge window, upper 16 address
+        bits.
+      bit_offset: 0
+      bit_size: 16
+    - name: ADRBASE
+      description: >
+        Bits [31:16]: Replacement for the upper 16 address bits of the AHB
+        access.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/LPC_L2H_MASK:
+  description: >
+    LPC to AHB bridge, address mask.
+  fields:
+    - name: HWNCARE
+      description: >
+        Bits [15:0]: Controls the size of the decoded window, upper 16 address
+        bits.
+      bit_offset: 0
+      bit_size: 16
+    - name: ADRMASK
+      description: >
+        Bits [31:16]: Mask for the replacement of the upper 16 address bits.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/LPC_SNOOP_ADDR:
+  description: >
+    Addresses to watch for I/O writes. Typical are 0x80 and 0x81.
+  fields:
+    - name: ADDR0
+      description: >
+        Bits [15:0]: Snoop address 0.
+      bit_offset: 0
+      bit_size: 16
+    - name: ADDR1
+      description: >
+        Bits [31:16]: Snoop address 1.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/LPC_SNOOP_DATA:
+  description: >
+    Data of the last two writes to each snoop address. Read it while no write
+    is coming in, or the value may be in transition.
+  fields:
+    - name: DATA0
+      description: >
+        Bits [7:0] (read-only): Last byte written to snoop address 0.
+      bit_offset: 0
+      bit_size: 8
+    - name: DATA1
+      description: >
+        Bits [15:8] (read-only): Last byte written to snoop address 1.
+      bit_offset: 8
+      bit_size: 8
+    - name: OLD0
+      description: >
+        Bits [23:16] (read-only): Second last byte written to snoop address 0.
+      bit_offset: 16
+      bit_size: 8
+    - name: OLD1
+      description: >
+        Bits [31:24] (read-only): Second last byte written to snoop address 1.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LPC_UART_ROUTE_A:
+  description: >
+    Routing of the extra UART and extra I/O port, reset sources and interrupt
+    enables. UART numbers are those of LPC0, add 5 for LPC1 (the extra UART is
+    UART9 or UART10).
+  fields:
+    - name: RST_UART0_LPC
+      description: >
+        Bit [4]: 1 = the LPC reset resets UART0.
+      bit_offset: 4
+      bit_size: 1
+    - name: RST_UART1_LPC
+      description: >
+        Bit [5]: 1 = the LPC reset resets UART1.
+      bit_offset: 5
+      bit_size: 1
+    - name: RST_UART2_LPC
+      description: >
+        Bit [6]: 1 = the LPC reset resets UART2.
+      bit_offset: 6
+      bit_size: 1
+    - name: RST_UART3_LPC
+      description: >
+        Bit [7]: 1 = the LPC reset resets UART3.
+      bit_offset: 7
+      bit_size: 1
+    - name: SEL_IO_EXT
+      description: >
+        Bits [11:8]: What feeds the extra I/O port (port 9 on LPC0, port 10 on
+        LPC1).
+      bit_offset: 8
+      bit_size: 4
+      enum: LPC_SRC_IO_EXT
+    - name: SEL_UART_EXT
+      description: >
+        Bits [15:12]: What feeds the extra UART (UART9 on LPC0, UART10 on
+        LPC1).
+      bit_offset: 12
+      bit_size: 4
+      enum: LPC_SRC_UART_EXT
+    - name: EN_UART0_BAUD_INT
+      description: >
+        Bit [16]: Interrupt when UART0 baud rate is touched.
+      bit_offset: 16
+      bit_size: 1
+    - name: EN_UART1_BAUD_INT
+      description: >
+        Bit [17]: Interrupt when UART1 baud rate is touched.
+      bit_offset: 17
+      bit_size: 1
+    - name: EN_UART2_BAUD_INT
+      description: >
+        Bit [18]: Interrupt when UART2 baud rate is touched.
+      bit_offset: 18
+      bit_size: 1
+    - name: EN_UART3_BAUD_INT
+      description: >
+        Bit [19]: Interrupt when UART3 baud rate is touched.
+      bit_offset: 19
+      bit_size: 1
+    - name: EN_UART0_LCR_INT
+      description: >
+        Bit [20]: Interrupt when UART0 line control is touched.
+      bit_offset: 20
+      bit_size: 1
+    - name: EN_UART1_LCR_INT
+      description: >
+        Bit [21]: Interrupt when UART1 line control is touched.
+      bit_offset: 21
+      bit_size: 1
+    - name: EN_UART2_LCR_INT
+      description: >
+        Bit [22]: Interrupt when UART2 line control is touched.
+      bit_offset: 22
+      bit_size: 1
+    - name: EN_UART3_LCR_INT
+      description: >
+        Bit [23]: Interrupt when UART3 line control is touched.
+      bit_offset: 23
+      bit_size: 1
+    - name: FORCE_UART12
+      description: >
+        Bit [24]: 1 = route UART12 to I/O port 0 (LPC1: port 5), whatever the
+        selection says.
+      bit_offset: 24
+      bit_size: 1
+
+fieldset/LPC_UART_ROUTE_B:
+  description: >
+    Routing of the four UARTs and four I/O ports, automatic baud rate copy.
+    UART and port numbers are those of LPC0, add 5 for LPC1.
+  fields:
+    - name: SEL_IO0
+      description: >
+        Bits [2:0]: What feeds I/O port 0.
+      bit_offset: 0
+      bit_size: 3
+      enum: LPC_SRC_IO0
+    - name: SEL_IO1
+      description: >
+        Bits [5:3]: What feeds I/O port 1.
+      bit_offset: 3
+      bit_size: 3
+      enum: LPC_SRC_IO1
+    - name: SEL_IO2
+      description: >
+        Bits [8:6]: What feeds I/O port 2.
+      bit_offset: 6
+      bit_size: 3
+      enum: LPC_SRC_IO2
+    - name: SEL_IO3
+      description: >
+        Bits [11:9]: What feeds I/O port 3.
+      bit_offset: 9
+      bit_size: 3
+      enum: LPC_SRC_IO3
+    - name: IDLE_UART0
+      description: >
+        Bit [12]: 1 = feed UART0 with idle when it has no valid source.
+      bit_offset: 12
+      bit_size: 1
+    - name: IDLE_UART1
+      description: >
+        Bit [13]: 1 = feed UART1 with idle when it has no valid source.
+      bit_offset: 13
+      bit_size: 1
+    - name: IDLE_UART2
+      description: >
+        Bit [14]: 1 = feed UART2 with idle when it has no valid source.
+      bit_offset: 14
+      bit_size: 1
+    - name: IDLE_UART3
+      description: >
+        Bit [15]: 1 = feed UART3 with idle when it has no valid source.
+      bit_offset: 15
+      bit_size: 1
+    - name: SEL_UART0
+      description: >
+        Bits [18:16]: What feeds UART0.
+      bit_offset: 16
+      bit_size: 3
+      enum: LPC_SRC_UART0
+    - name: SEL_UART1
+      description: >
+        Bits [21:19]: What feeds UART1.
+      bit_offset: 19
+      bit_size: 3
+      enum: LPC_SRC_UART1
+    - name: SEL_UART2
+      description: >
+        Bits [24:22]: What feeds UART2.
+      bit_offset: 22
+      bit_size: 3
+      enum: LPC_SRC_UART2
+    - name: SEL_UART3
+      description: >
+        Bits [27:25]: What feeds UART3.
+      bit_offset: 25
+      bit_size: 3
+      enum: LPC_SRC_UART3
+    - name: AUTO_BAUD0
+      description: >
+        Bit [28]: 1 = UART0 copies baud rate and line control from its source
+        UART, which is set in SEL_UART0. Only the sources UART of the same
+        node (codes 4 to 6) make sense.
+      bit_offset: 28
+      bit_size: 1
+    - name: AUTO_BAUD1
+      description: >
+        Bit [29]: 1 = UART1 copies baud rate and line control from its source
+        UART, which is set in SEL_UART1.
+      bit_offset: 29
+      bit_size: 1
+    - name: AUTO_BAUD2
+      description: >
+        Bit [30]: 1 = UART2 copies baud rate and line control from its source
+        UART, which is set in SEL_UART2.
+      bit_offset: 30
+      bit_size: 1
+    - name: AUTO_BAUD3
+      description: >
+        Bit [31]: 1 = UART3 copies baud rate and line control from its source
+        UART, which is set in SEL_UART3.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/LPC_LHC_CTRL:
+  description: >
+    LPC host mode control. In host mode the BMC is the bus master, which is
+    only allowed while the host platform is fully off.
+  fields:
+    - name: ENLPCHOST
+      description: >
+        Bit [0]: 1 = enable the LPC host controller.
+      bit_offset: 0
+      bit_size: 1
+    - name: ENLHTMOUT
+      description: >
+        Bit [1]: 1 = abort a host cycle that waits for SYNC longer than
+        LHC_FIRE.TIMEOUT_LIMIT.
+      bit_offset: 1
+      bit_size: 1
+    - name: ENLHSIRQ
+      description: >
+        Bit [2]: 1 = the host controller receives serial IRQ from the LPC
+        devices. Needs ENLPCHOST.
+      bit_offset: 2
+      bit_size: 1
+    - name: ENP2L
+      description: >
+        Bit [4]: 1 = enable the APB to LPC bridge.
+      bit_offset: 4
+      bit_size: 1
+    - name: ENLH_SIRQ_FRAME
+      description: >
+        Bit [6]: Extends the host serial IRQ start frame.
+      bit_offset: 6
+      bit_size: 1
+    - name: SIRQLONG
+      description: >
+        Bit [7]: Extends the host serial IRQ start frame by 8 or 6 LPC clocks.
+      bit_offset: 7
+      bit_size: 1
+    - name: DIS_VUART0_STRETCH
+      description: >
+        Bit [8]: 1 = disable the low stretch of the serial IRQ of virtual UART
+        0.
+      bit_offset: 8
+      bit_size: 1
+    - name: DIS_VUART1_STRETCH
+      description: >
+        Bit [9]: 1 = disable the low stretch of the serial IRQ of virtual UART
+        1.
+      bit_offset: 9
+      bit_size: 1
+    - name: DIS_KCS1_STRETCH
+      description: >
+        Bit [10]: 1 = disable the low stretch of the KCS1 serial IRQ.
+      bit_offset: 10
+      bit_size: 1
+    - name: DIS_KCS2_STRETCH
+      description: >
+        Bit [11]: 1 = disable the low stretch of the KCS2 serial IRQ.
+      bit_offset: 11
+      bit_size: 1
+    - name: DIS_VEC_IRQ
+      description: >
+        Bit [12]: 1 = do not send vector interrupts to the host serial IRQ.
+        Lets the host use the GPIO when the CPU is off.
+      bit_offset: 12
+      bit_size: 1
+    - name: LPCPD_OUT_CTRL
+      description: >
+        Bit [14]: Output control of the LPCPD pin.
+      bit_offset: 14
+      bit_size: 1
+    - name: LRSTN_IN
+      description: >
+        Bit [15]: 0 = the LPC reset pin is an output, 1 = input.
+      bit_offset: 15
+      bit_size: 1
+    - name: LPCPD_OUT
+      description: >
+        Bit [22]: Level of the LPCPD pin when it is an output. Also a software
+        driven SMI line in some Super I/O setups.
+      bit_offset: 22
+      bit_size: 1
+    - name: LRSTN_OUT
+      description: >
+        Bit [23]: LPC reset pin level when it is an output: 0 = low, 1 = high.
+      bit_offset: 23
+      bit_size: 1
+    - name: AD_IN
+      description: >
+        Bits [27:24] (read-only): Level of the LAD pins.
+      bit_offset: 24
+      bit_size: 4
+    - name: FRAME_IN
+      description: >
+        Bit [28] (read-only): Level of the LFRAME pin.
+      bit_offset: 28
+      bit_size: 1
+    - name: LCLK_IN
+      description: >
+        Bit [29] (read-only): Level of the LCLK pin.
+      bit_offset: 29
+      bit_size: 1
+    - name: LPCPD_IN
+      description: >
+        Bit [30] (read-only): Level of the LPCPD pin.
+      bit_offset: 30
+      bit_size: 1
+    - name: SIRQ_IN
+      description: >
+        Bit [31] (read-only): Level of the SIRQ pin.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/LPC_LHC_FIRE:
+  description: >
+    LPC host cycle start, abort and time-out limit.
+  fields:
+    - name: FIRE
+      description: >
+        Bit [0]: 1 = run one host cycle using LHC_CMD and LHC_ADDR, with the
+        data of LHC_WDATA and the result in LHC_RDATA. Clear it before
+        starting the next cycle.
+      bit_offset: 0
+      bit_size: 1
+    - name: ABORT
+      description: >
+        Bit [1]: 1 = stop the current host cycle and return to idle. Clear it
+        to continue.
+      bit_offset: 1
+      bit_size: 1
+    - name: TRIG_ERR_EXIT
+      description: >
+        Bit [15]: Forces the SYNC exit. For hardware debugging.
+      bit_offset: 15
+      bit_size: 1
+    - name: TIMEOUT_LIMIT
+      description: >
+        Bits [31:16]: Longest wait for SYNC from a device, in LPC clocks.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/LPC_LHC_INT_EN:
+  description: >
+    LPC host mode interrupt enables.
+  fields:
+    - name: DONE_INT_EN
+      description: >
+        Bit [0]: 1 = interrupt when a cycle is done.
+      bit_offset: 0
+      bit_size: 1
+    - name: NOSYNC_INT_EN
+      description: >
+        Bit [1]: 1 = interrupt when no device answers.
+      bit_offset: 1
+      bit_size: 1
+    - name: SYNC_ERR_INT_EN
+      description: >
+        Bit [2]: 1 = interrupt on a sync error.
+      bit_offset: 2
+      bit_size: 1
+    - name: TIMEOUT_INT_EN
+      description: >
+        Bit [3]: 1 = interrupt on a time-out.
+      bit_offset: 3
+      bit_size: 1
+    - name: SIRQ_INT_EN
+      description: >
+        Bits [28:8]: One bit per serial IRQ source: bits 0 to 15 are IRQ0 to
+        IRQ15, then IOCK, INTA, INTB, INTC and INTD.
+      bit_offset: 8
+      bit_size: 21
+
+fieldset/LPC_LHC_INT_STATUS:
+  description: >
+    LPC host mode status. Write 1 to clear the interrupt bits.
+  fields:
+    - name: DONE_STS
+      description: >
+        Bit [0] (write 1 to clear): A cycle is done.
+      bit_offset: 0
+      bit_size: 1
+    - name: NOSYNC_STS
+      description: >
+        Bit [1] (write 1 to clear): No device answered.
+      bit_offset: 1
+      bit_size: 1
+    - name: SYNC_ERR_STS
+      description: >
+        Bit [2] (write 1 to clear): Sync error.
+      bit_offset: 2
+      bit_size: 1
+    - name: TIMEOUT_STS
+      description: >
+        Bit [3] (write 1 to clear): The wait for SYNC exceeded the limit.
+      bit_offset: 3
+      bit_size: 1
+    - name: SIRQ_STS
+      description: >
+        Bits [28:8] (write 1 to clear): Serial IRQ interrupt pending, same bit
+        order as LHC_INT_EN.SIRQ_INT_EN.
+      bit_offset: 8
+      bit_size: 21
+    - name: BUSY
+      description: >
+        Bit [31] (read-only): 1 = a host mode cycle is running.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/LPC_LHC_CMD:
+  description: >
+    LPC host mode cycle type and bridge base.
+  fields:
+    - name: HDR
+      description: >
+        Bits [3:0]: Start header nibble of the cycle. Software must give a
+        valid one.
+      bit_offset: 0
+      bit_size: 4
+    - name: CMD
+      description: >
+        Bits [7:4]: Command nibble of the cycle. Software must give a valid
+        one.
+      bit_offset: 4
+      bit_size: 4
+    - name: P2L_BASE
+      description: >
+        Bits [31:25]: Upper address bits 31:25 of the APB to LPC bridge
+        window.
+      bit_offset: 25
+      bit_size: 7
+
+fieldset/LPC_LHC_ADDR:
+  description: >
+    Address of the LPC host cycle. 16 or 32 bits are used, as the command and
+    header say. Also pattern A of the I/O pattern search: byte I in bits 7:0,
+    II in 15:8, III in 23:16, IV in 31:24.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:0]: Address.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/LPC_LHC_WDATA:
+  description: >
+    Data of the LPC host write cycle. The command says how many bytes count.
+    Also pattern B of the I/O pattern search, with its bytes in the same
+    places as pattern A.
+  fields:
+    - name: DATA
+      description: >
+        Bits [31:0]: Write data.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/LPC_LHC_RDATA:
+  description: >
+    Data latched at the end of the last LPC host read cycle. The command says
+    how many bytes count.
+  fields:
+    - name: DATA
+      description: >
+        Bits [31:0] (read-only): Read data.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/LPC_LHC_SIRQ_STATE:
+  description: >
+    Serial IRQ frame tracker of the LPC host mode.
+  fields:
+    - name: STATE
+      description: >
+        Bits [20:0] (read-only): Serial IRQ state, one bit per source in the
+        order of LHC_INT_EN.SIRQ_INT_EN.
+      bit_offset: 0
+      bit_size: 21
+    - name: SUBFRAME
+      description: >
+        Bits [26:24] (read-only): Sub-frame number.
+      bit_offset: 24
+      bit_size: 3
+    - name: FRAME
+      description: >
+        Bits [31:27] (read-only): Frame number.
+      bit_offset: 27
+      bit_size: 5
+
+fieldset/LPC_POSTCODE_DMA_STATUS:
+  description: >
+    POST code DMA progress.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [27:0] (read-only): Current DMA address.
+      bit_offset: 0
+      bit_size: 28
+    - name: WPTR
+      description: >
+        Bits [29:28] (read-only): Current write pointer, 2 bits.
+      bit_offset: 28
+      bit_size: 2
+
+fieldset/LPC_LHC_SIRQ_EDGE:
+  description: >
+    Edge or level mode of each host serial IRQ source. In pattern search A:
+    bits 18:17 length or count, bit 16 write cycle, 15:0 address.
+  fields:
+    - name: EDGE
+      description: >
+        Bits [20:0]: Per source: 0 = level triggered, 1 = edge triggered.
+      bit_offset: 0
+      bit_size: 21
+
+fieldset/LPC_LHC_SIRQ_HIGH:
+  description: >
+    Polarity of each host serial IRQ source. In pattern search B: bits 18:17
+    length or count, bit 16 write cycle, 15:0 address.
+  fields:
+    - name: HIGH
+      description: >
+        Bits [20:0]: Per source: 0 = low level or falling edge, 1 = high level
+        or rising edge.
+      bit_offset: 0
+      bit_size: 21
+
+fieldset/LPC_POSTCODE_DMA_ADDR:
+  description: >
+    POST code DMA buffer address, low part.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:4]: Address bits 31:4.
+      bit_offset: 4
+      bit_size: 28
+
+fieldset/LPC_POSTCODE_DMA_LEN:
+  description: >
+    POST code DMA buffer length and the top of its address.
+  fields:
+    - name: LEN
+      description: >
+        Bits [23:0]: Length in units of 4 bytes.
+      bit_offset: 0
+      bit_size: 24
+    - name: ADDR_HI
+      description: >
+        Bits [27:24]: Address bits 35:32.
+      bit_offset: 24
+      bit_size: 4
+    - name: REV_ID
+      description: >
+        Bits [31:28] (read-only): Revision number of the block.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/LPC_SIO_CTRL:
+  description: >
+    Super I/O device disables, snoop answers in eSPI mode, KCS channel 3
+    enable.
+  fields:
+    - name: KCS3_EN
+      description: >
+        Bit [0]: 1 = enable KCS channel 3.
+      bit_offset: 0
+      bit_size: 1
+    - name: KCS3_RX_INT_EN
+      description: >
+        Bit [1]: 1 = interrupt when KCS channel 3 has received a byte.
+      bit_offset: 1
+      bit_size: 1
+    - name: EN16_LADR0
+      description: >
+        Bit [4]: 1 = KCS0 also decodes two more addresses, which come from
+        CH01_ADDR and KCS01_STATUS_ADDR.
+      bit_offset: 4
+      bit_size: 1
+    - name: EN16_LADR1
+      description: >
+        Bit [5]: 1 = KCS1 also decodes two more addresses, which come from
+        CH01_ADDR and KCS01_STATUS_ADDR.
+      bit_offset: 5
+      bit_size: 1
+    - name: DIS_ILPC2AHB_WR
+      description: >
+        Bit [6]: 1 = disable writes through iLPC2AHB.
+      bit_offset: 6
+      bit_size: 1
+    - name: A16E2L
+      description: >
+        Bit [7]: 1 = decode the full 16-bit Super I/O address when IPMI runs
+        over PCIe. Eight bits suffice, and the bit is ignored, in eSPI or LPC
+        mode.
+      bit_offset: 7
+      bit_size: 1
+    - name: EN_SIO_INT_21
+      description: >
+        Bits [11:8]: Interrupt the BMC for changes of bits 3:0 of Super I/O
+        register 0x20.
+      bit_offset: 8
+      bit_size: 4
+    - name: EN_SIO_INT_HISR1
+      description: >
+        Bit [12]: Interrupt the BMC when any of the upper 8 bits of the Super
+        I/O status change.
+      bit_offset: 12
+      bit_size: 1
+    - name: EN_80_SGPIO
+      description: >
+        Bit [13]: 1 = send port 80h to the serial GPIO when
+        SNOOP_CTRL.SIO80_GPIO_BMC is 1, in place of serial data bits 7:0.
+      bit_offset: 13
+      bit_size: 1
+    - name: EN_SNP0_ACCEPT
+      description: >
+        Bit [14]: 1 = in eSPI mode accept POST code cycles that hit snoop
+        address 0. The default is to give no response.
+      bit_offset: 14
+      bit_size: 1
+    - name: EN_SNP1_ACCEPT
+      description: >
+        Bit [15]: 1 = in eSPI mode accept POST code cycles that hit snoop
+        address 1. The default is to give no response.
+      bit_offset: 15
+      bit_size: 1
+    - name: DIS_LDN2
+      description: >
+        Bit [18]: 1 = disable Super I/O device 2 (UART0).
+      bit_offset: 18
+      bit_size: 1
+    - name: DIS_LDN3
+      description: >
+        Bit [19]: 1 = disable Super I/O device 3 (UART1).
+      bit_offset: 19
+      bit_size: 1
+    - name: DIS_LDN4
+      description: >
+        Bit [20]: 1 = disable Super I/O device 4 (SWC).
+      bit_offset: 20
+      bit_size: 1
+    - name: DIS_LDN7
+      description: >
+        Bit [23]: 1 = disable Super I/O device 7 (GPIO).
+      bit_offset: 23
+      bit_size: 1
+    - name: DIS_LDN11
+      description: >
+        Bit [27]: 1 = disable Super I/O device 11 (UART2).
+      bit_offset: 27
+      bit_size: 1
+    - name: DIS_LDN12
+      description: >
+        Bit [28]: 1 = disable Super I/O device 12 (UART3).
+      bit_offset: 28
+      bit_size: 1
+    - name: DIS_LDN13
+      description: >
+        Bit [29]: 1 = disable Super I/O device 13 (iLPC2AHB), which lets the
+        host reach BMC registers. Set it in production.
+      bit_offset: 29
+      bit_size: 1
+    - name: DIS_LDN14
+      description: >
+        Bit [30]: 1 = disable Super I/O device 14 (mailbox).
+      bit_offset: 30
+      bit_size: 1
+    - name: DIS_LDN15
+      description: >
+        Bit [31]: 1 = disable Super I/O device 15 (LSAFS). Set it in eSPI
+        mode.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/LPC_KCS3_CTRL:
+  description: >
+    KCS channel 3 serial IRQ.
+  fields:
+    - name: IRQ_EN
+      description: >
+        Bit [0]: 1 = enable the host interrupt of channel 3.
+      bit_offset: 0
+      bit_size: 1
+    - name: NO_AUTOCLEAR
+      description: >
+        Bit [1]: 1 = OBF3 does not clear the host interrupt by itself.
+      bit_offset: 1
+      bit_size: 1
+    - name: IRQ_TYPE
+      description: >
+        Bits [3:2]: Trigger type of the host interrupt.
+      bit_offset: 2
+      bit_size: 2
+      enum: LPC_IRQ_TYPE
+    - name: IRQ_ID
+      description: >
+        Bits [7:4]: Serial IRQ slot number.
+      bit_offset: 4
+      bit_size: 4
+
+fieldset/LPC_SIO_INT_CTRL:
+  description: >
+    RS485 direction control of the UARTs and BMC to Super I/O interrupt bits.
+  fields:
+    - name: BMC_TO_SIO
+      description: >
+        Bits [3:0]: Interrupt request bits to the Super I/O, they show in bits
+        7:4 of Super I/O register 0x21.
+      bit_offset: 0
+      bit_size: 4
+    - name: UART0_RS485_EN
+      description: >
+        Bit [8]: 1 = drive the RS485 buffer enables (DE and nRE) of UART0
+        automatically from NRTS0.
+      bit_offset: 8
+      bit_size: 1
+    - name: UART0_RTS_INV
+      description: >
+        Bit [9]: 1 = invert the hardware driven RS485 buffer control on NRTS0.
+      bit_offset: 9
+      bit_size: 1
+    - name: UART1_RS485_EN
+      description: >
+        Bit [10]: 1 = drive the RS485 buffer enables (DE and nRE) of UART1
+        automatically from NRTS1.
+      bit_offset: 10
+      bit_size: 1
+    - name: UART1_RTS_INV
+      description: >
+        Bit [11]: 1 = invert the hardware driven RS485 buffer control on
+        NRTS1.
+      bit_offset: 11
+      bit_size: 1
+    - name: UART2_RS485_EN
+      description: >
+        Bit [12]: 1 = drive the RS485 buffer enables (DE and nRE) of UART2
+        automatically from NRTS2.
+      bit_offset: 12
+      bit_size: 1
+    - name: UART2_RTS_INV
+      description: >
+        Bit [13]: 1 = invert the hardware driven RS485 buffer control on
+        NRTS2.
+      bit_offset: 13
+      bit_size: 1
+    - name: UART3_RS485_EN
+      description: >
+        Bit [14]: 1 = drive the RS485 buffer enables (DE and nRE) of UART3
+        automatically from NRTS3.
+      bit_offset: 14
+      bit_size: 1
+    - name: UART3_RTS_INV
+      description: >
+        Bit [15]: 1 = invert the hardware driven RS485 buffer control on
+        NRTS3.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/LPC_SIO_INT_STATUS:
+  description: >
+    Super I/O to BMC interrupt status.
+  fields:
+    - name: SIO_21
+      description: >
+        Bits [3:0] (read-only): Bits 3:0 of Super I/O register 0x21.
+      bit_offset: 0
+      bit_size: 4
+    - name: STS_SIO_21
+      description: >
+        Bits [7:4] (write 1 to clear): Bits 3:0 of Super I/O register 0x21
+        changed.
+      bit_offset: 4
+      bit_size: 4
+    - name: STS_SIO
+      description: >
+        Bit [8] (write 1 to clear): Upper Super I/O status bits changed.
+      bit_offset: 8
+      bit_size: 1
+    - name: MASK_IBF2
+      description: >
+        Bit [9]: Mask the IBF3 flag.
+      bit_offset: 9
+      bit_size: 1
+
+fieldset/LPC_KCS3_ADDR:
+  description: >
+    KCS channel 3 I/O addresses.
+  fields:
+    - name: ADDR_DATA
+      description: >
+        Bits [15:0]: Address of the data port.
+      bit_offset: 0
+      bit_size: 16
+    - name: ADDR_CS
+      description: >
+        Bits [31:16]: Address of the command and status port.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/LPC_KCS3_IDR:
+  description: >
+    Input data of KCS channel 3, the byte the host wrote.
+  fields:
+    - name: DATA
+      description: >
+        Bits [7:0] (read-only): Byte written by the host.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/LPC_KCS3_ODR:
+  description: >
+    Output data of KCS channel 3, the byte the host reads.
+  fields:
+    - name: DATA
+      description: >
+        Bits [7:0]: Byte for the host.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/LPC_KCS01_STATUS_ADDR:
+  description: >
+    Second I/O addresses of KCS channel 0 and 1, used when SIO_CTRL.EN16_LADR0
+    and EN16_LADR1 are set.
+  fields:
+    - name: ADDR1
+      description: >
+        Bits [15:0]: Address for channel 0.
+      bit_offset: 0
+      bit_size: 16
+    - name: ADDR2
+      description: >
+        Bits [31:16]: Address for channel 1.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/LPC_POSTCODE_CTRL:
+  description: >
+    POST code capture control.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: 1 = enable POST code capture.
+      bit_offset: 0
+      bit_size: 1
+    - name: EN_RX_AVA_INT
+      description: >
+        Bit [1]: 1 = interrupt when data is available.
+      bit_offset: 1
+      bit_size: 1
+    - name: EN_RX_TO_INT
+      description: >
+        Bit [2]: 1 = interrupt on receive time-out.
+      bit_offset: 2
+      bit_size: 1
+    - name: EN_RX_OVR_INT
+      description: >
+        Bit [3]: 1 = interrupt on receive overrun.
+      bit_offset: 3
+      bit_size: 1
+    - name: MODE
+      description: >
+        Bits [5:4]: What is stored per cycle.
+      bit_offset: 4
+      bit_size: 2
+      enum: LPC_POSTCODE_MODE
+    - name: CLR_RX_FIFO
+      description: >
+        Bit [7]: Write 1 to empty the receive FIFO.
+      bit_offset: 7
+      bit_size: 1
+    - name: RX_TRIG
+      description: >
+        Bits [10:8]: Receive FIFO interrupt level: 0 = 1 byte, n = n/8 of the
+        FIFO.
+      bit_offset: 8
+      bit_size: 3
+    - name: ADDR_SEL
+      description: >
+        Bits [13:12]: Which part of the address goes into the record: 0 =
+        SERIRQ state and no high address, 1 = address bits 5:4, 2 = bits 7:6,
+        3 = bits 9:8. In 1-byte mode it also picks the cycles: 0 = writes, 1 =
+        reads, 2 or 3 = both.
+      bit_offset: 12
+      bit_size: 2
+    - name: EN_DMA
+      description: >
+        Bit [14]: 1 = store POST codes by DMA.
+      bit_offset: 14
+      bit_size: 1
+    - name: RX_TIMEOUT
+      description: >
+        Bits [19:16]: Receive time-out in LPC clocks: 16 shifted left by this
+        value, from 16 to 524288.
+      bit_offset: 16
+      bit_size: 4
+    - name: EN_PAT_A
+      description: >
+        Bit [20]: 1 = enable pattern search A.
+      bit_offset: 20
+      bit_size: 1
+    - name: EN_PAT_A_INT
+      description: >
+        Bit [21]: 1 = interrupt on a pattern A match.
+      bit_offset: 21
+      bit_size: 1
+    - name: EN_PAT_B
+      description: >
+        Bit [22]: 1 = enable pattern search B.
+      bit_offset: 22
+      bit_size: 1
+    - name: EN_PAT_B_INT
+      description: >
+        Bit [23]: 1 = interrupt on a pattern B match.
+      bit_offset: 23
+      bit_size: 1
+    - name: SIRQ_MON_SEL
+      description: >
+        Bits [28:24]: Serial IRQ monitoring selection.
+      bit_offset: 24
+      bit_size: 5
+    - name: DMA_TIMEOUT
+      description: >
+        Bits [30:29]: DMA time-out.
+      bit_offset: 29
+      bit_size: 2
+      enum: LPC_DMA_TIMEOUT
+    - name: EN_DMA_INT
+      description: >
+        Bit [31]: 1 = interrupt when the DMA is done.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/LPC_POSTCODE_ADDR:
+  description: >
+    POST code capture address and FIFO read pointer.
+  fields:
+    - name: BASE_ADDR
+      description: >
+        Bits [15:0]: Base address to capture.
+      bit_offset: 0
+      bit_size: 16
+    - name: DONT_CARE
+      description: >
+        Bits [21:16]: Address bits to ignore: bits 9:8, 7:6, 5:4 and 3:0 in
+        this order, one flag each, from the top.
+      bit_offset: 16
+      bit_size: 6
+    - name: RPTR_EN
+      description: >
+        Bit [23]: Write 1 to allow writing FIFO_RPTR.
+      bit_offset: 23
+      bit_size: 1
+    - name: FIFO_RPTR
+      description: >
+        Bits [31:24]: FIFO read pointer. Set RPTR_EN to change it.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LPC_POSTCODE_STATUS:
+  description: >
+    POST code capture status.
+  fields:
+    - name: STS
+      description: >
+        Bit [0] (read-only): Some POST code interrupt is pending.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_AVA_STS
+      description: >
+        Bit [1] (read-only): Data available interrupt status.
+      bit_offset: 1
+      bit_size: 1
+    - name: RX_TO_STS
+      description: >
+        Bit [2] (read-only): Receive time-out interrupt status.
+      bit_offset: 2
+      bit_size: 1
+    - name: RX_OVR_STS
+      description: >
+        Bit [3] (write 1 to clear): Receive overrun interrupt status.
+      bit_offset: 3
+      bit_size: 1
+    - name: DONE
+      description: >
+        Bit [4] (write 1 to clear): Without DMA: data is ready, read only.
+        With DMA: the transfer is done, write 1 to clear.
+      bit_offset: 4
+      bit_size: 1
+    - name: RX_COUNT8
+      description: >
+        Bit [5] (read-only): Bit 8 of the receive data count.
+      bit_offset: 5
+      bit_size: 1
+    - name: FIFO_FULL
+      description: >
+        Bit [6] (read-only): The FIFO is full.
+      bit_offset: 6
+      bit_size: 1
+    - name: PAT_A_STS
+      description: >
+        Bit [8] (write 1 to clear): Pattern A interrupt status.
+      bit_offset: 8
+      bit_size: 1
+    - name: RST_PAT_A
+      description: >
+        Bit [9]: Write 1 to reset the state of pattern search A.
+      bit_offset: 9
+      bit_size: 1
+    - name: PAT_A_STATE
+      description: >
+        Bits [15:10] (read-only): State of pattern search A.
+      bit_offset: 10
+      bit_size: 6
+    - name: PAT_B_STS
+      description: >
+        Bit [16] (write 1 to clear): Pattern B interrupt status.
+      bit_offset: 16
+      bit_size: 1
+    - name: RST_PAT_B
+      description: >
+        Bit [17]: Write 1 to reset the state of pattern search B.
+      bit_offset: 17
+      bit_size: 1
+    - name: PAT_B_STATE
+      description: >
+        Bits [23:18] (read-only): State of pattern search B.
+      bit_offset: 18
+      bit_size: 6
+    - name: FIFO_WPTR
+      description: >
+        Bits [31:24] (read-only): FIFO write pointer.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LPC_POSTCODE_FIFO:
+  description: >
+    POST code FIFO window. An entry is the data byte, followed in the wider
+    modes by a flag byte with the address bits and cycle flags, then address
+    bytes and the remaining data bytes.
+  fields:
+    - name: DATA
+      description: >
+        Bits [7:0] (read-only): Data byte at the read pointer.
+      bit_offset: 0
+      bit_size: 8
+    - name: RX_COUNT
+      description: >
+        Bits [15:8] (read-only): Receive data count.
+      bit_offset: 8
+      bit_size: 8
+    - name: FIFO_RPTR
+      description: >
+        Bits [23:16] (read-only): FIFO read pointer.
+      bit_offset: 16
+      bit_size: 8
+    - name: FIFO_WPTR
+      description: >
+        Bits [31:24] (read-only): FIFO write pointer.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LPC_IBT_CTRL:
+  description: >
+    iBT control.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: 1 = enable iBT.
+      bit_offset: 0
+      bit_size: 1
+    - name: EN_SLAVE_RST_RD
+      description: >
+        Bit [1]: 1 = allow the slave reset read.
+      bit_offset: 1
+      bit_size: 1
+    - name: EN_CLR_SV_WPTR
+      description: >
+        Bit [2]: 1 = the falling edge of H_BUSY clears the slave write
+        pointer.
+      bit_offset: 2
+      bit_size: 1
+    - name: EN_CLR_SV_RPTR
+      description: >
+        Bit [3]: 1 = a host write pointer clear also clears the slave read
+        pointer.
+      bit_offset: 3
+      bit_size: 1
+    - name: IRQ_TYPE
+      description: >
+        Bits [11:10]: Trigger type of the host interrupt.
+      bit_offset: 10
+      bit_size: 2
+      enum: LPC_IRQ_TYPE
+    - name: IRQ_ID
+      description: >
+        Bits [15:12]: Serial IRQ slot number for iBT.
+      bit_offset: 12
+      bit_size: 4
+    - name: BASE_ADDR
+      description: >
+        Bits [31:18]: iBT LPC base address bits 15:2.
+      bit_offset: 18
+      bit_size: 14
+
+fieldset/LPC_IBT_INT_EN:
+  description: >
+    iBT interrupt enables and FIFO pointer bit 8.
+  fields:
+    - name: EN_H2B_RISE
+      description: >
+        Bit [0]: 1 = interrupt when H2B_ATN rises.
+      bit_offset: 0
+      bit_size: 1
+    - name: EN_OEM0_RISE
+      description: >
+        Bit [1]: 1 = interrupt when OEM0 rises.
+      bit_offset: 1
+      bit_size: 1
+    - name: EN_B2H_FALL
+      description: >
+        Bit [4]: 1 = interrupt when B2H_ATN falls.
+      bit_offset: 4
+      bit_size: 1
+    - name: EN_SMS_FALL
+      description: >
+        Bit [5]: 1 = interrupt when SMS_ATN falls.
+      bit_offset: 5
+      bit_size: 1
+    - name: EN_HBUSY_FALL
+      description: >
+        Bit [6]: 1 = interrupt when H_BUSY falls.
+      bit_offset: 6
+      bit_size: 1
+    - name: EN_HOST_WR_OVR
+      description: >
+        Bit [8]: 1 = interrupt for a host write overrun.
+      bit_offset: 8
+      bit_size: 1
+    - name: EN_HOST_RD_OVR
+      description: >
+        Bit [9]: 1 = interrupt for a host read overrun.
+      bit_offset: 9
+      bit_size: 1
+    - name: EN_SLAVE_WR_OVR
+      description: >
+        Bit [10]: 1 = interrupt for a slave write overrun.
+      bit_offset: 10
+      bit_size: 1
+    - name: EN_SLAVE_RD_OVR
+      description: >
+        Bit [11]: 1 = interrupt for a slave read overrun.
+      bit_offset: 11
+      bit_size: 1
+    - name: EN_OEM1
+      description: >
+        Bit [12]: 1 = interrupt for OEM1.
+      bit_offset: 12
+      bit_size: 1
+    - name: EN_OEM2
+      description: >
+        Bit [13]: 1 = interrupt for OEM2.
+      bit_offset: 13
+      bit_size: 1
+    - name: EN_OEM3
+      description: >
+        Bit [14]: 1 = interrupt for OEM3.
+      bit_offset: 14
+      bit_size: 1
+    - name: EN_HWRST
+      description: >
+        Bit [15]: 1 = interrupt for a BMC reset request.
+      bit_offset: 15
+      bit_size: 1
+    - name: H2B_WPTR8
+      description: >
+        Bit [24] (read-only): Bit 8 of the host to BMC FIFO write pointer.
+      bit_offset: 24
+      bit_size: 1
+    - name: H2B_RPTR8
+      description: >
+        Bit [25] (read-only): Bit 8 of the host to BMC FIFO read pointer.
+      bit_offset: 25
+      bit_size: 1
+    - name: B2H_WPTR8
+      description: >
+        Bit [26] (read-only): Bit 8 of the BMC to host FIFO write pointer.
+      bit_offset: 26
+      bit_size: 1
+    - name: B2H_RPTR8
+      description: >
+        Bit [27] (read-only): Bit 8 of the BMC to host FIFO read pointer.
+      bit_offset: 27
+      bit_size: 1
+    - name: REV_ID
+      description: >
+        Bits [31:28] (read-only): Revision number of the block.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/LPC_IBT_INT_STATUS:
+  description: >
+    iBT interrupt status and FIFO data.
+  fields:
+    - name: STS_H2B_RISE
+      description: >
+        Bit [0] (write 1 to clear): H2B_ATN rose.
+      bit_offset: 0
+      bit_size: 1
+    - name: STS_OEM0_RISE
+      description: >
+        Bit [1] (write 1 to clear): OEM0 rose.
+      bit_offset: 1
+      bit_size: 1
+    - name: STS_B2H_FALL
+      description: >
+        Bit [4] (write 1 to clear): B2H_ATN fell.
+      bit_offset: 4
+      bit_size: 1
+    - name: STS_SMS_FALL
+      description: >
+        Bit [5] (write 1 to clear): SMS_ATN fell.
+      bit_offset: 5
+      bit_size: 1
+    - name: STS_HBUSY_FALL
+      description: >
+        Bit [6] (write 1 to clear): H_BUSY fell.
+      bit_offset: 6
+      bit_size: 1
+    - name: STS_HOST_WR_OVR
+      description: >
+        Bit [8] (write 1 to clear): Host write overrun.
+      bit_offset: 8
+      bit_size: 1
+    - name: STS_HOST_RD_OVR
+      description: >
+        Bit [9] (write 1 to clear): Host read overrun.
+      bit_offset: 9
+      bit_size: 1
+    - name: STS_SLAVE_WR_OVR
+      description: >
+        Bit [10] (write 1 to clear): Slave write overrun.
+      bit_offset: 10
+      bit_size: 1
+    - name: STS_SLAVE_RD_OVR
+      description: >
+        Bit [11] (write 1 to clear): Slave read overrun.
+      bit_offset: 11
+      bit_size: 1
+    - name: STS_OEM1
+      description: >
+        Bit [12] (read-only): OEM1 changed.
+      bit_offset: 12
+      bit_size: 1
+    - name: STS_OEM2
+      description: >
+        Bit [13] (read-only): OEM2 changed.
+      bit_offset: 13
+      bit_size: 1
+    - name: STS_OEM3
+      description: >
+        Bit [14] (read-only): OEM3 changed.
+      bit_offset: 14
+      bit_size: 1
+    - name: STS_HWRST
+      description: >
+        Bit [15] (read-only): BMC reset request.
+      bit_offset: 15
+      bit_size: 1
+    - name: H2B_DATA
+      description: >
+        Bits [23:16] (read-only): Data byte of the host to BMC FIFO.
+      bit_offset: 16
+      bit_size: 8
+    - name: B2H_DATA
+      description: >
+        Bits [31:24] (read-only): Data byte of the BMC to host FIFO.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LPC_IBT_PTRS:
+  description: >
+    iBT FIFO pointers.
+  fields:
+    - name: H2B_WPTR
+      description: >
+        Bits [7:0] (read-only): Host to BMC FIFO write pointer.
+      bit_offset: 0
+      bit_size: 8
+    - name: H2B_RPTR
+      description: >
+        Bits [15:8] (read-only): Host to BMC FIFO read pointer.
+      bit_offset: 8
+      bit_size: 8
+    - name: B2H_WPTR
+      description: >
+        Bits [23:16] (read-only): BMC to host FIFO write pointer.
+      bit_offset: 16
+      bit_size: 8
+    - name: B2H_RPTR
+      description: >
+        Bits [31:24] (read-only): BMC to host FIFO read pointer.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LPC_IBT_CSR:
+  description: >
+    iBT control and status flags. The host sees them with other access rights.
+  fields:
+    - name: CLR_WR_PTR
+      description: >
+        Bit [0]: Write pointer clear. Write 1 to clear.
+      bit_offset: 0
+      bit_size: 1
+    - name: CLR_RD_PTR
+      description: >
+        Bit [1]: Read pointer clear. Write 1 to clear.
+      bit_offset: 1
+      bit_size: 1
+    - name: H2B_ATN
+      description: >
+        Bit [2]: Host to BMC attention. Write 1 to clear.
+      bit_offset: 2
+      bit_size: 1
+    - name: B2H_ATN
+      description: >
+        Bit [3]: BMC to host attention. Write 1 to set.
+      bit_offset: 3
+      bit_size: 1
+    - name: SMS_ATN
+      description: >
+        Bit [4]: SMS attention. Write 1 to set.
+      bit_offset: 4
+      bit_size: 1
+    - name: OEM0
+      description: >
+        Bit [5]: User bit. Write 1 to clear.
+      bit_offset: 5
+      bit_size: 1
+    - name: H_BUSY
+      description: >
+        Bit [6] (read-only): Host side busy.
+      bit_offset: 6
+      bit_size: 1
+    - name: B_BUSY
+      description: >
+        Bit [7]: BMC side busy. Write 1 to toggle.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/LPC_IBT_DATA:
+  description: >
+    iBT FIFO data. The FIFO holds 256 bytes.
+  fields:
+    - name: DATA
+      description: >
+        Bits [7:0]: Byte read or written.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/LPC_IBT_OEM:
+  description: >
+    iBT reset and user bits.
+  fields:
+    - name: B2H_IRQ_EN
+      description: >
+        Bit [0] (read-only): BMC to host interrupt enable, set by the host.
+      bit_offset: 0
+      bit_size: 1
+    - name: B2H_IRQ
+      description: >
+        Bit [1] (read-only): BMC to host interrupt, set by the host.
+      bit_offset: 1
+      bit_size: 1
+    - name: OEM1
+      description: >
+        Bit [2]: User bit.
+      bit_offset: 2
+      bit_size: 1
+    - name: OEM2
+      description: >
+        Bit [3]: User bit.
+      bit_offset: 3
+      bit_size: 1
+    - name: OEM3
+      description: >
+        Bit [4]: User bit.
+      bit_offset: 4
+      bit_size: 1
+    - name: BMC_HWRST
+      description: >
+        Bit [7]: BMC reset request. Write 1 to clear.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/LPC_UART_STATUS:
+  description: >
+    View of the host-side UART0 to 3 state. Element n is UART n.
+  fields:
+    - name: BAUD
+      description: >
+        Bits [8:0] (read-only): Baud rate bits 8:0.
+      bit_offset: 0
+      bit_size: 9
+    - name: RST_MODE
+      description: >
+        Bit [9] (read-only): Baud rate bit 9, or a non-16550 reset mode.
+      bit_offset: 9
+      bit_size: 1
+    - name: LCR_MODE
+      description: >
+        Bit [10] (read-only): Baud rate bit 10, or a non-16550 line control
+        mode.
+      bit_offset: 10
+      bit_size: 1
+    - name: LCR_ERR
+      description: >
+        Bit [11] (read-only): Baud rate bit 11, or a non-16550 line control
+        error.
+      bit_offset: 11
+      bit_size: 1
+    - name: IIR
+      description: >
+        Bits [15:12] (read-only): Interrupt identity bits 3:0.
+      bit_offset: 12
+      bit_size: 4
+    - name: LSR
+      description: >
+        Bits [23:16] (read-only): Line status.
+      bit_offset: 16
+      bit_size: 8
+    - name: MSR
+      description: >
+        Bits [27:24] (read-only): Modem status bits 3:0.
+      bit_offset: 24
+      bit_size: 4
+    - name: FIFO_EN
+      description: >
+        Bit [28] (read-only): FIFOs are on.
+      bit_offset: 28
+      bit_size: 1
+    - name: BAUD_WR
+      description: >
+        Bit [29] (read-only): The baud rate was written.
+      bit_offset: 29
+      bit_size: 1
+    - name: RX_TRIG
+      description: >
+        Bits [31:30] (read-only): Receive FIFO trigger level.
+      bit_offset: 30
+      bit_size: 2
+
+fieldset/LPC_SIO_SCR0:
+  description: >
+    Copies of Super I/O registers 0x28 to 0x2B.
+  fields:
+    - name: R28
+      description: >
+        Bits [7:0]: Register 0x28.
+      bit_offset: 0
+      bit_size: 8
+    - name: R29
+      description: >
+        Bits [15:8]: Register 0x29.
+      bit_offset: 8
+      bit_size: 8
+    - name: R2A
+      description: >
+        Bits [23:16]: Register 0x2A.
+      bit_offset: 16
+      bit_size: 8
+    - name: R2B
+      description: >
+        Bits [31:24]: Register 0x2B.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LPC_SIO_SCR1:
+  description: >
+    Copies of Super I/O registers 0x2C to 0x2F.
+  fields:
+    - name: R2C
+      description: >
+        Bits [7:0]: Register 0x2C.
+      bit_offset: 0
+      bit_size: 8
+    - name: R2D
+      description: >
+        Bits [15:8]: Register 0x2D.
+      bit_offset: 8
+      bit_size: 8
+    - name: R2E
+      description: >
+        Bits [23:16]: Register 0x2E.
+      bit_offset: 16
+      bit_size: 8
+    - name: R2F
+      description: >
+        Bits [31:24]: Register 0x2F.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LPC_SIO_SCR2:
+  description: >
+    Copies of Super I/O registers 0x21 to 0x24.
+  fields:
+    - name: R21
+      description: >
+        Bits [7:0] (read-only): Register 0x21.
+      bit_offset: 0
+      bit_size: 8
+    - name: R22
+      description: >
+        Bits [15:8] (read-only): Register 0x22.
+      bit_offset: 8
+      bit_size: 8
+    - name: R23
+      description: >
+        Bits [23:16] (read-only): Register 0x23.
+      bit_offset: 16
+      bit_size: 8
+    - name: R24
+      description: >
+        Bits [31:24] (read-only): Register 0x24.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LPC_SIO_STATUS:
+  description: >
+    Super I/O device enables and register copies.
+  fields:
+    - name: R25
+      description: >
+        Bits [7:0] (read-only): Register 0x25.
+      bit_offset: 0
+      bit_size: 8
+    - name: R26
+      description: >
+        Bits [15:8] (read-only): Register 0x26.
+      bit_offset: 8
+      bit_size: 8
+    - name: R27
+      description: >
+        Bits [23:16] (read-only): Register 0x27.
+      bit_offset: 16
+      bit_size: 8
+    - name: SUART2_EN
+      description: >
+        Bit [24] (read-only): Super I/O UART2 is enabled.
+      bit_offset: 24
+      bit_size: 1
+    - name: SUART3_EN
+      description: >
+        Bit [25] (read-only): Super I/O UART3 is enabled.
+      bit_offset: 25
+      bit_size: 1
+    - name: SUART0_EN
+      description: >
+        Bit [26] (read-only): Super I/O UART0 is enabled.
+      bit_offset: 26
+      bit_size: 1
+    - name: SUART1_EN
+      description: >
+        Bit [27] (read-only): Super I/O UART1 is enabled.
+      bit_offset: 27
+      bit_size: 1
+    - name: KBC_EN
+      description: >
+        Bit [28] (read-only): Super I/O keyboard controller is enabled.
+      bit_offset: 28
+      bit_size: 1
+    - name: GPIO_EN
+      description: >
+        Bit [29] (read-only): Super I/O GPIO is enabled.
+      bit_offset: 29
+      bit_size: 1
+    - name: ILPC2AHB_EN
+      description: >
+        Bit [30] (read-only): iLPC2AHB is enabled.
+      bit_offset: 30
+      bit_size: 1
+    - name: SMI_EN
+      description: >
+        Bit [31] (read-only): SMI is enabled.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/LPC_SIO_SCR4:
+  description: >
+    Copies of Super I/O registers 0x18 to 0x1B.
+  fields:
+    - name: R18
+      description: >
+        Bits [7:0]: Register 0x18.
+      bit_offset: 0
+      bit_size: 8
+    - name: R19
+      description: >
+        Bits [15:8]: Register 0x19.
+      bit_offset: 8
+      bit_size: 8
+    - name: R1A
+      description: >
+        Bits [23:16]: Register 0x1A.
+      bit_offset: 16
+      bit_size: 8
+    - name: R1B
+      description: >
+        Bits [31:24]: Register 0x1B.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LPC_SIO_SCR5:
+  description: >
+    Copies of Super I/O registers 0x1C to 0x1F.
+  fields:
+    - name: R1C
+      description: >
+        Bits [7:0]: Register 0x1C.
+      bit_offset: 0
+      bit_size: 8
+    - name: R1D
+      description: >
+        Bits [15:8]: Register 0x1D.
+      bit_offset: 8
+      bit_size: 8
+    - name: R1E
+      description: >
+        Bits [23:16]: Register 0x1E.
+      bit_offset: 16
+      bit_size: 8
+    - name: R1F
+      description: >
+        Bits [31:24]: Register 0x1F.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LPC_SIO_SCR6:
+  description: >
+    Copies of Super I/O registers 0x10 to 0x13.
+  fields:
+    - name: R10
+      description: >
+        Bits [7:0] (read-only): Register 0x10.
+      bit_offset: 0
+      bit_size: 8
+    - name: R11
+      description: >
+        Bits [15:8] (read-only): Register 0x11.
+      bit_offset: 8
+      bit_size: 8
+    - name: R12
+      description: >
+        Bits [23:16] (read-only): Register 0x12.
+      bit_offset: 16
+      bit_size: 8
+    - name: R13
+      description: >
+        Bits [31:24] (read-only): Register 0x13.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LPC_SIO_SCR7:
+  description: >
+    Copies of Super I/O registers 0x14 to 0x17.
+  fields:
+    - name: R14
+      description: >
+        Bits [7:0] (read-only): Register 0x14.
+      bit_offset: 0
+      bit_size: 8
+    - name: R15
+      description: >
+        Bits [15:8] (read-only): Register 0x15.
+      bit_offset: 8
+      bit_size: 8
+    - name: R16
+      description: >
+        Bits [23:16] (read-only): Register 0x16.
+      bit_offset: 16
+      bit_size: 8
+    - name: R17
+      description: >
+        Bits [31:24] (read-only): Register 0x17.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LPC_SIO_SCR8:
+  description: >
+    Interrupts between the Super I/O and the BMC.
+  fields:
+    - name: BMC_TO_SIO
+      description: >
+        Bits [7:0]: Interrupt bits to the Super I/O, they show in Super I/O
+        register 0x09.
+      bit_offset: 0
+      bit_size: 8
+    - name: STS_SIO_INT
+      description: >
+        Bits [15:8] (write 1 to clear): Interrupt status of the Super I/O to
+        BMC interrupts, bit n for bit n of Super I/O register 0x08.
+      bit_offset: 8
+      bit_size: 8
+    - name: WR_LOCKED
+      description: >
+        Bits [23:16] (write 1 to clear): Bit n set: the Super I/O side wrote
+        the matching bit while it was locked.
+      bit_offset: 16
+      bit_size: 8
+    - name: EN_SIO_INT
+      description: >
+        Bits [31:24]: Interrupt enable for each bit of Super I/O register
+        0x08.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/LPC_SIO_SCRA:
+  description: >
+    Copies of Super I/O registers 0x08 and 0x09.
+  fields:
+    - name: R08
+      description: >
+        Bits [7:0] (read-only): Register 0x08.
+      bit_offset: 0
+      bit_size: 8
+    - name: R09
+      description: >
+        Bits [15:8] (read-only): Register 0x09.
+      bit_offset: 8
+      bit_size: 8
+
+enum/LPC_GPIO_GROUP:
+  description: >
+    GPIO group, other values are reserved.
+  bit_size: 5
+  variants:
+    - name: GPIOA
+      description: >
+        GPIO group A.
+      value: 0
+    - name: GPIOB
+      description: >
+        GPIO group B.
+      value: 1
+    - name: GPIOC
+      description: >
+        GPIO group C.
+      value: 2
+    - name: GPIOD
+      description: >
+        GPIO group D.
+      value: 3
+    - name: GPIOE
+      description: >
+        GPIO group E.
+      value: 4
+    - name: GPIOF
+      description: >
+        GPIO group F.
+      value: 5
+    - name: GPIOG
+      description: >
+        GPIO group G.
+      value: 6
+    - name: GPIOH
+      description: >
+        GPIO group H.
+      value: 7
+    - name: GPIOI
+      description: >
+        GPIO group I.
+      value: 8
+    - name: GPIOJ
+      description: >
+        GPIO group J.
+      value: 9
+    - name: GPIOK
+      description: >
+        GPIO group K.
+      value: 10
+    - name: GPIOL
+      description: >
+        GPIO group L.
+      value: 11
+    - name: GPIOM
+      description: >
+        GPIO group M.
+      value: 12
+    - name: GPION
+      description: >
+        GPIO group N.
+      value: 13
+    - name: GPIOO
+      description: >
+        GPIO group O.
+      value: 14
+    - name: GPIOP
+      description: >
+        GPIO group P.
+      value: 15
+    - name: GPIOQ
+      description: >
+        GPIO group Q.
+      value: 16
+    - name: GPIOR
+      description: >
+        GPIO group R.
+      value: 17
+    - name: GPIOS
+      description: >
+        GPIO group S.
+      value: 18
+    - name: GPIOV
+      description: >
+        GPIO group V.
+      value: 21
+    - name: GPIOW
+      description: >
+        GPIO group W.
+      value: 22
+    - name: GPIOX
+      description: >
+        GPIO group X.
+      value: 23
+    - name: GPIOY
+      description: >
+        GPIO group Y.
+      value: 24
+    - name: GPIOZ
+      description: >
+        GPIO group Z.
+      value: 25
+
+enum/LPC_IRQ_TYPE:
+  description: >
+    Trigger of the host interrupt, other values are reserved.
+  bit_size: 2
+  variants:
+    - name: LOW
+      description: >
+        Low level.
+      value: 0
+    - name: HIGH
+      description: >
+        High level.
+      value: 1
+
+enum/LPC_DMA_TIMEOUT:
+  description: >
+    POST code DMA time-out in APB clocks.
+  bit_size: 2
+  variants:
+    - name: CLK16
+      description: >
+        16 clocks.
+      value: 0
+    - name: CLK240
+      description: >
+        240 clocks.
+      value: 1
+    - name: CLK3840
+      description: >
+        3840 clocks.
+      value: 2
+    - name: CLK61440
+      description: >
+        61440 clocks.
+      value: 3
+
+enum/LPC_POSTCODE_MODE:
+  description: >
+    What the POST code FIFO stores per cycle.
+  bit_size: 2
+  variants:
+    - name: IO0B
+      description: >
+        Data byte of an I/O cycle.
+      value: 0
+    - name: IO1B
+      description: >
+        Data byte and low address bits of an I/O cycle.
+      value: 1
+    - name: IO3B
+      description: >
+        Data byte and 16-bit address of an I/O cycle.
+      value: 2
+    - name: FULL
+      description: >
+        Everything: data, address, cycle flags.
+      value: 3
+
+enum/LPC_SRC_UART_EXT:
+  description: >
+    Source of the extra UART input. I/O port EXT is the extra port, UART n are
+    UART0 to 3 of the controller (UART5 to 8 on LPC1). Other values are
+    reserved.
+  bit_size: 4
+  variants:
+    - name: IO_EXT
+      description: >
+        The extra I/O port.
+      value: 0
+    - name: IO0
+      description: >
+        I/O port 0.
+      value: 1
+    - name: IO1
+      description: >
+        I/O port 1.
+      value: 2
+    - name: IO2
+      description: >
+        I/O port 2.
+      value: 3
+    - name: IO3
+      description: >
+        I/O port 3.
+      value: 4
+    - name: UART0
+      description: >
+        UART0.
+      value: 6
+    - name: UART1
+      description: >
+        UART1.
+      value: 7
+    - name: UART2
+      description: >
+        UART2.
+      value: 8
+    - name: UART3
+      description: >
+        UART3.
+      value: 9
+    - name: UART12
+      description: >
+        UART12.
+      value: 10
+
+enum/LPC_SRC_IO_EXT:
+  description: >
+    Source of the extra I/O port output. Other values are reserved.
+  bit_size: 4
+  variants:
+    - name: UART0
+      description: >
+        UART0.
+      value: 0
+    - name: UART1
+      description: >
+        UART1.
+      value: 1
+    - name: UART2
+      description: >
+        UART2.
+      value: 2
+    - name: UART3
+      description: >
+        UART3.
+      value: 3
+    - name: UART12
+      description: >
+        UART12.
+      value: 4
+    - name: IO0
+      description: >
+        I/O port 0.
+      value: 5
+    - name: IO1
+      description: >
+        I/O port 1.
+      value: 6
+    - name: IO2
+      description: >
+        I/O port 2.
+      value: 7
+    - name: IO3
+      description: >
+        I/O port 3.
+      value: 8
+    - name: UART_EXT
+      description: >
+        The extra UART.
+      value: 10
+
+enum/LPC_SRC_UART3:
+  description: >
+    Source of the UART3 input.
+  bit_size: 3
+  variants:
+    - name: IO3
+      description: >
+        I/O port 3.
+      value: 0
+    - name: IO0
+      description: >
+        I/O port 0.
+      value: 1
+    - name: IO1
+      description: >
+        I/O port 1.
+      value: 2
+    - name: IO2
+      description: >
+        I/O port 2.
+      value: 3
+    - name: UART0
+      description: >
+        UART0.
+      value: 4
+    - name: UART1
+      description: >
+        UART1.
+      value: 5
+    - name: UART2
+      description: >
+        UART2.
+      value: 6
+    - name: IO_EXT
+      description: >
+        The extra I/O port.
+      value: 7
+
+enum/LPC_SRC_UART2:
+  description: >
+    Source of the UART2 input.
+  bit_size: 3
+  variants:
+    - name: IO2
+      description: >
+        I/O port 2.
+      value: 0
+    - name: IO3
+      description: >
+        I/O port 3.
+      value: 1
+    - name: IO0
+      description: >
+        I/O port 0.
+      value: 2
+    - name: IO1
+      description: >
+        I/O port 1.
+      value: 3
+    - name: UART3
+      description: >
+        UART3.
+      value: 4
+    - name: UART0
+      description: >
+        UART0.
+      value: 5
+    - name: UART1
+      description: >
+        UART1.
+      value: 6
+    - name: IO_EXT
+      description: >
+        The extra I/O port.
+      value: 7
+
+enum/LPC_SRC_UART1:
+  description: >
+    Source of the UART1 input.
+  bit_size: 3
+  variants:
+    - name: IO1
+      description: >
+        I/O port 1.
+      value: 0
+    - name: IO2
+      description: >
+        I/O port 2.
+      value: 1
+    - name: IO3
+      description: >
+        I/O port 3.
+      value: 2
+    - name: IO0
+      description: >
+        I/O port 0.
+      value: 3
+    - name: UART2
+      description: >
+        UART2.
+      value: 4
+    - name: UART3
+      description: >
+        UART3.
+      value: 5
+    - name: UART0
+      description: >
+        UART0.
+      value: 6
+    - name: IO_EXT
+      description: >
+        The extra I/O port.
+      value: 7
+
+enum/LPC_SRC_UART0:
+  description: >
+    Source of the UART0 input.
+  bit_size: 3
+  variants:
+    - name: IO0
+      description: >
+        I/O port 0.
+      value: 0
+    - name: IO1
+      description: >
+        I/O port 1.
+      value: 1
+    - name: IO2
+      description: >
+        I/O port 2.
+      value: 2
+    - name: IO3
+      description: >
+        I/O port 3.
+      value: 3
+    - name: UART1
+      description: >
+        UART1.
+      value: 4
+    - name: UART2
+      description: >
+        UART2.
+      value: 5
+    - name: UART3
+      description: >
+        UART3.
+      value: 6
+    - name: IO_EXT
+      description: >
+        The extra I/O port.
+      value: 7
+
+enum/LPC_SRC_IO3:
+  description: >
+    Source of the I/O port 3 output.
+  bit_size: 3
+  variants:
+    - name: UART3
+      description: >
+        UART3.
+      value: 0
+    - name: UART_EXT
+      description: >
+        The extra UART.
+      value: 1
+    - name: UART0
+      description: >
+        UART0.
+      value: 2
+    - name: UART1
+      description: >
+        UART1.
+      value: 3
+    - name: UART2
+      description: >
+        UART2.
+      value: 4
+    - name: IO0
+      description: >
+        I/O port 0.
+      value: 5
+    - name: IO1
+      description: >
+        I/O port 1.
+      value: 6
+    - name: IO_EXT
+      description: >
+        The extra I/O port.
+      value: 7
+
+enum/LPC_SRC_IO2:
+  description: >
+    Source of the I/O port 2 output.
+  bit_size: 3
+  variants:
+    - name: UART2
+      description: >
+        UART2.
+      value: 0
+    - name: UART3
+      description: >
+        UART3.
+      value: 1
+    - name: UART_EXT
+      description: >
+        The extra UART.
+      value: 2
+    - name: UART0
+      description: >
+        UART0.
+      value: 3
+    - name: UART1
+      description: >
+        UART1.
+      value: 4
+    - name: IO0
+      description: >
+        I/O port 0.
+      value: 5
+    - name: IO1
+      description: >
+        I/O port 1.
+      value: 6
+    - name: IO_EXT
+      description: >
+        The extra I/O port.
+      value: 7
+
+enum/LPC_SRC_IO1:
+  description: >
+    Source of the I/O port 1 output.
+  bit_size: 3
+  variants:
+    - name: UART1
+      description: >
+        UART1.
+      value: 0
+    - name: UART2
+      description: >
+        UART2.
+      value: 1
+    - name: UART3
+      description: >
+        UART3.
+      value: 2
+    - name: UART_EXT
+      description: >
+        The extra UART.
+      value: 3
+    - name: UART0
+      description: >
+        UART0.
+      value: 4
+    - name: IO2
+      description: >
+        I/O port 2.
+      value: 5
+    - name: IO3
+      description: >
+        I/O port 3.
+      value: 6
+    - name: IO_EXT
+      description: >
+        The extra I/O port.
+      value: 7
+
+enum/LPC_SRC_IO0:
+  description: >
+    Source of the I/O port 0 output.
+  bit_size: 3
+  variants:
+    - name: UART0
+      description: >
+        UART0.
+      value: 0
+    - name: UART1
+      description: >
+        UART1.
+      value: 1
+    - name: UART2
+      description: >
+        UART2.
+      value: 2
+    - name: UART3
+      description: >
+        UART3.
+      value: 3
+    - name: UART_EXT
+      description: >
+        The extra UART.
+      value: 4
+    - name: IO2
+      description: >
+        I/O port 2.
+      value: 5
+    - name: IO3
+      description: >
+        I/O port 3.
+      value: 6
+    - name: IO_EXT
+      description: >
+        The extra I/O port.
+      value: 7
