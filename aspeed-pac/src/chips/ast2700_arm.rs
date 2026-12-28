@@ -855,9 +855,17 @@ pub const VUART3: vuart_ast2700_v1::VUART = unsafe {
 pub const LPC0: lpc_ast2700_v1::LPC = unsafe {
     lpc_ast2700_v1::LPC::from_ptr(0x14c3_1000usize as _)
 };
+///Mailbox of host node 0
+pub const MBOX0: mbox_ast2700_v1::MBOX = unsafe {
+    mbox_ast2700_v1::MBOX::from_ptr(0x14c3_1200usize as _)
+};
 ///LPC controller of host node 1
 pub const LPC1: lpc_ast2700_v1::LPC = unsafe {
     lpc_ast2700_v1::LPC::from_ptr(0x14c3_2000usize as _)
+};
+///Mailbox of host node 1
+pub const MBOX1: mbox_ast2700_v1::MBOX = unsafe {
+    mbox_ast2700_v1::MBOX::from_ptr(0x14c3_2200usize as _)
 };
 ///UART 0
 pub const UART0: uart_ast2700_v1::UART = unsafe {
@@ -74014,6 +74022,883 @@ pub mod mac_ast2700_v1 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f, "MAC_WOL_STATUS {{ MAGICPKT_STS: {=bool:?} }}", self.MAGICPKT_STS()
+            )
+        }
+    }
+}
+pub mod mbox_ast2700_v1 {
+    ///Mailbox shared by the BMC and the host: data bytes, message status bits, interrupts both ways, flow control.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MBOX {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for MBOX {}
+    unsafe impl Sync for MBOX {}
+    impl MBOX {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Data bytes 0, 4, 8 ... 28. Element n holds byte 4n. Bits 31:8 show bytes 4n + 3 to 4n + 1 for reading, write those bytes through DATA1 to DATA3. Reset 0.
+        #[inline(always)]
+        pub const fn DATA0(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MBOX_DATA0, crate::common::RW> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Data bytes 1, 5, 9 ... 29. Element n holds byte 4n + 1. The host can read and write it too. Reset 0.
+        #[inline(always)]
+        pub const fn DATA1(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MBOX_BYTE, crate::common::RW> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x04usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Data bytes 2, 6, 10 ... 30. Element n holds byte 4n + 2. The host can read and write it too. Reset 0.
+        #[inline(always)]
+        pub const fn DATA2(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MBOX_BYTE, crate::common::RW> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x08usize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Data bytes 3, 7, 11 ... 31. Element n holds byte 4n + 3. The host can read and write it too. Reset 0.
+        #[inline(always)]
+        pub const fn DATA3(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MBOX_BYTE, crate::common::RW> {
+            assert!(n < 8usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0cusize + n * 16usize) as _,
+                )
+            }
+        }
+        ///Message status bits 7:0. Bits 31:8 show the other three status registers for reading. Write 1 to clear a bit of 7:0. Reset 0.
+        #[inline(always)]
+        pub const fn STATUS0(
+            self,
+        ) -> crate::common::Reg<MBOX_STATUS0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
+            }
+        }
+        ///Message status bits 15:8, 23:16 and 31:24 for elements 0, 1 and 2. Write 1 to clear a bit. The host can clear them too. Reset 0.
+        #[inline(always)]
+        pub const fn STATUS(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MBOX_BITS, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x84usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Interrupt control of the BMC side. Reset 0.
+        #[inline(always)]
+        pub const fn BMC_CTRL(
+            self,
+        ) -> crate::common::Reg<MBOX_BMC_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
+            }
+        }
+        ///Interrupt control of the host side, as the BMC sees it. Reset 0.
+        #[inline(always)]
+        pub const fn HOST_CTRL(
+            self,
+        ) -> crate::common::Reg<MBOX_HOST_CTRL, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
+            }
+        }
+        ///Flow control enable for the first eight data registers. While a bit is set, the host cannot change that data until the BMC acknowledges. Reset 0.
+        #[inline(always)]
+        pub const fn FLOW_EN(
+            self,
+        ) -> crate::common::Reg<MBOX_FLOW_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x98usize) as _)
+            }
+        }
+        ///Flow control acknowledge for the first eight data registers. Reset 0.
+        #[inline(always)]
+        pub const fn FLOW_ACK(
+            self,
+        ) -> crate::common::Reg<MBOX_FLOW_ACK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x9cusize) as _)
+            }
+        }
+        ///Interrupt enable of the BMC for status bits 7:0. Bits 31:8 show the other three registers. Reset 0.
+        #[inline(always)]
+        pub const fn BMC_INT_EN0(
+            self,
+        ) -> crate::common::Reg<MBOX_BMC_INT_EN0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa0usize) as _)
+            }
+        }
+        ///Interrupt enables of the BMC for status bits 15:8, 23:16 and 31:24 for elements 0, 1 and 2. Reset 0.
+        #[inline(always)]
+        pub const fn BMC_INT_EN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MBOX_BITS_EN, crate::common::RW> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xa4usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Interrupt enable of the host for status bits 7:0, set by the host. Bits 31:8 show the other three registers. Reset 0.
+        #[inline(always)]
+        pub const fn HOST_INT_EN0(
+            self,
+        ) -> crate::common::Reg<MBOX_HOST_INT_EN0, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xb0usize) as _)
+            }
+        }
+        ///Interrupt enables of the host for status bits 15:8, 23:16 and 31:24 for elements 0, 1 and 2. Reset 0.
+        #[inline(always)]
+        pub const fn HOST_INT_EN(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<MBOX_BITS_HOST_EN, crate::common::R> {
+            assert!(n < 3usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xb4usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///One byte of the message status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MBOX_BITS(pub u32);
+    impl MBOX_BITS {
+        ///Bits \[7:0\] (write 1 to clear): Status bits of this byte, 1 = set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BITS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (write 1 to clear): Status bits of this byte, 1 = set.
+        #[inline(always)]
+        pub const fn set_BITS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for MBOX_BITS {
+        #[inline(always)]
+        fn default() -> MBOX_BITS {
+            MBOX_BITS(0)
+        }
+    }
+    impl core::fmt::Debug for MBOX_BITS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MBOX_BITS").field("BITS", &self.BITS()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MBOX_BITS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MBOX_BITS {{ BITS: {=u8:?} }}", self.BITS())
+        }
+    }
+    ///One byte of interrupt enables of the BMC.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MBOX_BITS_EN(pub u32);
+    impl MBOX_BITS_EN {
+        ///Bits \[7:0\]: 1 = interrupt the BMC when the matching status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: 1 = interrupt the BMC when the matching status bit is set.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for MBOX_BITS_EN {
+        #[inline(always)]
+        fn default() -> MBOX_BITS_EN {
+            MBOX_BITS_EN(0)
+        }
+    }
+    impl core::fmt::Debug for MBOX_BITS_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MBOX_BITS_EN").field("EN", &self.EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MBOX_BITS_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MBOX_BITS_EN {{ EN: {=u8:?} }}", self.EN())
+        }
+    }
+    ///One byte of interrupt enables of the host.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MBOX_BITS_HOST_EN(pub u32);
+    impl MBOX_BITS_HOST_EN {
+        ///Bits \[7:0\] (read-only): Enables for the matching status bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Enables for the matching status bits.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for MBOX_BITS_HOST_EN {
+        #[inline(always)]
+        fn default() -> MBOX_BITS_HOST_EN {
+            MBOX_BITS_HOST_EN(0)
+        }
+    }
+    impl core::fmt::Debug for MBOX_BITS_HOST_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MBOX_BITS_HOST_EN").field("EN", &self.EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MBOX_BITS_HOST_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MBOX_BITS_HOST_EN {{ EN: {=u8:?} }}", self.EN())
+        }
+    }
+    ///Interrupt control of the BMC side.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MBOX_BMC_CTRL(pub u32);
+    impl MBOX_BMC_CTRL {
+        ///Bit \[0\]: Write 1 to toggle. Raises an interrupt to the host and sets the host's status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIGGER(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Write 1 to toggle. Raises an interrupt to the host and sets the host's status bit.
+        #[inline(always)]
+        pub const fn set_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = mask the interrupt to the BMC that STS would raise.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = mask the interrupt to the BMC that STS would raise.
+        #[inline(always)]
+        pub const fn set_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[7\] (write 1 to clear): Set when the host raised an interrupt to the BMC. Write 1 to clear.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): Set when the host raised an interrupt to the BMC. Write 1 to clear.
+        #[inline(always)]
+        pub const fn set_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): Set by the host to raise an interrupt to the BMC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_TRIGGER(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): Set by the host to raise an interrupt to the BMC.
+        #[inline(always)]
+        pub const fn set_HOST_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): The host's mask for the interrupt that the BMC raises to it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_MASK(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): The host's mask for the interrupt that the BMC raises to it.
+        #[inline(always)]
+        pub const fn set_HOST_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[15\] (read-only): Shows the host's own status bit, set when the BMC raised an interrupt to the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HOST_STS(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): Shows the host's own status bit, set when the BMC raised an interrupt to the host.
+        #[inline(always)]
+        pub const fn set_HOST_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+    }
+    impl Default for MBOX_BMC_CTRL {
+        #[inline(always)]
+        fn default() -> MBOX_BMC_CTRL {
+            MBOX_BMC_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for MBOX_BMC_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MBOX_BMC_CTRL")
+                .field("TRIGGER", &self.TRIGGER())
+                .field("MASK", &self.MASK())
+                .field("STS", &self.STS())
+                .field("HOST_TRIGGER", &self.HOST_TRIGGER())
+                .field("HOST_MASK", &self.HOST_MASK())
+                .field("HOST_STS", &self.HOST_STS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MBOX_BMC_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MBOX_BMC_CTRL {{ TRIGGER: {=bool:?}, MASK: {=bool:?}, STS: {=bool:?}, HOST_TRIGGER: {=bool:?}, HOST_MASK: {=bool:?}, HOST_STS: {=bool:?} }}",
+                self.TRIGGER(), self.MASK(), self.STS(), self.HOST_TRIGGER(), self
+                .HOST_MASK(), self.HOST_STS()
+            )
+        }
+    }
+    ///Interrupt enable of the BMC for status bits 7:0. Bits 31:8 show the other three registers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MBOX_BMC_INT_EN0(pub u32);
+    impl MBOX_BMC_INT_EN0 {
+        ///Bits \[7:0\]: 1 = interrupt the BMC when this status bit is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN7_0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: 1 = interrupt the BMC when this status bit is set.
+        #[inline(always)]
+        pub const fn set_EN7_0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Enables for status bits 15:8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN15_8(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Enables for status bits 15:8.
+        #[inline(always)]
+        pub const fn set_EN15_8(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Enables for status bits 23:16.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN23_16(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Enables for status bits 23:16.
+        #[inline(always)]
+        pub const fn set_EN23_16(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Enables for status bits 31:24.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN31_24(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Enables for status bits 31:24.
+        #[inline(always)]
+        pub const fn set_EN31_24(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for MBOX_BMC_INT_EN0 {
+        #[inline(always)]
+        fn default() -> MBOX_BMC_INT_EN0 {
+            MBOX_BMC_INT_EN0(0)
+        }
+    }
+    impl core::fmt::Debug for MBOX_BMC_INT_EN0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MBOX_BMC_INT_EN0")
+                .field("EN7_0", &self.EN7_0())
+                .field("EN15_8", &self.EN15_8())
+                .field("EN23_16", &self.EN23_16())
+                .field("EN31_24", &self.EN31_24())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MBOX_BMC_INT_EN0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MBOX_BMC_INT_EN0 {{ EN7_0: {=u8:?}, EN15_8: {=u8:?}, EN23_16: {=u8:?}, EN31_24: {=u8:?} }}",
+                self.EN7_0(), self.EN15_8(), self.EN23_16(), self.EN31_24()
+            )
+        }
+    }
+    ///One data byte.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MBOX_BYTE(pub u32);
+    impl MBOX_BYTE {
+        ///Bits \[7:0\]: Byte value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYTE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Byte value.
+        #[inline(always)]
+        pub const fn set_BYTE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for MBOX_BYTE {
+        #[inline(always)]
+        fn default() -> MBOX_BYTE {
+            MBOX_BYTE(0)
+        }
+    }
+    impl core::fmt::Debug for MBOX_BYTE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MBOX_BYTE").field("BYTE", &self.BYTE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MBOX_BYTE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MBOX_BYTE {{ BYTE: {=u8:?} }}", self.BYTE())
+        }
+    }
+    ///Data bytes 0, 4, 8 ... 28. Element n holds byte 4n. Bits 31:8 show bytes 4n + 3 to 4n + 1 for reading, write those bytes through DATA1 to DATA3.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MBOX_DATA0(pub u32);
+    impl MBOX_DATA0 {
+        ///Bits \[7:0\]: Byte 4n. The host can read and write it too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYTE0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Byte 4n. The host can read and write it too.
+        #[inline(always)]
+        pub const fn set_BYTE0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Byte 4n + 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYTE1(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Byte 4n + 1.
+        #[inline(always)]
+        pub const fn set_BYTE1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Byte 4n + 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYTE2(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Byte 4n + 2.
+        #[inline(always)]
+        pub const fn set_BYTE2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Byte 4n + 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BYTE3(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Byte 4n + 3.
+        #[inline(always)]
+        pub const fn set_BYTE3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for MBOX_DATA0 {
+        #[inline(always)]
+        fn default() -> MBOX_DATA0 {
+            MBOX_DATA0(0)
+        }
+    }
+    impl core::fmt::Debug for MBOX_DATA0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MBOX_DATA0")
+                .field("BYTE0", &self.BYTE0())
+                .field("BYTE1", &self.BYTE1())
+                .field("BYTE2", &self.BYTE2())
+                .field("BYTE3", &self.BYTE3())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MBOX_DATA0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MBOX_DATA0 {{ BYTE0: {=u8:?}, BYTE1: {=u8:?}, BYTE2: {=u8:?}, BYTE3: {=u8:?} }}",
+                self.BYTE0(), self.BYTE1(), self.BYTE2(), self.BYTE3()
+            )
+        }
+    }
+    ///Flow control acknowledge for the first eight data registers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MBOX_FLOW_ACK(pub u32);
+    impl MBOX_FLOW_ACK {
+        ///Bits \[7:0\]: Write 1 to toggle. One bit per data register 0 to 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ACK(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: Write 1 to toggle. One bit per data register 0 to 7.
+        #[inline(always)]
+        pub const fn set_ACK(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for MBOX_FLOW_ACK {
+        #[inline(always)]
+        fn default() -> MBOX_FLOW_ACK {
+            MBOX_FLOW_ACK(0)
+        }
+    }
+    impl core::fmt::Debug for MBOX_FLOW_ACK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MBOX_FLOW_ACK").field("ACK", &self.ACK()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MBOX_FLOW_ACK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MBOX_FLOW_ACK {{ ACK: {=u8:?} }}", self.ACK())
+        }
+    }
+    ///Flow control enable for the first eight data registers. While a bit is set, the host cannot change that data until the BMC acknowledges.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MBOX_FLOW_EN(pub u32);
+    impl MBOX_FLOW_EN {
+        ///Bits \[7:0\]: One bit per data register 0 to 7.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\]: One bit per data register 0 to 7.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+    }
+    impl Default for MBOX_FLOW_EN {
+        #[inline(always)]
+        fn default() -> MBOX_FLOW_EN {
+            MBOX_FLOW_EN(0)
+        }
+    }
+    impl core::fmt::Debug for MBOX_FLOW_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MBOX_FLOW_EN").field("EN", &self.EN()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MBOX_FLOW_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "MBOX_FLOW_EN {{ EN: {=u8:?} }}", self.EN())
+        }
+    }
+    ///Interrupt control of the host side, as the BMC sees it.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MBOX_HOST_CTRL(pub u32);
+    impl MBOX_HOST_CTRL {
+        ///Bit \[0\] (read-only): The host raises an interrupt to the BMC.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TRIGGER(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): The host raises an interrupt to the BMC.
+        #[inline(always)]
+        pub const fn set_TRIGGER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): The host masks the interrupt to itself.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MASK(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): The host masks the interrupt to itself.
+        #[inline(always)]
+        pub const fn set_MASK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[7\] (read-only): The host interrupt status, set after the BMC raised an interrupt to the host.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STS(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): The host interrupt status, set after the BMC raised an interrupt to the host.
+        #[inline(always)]
+        pub const fn set_STS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+    }
+    impl Default for MBOX_HOST_CTRL {
+        #[inline(always)]
+        fn default() -> MBOX_HOST_CTRL {
+            MBOX_HOST_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for MBOX_HOST_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MBOX_HOST_CTRL")
+                .field("TRIGGER", &self.TRIGGER())
+                .field("MASK", &self.MASK())
+                .field("STS", &self.STS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MBOX_HOST_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MBOX_HOST_CTRL {{ TRIGGER: {=bool:?}, MASK: {=bool:?}, STS: {=bool:?} }}",
+                self.TRIGGER(), self.MASK(), self.STS()
+            )
+        }
+    }
+    ///Interrupt enable of the host for status bits 7:0, set by the host. Bits 31:8 show the other three registers.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MBOX_HOST_INT_EN0(pub u32);
+    impl MBOX_HOST_INT_EN0 {
+        ///Bits \[7:0\] (read-only): Enables for status bits 7:0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN7_0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Enables for status bits 7:0.
+        #[inline(always)]
+        pub const fn set_EN7_0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Enables for status bits 15:8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN15_8(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Enables for status bits 15:8.
+        #[inline(always)]
+        pub const fn set_EN15_8(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Enables for status bits 23:16.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN23_16(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Enables for status bits 23:16.
+        #[inline(always)]
+        pub const fn set_EN23_16(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Enables for status bits 31:24.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN31_24(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Enables for status bits 31:24.
+        #[inline(always)]
+        pub const fn set_EN31_24(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for MBOX_HOST_INT_EN0 {
+        #[inline(always)]
+        fn default() -> MBOX_HOST_INT_EN0 {
+            MBOX_HOST_INT_EN0(0)
+        }
+    }
+    impl core::fmt::Debug for MBOX_HOST_INT_EN0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MBOX_HOST_INT_EN0")
+                .field("EN7_0", &self.EN7_0())
+                .field("EN15_8", &self.EN15_8())
+                .field("EN23_16", &self.EN23_16())
+                .field("EN31_24", &self.EN31_24())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MBOX_HOST_INT_EN0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MBOX_HOST_INT_EN0 {{ EN7_0: {=u8:?}, EN15_8: {=u8:?}, EN23_16: {=u8:?}, EN31_24: {=u8:?} }}",
+                self.EN7_0(), self.EN15_8(), self.EN23_16(), self.EN31_24()
+            )
+        }
+    }
+    ///Message status bits 7:0. Bits 31:8 show the other three status registers for reading. Write 1 to clear a bit of 7:0.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct MBOX_STATUS0(pub u32);
+    impl MBOX_STATUS0 {
+        ///Bits \[7:0\] (write 1 to clear): Status bits 7:0. The host can clear them too.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BITS7_0(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (write 1 to clear): Status bits 7:0. The host can clear them too.
+        #[inline(always)]
+        pub const fn set_BITS7_0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Status bits 15:8.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BITS15_8(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Status bits 15:8.
+        #[inline(always)]
+        pub const fn set_BITS15_8(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Status bits 23:16.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BITS23_16(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Status bits 23:16.
+        #[inline(always)]
+        pub const fn set_BITS23_16(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\] (read-only): Status bits 31:24.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BITS31_24(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (read-only): Status bits 31:24.
+        #[inline(always)]
+        pub const fn set_BITS31_24(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for MBOX_STATUS0 {
+        #[inline(always)]
+        fn default() -> MBOX_STATUS0 {
+            MBOX_STATUS0(0)
+        }
+    }
+    impl core::fmt::Debug for MBOX_STATUS0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("MBOX_STATUS0")
+                .field("BITS7_0", &self.BITS7_0())
+                .field("BITS15_8", &self.BITS15_8())
+                .field("BITS23_16", &self.BITS23_16())
+                .field("BITS31_24", &self.BITS31_24())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for MBOX_STATUS0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "MBOX_STATUS0 {{ BITS7_0: {=u8:?}, BITS15_8: {=u8:?}, BITS23_16: {=u8:?}, BITS31_24: {=u8:?} }}",
+                self.BITS7_0(), self.BITS15_8(), self.BITS23_16(), self.BITS31_24()
             )
         }
     }

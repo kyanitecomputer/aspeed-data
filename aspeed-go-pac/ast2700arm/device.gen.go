@@ -319,6 +319,10 @@ const (
 	LPC0Base = 0x14c31000
 	// LPC controller of host node 1
 	LPC1Base = 0x14c32000
+	// Mailbox of host node 0
+	MBOX0Base = 0x14c31200
+	// Mailbox of host node 1
+	MBOX1Base = 0x14c32200
 )
 
 // Interrupt numbers.
