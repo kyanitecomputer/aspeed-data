@@ -115,6 +115,14 @@ pub const AHBC: ahbc_ast2500_v1::AHBC = unsafe {
 pub const FMC: fmc_ast2500_v1::FMC = unsafe {
     fmc_ast2500_v1::FMC::from_ptr(0x1e62_0000usize as _)
 };
+///SPI flash controller 1
+pub const SPI1: fmc_ast2500_v1::SPI = unsafe {
+    fmc_ast2500_v1::SPI::from_ptr(0x1e63_0000usize as _)
+};
+///SPI flash controller 2
+pub const SPI2: fmc_ast2500_v1::SPI = unsafe {
+    fmc_ast2500_v1::SPI::from_ptr(0x1e63_1000usize as _)
+};
 ///Memory integrity check
 pub const MIC: mic_ast2500_v1::MIC = unsafe {
     mic_ast2500_v1::MIC::from_ptr(0x1e64_0000usize as _)
@@ -9631,7 +9639,7 @@ pub mod espi_ast2500_v1 {
     }
 }
 pub mod fmc_ast2500_v1 {
-    ///AST2500 Firmware SPI Memory Controller (FMC). Base: 0x1E62_0000. Three chip-enables (CE0 = boot flash). Flash memory mapped at 0x2000_0000-0x2FFF_FFFF.
+    ///Firmware SPI flash controller: boot flash with 3 chip selects, DMA, write protection, and command filtering.
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC {
         ptr: *mut u8,
@@ -9647,14 +9655,14 @@ pub mod fmc_ast2500_v1 {
         pub const fn as_ptr(&self) -> *mut () {
             self.ptr as _
         }
-        ///CE Type Setting Register (FMC00). Init = 0x8000_002A. Flash type and default write enable per CE.
+        ///Flash type and default write permission of the chip selects. Reset 0x8000002A.
         #[inline(always)]
         pub const fn CE_TYPE(
             self,
         ) -> crate::common::Reg<FMC_CE_TYPE, crate::common::RW> {
             unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
         }
-        ///CE Control Register (FMC04). Init = 0x0000_0700. Per-CE timing Div2 mode and SPI address mode.
+        ///Address mode and slow timing of the chip selects. Reset 0x00000700.
         #[inline(always)]
         pub const fn CE_CTRL(
             self,
@@ -9663,7 +9671,7 @@ pub mod fmc_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
             }
         }
-        ///Interrupt Control and Status Register (FMC08). Init = 0. The status bits are cleared by writing 1, so a modify() also acknowledges what is pending.
+        ///Interrupts and status. Reset 0.
         #[inline(always)]
         pub const fn IRQ_CTRL(
             self,
@@ -9672,7 +9680,7 @@ pub mod fmc_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
             }
         }
-        ///Command Control Register (FMC0C). Init = 0.
+        ///Address and data bytes to leave out. Reset 0.
         #[inline(always)]
         pub const fn CMD_CTRL(
             self,
@@ -9681,7 +9689,7 @@ pub mod fmc_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
             }
         }
-        ///CE0/CE1/CE2 Control Registers (FMC10/FMC14/FMC18). Init = 0. SPI flash interface layout.
+        ///Control of a chip select. Reset 0.
         #[inline(always)]
         pub const fn CE_N_CTRL(
             self,
@@ -9694,7 +9702,7 @@ pub mod fmc_ast2500_v1 {
                 )
             }
         }
-        ///CE0/CE1/CE2 Address Decoding Range Registers (FMC30/FMC34/FMC38). Init = 0x5040_0000 / 0x5450_0000 / 0x5854_0000.
+        ///Address range of a chip select. After reset CE0 has 0x20000000 to 0x27FFFFFF (0x50400000), CE1 0x28000000 to 0x29FFFFFF (0x54500000) and CE2 0x2A000000 to 0x2BFFFFFF (0x58540000).
         #[inline(always)]
         pub const fn CE_N_ADDR_RANGE(
             self,
@@ -9707,7 +9715,7 @@ pub mod fmc_ast2500_v1 {
                 )
             }
         }
-        ///SPI Dummy Cycle Data Register (FMC54). Init = 0. Data output at the head of dummy cycles, shared by all CEs.
+        ///Data during the dummy cycles. Reset 0.
         #[inline(always)]
         pub const fn DUMMY_CYCLE_DATA(
             self,
@@ -9716,7 +9724,7 @@ pub mod fmc_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
             }
         }
-        ///DMA Control/Status Register (FMC80). Init = 0. Enable sequence: set FMC84, FMC88, FMC8C, then FMC80\[1:0\].
+        ///DMA control. Reset 0.
         #[inline(always)]
         pub const fn DMA_CTRL(
             self,
@@ -9725,7 +9733,7 @@ pub mod fmc_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x80usize) as _)
             }
         }
-        ///DMA Flash Side Address (FMC84). 4-byte aligned, valid range 0x2000_0000-0x2FFF_FFFF. Reads return the current address.
+        ///Flash address of the DMA, a multiple of 4 inside 0x20000000 to 0x2FFFFFFF. The top 4 bits read as 2. Reads back the current address. A transfer must not cross the end of a chip select range. Undefined after reset.
         #[inline(always)]
         pub const fn DMA_FLASH_ADDR(
             self,
@@ -9734,7 +9742,7 @@ pub mod fmc_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x84usize) as _)
             }
         }
-        ///DMA DRAM Side Address (FMC88). 4-byte aligned, valid range 0x8000_0000-0xBFFF_FFFF. Reads return the current address.
+        ///Memory address of the DMA, a multiple of 4 inside 0x80000000 to 0xBFFFFFFF. The top 2 bits read as 2. Reads back the current address. Undefined after reset.
         #[inline(always)]
         pub const fn DMA_DRAM_ADDR(
             self,
@@ -9743,7 +9751,7 @@ pub mod fmc_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x88usize) as _)
             }
         }
-        ///DMA Length Register (FMC8C). Bits \[24:2\]: 0 = 4 bytes, 0x7F_FFFF = 32 MB. Counts down to 0 while the DMA runs.
+        ///Length of the DMA. Undefined after reset.
         #[inline(always)]
         pub const fn DMA_LEN(
             self,
@@ -9752,7 +9760,7 @@ pub mod fmc_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x8cusize) as _)
             }
         }
-        ///CheckSum Calculation Result (FMC90). Read-only. 32-bit accumulated flash read checksum; reset when DMA is disabled.
+        ///Sum of the 32-bit words read by the DMA. Cleared by switching the DMA off. Reset 0.
         #[inline(always)]
         pub const fn DMA_CHECKSUM(
             self,
@@ -9761,7 +9769,7 @@ pub mod fmc_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x90usize) as _)
             }
         }
-        ///SPI Flash Read Timing Compensation (FMC94). Init = 0. Applies to all CEs.
+        ///Read delay for each fast SPI clock, shared by all chip selects. Each nibble: bits 2:0 delay the input by 0 to 4 HCLK (5 to 7 = 5 HCLK), bit 3 adds 4 ns. Reset 0.
         #[inline(always)]
         pub const fn READ_TIMING(
             self,
@@ -9770,7 +9778,7 @@ pub mod fmc_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
             }
         }
-        ///Software Strap Status (FMC9C). Init = 0. Write 0xAEED_FC20 to clear the full register.
+        ///Result of the flash address mode detection. Write 0xAEEDFC20 to clear the whole register. Clearing DONE alone makes the detection run again after the next watchdog reset. Reset 0.
         #[inline(always)]
         pub const fn SW_STRAP_STATUS(
             self,
@@ -9779,7 +9787,7 @@ pub mod fmc_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x9cusize) as _)
             }
         }
-        ///Write Command Filter Control Register (FMCA0). Init = 0.
+        ///Write command filter. When on, writes may only use the commands enabled here, and user mode stops working. Reads are limited to the usual read, status and ID commands: 03, 05, 0B, 0C, 13, 15, 3B, 3C, 5A, 90, 9F, B7, BB, BC, C5, C8 and E9 (hex). A refused command sets CMD_ABORT_STATUS. Use CE_CTRL and CMD_CTRL to select address and data bytes. Reset 0.
         #[inline(always)]
         pub const fn CMD_FILTER_CTRL(
             self,
@@ -9788,7 +9796,7 @@ pub mod fmc_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa0usize) as _)
             }
         }
-        ///Write Address Filter Control Register (FMCA4). Init = 0.
+        ///Modes of the write address filters. The filters work with the default write bit of each chip select: if writing is off by default, a filter can allow it in its range; if it is on, a filter can block it. Filters apply to write commands with an address of 3 or 4 bytes, and turn user mode off. Reset 0.
         #[inline(always)]
         pub const fn WRITE_FILTER_CTRL(
             self,
@@ -9797,7 +9805,7 @@ pub mod fmc_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa4usize) as _)
             }
         }
-        ///Register Lock Control Register (SRST#) (FMCA8). Init = 0. Write-1 only; cleared only by SRST#.
+        ///Locks registers against writes until the next SRST#. A bit can only be set. Reset 0.
         #[inline(always)]
         pub const fn LOCK_SRST(
             self,
@@ -9806,7 +9814,7 @@ pub mod fmc_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa8usize) as _)
             }
         }
-        ///Register Lock Control Register (Watchdog) (FMCAC). Init = 0. Write-1 only; cleared only by watchdog reset.
+        ///Locks registers against writes until the next watchdog reset. A bit can only be set. Reset 0.
         #[inline(always)]
         pub const fn LOCK_WDT(
             self,
@@ -9815,7 +9823,7 @@ pub mod fmc_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xacusize) as _)
             }
         }
-        ///Write Address Filter Registers #1-#5 (FMCB0-FMCC0). Init = 0. Segment: lower limit <= address <= upper limit; mode in FMCA4.
+        ///Address range of a write address filter. Bits 27:12 of the address, so the unit is 4 KB, both ends included. Reset 0.
         #[inline(always)]
         pub const fn WRITE_ADDR_FILTER(
             self,
@@ -9829,31 +9837,175 @@ pub mod fmc_ast2500_v1 {
             }
         }
     }
-    ///CEx Address Decoding Range Register (FMC30-FMC38). Start and end are address bits A\[30:23\] (8 MB units); in each byte bits \[7:6\] hold A\[30:29\] and bits \[5:0\] hold A\[28:23\]. Valid segment: start <= address < end, within 0x2000_0000-0x2FFF_FFFF. CE0 start is read-only. Segments must not overlap.
+    ///Host SPI flash controller, SPI1 at 0x1E630000 with window 0x30000000 and SPI2 at 0x1E631000 with window 0x38000000. 2 chip selects each.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPI {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for SPI {}
+    unsafe impl Sync for SPI {}
+    impl SPI {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Default write permission of the chip selects. Reset 0x0000000A.
+        #[inline(always)]
+        pub const fn CE_TYPE(
+            self,
+        ) -> crate::common::Reg<SPI_CE_TYPE, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Chip select swap, address mode and slow timing. To change CE_SWAP, write 0xAEED to bits 31:16 together with it to set it, or 0xEADE to clear it. The bit is not protected by the register locks. Reset 0x00000300.
+        #[inline(always)]
+        pub const fn CE_CTRL(
+            self,
+        ) -> crate::common::Reg<SPI_CE_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Interrupts and status. Reset 0.
+        #[inline(always)]
+        pub const fn IRQ_CTRL(
+            self,
+        ) -> crate::common::Reg<SPI_IRQ_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Address and data bytes to leave out. Reset 0.
+        #[inline(always)]
+        pub const fn CMD_CTRL(
+            self,
+        ) -> crate::common::Reg<SPI_CMD_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Control of a chip select. Reset 0x00000200.
+        #[inline(always)]
+        pub const fn CE_N_CTRL(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SPI_CE_N_CTRL, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x10usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Address range of a chip select. After reset on SPI1 CE0 has 0x30000000 to 0x31FFFFFF (0x64600000) and CE1 0x32000000 to 0x37FFFFFF (0x70640000). On SPI2 the same plus 0x08000000 (0x74700000 and 0x80740000).
+        #[inline(always)]
+        pub const fn CE_N_ADDR_RANGE(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SPI_ADDR_RANGE, crate::common::RW> {
+            assert!(n < 2usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x30usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Data during the dummy cycles. Reset 0.
+        #[inline(always)]
+        pub const fn DUMMY_CYCLE_DATA(
+            self,
+        ) -> crate::common::Reg<FMC_DUMMY_DATA, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Read delay for each fast SPI clock, shared by both chip selects. Each nibble: bits 2:0 delay the input by 0 to 4 HCLK (5 to 7 = 5 HCLK), bit 3 adds 4 ns. Reset 0.
+        #[inline(always)]
+        pub const fn READ_TIMING(
+            self,
+        ) -> crate::common::Reg<SPI_READ_TIMING, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x94usize) as _)
+            }
+        }
+        ///Write command filter. When on, writes may only use the commands enabled here, and user mode stops working. Reads are limited to the usual read, status and ID commands: 03, 05, 0B, 0C, 13, 15, 3B, 3C, 5A, 90, 9F, B7, BB, BC, C5, C8 and E9 (hex). A refused command sets CMD_ABORT_STATUS. Use CE_CTRL and CMD_CTRL to select address and data bytes. Reset 0.
+        #[inline(always)]
+        pub const fn CMD_FILTER_CTRL(
+            self,
+        ) -> crate::common::Reg<SPI_CMD_FILTER_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa0usize) as _)
+            }
+        }
+        ///Modes of the write address filters. The filters work with the default write bit of each chip select: if writing is off by default, a filter can allow it in its range; if it is on, a filter can block it. Filters apply to write commands with an address of 3 or 4 bytes, and turn user mode off. Reset 0.
+        #[inline(always)]
+        pub const fn WRITE_FILTER_CTRL(
+            self,
+        ) -> crate::common::Reg<SPI_WRITE_FILTER_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa4usize) as _)
+            }
+        }
+        ///Locks registers against writes until the next SRST#. A bit can only be set. Reset 0.
+        #[inline(always)]
+        pub const fn LOCK_SRST(
+            self,
+        ) -> crate::common::Reg<SPI_LOCK_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xa8usize) as _)
+            }
+        }
+        ///Locks registers against writes until the next watchdog reset. A bit can only be set. Reset 0.
+        #[inline(always)]
+        pub const fn LOCK_WDT(
+            self,
+        ) -> crate::common::Reg<SPI_LOCK_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xacusize) as _)
+            }
+        }
+        ///Address range of a write address filter. Bits 27:12 of the address, so the unit is 4 KB, both ends included. Reset 0.
+        #[inline(always)]
+        pub const fn WRITE_ADDR_FILTER(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<SPI_WRITE_ADDR_FILTER, crate::common::RW> {
+            assert!(n < 5usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0xb0usize + n * 4usize) as _,
+                )
+            }
+        }
+    }
+    ///Address range of a chip select. Ranges must not overlap. Unit is 8 MB, so the values are address bits 30:23.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC_ADDR_RANGE(pub u32);
     impl FMC_ADDR_RANGE {
-        ///FMC30\[23:16\]: Start address A\[30:23\] (address = START << 23).
+        ///Bits \[23:16\]: First unit of the range. Fixed for CE0.
         #[must_use]
         #[inline(always)]
         pub const fn START(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0xff;
             val as u8
         }
-        ///FMC30\[23:16\]: Start address A\[30:23\] (address = START << 23).
+        ///Bits \[23:16\]: First unit of the range. Fixed for CE0.
         #[inline(always)]
         pub const fn set_START(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
         }
-        ///FMC30\[31:24\]: End address A\[30:23\] (address = END << 23, exclusive).
+        ///Bits \[31:24\]: First unit past the range. The range is START up to, not including, END.
         #[must_use]
         #[inline(always)]
         pub const fn END(&self) -> u8 {
             let val = (self.0 >> 24usize) & 0xff;
             val as u8
         }
-        ///FMC30\[31:24\]: End address A\[30:23\] (address = END << 23, exclusive).
+        ///Bits \[31:24\]: First unit past the range. The range is START up to, not including, END.
         #[inline(always)]
         pub const fn set_END(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
@@ -9882,79 +10034,79 @@ pub mod fmc_ast2500_v1 {
             )
         }
     }
-    ///CE Control Register (FMC04).
+    ///Address mode and slow timing of the chip selects.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC_CE_CTRL(pub u32);
     impl FMC_CE_CTRL {
-        ///FMC04\[0\]: CE0 SPI address mode. 0 = 3 bytes (<= 16 MB); 1 = 4 bytes. Set by the power-up auto-detect on first boot.
+        ///Bit \[0\]: CE0: 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte addresses. Detected by the hardware at the first boot.
         #[must_use]
         #[inline(always)]
         pub const fn CE0_ADDR_4B(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///FMC04\[0\]: CE0 SPI address mode. 0 = 3 bytes (<= 16 MB); 1 = 4 bytes. Set by the power-up auto-detect on first boot.
+        ///Bit \[0\]: CE0: 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte addresses. Detected by the hardware at the first boot.
         #[inline(always)]
         pub const fn set_CE0_ADDR_4B(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///FMC04\[1\]: CE1 SPI address mode (as CE0).
+        ///Bit \[1\]: CE1: 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte addresses.
         #[must_use]
         #[inline(always)]
         pub const fn CE1_ADDR_4B(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
-        ///FMC04\[1\]: CE1 SPI address mode (as CE0).
+        ///Bit \[1\]: CE1: 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte addresses.
         #[inline(always)]
         pub const fn set_CE1_ADDR_4B(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
-        ///FMC04\[2\]: CE2 SPI address mode (as CE0).
+        ///Bit \[2\]: CE2: 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte addresses.
         #[must_use]
         #[inline(always)]
         pub const fn CE2_ADDR_4B(&self) -> bool {
             let val = (self.0 >> 2usize) & 0x01;
             val != 0
         }
-        ///FMC04\[2\]: CE2 SPI address mode (as CE0).
+        ///Bit \[2\]: CE2: 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte addresses.
         #[inline(always)]
         pub const fn set_CE2_ADDR_4B(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
-        ///FMC04\[8\]: Enable CE0 flash timing Div2 mode (half speed). For SPI it doubles the CE# inactive width; with CEx_CTRL\[13\] it divides the SPI clock by 4.
+        ///Bit \[8\]: CE0: 1 = half speed: the CE# inactive time doubles and, with CLK_DIV4, the SPI clock is divided by 4 more. Set after reset.
         #[must_use]
         #[inline(always)]
         pub const fn CE0_DIV2(&self) -> bool {
             let val = (self.0 >> 8usize) & 0x01;
             val != 0
         }
-        ///FMC04\[8\]: Enable CE0 flash timing Div2 mode (half speed). For SPI it doubles the CE# inactive width; with CEx_CTRL\[13\] it divides the SPI clock by 4.
+        ///Bit \[8\]: CE0: 1 = half speed: the CE# inactive time doubles and, with CLK_DIV4, the SPI clock is divided by 4 more. Set after reset.
         #[inline(always)]
         pub const fn set_CE0_DIV2(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
         }
-        ///FMC04\[9\]: Enable CE1 flash timing Div2 mode.
+        ///Bit \[9\]: CE1: 1 = half speed: the CE# inactive time doubles and, with CLK_DIV4, the SPI clock is divided by 4 more. Set after reset.
         #[must_use]
         #[inline(always)]
         pub const fn CE1_DIV2(&self) -> bool {
             let val = (self.0 >> 9usize) & 0x01;
             val != 0
         }
-        ///FMC04\[9\]: Enable CE1 flash timing Div2 mode.
+        ///Bit \[9\]: CE1: 1 = half speed: the CE# inactive time doubles and, with CLK_DIV4, the SPI clock is divided by 4 more. Set after reset.
         #[inline(always)]
         pub const fn set_CE1_DIV2(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
         }
-        ///FMC04\[10\]: Enable CE2 flash timing Div2 mode.
+        ///Bit \[10\]: CE2: 1 = half speed: the CE# inactive time doubles and, with CLK_DIV4, the SPI clock is divided by 4 more. Set after reset.
         #[must_use]
         #[inline(always)]
         pub const fn CE2_DIV2(&self) -> bool {
             let val = (self.0 >> 10usize) & 0x01;
             val != 0
         }
-        ///FMC04\[10\]: Enable CE2 flash timing Div2 mode.
+        ///Bit \[10\]: CE2: 1 = half speed: the CE# inactive time doubles and, with CLK_DIV4, the SPI clock is divided by 4 more. Set after reset.
         #[inline(always)]
         pub const fn set_CE2_DIV2(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
@@ -9989,163 +10141,163 @@ pub mod fmc_ast2500_v1 {
             )
         }
     }
-    ///CEx Control Register (FMC10-FMC18), SPI flash interface. Bit 31 reserved (keep 0); bit 4 reserved (clock mode 0/3 selection, mode 3 is not supported).
+    ///Control of a chip select, SPI flash layout.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC_CE_N_CTRL(pub u32);
     impl FMC_CE_N_CTRL {
-        ///FMC10\[1:0\]: Command mode. 00 = normal read (03h); 01 = read command; 10 = write command; 11 = user mode.
+        ///Bits \[1:0\]: 0 = read with command 0x03, 1 = read with the command in SPI_CMD, 2 = write with the command in SPI_CMD, 3 = user mode. In user mode every access to the window moves 1 to 4 bytes, lowest byte first, and the address only selects the chip select.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_MODE(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x03;
             val as u8
         }
-        ///FMC10\[1:0\]: Command mode. 00 = normal read (03h); 01 = read command; 10 = write command; 11 = user mode.
+        ///Bits \[1:0\]: 0 = read with command 0x03, 1 = read with the command in SPI_CMD, 2 = write with the command in SPI_CMD, 3 = user mode. In user mode every access to the window moves 1 to 4 bytes, lowest byte first, and the address only selects the chip select.
         #[inline(always)]
         pub const fn set_CMD_MODE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
         }
-        ///FMC10\[2\]: CE# stop active control. 1 = deassert CE# (ends a user mode command).
+        ///Bit \[2\]: 1 = release CE# at once. In user mode CE# stays active until this is set.
         #[must_use]
         #[inline(always)]
         pub const fn CE_STOP(&self) -> bool {
             let val = (self.0 >> 2usize) & 0x01;
             val != 0
         }
-        ///FMC10\[2\]: CE# stop active control. 1 = deassert CE# (ends a user mode command).
+        ///Bit \[2\]: 1 = release CE# at once. In user mode CE# stays active until this is set.
         #[inline(always)]
         pub const fn set_CE_STOP(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
-        ///FMC10\[3\]: Enable dual data input mode. Valid only when IO_MODE = 0.
+        ///Bit \[3\]: 1 = take 2 data bits per clock when reading. Only with IO_MODE 0 and a flash that can do it.
         #[must_use]
         #[inline(always)]
         pub const fn DUAL_DATA_IN(&self) -> bool {
             let val = (self.0 >> 3usize) & 0x01;
             val != 0
         }
-        ///FMC10\[3\]: Enable dual data input mode. Valid only when IO_MODE = 0.
+        ///Bit \[3\]: 1 = take 2 data bits per clock when reading. Only with IO_MODE 0 and a flash that can do it.
         #[inline(always)]
         pub const fn set_DUAL_DATA_IN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
         }
-        ///FMC10\[5\]: 0 = MSB first (default); 1 = LSB first.
+        ///Bit \[5\]: 0 = most significant bit first (used for booting), 1 = least significant bit first.
         #[must_use]
         #[inline(always)]
         pub const fn BIT_ORDER(&self) -> bool {
             let val = (self.0 >> 5usize) & 0x01;
             val != 0
         }
-        ///FMC10\[5\]: 0 = MSB first (default); 1 = LSB first.
+        ///Bit \[5\]: 0 = most significant bit first (used for booting), 1 = least significant bit first.
         #[inline(always)]
         pub const fn set_BIT_ORDER(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
         }
-        ///FMC10\[7:6\]: Dummy bytes before data for fast read, low bits ({bit14, bits\[7:6\]} = 0-7 bytes).
+        ///Bits \[7:6\]: Low 2 bits of the number of dummy bytes of the read command.
         #[must_use]
         #[inline(always)]
         pub const fn DUMMY_CYCLES_LO(&self) -> u8 {
             let val = (self.0 >> 6usize) & 0x03;
             val as u8
         }
-        ///FMC10\[7:6\]: Dummy bytes before data for fast read, low bits ({bit14, bits\[7:6\]} = 0-7 bytes).
+        ///Bits \[7:6\]: Low 2 bits of the number of dummy bytes of the read command.
         #[inline(always)]
         pub const fn set_DUMMY_CYCLES_LO(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
         }
-        ///FMC10\[11:8\]: SPI clock frequency selection. 0000 = HCLK/16 ... 0111 = HCLK/2; 1000 = HCLK/15 ... 1110 = HCLK/3; 1111 = HCLK.
+        ///Bits \[11:8\]: SPI clock divider of HCLK: 0 to 7 = 16, 14, 12, 10, 8, 6, 4, 2. 8 to 15 = 15, 13, 11, 9, 7, 5, 3, 1.
         #[must_use]
         #[inline(always)]
         pub const fn CLK_FREQ_SEL(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0x0f;
             val as u8
         }
-        ///FMC10\[11:8\]: SPI clock frequency selection. 0000 = HCLK/16 ... 0111 = HCLK/2; 1000 = HCLK/15 ... 1110 = HCLK/3; 1111 = HCLK.
+        ///Bits \[11:8\]: SPI clock divider of HCLK: 0 to 7 = 16, 14, 12, 10, 8, 6, 4, 2. 8 to 15 = 15, 13, 11, 9, 7, 5, 3, 1.
         #[inline(always)]
         pub const fn set_CLK_FREQ_SEL(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
         }
-        ///FMC10\[12\]: Disable SPI flash read/write command merge.
+        ///Bit \[12\]: 1 = send a command for every access, which is slow. 0 = accesses to consecutive addresses within 256 HCLK cycles share one command.
         #[must_use]
         #[inline(always)]
         pub const fn DISABLE_CMD_MERGE(&self) -> bool {
             let val = (self.0 >> 12usize) & 0x01;
             val != 0
         }
-        ///FMC10\[12\]: Disable SPI flash read/write command merge.
+        ///Bit \[12\]: 1 = send a command for every access, which is slow. 0 = accesses to consecutive addresses within 256 HCLK cycles share one command.
         #[inline(always)]
         pub const fn set_DISABLE_CMD_MERGE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
         }
-        ///FMC10\[13\]: SPI clock divide-by-4 mode enable (with FMC04\[10:8\]).
+        ///Bit \[13\]: 1 = divide the SPI clock by 4 more when the Div2 mode of this chip select is on, as set in CE_CTRL.
         #[must_use]
         #[inline(always)]
         pub const fn CLK_DIV4(&self) -> bool {
             let val = (self.0 >> 13usize) & 0x01;
             val != 0
         }
-        ///FMC10\[13\]: SPI clock divide-by-4 mode enable (with FMC04\[10:8\]).
+        ///Bit \[13\]: 1 = divide the SPI clock by 4 more when the Div2 mode of this chip select is on, as set in CE_CTRL.
         #[inline(always)]
         pub const fn set_CLK_DIV4(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
         }
-        ///FMC10\[14\]: Dummy bytes before data for fast read, high bit.
+        ///Bit \[14\]: Top bit of the number of dummy bytes of the read command, together with DUMMY_CYCLES_LO: 0 to 7 bytes. The IO mode affects the cycle count.
         #[must_use]
         #[inline(always)]
         pub const fn DUMMY_CYCLES_HI(&self) -> bool {
             let val = (self.0 >> 14usize) & 0x01;
             val != 0
         }
-        ///FMC10\[14\]: Dummy bytes before data for fast read, high bit.
+        ///Bit \[14\]: Top bit of the number of dummy bytes of the read command, together with DUMMY_CYCLES_LO: 0 to 7 bytes. The IO mode affects the cycle count.
         #[inline(always)]
         pub const fn set_DUMMY_CYCLES_HI(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
         }
-        ///FMC10\[15\]: Dummy cycle command output. 1 = first dummy cycle has command output.
+        ///Bit \[15\]: 1 = send the command byte also during the first dummy cycle.
         #[must_use]
         #[inline(always)]
         pub const fn DUMMY_CMD_OUT(&self) -> bool {
             let val = (self.0 >> 15usize) & 0x01;
             val != 0
         }
-        ///FMC10\[15\]: Dummy cycle command output. 1 = first dummy cycle has command output.
+        ///Bit \[15\]: 1 = send the command byte also during the first dummy cycle.
         #[inline(always)]
         pub const fn set_DUMMY_CMD_OUT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
         }
-        ///FMC10\[23:16\]: Command data for read/write command modes.
+        ///Bits \[23:16\]: Command byte of the read command and of the write command.
         #[must_use]
         #[inline(always)]
         pub const fn SPI_CMD(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0xff;
             val as u8
         }
-        ///FMC10\[23:16\]: Command data for read/write command modes.
+        ///Bits \[23:16\]: Command byte of the read command and of the write command.
         #[inline(always)]
         pub const fn set_SPI_CMD(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
         }
-        ///FMC10\[27:24\]: CE# inactive pulse width. 0000 = 16T, 0001 = 15T ... 1111 = 1T (1T = 1 HCLK); doubled by FMC04 Div2.
+        ///Bits \[27:24\]: Shortest time that CE# stays high: 16 - n HCLK cycles (0 = 16, 15 = 1). Doubles when the Div2 mode of this chip select is on.
         #[must_use]
         #[inline(always)]
         pub const fn CE_INACTIVE(&self) -> u8 {
             let val = (self.0 >> 24usize) & 0x0f;
             val as u8
         }
-        ///FMC10\[27:24\]: CE# inactive pulse width. 0000 = 16T, 0001 = 15T ... 1111 = 1T (1T = 1 HCLK); doubled by FMC04 Div2.
+        ///Bits \[27:24\]: Shortest time that CE# stays high: 16 - n HCLK cycles (0 = 16, 15 = 1). Doubles when the Div2 mode of this chip select is on.
         #[inline(always)]
         pub const fn set_CE_INACTIVE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
         }
-        ///FMC10\[30:28\]: IO mode. 000 = single bit (or bit 3); 010 = dual, data only; 011 = dual, including address and dummy; others reserved.
+        ///Bits \[30:28\]: Data lines: 0 = one, 2 = two for the data, 3 = two for the address, dummy bytes and data. Also applies to user mode.
         #[must_use]
         #[inline(always)]
         pub const fn IO_MODE(&self) -> u8 {
             let val = (self.0 >> 28usize) & 0x07;
             val as u8
         }
-        ///FMC10\[30:28\]: IO mode. 000 = single bit (or bit 3); 010 = dual, data only; 011 = dual, including address and dummy; others reserved.
+        ///Bits \[30:28\]: Data lines: 0 = one, 2 = two for the data, 3 = two for the address, dummy bytes and data. Also applies to user mode.
         #[inline(always)]
         pub const fn set_IO_MODE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x07 << 28usize)) | (((val as u32) & 0x07) << 28usize);
@@ -10189,79 +10341,79 @@ pub mod fmc_ast2500_v1 {
             )
         }
     }
-    ///CE Type Setting Register (FMC00). Bit 31 reserved (reads 1). The default write type works with the write address filters (FMCA4): if FMC00 disables writes, FMCA4 can enable them, and vice versa.
+    ///Flash type and default write permission of the chip selects.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC_CE_TYPE(pub u32);
     impl FMC_CE_TYPE {
-        ///FMC00\[1:0\] (read-only): CE0 flash type. 10 = SPI.
+        ///Bits \[1:0\] (read-only): CE0 flash: always 2, SPI.
         #[must_use]
         #[inline(always)]
         pub const fn CE0_FLASH_TYPE(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x03;
             val as u8
         }
-        ///FMC00\[1:0\] (read-only): CE0 flash type. 10 = SPI.
+        ///Bits \[1:0\] (read-only): CE0 flash: always 2, SPI.
         #[inline(always)]
         pub const fn set_CE0_FLASH_TYPE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
         }
-        ///FMC00\[3:2\] (read-only): CE1 flash type. 10 = SPI.
+        ///Bits \[3:2\] (read-only): CE1 flash: always 2, SPI.
         #[must_use]
         #[inline(always)]
         pub const fn CE1_FLASH_TYPE(&self) -> u8 {
             let val = (self.0 >> 2usize) & 0x03;
             val as u8
         }
-        ///FMC00\[3:2\] (read-only): CE1 flash type. 10 = SPI.
+        ///Bits \[3:2\] (read-only): CE1 flash: always 2, SPI.
         #[inline(always)]
         pub const fn set_CE1_FLASH_TYPE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
         }
-        ///FMC00\[5:4\]: CE2 flash type. 0x = NOR; 1x = SPI.
+        ///Bits \[5:4\]: CE2 flash: 0 or 1 = parallel NOR, 2 or 3 = SPI.
         #[must_use]
         #[inline(always)]
         pub const fn CE2_FLASH_TYPE(&self) -> u8 {
             let val = (self.0 >> 4usize) & 0x03;
             val as u8
         }
-        ///FMC00\[5:4\]: CE2 flash type. 0x = NOR; 1x = SPI.
+        ///Bits \[5:4\]: CE2 flash: 0 or 1 = parallel NOR, 2 or 3 = SPI.
         #[inline(always)]
         pub const fn set_CE2_FLASH_TYPE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 4usize)) | (((val as u32) & 0x03) << 4usize);
         }
-        ///FMC00\[16\]: Enable CE0 default write type. 0 = write disabled by default; 1 = write enabled by default.
+        ///Bit \[16\]: CE0: 0 = writes are blocked, 1 = writes are allowed, both except where a write address filter says otherwise.
         #[must_use]
         #[inline(always)]
         pub const fn CE0_DEFAULT_WRITE(&self) -> bool {
             let val = (self.0 >> 16usize) & 0x01;
             val != 0
         }
-        ///FMC00\[16\]: Enable CE0 default write type. 0 = write disabled by default; 1 = write enabled by default.
+        ///Bit \[16\]: CE0: 0 = writes are blocked, 1 = writes are allowed, both except where a write address filter says otherwise.
         #[inline(always)]
         pub const fn set_CE0_DEFAULT_WRITE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
         }
-        ///FMC00\[17\]: Enable CE1 default write type.
+        ///Bit \[17\]: CE1: 0 = writes are blocked, 1 = writes are allowed, both except where a write address filter says otherwise.
         #[must_use]
         #[inline(always)]
         pub const fn CE1_DEFAULT_WRITE(&self) -> bool {
             let val = (self.0 >> 17usize) & 0x01;
             val != 0
         }
-        ///FMC00\[17\]: Enable CE1 default write type.
+        ///Bit \[17\]: CE1: 0 = writes are blocked, 1 = writes are allowed, both except where a write address filter says otherwise.
         #[inline(always)]
         pub const fn set_CE1_DEFAULT_WRITE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
         }
-        ///FMC00\[18\]: Enable CE2 default write type.
+        ///Bit \[18\]: CE2: 0 = writes are blocked, 1 = writes are allowed, both except where a write address filter says otherwise.
         #[must_use]
         #[inline(always)]
         pub const fn CE2_DEFAULT_WRITE(&self) -> bool {
             let val = (self.0 >> 18usize) & 0x01;
             val != 0
         }
-        ///FMC00\[18\]: Enable CE2 default write type.
+        ///Bit \[18\]: CE2: 0 = writes are blocked, 1 = writes are allowed, both except where a write address filter says otherwise.
         #[inline(always)]
         pub const fn set_CE2_DEFAULT_WRITE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
@@ -10296,31 +10448,31 @@ pub mod fmc_ast2500_v1 {
             )
         }
     }
-    ///Command Control Register (FMC0C).
+    ///Address and data bytes to leave out.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC_CMD_CTRL(pub u32);
     impl FMC_CMD_CTRL {
-        ///FMC0C\[3:0\]: Data byte lane disable (bit n disables data byte n).
+        ///Bits \[3:0\]: Bit n leaves out byte n of the data. Useful for byte accesses with 4-byte commands.
         #[must_use]
         #[inline(always)]
         pub const fn DATA_LANE_DIS(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x0f;
             val as u8
         }
-        ///FMC0C\[3:0\]: Data byte lane disable (bit n disables data byte n).
+        ///Bits \[3:0\]: Bit n leaves out byte n of the data. Useful for byte accesses with 4-byte commands.
         #[inline(always)]
         pub const fn set_DATA_LANE_DIS(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
         }
-        ///FMC0C\[7:4\]: SPI address byte lane disable (bit n disables address byte n; byte 3 only in 4-byte mode).
+        ///Bits \[7:4\]: Bit n leaves out byte n of the address; bit 3 is allowed in 4-byte mode only. Applies to read and write commands, not user mode. With all address and data bytes left out only the command is sent.
         #[must_use]
         #[inline(always)]
         pub const fn ADDR_LANE_DIS(&self) -> u8 {
             let val = (self.0 >> 4usize) & 0x0f;
             val as u8
         }
-        ///FMC0C\[7:4\]: SPI address byte lane disable (bit n disables address byte n; byte 3 only in 4-byte mode).
+        ///Bits \[7:4\]: Bit n leaves out byte n of the address; bit 3 is allowed in 4-byte mode only. Applies to read and write commands, not user mode. With all address and data bytes left out only the command is sent.
         #[inline(always)]
         pub const fn set_ADDR_LANE_DIS(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
@@ -10349,187 +10501,187 @@ pub mod fmc_ast2500_v1 {
             )
         }
     }
-    ///Write Command Filter Control Register (FMCA0). When enabled, only the enabled write commands are accepted, user mode is disabled and read mode accepts a fixed command list.
+    ///Write command filter. When on, writes may only use the commands enabled here, and user mode stops working. Reads are limited to the usual read, status and ID commands: 03, 05, 0B, 0C, 13, 15, 3B, 3C, 5A, 90, 9F, B7, BB, BC, C5, C8 and E9 (hex). A refused command sets CMD_ABORT_STATUS. Use CE_CTRL and CMD_CTRL to select address and data bytes.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC_CMD_FILTER_CTRL(pub u32);
     impl FMC_CMD_FILTER_CTRL {
-        ///FMCA0\[0\]: Enable write command filter.
+        ///Bit \[0\]: 1 = filter the write commands.
         #[must_use]
         #[inline(always)]
         pub const fn EN(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///FMCA0\[0\]: Enable write command filter.
+        ///Bit \[0\]: 1 = filter the write commands.
         #[inline(always)]
         pub const fn set_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///FMCA0\[1\]: Enable command 0x01 (Write Status Register).
+        ///Bit \[1\]: 1 = allow command 0x01: write status register.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_01(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
-        ///FMCA0\[1\]: Enable command 0x01 (Write Status Register).
+        ///Bit \[1\]: 1 = allow command 0x01: write status register.
         #[inline(always)]
         pub const fn set_CMD_01(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
-        ///FMCA0\[2\]: Enable command 0x02 + ADR3/4 (Page Program).
+        ///Bit \[2\]: 1 = allow command 0x02: page program with a 3 or 4-byte address.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_02(&self) -> bool {
             let val = (self.0 >> 2usize) & 0x01;
             val != 0
         }
-        ///FMCA0\[2\]: Enable command 0x02 + ADR3/4 (Page Program).
+        ///Bit \[2\]: 1 = allow command 0x02: page program with a 3 or 4-byte address.
         #[inline(always)]
         pub const fn set_CMD_02(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
-        ///FMCA0\[3\]: Enable command 0x04 (Write Disable).
+        ///Bit \[3\]: 1 = allow command 0x04: write disable.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_04(&self) -> bool {
             let val = (self.0 >> 3usize) & 0x01;
             val != 0
         }
-        ///FMCA0\[3\]: Enable command 0x04 (Write Disable).
+        ///Bit \[3\]: 1 = allow command 0x04: write disable.
         #[inline(always)]
         pub const fn set_CMD_04(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
         }
-        ///FMCA0\[4\]: Enable command 0x06 (Write Enable).
+        ///Bit \[4\]: 1 = allow command 0x06: write enable.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_06(&self) -> bool {
             let val = (self.0 >> 4usize) & 0x01;
             val != 0
         }
-        ///FMCA0\[4\]: Enable command 0x06 (Write Enable).
+        ///Bit \[4\]: 1 = allow command 0x06: write enable.
         #[inline(always)]
         pub const fn set_CMD_06(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
         }
-        ///FMCA0\[5\]: Enable command 0x12 + ADR4 (4B Page Program).
+        ///Bit \[5\]: 1 = allow command 0x12: page program with a 4-byte address.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_12(&self) -> bool {
             let val = (self.0 >> 5usize) & 0x01;
             val != 0
         }
-        ///FMCA0\[5\]: Enable command 0x12 + ADR4 (4B Page Program).
+        ///Bit \[5\]: 1 = allow command 0x12: page program with a 4-byte address.
         #[inline(always)]
         pub const fn set_CMD_12(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
         }
-        ///FMCA0\[6\]: Enable command 0x20 + ADR3/4 (Sector Erase).
+        ///Bit \[6\]: 1 = allow command 0x20: sector erase with a 3 or 4-byte address.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_20(&self) -> bool {
             let val = (self.0 >> 6usize) & 0x01;
             val != 0
         }
-        ///FMCA0\[6\]: Enable command 0x20 + ADR3/4 (Sector Erase).
+        ///Bit \[6\]: 1 = allow command 0x20: sector erase with a 3 or 4-byte address.
         #[inline(always)]
         pub const fn set_CMD_20(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
         }
-        ///FMCA0\[7\]: Enable command 0x21 + ADR4 (4B Sector Erase).
+        ///Bit \[7\]: 1 = allow command 0x21: sector erase with a 4-byte address.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_21(&self) -> bool {
             let val = (self.0 >> 7usize) & 0x01;
             val != 0
         }
-        ///FMCA0\[7\]: Enable command 0x21 + ADR4 (4B Sector Erase).
+        ///Bit \[7\]: 1 = allow command 0x21: sector erase with a 4-byte address.
         #[inline(always)]
         pub const fn set_CMD_21(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
         }
-        ///FMCA0\[8\]: Enable command 0x50 (Clear Flag Status Register).
+        ///Bit \[8\]: 1 = allow command 0x50: clear flag status register.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_50(&self) -> bool {
             let val = (self.0 >> 8usize) & 0x01;
             val != 0
         }
-        ///FMCA0\[8\]: Enable command 0x50 (Clear Flag Status Register).
+        ///Bit \[8\]: 1 = allow command 0x50: clear flag status register.
         #[inline(always)]
         pub const fn set_CMD_50(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
         }
-        ///FMCA0\[9\]: Enable command 0x52 + ADR3/4 (SubBlock Erase).
+        ///Bit \[9\]: 1 = allow command 0x52: sub-block erase with a 3 or 4-byte address.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_52(&self) -> bool {
             let val = (self.0 >> 9usize) & 0x01;
             val != 0
         }
-        ///FMCA0\[9\]: Enable command 0x52 + ADR3/4 (SubBlock Erase).
+        ///Bit \[9\]: 1 = allow command 0x52: sub-block erase with a 3 or 4-byte address.
         #[inline(always)]
         pub const fn set_CMD_52(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
         }
-        ///FMCA0\[10\]: Enable command 0x5C + ADR4 (4B SubBlock Erase).
+        ///Bit \[10\]: 1 = allow command 0x5C: sub-block erase with a 4-byte address.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_5C(&self) -> bool {
             let val = (self.0 >> 10usize) & 0x01;
             val != 0
         }
-        ///FMCA0\[10\]: Enable command 0x5C + ADR4 (4B SubBlock Erase).
+        ///Bit \[10\]: 1 = allow command 0x5C: sub-block erase with a 4-byte address.
         #[inline(always)]
         pub const fn set_CMD_5C(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
         }
-        ///FMCA0\[11\]: Enable command 0x60 (Chip Erase).
+        ///Bit \[11\]: 1 = allow command 0x60: chip erase.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_60(&self) -> bool {
             let val = (self.0 >> 11usize) & 0x01;
             val != 0
         }
-        ///FMCA0\[11\]: Enable command 0x60 (Chip Erase).
+        ///Bit \[11\]: 1 = allow command 0x60: chip erase.
         #[inline(always)]
         pub const fn set_CMD_60(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
         }
-        ///FMCA0\[12\]: Enable command 0xC7 (Chip Erase).
+        ///Bit \[12\]: 1 = allow command 0xC7: chip erase.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_C7(&self) -> bool {
             let val = (self.0 >> 12usize) & 0x01;
             val != 0
         }
-        ///FMCA0\[12\]: Enable command 0xC7 (Chip Erase).
+        ///Bit \[12\]: 1 = allow command 0xC7: chip erase.
         #[inline(always)]
         pub const fn set_CMD_C7(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
         }
-        ///FMCA0\[13\]: Enable command 0xD8 + ADR3/4 (Block Erase).
+        ///Bit \[13\]: 1 = allow command 0xD8: block erase with a 3 or 4-byte address.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_D8(&self) -> bool {
             let val = (self.0 >> 13usize) & 0x01;
             val != 0
         }
-        ///FMCA0\[13\]: Enable command 0xD8 + ADR3/4 (Block Erase).
+        ///Bit \[13\]: 1 = allow command 0xD8: block erase with a 3 or 4-byte address.
         #[inline(always)]
         pub const fn set_CMD_D8(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
         }
-        ///FMCA0\[14\]: Enable command 0xDC + ADR4 (4B Block Erase).
+        ///Bit \[14\]: 1 = allow command 0xDC: block erase with a 4-byte address.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_DC(&self) -> bool {
             let val = (self.0 >> 14usize) & 0x01;
             val != 0
         }
-        ///FMCA0\[14\]: Enable command 0xDC + ADR4 (4B Block Erase).
+        ///Bit \[14\]: 1 = allow command 0xDC: block erase with a 4-byte address.
         #[inline(always)]
         pub const fn set_CMD_DC(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
@@ -10575,79 +10727,79 @@ pub mod fmc_ast2500_v1 {
             )
         }
     }
-    ///DMA Control/Status Register (FMC80).
+    ///DMA control.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC_DMA_CTRL(pub u32);
     impl FMC_DMA_CTRL {
-        ///FMC80\[0\]: DMA enable. Clear to reset or disable the DMA.
+        ///Bit \[0\]: 1 = run. Set the three DMA registers first. Write 0 to stop or reset.
         #[must_use]
         #[inline(always)]
         pub const fn DMA_EN(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///FMC80\[0\]: DMA enable. Clear to reset or disable the DMA.
+        ///Bit \[0\]: 1 = run. Set the three DMA registers first. Write 0 to stop or reset.
         #[inline(always)]
         pub const fn set_DMA_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///FMC80\[1\]: DMA direction. 0 = flash to DRAM; 1 = DRAM to flash.
+        ///Bit \[1\]: Direction: 0 = flash to memory, 1 = memory to flash.
         #[must_use]
         #[inline(always)]
         pub const fn DMA_WRITE(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
-        ///FMC80\[1\]: DMA direction. 0 = flash to DRAM; 1 = DRAM to flash.
+        ///Bit \[1\]: Direction: 0 = flash to memory, 1 = memory to flash.
         #[inline(always)]
         pub const fn set_DMA_WRITE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
-        ///FMC80\[2\]: Checksum accumulation only (valid when DMA_WRITE = 0).
+        ///Bit \[2\]: 1 = read the flash only to add it up in DMA_CHECKSUM, not to store it. Only for reads.
         #[must_use]
         #[inline(always)]
         pub const fn CHECKSUM_ONLY(&self) -> bool {
             let val = (self.0 >> 2usize) & 0x01;
             val != 0
         }
-        ///FMC80\[2\]: Checksum accumulation only (valid when DMA_WRITE = 0).
+        ///Bit \[2\]: 1 = read the flash only to add it up in DMA_CHECKSUM, not to store it. Only for reads.
         #[inline(always)]
         pub const fn set_CHECKSUM_ONLY(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
-        ///FMC80\[3\]: Calibration mode (use with CHECKSUM_ONLY = 1); SPI clock and read delay come from bits \[11:4\].
+        ///Bit \[3\]: 1 = use CALIB_CLK_FREQ and CALIB_DELAY instead of the normal clock and read timing. Set CHECKSUM_ONLY too.
         #[must_use]
         #[inline(always)]
         pub const fn CALIB_MODE(&self) -> bool {
             let val = (self.0 >> 3usize) & 0x01;
             val != 0
         }
-        ///FMC80\[3\]: Calibration mode (use with CHECKSUM_ONLY = 1); SPI clock and read delay come from bits \[11:4\].
+        ///Bit \[3\]: 1 = use CALIB_CLK_FREQ and CALIB_DELAY instead of the normal clock and read timing. Set CHECKSUM_ONLY too.
         #[inline(always)]
         pub const fn set_CALIB_MODE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
         }
-        ///FMC80\[7:4\]: SPI clock frequency for calibration (encoding as CE_N_CTRL.CLK_FREQ_SEL).
+        ///Bits \[7:4\]: Clock in calibration mode, coded like CE_N_CTRL.CLK_FREQ_SEL.
         #[must_use]
         #[inline(always)]
         pub const fn CALIB_CLK_FREQ(&self) -> u8 {
             let val = (self.0 >> 4usize) & 0x0f;
             val as u8
         }
-        ///FMC80\[7:4\]: SPI clock frequency for calibration (encoding as CE_N_CTRL.CLK_FREQ_SEL).
+        ///Bits \[7:4\]: Clock in calibration mode, coded like CE_N_CTRL.CLK_FREQ_SEL.
         #[inline(always)]
         pub const fn set_CALIB_CLK_FREQ(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
         }
-        ///FMC80\[11:8\]: SPI read data input delay for calibration (encoding as FMC94).
+        ///Bits \[11:8\]: Read delay in calibration mode, coded like a nibble of READ_TIMING.
         #[must_use]
         #[inline(always)]
         pub const fn CALIB_DELAY(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0x0f;
             val as u8
         }
-        ///FMC80\[11:8\]: SPI read data input delay for calibration (encoding as FMC94).
+        ///Bits \[11:8\]: Read delay in calibration mode, coded like a nibble of READ_TIMING.
         #[inline(always)]
         pub const fn set_CALIB_DELAY(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
@@ -10682,19 +10834,19 @@ pub mod fmc_ast2500_v1 {
             )
         }
     }
-    ///DMA Length Register (FMC8C). Bits \[1:0\], \[31:25\] reserved.
+    ///Length of the DMA.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC_DMA_LEN(pub u32);
     impl FMC_DMA_LEN {
-        ///FMC8C\[24:2\]: DMA length in 4-byte words, minus one. 0 = 4 bytes; 0x7F_FFFF = 32 MB.
+        ///Bits \[24:2\]: Bytes to move minus 4, in steps of 4: 0 = 4 bytes, 0x7FFFFF = 32 MB. Counts down to 0 while the DMA runs.
         #[must_use]
         #[inline(always)]
         pub const fn LEN(&self) -> u32 {
             let val = (self.0 >> 2usize) & 0x007f_ffff;
             val as u32
         }
-        ///FMC8C\[24:2\]: DMA length in 4-byte words, minus one. 0 = 4 bytes; 0x7F_FFFF = 32 MB.
+        ///Bits \[24:2\]: Bytes to move minus 4, in steps of 4: 0 = 4 bytes, 0x7FFFFF = 32 MB. Counts down to 0 while the DMA runs.
         #[inline(always)]
         pub const fn set_LEN(&mut self, val: u32) {
             self.0 = (self.0 & !(0x007f_ffff << 2usize))
@@ -10718,19 +10870,19 @@ pub mod fmc_ast2500_v1 {
             defmt::write!(f, "FMC_DMA_LEN {{ LEN: {=u32:?} }}", self.LEN())
         }
     }
-    ///SPI Dummy Cycle Data Register (FMC54).
+    ///Data during the dummy cycles.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC_DUMMY_DATA(pub u32);
     impl FMC_DUMMY_DATA {
-        ///FMC54\[7:0\]: SPI dummy cycle output data.
+        ///Bits \[7:0\]: Byte that is sent at the start of the dummy cycles, the same for all chip selects.
         #[must_use]
         #[inline(always)]
         pub const fn DATA(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0xff;
             val as u8
         }
-        ///FMC54\[7:0\]: SPI dummy cycle output data.
+        ///Bits \[7:0\]: Byte that is sent at the start of the dummy cycles, the same for all chip selects.
         #[inline(always)]
         pub const fn set_DATA(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
@@ -10753,79 +10905,79 @@ pub mod fmc_ast2500_v1 {
             defmt::write!(f, "FMC_DUMMY_DATA {{ DATA: {=u8:?} }}", self.DATA())
         }
     }
-    ///Interrupt Control and Status Register (FMC08).
+    ///Interrupts and status.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC_IRQ_CTRL(pub u32);
     impl FMC_IRQ_CTRL {
-        ///FMC08\[1\]: SPI write address protected interrupt enable.
+        ///Bit \[1\]: Interrupt on a refused write.
         #[must_use]
         #[inline(always)]
         pub const fn WRITE_PROTECT_IRQ_EN(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
-        ///FMC08\[1\]: SPI write address protected interrupt enable.
+        ///Bit \[1\]: Interrupt on a refused write.
         #[inline(always)]
         pub const fn set_WRITE_PROTECT_IRQ_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
-        ///FMC08\[2\]: SPI command abort interrupt enable.
+        ///Bit \[2\]: Interrupt on a refused command.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_ABORT_IRQ_EN(&self) -> bool {
             let val = (self.0 >> 2usize) & 0x01;
             val != 0
         }
-        ///FMC08\[2\]: SPI command abort interrupt enable.
+        ///Bit \[2\]: Interrupt on a refused command.
         #[inline(always)]
         pub const fn set_CMD_ABORT_IRQ_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
         }
-        ///FMC08\[3\]: DMA interrupt enable.
+        ///Bit \[3\]: Interrupt when the DMA is done.
         #[must_use]
         #[inline(always)]
         pub const fn DMA_IRQ_EN(&self) -> bool {
             let val = (self.0 >> 3usize) & 0x01;
             val != 0
         }
-        ///FMC08\[3\]: DMA interrupt enable.
+        ///Bit \[3\]: Interrupt when the DMA is done.
         #[inline(always)]
         pub const fn set_DMA_IRQ_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
         }
-        ///FMC08\[9\]: SPI write address protected status (write 1 to clear).
+        ///Bit \[9\] (write 1 to clear): A write to a blocked address was refused.
         #[must_use]
         #[inline(always)]
         pub const fn WRITE_PROTECT_STATUS(&self) -> bool {
             let val = (self.0 >> 9usize) & 0x01;
             val != 0
         }
-        ///FMC08\[9\]: SPI write address protected status (write 1 to clear).
+        ///Bit \[9\] (write 1 to clear): A write to a blocked address was refused.
         #[inline(always)]
         pub const fn set_WRITE_PROTECT_STATUS(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
         }
-        ///FMC08\[10\]: SPI command abort status (write 1 to clear).
+        ///Bit \[10\] (write 1 to clear): A command was refused: not allowed by the command filter, a write to a blocked address, or user mode while a filter is on.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_ABORT_STATUS(&self) -> bool {
             let val = (self.0 >> 10usize) & 0x01;
             val != 0
         }
-        ///FMC08\[10\]: SPI command abort status (write 1 to clear).
+        ///Bit \[10\] (write 1 to clear): A command was refused: not allowed by the command filter, a write to a blocked address, or user mode while a filter is on.
         #[inline(always)]
         pub const fn set_CMD_ABORT_STATUS(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
         }
-        ///FMC08\[11\] (read-only): DMA status. 1 = DMA finished; cleared by disabling DMA.
+        ///Bit \[11\] (read-only): 0 = DMA is running or off, 1 = done. Cleared by switching the DMA off.
         #[must_use]
         #[inline(always)]
         pub const fn DMA_STATUS(&self) -> bool {
             let val = (self.0 >> 11usize) & 0x01;
             val != 0
         }
-        ///FMC08\[11\] (read-only): DMA status. 1 = DMA finished; cleared by disabling DMA.
+        ///Bit \[11\] (read-only): 0 = DMA is running or off, 1 = done. Cleared by switching the DMA off.
         #[inline(always)]
         pub const fn set_DMA_STATUS(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
@@ -10860,19 +11012,19 @@ pub mod fmc_ast2500_v1 {
             )
         }
     }
-    ///Register Lock Control Register (FMCA8 / FMCAC). Bit n locks: 0 FMC00, 1 FMC04, 2 FMC10, 3 FMC14, 4 FMC18, 5 FMC30, 6 FMC34, 7 FMC38, 8 FMC9C, 9 FMCA0, 10 FMCA4, 11 FMCB0, 12 FMCB4, 13 FMCB8, 14 FMCBC, 15 FMCC0.
+    ///Registers to lock. Bit n locks one register, a set bit can only be cleared by the named reset.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC_LOCK_CTRL(pub u32);
     impl FMC_LOCK_CTRL {
-        ///Bits \[15:0\]: Register write lock mask (write 1 only).
+        ///Bits \[15:0\]: Bit 0 CE_TYPE, 1 CE_CTRL, 2 to 4 CE_N_CTRL of CE0 to CE2, 5 to 7 CE_N_ADDR_RANGE of CE0 to CE2, 8 SW_STRAP_STATUS, 9 CMD_FILTER_CTRL, 10 WRITE_FILTER_CTRL, 11 to 15 WRITE_ADDR_FILTER 0 to 4.
         #[must_use]
         #[inline(always)]
         pub const fn LOCK(&self) -> u16 {
             let val = (self.0 >> 0usize) & 0xffff;
             val as u16
         }
-        ///Bits \[15:0\]: Register write lock mask (write 1 only).
+        ///Bits \[15:0\]: Bit 0 CE_TYPE, 1 CE_CTRL, 2 to 4 CE_N_CTRL of CE0 to CE2, 5 to 7 CE_N_ADDR_RANGE of CE0 to CE2, 8 SW_STRAP_STATUS, 9 CMD_FILTER_CTRL, 10 WRITE_FILTER_CTRL, 11 to 15 WRITE_ADDR_FILTER 0 to 4.
         #[inline(always)]
         pub const fn set_LOCK(&mut self, val: u16) {
             self.0 = (self.0 & !(0xffff << 0usize))
@@ -10896,67 +11048,67 @@ pub mod fmc_ast2500_v1 {
             defmt::write!(f, "FMC_LOCK_CTRL {{ LOCK: {=u16:?} }}", self.LOCK())
         }
     }
-    ///SPI Flash Read Timing Compensation (FMC94). Each 4-bit field: bit 3 = DI input delay 4 ns; bits \[2:0\] = 0-4 HCLK delay (others = 5 HCLK).
+    ///Read delay for each fast SPI clock, shared by all chip selects. Each nibble: bits 2:0 delay the input by 0 to 4 HCLK (5 to 7 = 5 HCLK), bit 3 adds 4 ns.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC_READ_TIMING(pub u32);
     impl FMC_READ_TIMING {
-        ///FMC94\[3:0\]: Data input delay for SPICLK = HCLK.
+        ///Bits \[3:0\]: Read delay for SPI clock = HCLK.
         #[must_use]
         #[inline(always)]
         pub const fn HCLK_DIV1(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x0f;
             val as u8
         }
-        ///FMC94\[3:0\]: Data input delay for SPICLK = HCLK.
+        ///Bits \[3:0\]: Read delay for SPI clock = HCLK.
         #[inline(always)]
         pub const fn set_HCLK_DIV1(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
         }
-        ///FMC94\[7:4\]: Data input delay for SPICLK = HCLK/2.
+        ///Bits \[7:4\]: Read delay for SPI clock = HCLK / 2.
         #[must_use]
         #[inline(always)]
         pub const fn HCLK_DIV2(&self) -> u8 {
             let val = (self.0 >> 4usize) & 0x0f;
             val as u8
         }
-        ///FMC94\[7:4\]: Data input delay for SPICLK = HCLK/2.
+        ///Bits \[7:4\]: Read delay for SPI clock = HCLK / 2.
         #[inline(always)]
         pub const fn set_HCLK_DIV2(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
         }
-        ///FMC94\[11:8\]: Data input delay for SPICLK = HCLK/3.
+        ///Bits \[11:8\]: Read delay for SPI clock = HCLK / 3.
         #[must_use]
         #[inline(always)]
         pub const fn HCLK_DIV3(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0x0f;
             val as u8
         }
-        ///FMC94\[11:8\]: Data input delay for SPICLK = HCLK/3.
+        ///Bits \[11:8\]: Read delay for SPI clock = HCLK / 3.
         #[inline(always)]
         pub const fn set_HCLK_DIV3(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
         }
-        ///FMC94\[15:12\]: Data input delay for SPICLK = HCLK/4.
+        ///Bits \[15:12\]: Read delay for SPI clock = HCLK / 4.
         #[must_use]
         #[inline(always)]
         pub const fn HCLK_DIV4(&self) -> u8 {
             let val = (self.0 >> 12usize) & 0x0f;
             val as u8
         }
-        ///FMC94\[15:12\]: Data input delay for SPICLK = HCLK/4.
+        ///Bits \[15:12\]: Read delay for SPI clock = HCLK / 4.
         #[inline(always)]
         pub const fn set_HCLK_DIV4(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
         }
-        ///FMC94\[19:16\]: Data input delay for SPICLK = HCLK/5.
+        ///Bits \[19:16\]: Read delay for SPI clock = HCLK / 5.
         #[must_use]
         #[inline(always)]
         pub const fn HCLK_DIV5(&self) -> u8 {
             let val = (self.0 >> 16usize) & 0x0f;
             val as u8
         }
-        ///FMC94\[19:16\]: Data input delay for SPICLK = HCLK/5.
+        ///Bits \[19:16\]: Read delay for SPI clock = HCLK / 5.
         #[inline(always)]
         pub const fn set_HCLK_DIV5(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
@@ -10990,55 +11142,55 @@ pub mod fmc_ast2500_v1 {
             )
         }
     }
-    ///Software Strap Status (FMC9C).
+    ///Result of the flash address mode detection. Write 0xAEEDFC20 to clear the whole register. Clearing DONE alone makes the detection run again after the next watchdog reset.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC_SW_STRAP_STATUS(pub u32);
     impl FMC_SW_STRAP_STATUS {
-        ///FMC9C\[0\]: Strap operation status. 1 = strapping done. Clearing it forces the strap operation again on watchdog reset.
+        ///Bit \[0\]: 1 = detection finished.
         #[must_use]
         #[inline(always)]
         pub const fn DONE(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///FMC9C\[0\]: Strap operation status. 1 = strapping done. Clearing it forces the strap operation again on watchdog reset.
+        ///Bit \[0\]: 1 = detection finished.
         #[inline(always)]
         pub const fn set_DONE(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///FMC9C\[1\] (read-only): Strap operation result. 0 = success; 1 = no valid strap code found.
+        ///Bit \[1\] (read-only): 1 = no valid strap code was found. The detection then runs again after every watchdog reset.
         #[must_use]
         #[inline(always)]
         pub const fn FAIL(&self) -> bool {
             let val = (self.0 >> 1usize) & 0x01;
             val != 0
         }
-        ///FMC9C\[1\] (read-only): Strap operation result. 0 = success; 1 = no valid strap code found.
+        ///Bit \[1\] (read-only): 1 = no valid strap code was found. The detection then runs again after every watchdog reset.
         #[inline(always)]
         pub const fn set_FAIL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
         }
-        ///FMC9C\[7:4\] (read-only): Strap parity error command count.
+        ///Bits \[7:4\] (read-only): Number of strap commands with a parity error.
         #[must_use]
         #[inline(always)]
         pub const fn PARITY_ERR_COUNT(&self) -> u8 {
             let val = (self.0 >> 4usize) & 0x0f;
             val as u8
         }
-        ///FMC9C\[7:4\] (read-only): Strap parity error command count.
+        ///Bits \[7:4\] (read-only): Number of strap commands with a parity error.
         #[inline(always)]
         pub const fn set_PARITY_ERR_COUNT(&mut self, val: u8) {
             self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
         }
-        ///FMC9C\[15:8\] (read-only): Strap command count.
+        ///Bits \[15:8\] (read-only): Number of strap commands found.
         #[must_use]
         #[inline(always)]
         pub const fn CMD_COUNT(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0xff;
             val as u8
         }
-        ///FMC9C\[15:8\] (read-only): Strap command count.
+        ///Bits \[15:8\] (read-only): Number of strap commands found.
         #[inline(always)]
         pub const fn set_CMD_COUNT(&mut self, val: u8) {
             self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
@@ -11070,19 +11222,19 @@ pub mod fmc_ast2500_v1 {
             )
         }
     }
-    ///Plain 32-bit value.
+    ///A plain 32-bit value.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC_VALUE32(pub u32);
     impl FMC_VALUE32 {
-        ///32-bit register value.
+        ///The register value.
         #[must_use]
         #[inline(always)]
         pub const fn VALUE(&self) -> u32 {
             let val = (self.0 >> 0usize) & 0xffff_ffff;
             val as u32
         }
-        ///32-bit register value.
+        ///The register value.
         #[inline(always)]
         pub const fn set_VALUE(&mut self, val: u32) {
             self.0 = (self.0 & !(0xffff_ffff << 0usize))
@@ -11106,32 +11258,32 @@ pub mod fmc_ast2500_v1 {
             defmt::write!(f, "FMC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
         }
     }
-    ///Write Address Filter Register (FMCB0-FMCC0).
+    ///Address range of a write address filter. Bits 27:12 of the address, so the unit is 4 KB, both ends included.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC_WRITE_ADDR_FILTER(pub u32);
     impl FMC_WRITE_ADDR_FILTER {
-        ///Bits \[15:0\]: Lower address limit, segment address bits \[27:12\].
+        ///Bits \[15:0\]: Lower limit of the range.
         #[must_use]
         #[inline(always)]
         pub const fn LOWER(&self) -> u16 {
             let val = (self.0 >> 0usize) & 0xffff;
             val as u16
         }
-        ///Bits \[15:0\]: Lower address limit, segment address bits \[27:12\].
+        ///Bits \[15:0\]: Lower limit of the range.
         #[inline(always)]
         pub const fn set_LOWER(&mut self, val: u16) {
             self.0 = (self.0 & !(0xffff << 0usize))
                 | (((val as u32) & 0xffff) << 0usize);
         }
-        ///Bits \[31:16\]: Upper address limit, segment address bits \[27:12\].
+        ///Bits \[31:16\]: Upper limit of the range.
         #[must_use]
         #[inline(always)]
         pub const fn UPPER(&self) -> u16 {
             let val = (self.0 >> 16usize) & 0xffff;
             val as u16
         }
-        ///Bits \[31:16\]: Upper address limit, segment address bits \[27:12\].
+        ///Bits \[31:16\]: Upper limit of the range.
         #[inline(always)]
         pub const fn set_UPPER(&mut self, val: u16) {
             self.0 = (self.0 & !(0xffff << 16usize))
@@ -11161,67 +11313,67 @@ pub mod fmc_ast2500_v1 {
             )
         }
     }
-    ///Write Address Filter Control Register (FMCA4). Each 2-bit mode: 0x = NOP; 10 = write enabled; 11 = write disabled.
+    ///Modes of the write address filters. The filters work with the default write bit of each chip select: if writing is off by default, a filter can allow it in its range; if it is on, a filter can block it. Filters apply to write commands with an address of 3 or 4 bytes, and turn user mode off.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct FMC_WRITE_FILTER_CTRL(pub u32);
     impl FMC_WRITE_FILTER_CTRL {
-        ///FMCA4\[1:0\]: Mode of write address filter #1.
+        ///Bits \[1:0\]: Filter 1: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
         #[must_use]
         #[inline(always)]
         pub const fn FILTER1_MODE(&self) -> u8 {
             let val = (self.0 >> 0usize) & 0x03;
             val as u8
         }
-        ///FMCA4\[1:0\]: Mode of write address filter #1.
+        ///Bits \[1:0\]: Filter 1: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
         #[inline(always)]
         pub const fn set_FILTER1_MODE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
         }
-        ///FMCA4\[3:2\]: Mode of write address filter #2.
+        ///Bits \[3:2\]: Filter 2: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
         #[must_use]
         #[inline(always)]
         pub const fn FILTER2_MODE(&self) -> u8 {
             let val = (self.0 >> 2usize) & 0x03;
             val as u8
         }
-        ///FMCA4\[3:2\]: Mode of write address filter #2.
+        ///Bits \[3:2\]: Filter 2: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
         #[inline(always)]
         pub const fn set_FILTER2_MODE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
         }
-        ///FMCA4\[5:4\]: Mode of write address filter #3.
+        ///Bits \[5:4\]: Filter 3: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
         #[must_use]
         #[inline(always)]
         pub const fn FILTER3_MODE(&self) -> u8 {
             let val = (self.0 >> 4usize) & 0x03;
             val as u8
         }
-        ///FMCA4\[5:4\]: Mode of write address filter #3.
+        ///Bits \[5:4\]: Filter 3: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
         #[inline(always)]
         pub const fn set_FILTER3_MODE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 4usize)) | (((val as u32) & 0x03) << 4usize);
         }
-        ///FMCA4\[7:6\]: Mode of write address filter #4.
+        ///Bits \[7:6\]: Filter 4: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
         #[must_use]
         #[inline(always)]
         pub const fn FILTER4_MODE(&self) -> u8 {
             let val = (self.0 >> 6usize) & 0x03;
             val as u8
         }
-        ///FMCA4\[7:6\]: Mode of write address filter #4.
+        ///Bits \[7:6\]: Filter 4: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
         #[inline(always)]
         pub const fn set_FILTER4_MODE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
         }
-        ///FMCA4\[9:8\]: Mode of write address filter #5.
+        ///Bits \[9:8\]: Filter 5: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
         #[must_use]
         #[inline(always)]
         pub const fn FILTER5_MODE(&self) -> u8 {
             let val = (self.0 >> 8usize) & 0x03;
             val as u8
         }
-        ///FMCA4\[9:8\]: Mode of write address filter #5.
+        ///Bits \[9:8\]: Filter 5: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
         #[inline(always)]
         pub const fn set_FILTER5_MODE(&mut self, val: u8) {
             self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
@@ -11250,6 +11402,1046 @@ pub mod fmc_ast2500_v1 {
             defmt::write!(
                 f,
                 "FMC_WRITE_FILTER_CTRL {{ FILTER1_MODE: {=u8:?}, FILTER2_MODE: {=u8:?}, FILTER3_MODE: {=u8:?}, FILTER4_MODE: {=u8:?}, FILTER5_MODE: {=u8:?} }}",
+                self.FILTER1_MODE(), self.FILTER2_MODE(), self.FILTER3_MODE(), self
+                .FILTER4_MODE(), self.FILTER5_MODE()
+            )
+        }
+    }
+    ///Address range of a chip select. Ranges must not overlap. Unit is 8 MB, so the values are address bits 30:23. The upper 4 bits of each value are fixed.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPI_ADDR_RANGE(pub u32);
+    impl SPI_ADDR_RANGE {
+        ///Bits \[23:16\]: First unit of the range. Fixed for CE0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn START(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: First unit of the range. Fixed for CE0.
+        #[inline(always)]
+        pub const fn set_START(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[31:24\]: First unit past the range. The range is START up to, not including, END. Fixed for CE1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn END(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\]: First unit past the range. The range is START up to, not including, END. Fixed for CE1.
+        #[inline(always)]
+        pub const fn set_END(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+    }
+    impl Default for SPI_ADDR_RANGE {
+        #[inline(always)]
+        fn default() -> SPI_ADDR_RANGE {
+            SPI_ADDR_RANGE(0)
+        }
+    }
+    impl core::fmt::Debug for SPI_ADDR_RANGE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPI_ADDR_RANGE")
+                .field("START", &self.START())
+                .field("END", &self.END())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPI_ADDR_RANGE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SPI_ADDR_RANGE {{ START: {=u8:?}, END: {=u8:?} }}", self.START(),
+                self.END()
+            )
+        }
+    }
+    ///Chip select swap, address mode and slow timing. To change CE_SWAP, write 0xAEED to bits 31:16 together with it to set it, or 0xEADE to clear it. The bit is not protected by the register locks.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPI_CE_CTRL(pub u32);
+    impl SPI_CE_CTRL {
+        ///Bit \[0\]: CE0: 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte addresses.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CE0_ADDR_4B(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: CE0: 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte addresses.
+        #[inline(always)]
+        pub const fn set_CE0_ADDR_4B(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: CE1: 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte addresses.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CE1_ADDR_4B(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: CE1: 0 = 3-byte addresses, up to 16 MB, 1 = 4-byte addresses.
+        #[inline(always)]
+        pub const fn set_CE1_ADDR_4B(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[8\]: CE0: 1 = half speed: the CE# inactive time doubles and, with CLK_DIV4, the SPI clock is divided by 4 more. Set after reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CE0_DIV2(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: CE0: 1 = half speed: the CE# inactive time doubles and, with CLK_DIV4, the SPI clock is divided by 4 more. Set after reset.
+        #[inline(always)]
+        pub const fn set_CE0_DIV2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: CE1: 1 = half speed: the CE# inactive time doubles and, with CLK_DIV4, the SPI clock is divided by 4 more. Set after reset.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CE1_DIV2(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: CE1: 1 = half speed: the CE# inactive time doubles and, with CLK_DIV4, the SPI clock is divided by 4 more. Set after reset.
+        #[inline(always)]
+        pub const fn set_CE1_DIV2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[31\]: 1 = CE0 and CE1 swap all their registers: CE1 is controlled by the registers of CE0 and the other way round. On SPI1 it also swaps the pass-through chip selects.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CE_SWAP(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: 1 = CE0 and CE1 swap all their registers: CE1 is controlled by the registers of CE0 and the other way round. On SPI1 it also swaps the pass-through chip selects.
+        #[inline(always)]
+        pub const fn set_CE_SWAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for SPI_CE_CTRL {
+        #[inline(always)]
+        fn default() -> SPI_CE_CTRL {
+            SPI_CE_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SPI_CE_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPI_CE_CTRL")
+                .field("CE0_ADDR_4B", &self.CE0_ADDR_4B())
+                .field("CE1_ADDR_4B", &self.CE1_ADDR_4B())
+                .field("CE0_DIV2", &self.CE0_DIV2())
+                .field("CE1_DIV2", &self.CE1_DIV2())
+                .field("CE_SWAP", &self.CE_SWAP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPI_CE_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SPI_CE_CTRL {{ CE0_ADDR_4B: {=bool:?}, CE1_ADDR_4B: {=bool:?}, CE0_DIV2: {=bool:?}, CE1_DIV2: {=bool:?}, CE_SWAP: {=bool:?} }}",
+                self.CE0_ADDR_4B(), self.CE1_ADDR_4B(), self.CE0_DIV2(), self.CE1_DIV2(),
+                self.CE_SWAP()
+            )
+        }
+    }
+    ///Control of a chip select.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPI_CE_N_CTRL(pub u32);
+    impl SPI_CE_N_CTRL {
+        ///Bits \[1:0\]: 0 = read with command 0x03, 1 = read with the command in SPI_CMD, 2 = write with the command in SPI_CMD, 3 = user mode. In user mode every access to the window moves 1 to 4 bytes, lowest byte first, and the address only selects the chip select.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_MODE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: 0 = read with command 0x03, 1 = read with the command in SPI_CMD, 2 = write with the command in SPI_CMD, 3 = user mode. In user mode every access to the window moves 1 to 4 bytes, lowest byte first, and the address only selects the chip select.
+        #[inline(always)]
+        pub const fn set_CMD_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bit \[2\]: 1 = release CE# at once. In user mode CE# stays active until this is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CE_STOP(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = release CE# at once. In user mode CE# stays active until this is set.
+        #[inline(always)]
+        pub const fn set_CE_STOP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = take 2 data bits per clock when reading. Only with IO_MODE 0 and a flash that can do it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DUAL_DATA_IN(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = take 2 data bits per clock when reading. Only with IO_MODE 0 and a flash that can do it.
+        #[inline(always)]
+        pub const fn set_DUAL_DATA_IN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[5\]: 0 = most significant bit first (used for booting), 1 = least significant bit first.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BIT_ORDER(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 0 = most significant bit first (used for booting), 1 = least significant bit first.
+        #[inline(always)]
+        pub const fn set_BIT_ORDER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[7:6\]: Low 2 bits of the number of dummy bytes of the read command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DUMMY_CYCLES_LO(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[7:6\]: Low 2 bits of the number of dummy bytes of the read command.
+        #[inline(always)]
+        pub const fn set_DUMMY_CYCLES_LO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
+        }
+        ///Bits \[11:8\]: SPI clock divider of HCLK: 0 to 7 = 16, 14, 12, 10, 8, 6, 4, 2. 8 to 15 = 15, 13, 11, 9, 7, 5, 3, 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_FREQ_SEL(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: SPI clock divider of HCLK: 0 to 7 = 16, 14, 12, 10, 8, 6, 4, 2. 8 to 15 = 15, 13, 11, 9, 7, 5, 3, 1.
+        #[inline(always)]
+        pub const fn set_CLK_FREQ_SEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bit \[12\]: 1 = send a command for every access, which is slow. 0 = accesses to consecutive addresses within 256 HCLK cycles share one command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DISABLE_CMD_MERGE(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = send a command for every access, which is slow. 0 = accesses to consecutive addresses within 256 HCLK cycles share one command.
+        #[inline(always)]
+        pub const fn set_DISABLE_CMD_MERGE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = divide the SPI clock by 4 more when the Div2 mode of this chip select is on, as set in CE_CTRL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_DIV4(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = divide the SPI clock by 4 more when the Div2 mode of this chip select is on, as set in CE_CTRL.
+        #[inline(always)]
+        pub const fn set_CLK_DIV4(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: Top bit of the number of dummy bytes of the read command, together with DUMMY_CYCLES_LO: 0 to 7 bytes. The IO mode affects the cycle count.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DUMMY_CYCLES_HI(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: Top bit of the number of dummy bytes of the read command, together with DUMMY_CYCLES_LO: 0 to 7 bytes. The IO mode affects the cycle count.
+        #[inline(always)]
+        pub const fn set_DUMMY_CYCLES_HI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+        ///Bit \[15\]: 1 = send the command byte also during the first dummy cycle.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DUMMY_CMD_OUT(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\]: 1 = send the command byte also during the first dummy cycle.
+        #[inline(always)]
+        pub const fn set_DUMMY_CMD_OUT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bits \[23:16\]: Command byte of the read command and of the write command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SPI_CMD(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\]: Command byte of the read command and of the write command.
+        #[inline(always)]
+        pub const fn set_SPI_CMD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+        ///Bits \[27:24\]: Shortest time that CE# stays high: 16 - n HCLK cycles (0 = 16, 15 = 1). Doubles when the Div2 mode of this chip select is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CE_INACTIVE(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[27:24\]: Shortest time that CE# stays high: 16 - n HCLK cycles (0 = 16, 15 = 1). Doubles when the Div2 mode of this chip select is on.
+        #[inline(always)]
+        pub const fn set_CE_INACTIVE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 24usize)) | (((val as u32) & 0x0f) << 24usize);
+        }
+        ///Bits \[29:28\]: Data lines: 0 = one, 2 = two for the data, 3 = two for the address, dummy bytes and data. Also applies to user mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IO_MODE(&self) -> u8 {
+            let val = (self.0 >> 28usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[29:28\]: Data lines: 0 = one, 2 = two for the data, 3 = two for the address, dummy bytes and data. Also applies to user mode.
+        #[inline(always)]
+        pub const fn set_IO_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 28usize)) | (((val as u32) & 0x03) << 28usize);
+        }
+    }
+    impl Default for SPI_CE_N_CTRL {
+        #[inline(always)]
+        fn default() -> SPI_CE_N_CTRL {
+            SPI_CE_N_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SPI_CE_N_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPI_CE_N_CTRL")
+                .field("CMD_MODE", &self.CMD_MODE())
+                .field("CE_STOP", &self.CE_STOP())
+                .field("DUAL_DATA_IN", &self.DUAL_DATA_IN())
+                .field("BIT_ORDER", &self.BIT_ORDER())
+                .field("DUMMY_CYCLES_LO", &self.DUMMY_CYCLES_LO())
+                .field("CLK_FREQ_SEL", &self.CLK_FREQ_SEL())
+                .field("DISABLE_CMD_MERGE", &self.DISABLE_CMD_MERGE())
+                .field("CLK_DIV4", &self.CLK_DIV4())
+                .field("DUMMY_CYCLES_HI", &self.DUMMY_CYCLES_HI())
+                .field("DUMMY_CMD_OUT", &self.DUMMY_CMD_OUT())
+                .field("SPI_CMD", &self.SPI_CMD())
+                .field("CE_INACTIVE", &self.CE_INACTIVE())
+                .field("IO_MODE", &self.IO_MODE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPI_CE_N_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SPI_CE_N_CTRL {{ CMD_MODE: {=u8:?}, CE_STOP: {=bool:?}, DUAL_DATA_IN: {=bool:?}, BIT_ORDER: {=bool:?}, DUMMY_CYCLES_LO: {=u8:?}, CLK_FREQ_SEL: {=u8:?}, DISABLE_CMD_MERGE: {=bool:?}, CLK_DIV4: {=bool:?}, DUMMY_CYCLES_HI: {=bool:?}, DUMMY_CMD_OUT: {=bool:?}, SPI_CMD: {=u8:?}, CE_INACTIVE: {=u8:?}, IO_MODE: {=u8:?} }}",
+                self.CMD_MODE(), self.CE_STOP(), self.DUAL_DATA_IN(), self.BIT_ORDER(),
+                self.DUMMY_CYCLES_LO(), self.CLK_FREQ_SEL(), self.DISABLE_CMD_MERGE(),
+                self.CLK_DIV4(), self.DUMMY_CYCLES_HI(), self.DUMMY_CMD_OUT(), self
+                .SPI_CMD(), self.CE_INACTIVE(), self.IO_MODE()
+            )
+        }
+    }
+    ///Default write permission of the chip selects.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPI_CE_TYPE(pub u32);
+    impl SPI_CE_TYPE {
+        ///Bit \[16\]: CE0: 0 = writes are blocked, 1 = writes are allowed, both except where a write address filter says otherwise.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CE0_DEFAULT_WRITE(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: CE0: 0 = writes are blocked, 1 = writes are allowed, both except where a write address filter says otherwise.
+        #[inline(always)]
+        pub const fn set_CE0_DEFAULT_WRITE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: CE1: 0 = writes are blocked, 1 = writes are allowed, both except where a write address filter says otherwise.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CE1_DEFAULT_WRITE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: CE1: 0 = writes are blocked, 1 = writes are allowed, both except where a write address filter says otherwise.
+        #[inline(always)]
+        pub const fn set_CE1_DEFAULT_WRITE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+    }
+    impl Default for SPI_CE_TYPE {
+        #[inline(always)]
+        fn default() -> SPI_CE_TYPE {
+            SPI_CE_TYPE(0)
+        }
+    }
+    impl core::fmt::Debug for SPI_CE_TYPE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPI_CE_TYPE")
+                .field("CE0_DEFAULT_WRITE", &self.CE0_DEFAULT_WRITE())
+                .field("CE1_DEFAULT_WRITE", &self.CE1_DEFAULT_WRITE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPI_CE_TYPE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SPI_CE_TYPE {{ CE0_DEFAULT_WRITE: {=bool:?}, CE1_DEFAULT_WRITE: {=bool:?} }}",
+                self.CE0_DEFAULT_WRITE(), self.CE1_DEFAULT_WRITE()
+            )
+        }
+    }
+    ///Address and data bytes to leave out.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPI_CMD_CTRL(pub u32);
+    impl SPI_CMD_CTRL {
+        ///Bits \[3:0\]: Bit n leaves out byte n of the data. Useful for byte accesses with 4-byte commands.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_LANE_DIS(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Bit n leaves out byte n of the data. Useful for byte accesses with 4-byte commands.
+        #[inline(always)]
+        pub const fn set_DATA_LANE_DIS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: Bit n leaves out byte n of the address; bit 3 is allowed in 4-byte mode only. Applies to read and write commands, not user mode. With all address and data bytes left out only the command is sent.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADDR_LANE_DIS(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Bit n leaves out byte n of the address; bit 3 is allowed in 4-byte mode only. Applies to read and write commands, not user mode. With all address and data bytes left out only the command is sent.
+        #[inline(always)]
+        pub const fn set_ADDR_LANE_DIS(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+    }
+    impl Default for SPI_CMD_CTRL {
+        #[inline(always)]
+        fn default() -> SPI_CMD_CTRL {
+            SPI_CMD_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SPI_CMD_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPI_CMD_CTRL")
+                .field("DATA_LANE_DIS", &self.DATA_LANE_DIS())
+                .field("ADDR_LANE_DIS", &self.ADDR_LANE_DIS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPI_CMD_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SPI_CMD_CTRL {{ DATA_LANE_DIS: {=u8:?}, ADDR_LANE_DIS: {=u8:?} }}",
+                self.DATA_LANE_DIS(), self.ADDR_LANE_DIS()
+            )
+        }
+    }
+    ///Write command filter. When on, writes may only use the commands enabled here, and user mode stops working. Reads are limited to the usual read, status and ID commands: 03, 05, 0B, 0C, 13, 15, 3B, 3C, 5A, 90, 9F, B7, BB, BC, C5, C8 and E9 (hex). A refused command sets CMD_ABORT_STATUS. Use CE_CTRL and CMD_CTRL to select address and data bytes.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPI_CMD_FILTER_CTRL(pub u32);
+    impl SPI_CMD_FILTER_CTRL {
+        ///Bit \[0\]: 1 = filter the write commands.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 1 = filter the write commands.
+        #[inline(always)]
+        pub const fn set_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: 1 = allow command 0x01: write status register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_01(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: 1 = allow command 0x01: write status register.
+        #[inline(always)]
+        pub const fn set_CMD_01(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: 1 = allow command 0x02: page program with a 3 or 4-byte address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_02(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: 1 = allow command 0x02: page program with a 3 or 4-byte address.
+        #[inline(always)]
+        pub const fn set_CMD_02(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: 1 = allow command 0x04: write disable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_04(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: 1 = allow command 0x04: write disable.
+        #[inline(always)]
+        pub const fn set_CMD_04(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: 1 = allow command 0x06: write enable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_06(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 1 = allow command 0x06: write enable.
+        #[inline(always)]
+        pub const fn set_CMD_06(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: 1 = allow command 0x12: page program with a 4-byte address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_12(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 1 = allow command 0x12: page program with a 4-byte address.
+        #[inline(always)]
+        pub const fn set_CMD_12(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: 1 = allow command 0x20: sector erase with a 3 or 4-byte address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_20(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: 1 = allow command 0x20: sector erase with a 3 or 4-byte address.
+        #[inline(always)]
+        pub const fn set_CMD_20(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: 1 = allow command 0x21: sector erase with a 4-byte address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_21(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: 1 = allow command 0x21: sector erase with a 4-byte address.
+        #[inline(always)]
+        pub const fn set_CMD_21(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: 1 = allow command 0x50: clear flag status register.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_50(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 1 = allow command 0x50: clear flag status register.
+        #[inline(always)]
+        pub const fn set_CMD_50(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\]: 1 = allow command 0x52: sub-block erase with a 3 or 4-byte address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_52(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\]: 1 = allow command 0x52: sub-block erase with a 3 or 4-byte address.
+        #[inline(always)]
+        pub const fn set_CMD_52(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\]: 1 = allow command 0x5C: sub-block erase with a 4-byte address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_5C(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: 1 = allow command 0x5C: sub-block erase with a 4-byte address.
+        #[inline(always)]
+        pub const fn set_CMD_5C(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\]: 1 = allow command 0x60: chip erase.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_60(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\]: 1 = allow command 0x60: chip erase.
+        #[inline(always)]
+        pub const fn set_CMD_60(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[12\]: 1 = allow command 0xC7: chip erase.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_C7(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = allow command 0xC7: chip erase.
+        #[inline(always)]
+        pub const fn set_CMD_C7(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[13\]: 1 = allow command 0xD8: block erase with a 3 or 4-byte address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_D8(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\]: 1 = allow command 0xD8: block erase with a 3 or 4-byte address.
+        #[inline(always)]
+        pub const fn set_CMD_D8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bit \[14\]: 1 = allow command 0xDC: block erase with a 4-byte address.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_DC(&self) -> bool {
+            let val = (self.0 >> 14usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[14\]: 1 = allow command 0xDC: block erase with a 4-byte address.
+        #[inline(always)]
+        pub const fn set_CMD_DC(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 14usize)) | (((val as u32) & 0x01) << 14usize);
+        }
+    }
+    impl Default for SPI_CMD_FILTER_CTRL {
+        #[inline(always)]
+        fn default() -> SPI_CMD_FILTER_CTRL {
+            SPI_CMD_FILTER_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SPI_CMD_FILTER_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPI_CMD_FILTER_CTRL")
+                .field("EN", &self.EN())
+                .field("CMD_01", &self.CMD_01())
+                .field("CMD_02", &self.CMD_02())
+                .field("CMD_04", &self.CMD_04())
+                .field("CMD_06", &self.CMD_06())
+                .field("CMD_12", &self.CMD_12())
+                .field("CMD_20", &self.CMD_20())
+                .field("CMD_21", &self.CMD_21())
+                .field("CMD_50", &self.CMD_50())
+                .field("CMD_52", &self.CMD_52())
+                .field("CMD_5C", &self.CMD_5C())
+                .field("CMD_60", &self.CMD_60())
+                .field("CMD_C7", &self.CMD_C7())
+                .field("CMD_D8", &self.CMD_D8())
+                .field("CMD_DC", &self.CMD_DC())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPI_CMD_FILTER_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SPI_CMD_FILTER_CTRL {{ EN: {=bool:?}, CMD_01: {=bool:?}, CMD_02: {=bool:?}, CMD_04: {=bool:?}, CMD_06: {=bool:?}, CMD_12: {=bool:?}, CMD_20: {=bool:?}, CMD_21: {=bool:?}, CMD_50: {=bool:?}, CMD_52: {=bool:?}, CMD_5C: {=bool:?}, CMD_60: {=bool:?}, CMD_C7: {=bool:?}, CMD_D8: {=bool:?}, CMD_DC: {=bool:?} }}",
+                self.EN(), self.CMD_01(), self.CMD_02(), self.CMD_04(), self.CMD_06(),
+                self.CMD_12(), self.CMD_20(), self.CMD_21(), self.CMD_50(), self
+                .CMD_52(), self.CMD_5C(), self.CMD_60(), self.CMD_C7(), self.CMD_D8(),
+                self.CMD_DC()
+            )
+        }
+    }
+    ///Interrupts and status.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPI_IRQ_CTRL(pub u32);
+    impl SPI_IRQ_CTRL {
+        ///Bit \[1\]: Interrupt on a refused write.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRITE_PROTECT_IRQ_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Interrupt on a refused write.
+        #[inline(always)]
+        pub const fn set_WRITE_PROTECT_IRQ_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Interrupt on a refused command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_ABORT_IRQ_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Interrupt on a refused command.
+        #[inline(always)]
+        pub const fn set_CMD_ABORT_IRQ_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[9\] (write 1 to clear): A write to a blocked address was refused.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRITE_PROTECT_STATUS(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (write 1 to clear): A write to a blocked address was refused.
+        #[inline(always)]
+        pub const fn set_WRITE_PROTECT_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (write 1 to clear): A command was refused: not allowed by the command filter, a write to a blocked address, or user mode while a filter is on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_ABORT_STATUS(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (write 1 to clear): A command was refused: not allowed by the command filter, a write to a blocked address, or user mode while a filter is on.
+        #[inline(always)]
+        pub const fn set_CMD_ABORT_STATUS(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+    }
+    impl Default for SPI_IRQ_CTRL {
+        #[inline(always)]
+        fn default() -> SPI_IRQ_CTRL {
+            SPI_IRQ_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SPI_IRQ_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPI_IRQ_CTRL")
+                .field("WRITE_PROTECT_IRQ_EN", &self.WRITE_PROTECT_IRQ_EN())
+                .field("CMD_ABORT_IRQ_EN", &self.CMD_ABORT_IRQ_EN())
+                .field("WRITE_PROTECT_STATUS", &self.WRITE_PROTECT_STATUS())
+                .field("CMD_ABORT_STATUS", &self.CMD_ABORT_STATUS())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPI_IRQ_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SPI_IRQ_CTRL {{ WRITE_PROTECT_IRQ_EN: {=bool:?}, CMD_ABORT_IRQ_EN: {=bool:?}, WRITE_PROTECT_STATUS: {=bool:?}, CMD_ABORT_STATUS: {=bool:?} }}",
+                self.WRITE_PROTECT_IRQ_EN(), self.CMD_ABORT_IRQ_EN(), self
+                .WRITE_PROTECT_STATUS(), self.CMD_ABORT_STATUS()
+            )
+        }
+    }
+    ///Registers to lock. Bit n locks one register, a set bit can only be cleared by the named reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPI_LOCK_CTRL(pub u32);
+    impl SPI_LOCK_CTRL {
+        ///Bits \[15:0\]: Bit 0 CE_TYPE, 1 CE_CTRL, 2 and 3 CE_N_CTRL of CE0 and CE1, 5 and 6 CE_N_ADDR_RANGE of CE0 and CE1, 9 CMD_FILTER_CTRL, 10 WRITE_FILTER_CTRL, 11 to 15 WRITE_ADDR_FILTER 0 to 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOCK(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Bit 0 CE_TYPE, 1 CE_CTRL, 2 and 3 CE_N_CTRL of CE0 and CE1, 5 and 6 CE_N_ADDR_RANGE of CE0 and CE1, 9 CMD_FILTER_CTRL, 10 WRITE_FILTER_CTRL, 11 to 15 WRITE_ADDR_FILTER 0 to 4.
+        #[inline(always)]
+        pub const fn set_LOCK(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+    }
+    impl Default for SPI_LOCK_CTRL {
+        #[inline(always)]
+        fn default() -> SPI_LOCK_CTRL {
+            SPI_LOCK_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SPI_LOCK_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPI_LOCK_CTRL").field("LOCK", &self.LOCK()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPI_LOCK_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "SPI_LOCK_CTRL {{ LOCK: {=u16:?} }}", self.LOCK())
+        }
+    }
+    ///Read delay for each fast SPI clock, shared by both chip selects. Each nibble: bits 2:0 delay the input by 0 to 4 HCLK (5 to 7 = 5 HCLK), bit 3 adds 4 ns.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPI_READ_TIMING(pub u32);
+    impl SPI_READ_TIMING {
+        ///Bits \[3:0\]: Read delay for SPI clock = HCLK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HCLK_DIV1(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[3:0\]: Read delay for SPI clock = HCLK.
+        #[inline(always)]
+        pub const fn set_HCLK_DIV1(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 0usize)) | (((val as u32) & 0x0f) << 0usize);
+        }
+        ///Bits \[7:4\]: Read delay for SPI clock = HCLK / 2.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HCLK_DIV2(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[7:4\]: Read delay for SPI clock = HCLK / 2.
+        #[inline(always)]
+        pub const fn set_HCLK_DIV2(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 4usize)) | (((val as u32) & 0x0f) << 4usize);
+        }
+        ///Bits \[11:8\]: Read delay for SPI clock = HCLK / 3.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HCLK_DIV3(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\]: Read delay for SPI clock = HCLK / 3.
+        #[inline(always)]
+        pub const fn set_HCLK_DIV3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bits \[15:12\]: Read delay for SPI clock = HCLK / 4.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HCLK_DIV4(&self) -> u8 {
+            let val = (self.0 >> 12usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[15:12\]: Read delay for SPI clock = HCLK / 4.
+        #[inline(always)]
+        pub const fn set_HCLK_DIV4(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 12usize)) | (((val as u32) & 0x0f) << 12usize);
+        }
+        ///Bits \[19:16\]: Read delay for SPI clock = HCLK / 5.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HCLK_DIV5(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Read delay for SPI clock = HCLK / 5.
+        #[inline(always)]
+        pub const fn set_HCLK_DIV5(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+    }
+    impl Default for SPI_READ_TIMING {
+        #[inline(always)]
+        fn default() -> SPI_READ_TIMING {
+            SPI_READ_TIMING(0)
+        }
+    }
+    impl core::fmt::Debug for SPI_READ_TIMING {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPI_READ_TIMING")
+                .field("HCLK_DIV1", &self.HCLK_DIV1())
+                .field("HCLK_DIV2", &self.HCLK_DIV2())
+                .field("HCLK_DIV3", &self.HCLK_DIV3())
+                .field("HCLK_DIV4", &self.HCLK_DIV4())
+                .field("HCLK_DIV5", &self.HCLK_DIV5())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPI_READ_TIMING {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SPI_READ_TIMING {{ HCLK_DIV1: {=u8:?}, HCLK_DIV2: {=u8:?}, HCLK_DIV3: {=u8:?}, HCLK_DIV4: {=u8:?}, HCLK_DIV5: {=u8:?} }}",
+                self.HCLK_DIV1(), self.HCLK_DIV2(), self.HCLK_DIV3(), self.HCLK_DIV4(),
+                self.HCLK_DIV5()
+            )
+        }
+    }
+    ///Address range of a write address filter. Bits 27:12 of the address, so the unit is 4 KB, both ends included.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPI_WRITE_ADDR_FILTER(pub u32);
+    impl SPI_WRITE_ADDR_FILTER {
+        ///Bits \[15:0\]: Lower limit of the range.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LOWER(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[15:0\]: Lower limit of the range.
+        #[inline(always)]
+        pub const fn set_LOWER(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 0usize))
+                | (((val as u32) & 0xffff) << 0usize);
+        }
+        ///Bits \[31:16\]: Upper limit of the range.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UPPER(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Upper limit of the range.
+        #[inline(always)]
+        pub const fn set_UPPER(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for SPI_WRITE_ADDR_FILTER {
+        #[inline(always)]
+        fn default() -> SPI_WRITE_ADDR_FILTER {
+            SPI_WRITE_ADDR_FILTER(0)
+        }
+    }
+    impl core::fmt::Debug for SPI_WRITE_ADDR_FILTER {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPI_WRITE_ADDR_FILTER")
+                .field("LOWER", &self.LOWER())
+                .field("UPPER", &self.UPPER())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPI_WRITE_ADDR_FILTER {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "SPI_WRITE_ADDR_FILTER {{ LOWER: {=u16:?}, UPPER: {=u16:?} }}", self
+                .LOWER(), self.UPPER()
+            )
+        }
+    }
+    ///Modes of the write address filters. The filters work with the default write bit of each chip select: if writing is off by default, a filter can allow it in its range; if it is on, a filter can block it. Filters apply to write commands with an address of 3 or 4 bytes, and turn user mode off.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct SPI_WRITE_FILTER_CTRL(pub u32);
+    impl SPI_WRITE_FILTER_CTRL {
+        ///Bits \[1:0\]: Filter 1: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FILTER1_MODE(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Filter 1: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
+        #[inline(always)]
+        pub const fn set_FILTER1_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bits \[3:2\]: Filter 2: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FILTER2_MODE(&self) -> u8 {
+            let val = (self.0 >> 2usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[3:2\]: Filter 2: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
+        #[inline(always)]
+        pub const fn set_FILTER2_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 2usize)) | (((val as u32) & 0x03) << 2usize);
+        }
+        ///Bits \[5:4\]: Filter 3: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FILTER3_MODE(&self) -> u8 {
+            let val = (self.0 >> 4usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[5:4\]: Filter 3: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
+        #[inline(always)]
+        pub const fn set_FILTER3_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 4usize)) | (((val as u32) & 0x03) << 4usize);
+        }
+        ///Bits \[7:6\]: Filter 4: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FILTER4_MODE(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[7:6\]: Filter 4: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
+        #[inline(always)]
+        pub const fn set_FILTER4_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
+        }
+        ///Bits \[9:8\]: Filter 5: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
+        #[must_use]
+        #[inline(always)]
+        pub const fn FILTER5_MODE(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[9:8\]: Filter 5: 0 and 1 = off, 2 = writes are allowed in its range, 3 = writes are blocked in its range.
+        #[inline(always)]
+        pub const fn set_FILTER5_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
+        }
+    }
+    impl Default for SPI_WRITE_FILTER_CTRL {
+        #[inline(always)]
+        fn default() -> SPI_WRITE_FILTER_CTRL {
+            SPI_WRITE_FILTER_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for SPI_WRITE_FILTER_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("SPI_WRITE_FILTER_CTRL")
+                .field("FILTER1_MODE", &self.FILTER1_MODE())
+                .field("FILTER2_MODE", &self.FILTER2_MODE())
+                .field("FILTER3_MODE", &self.FILTER3_MODE())
+                .field("FILTER4_MODE", &self.FILTER4_MODE())
+                .field("FILTER5_MODE", &self.FILTER5_MODE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for SPI_WRITE_FILTER_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "SPI_WRITE_FILTER_CTRL {{ FILTER1_MODE: {=u8:?}, FILTER2_MODE: {=u8:?}, FILTER3_MODE: {=u8:?}, FILTER4_MODE: {=u8:?}, FILTER5_MODE: {=u8:?} }}",
                 self.FILTER1_MODE(), self.FILTER2_MODE(), self.FILTER3_MODE(), self
                 .FILTER4_MODE(), self.FILTER5_MODE()
             )

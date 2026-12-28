@@ -93,6 +93,10 @@ const (
 	MBOXBase = 0x1e789200
 	// I2C controllers
 	I2CBase = 0x1e78a000
+	// SPI flash controller of the host firmware
+	SPIBase = 0x1e630000
+	// Older register set of the boot flash controller, chip select 0 only
+	SMCBase = 0x16000000
 )
 
 // Interrupt numbers.
