@@ -802,7 +802,7 @@ fieldset/SDMC_POWER_CTRL:
     - name: READ_ODT_LATENCY
       description: >
         Bits [15:14]: Read ODT latency: 0 = 3 or 4 clocks, 1 = 5 or 6, 2 = 7
-        or 8, 3 = 9 or 10. Same as the CL setting in AC_TIMING2.
+        or 8, 3 = 9 or 10. Use the upper two bits of AC_TIMING2.CL.
       bit_offset: 14
       bit_size: 2
     - name: CMD_INPUT_ALWAYS_ON

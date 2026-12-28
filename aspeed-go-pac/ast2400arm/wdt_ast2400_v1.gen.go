@@ -9,10 +9,10 @@ type WDT struct {
 	Base uintptr
 }
 
-// ReadStatus reads STATUS: Current counter value. Holds while the timer is disabled. Reset 0x03EF1480.
+// ReadStatus reads STATUS: Current counter value. Resets to 0x03938700 on WDT2. Holds while the timer is disabled. Reset 0x03EF1480.
 func (p WDT) ReadStatus() WDTCounter { return WDTCounter(reg.Read32(p.Base)) }
 
-// ReadReload reads RELOAD: Value that is copied into STATUS after a reset or a restart. Reset 0x03EF1480.
+// ReadReload reads RELOAD: Value that is copied into STATUS after a reset or a restart. Resets to 0x11E1A300 on WDT2. Reset 0x03EF1480.
 func (p WDT) ReadReload() WDTCounter { return WDTCounter(reg.Read32(p.Base + 0x4)) }
 
 // WriteReload writes RELOAD.
@@ -21,7 +21,7 @@ func (p WDT) WriteReload(v WDTCounter) { reg.Write32(p.Base+0x4, uint32(v)) }
 // WriteRestart writes RESTART: Restart: copy RELOAD into the counter. Reset 0.
 func (p WDT) WriteRestart(v WDTRestart) { reg.Write32(p.Base+0x8, uint32(v)) }
 
-// ReadCtrl reads CTRL: Timer control. Reset 0.
+// ReadCtrl reads CTRL: Timer control. Resets to 0x52 on WDT2. Reset 0.
 func (p WDT) ReadCtrl() WDTCtrl { return WDTCtrl(reg.Read32(p.Base + 0xc)) }
 
 // WriteCtrl writes CTRL.
@@ -70,10 +70,10 @@ func (v WDTCounter) Value() uint32 { return uint32(v) }
 // WithValue returns v with another Value.
 func (v WDTCounter) WithValue(x uint32) WDTCounter { return WDTCounter(x) }
 
-// WDTCtrl: Timer control.
+// WDTCtrl: Timer control. Resets to 0x52 on WDT2.
 type WDTCtrl uint32
 
-// WDTEn returns bit [0]: 1 = count down.
+// WDTEn returns bit [0]: 1 = count down. On WDT2 it starts with the second-boot strap; firmware must clear it after a good boot.
 func (v WDTCtrl) WDTEn() bool { return v&1 != 0 }
 
 // WithWDTEn returns v with another WDTEn.
@@ -106,7 +106,7 @@ func (v WDTCtrl) WithWDTIntr(on bool) WDTCtrl {
 	return v &^ (1 << 2)
 }
 
-// WDTExt returns bit [3]: 1 = drive the reset output pin with a high pulse when the time is over. Only the chip reset input ends the pulse.
+// WDTExt returns bit [3]: 1 = drive the reset output pin with a high pulse when the time is over. The pulse is RESET_WIDTH long, only the chip reset input ends it early.
 func (v WDTCtrl) WDTExt() bool { return v&(1<<3) != 0 }
 
 // WithWDTExt returns v with another WDTExt.

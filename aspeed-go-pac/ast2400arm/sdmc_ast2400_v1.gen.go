@@ -1474,7 +1474,7 @@ func (v SDMCPowerCtrl) WithInternalOdtExtend(on bool) SDMCPowerCtrl {
 	return v &^ (1 << 13)
 }
 
-// ReadOdtLatency returns bits [15:14]: Read ODT latency: 0 = 3 or 4 clocks, 1 = 5 or 6, 2 = 7 or 8, 3 = 9 or 10. Same as the CL setting in AC_TIMING2.
+// ReadOdtLatency returns bits [15:14]: Read ODT latency: 0 = 3 or 4 clocks, 1 = 5 or 6, 2 = 7 or 8, 3 = 9 or 10. Use the upper two bits of AC_TIMING2.CL.
 func (v SDMCPowerCtrl) ReadOdtLatency() uint8 { return uint8(v >> 14 & 0x3) }
 
 // WithReadOdtLatency returns v with another ReadOdtLatency.

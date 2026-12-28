@@ -12,16 +12,16 @@ block/WDT:
   items:
     - name: STATUS
       description: >
-        Current counter value, 22 s after reset. Holds while the timer is
-        disabled. Reset 0x014FB180.
+        Current counter value. It starts with 22 s, on WDT3 with 1 s. Holds
+        while the timer is disabled. Reset 0x014FB180.
       byte_offset: 0x0
       access: Read
       fieldset: WDT_COUNTER
 
     - name: RELOAD
       description: >
-        Value that is copied into STATUS after a reset or a restart. Reset
-        0x014FB180.
+        Value that is copied into STATUS after a reset or a restart. Resets to
+        0x000F4240 on WDT3. Reset 0x014FB180.
       byte_offset: 0x4
       fieldset: WDT_COUNTER
 
@@ -34,7 +34,8 @@ block/WDT:
 
     - name: CTRL
       description: >
-        Timer control. Reset 0x10.
+        Timer control. Resets to 0x52 on WDT2 and to 0x153 on WDT3. Reset
+        0x10.
       byte_offset: 0xc
       fieldset: WDT_CTRL
 
@@ -54,10 +55,8 @@ block/WDT:
 
     - name: RESET_WIDTH
       description: >
-        Output pulse of the reset pin. Not on WDT3. The two polarity bits (31
-        and 30) change only when bits 31:24 of the same write hold a key: 0xA5
-        sets ACTIVE_HIGH and 0x5A clears it, 0xA8 sets PUSH_PULL and 0x8A
-        clears it. Any other key leaves them as they are. Reset 0xFF.
+        Output pulse of the reset pin. Not on WDT3. ACTIVE_HIGH and PUSH_PULL
+        change only through KEY, which shares their bits. Reset 0xFF.
       byte_offset: 0x18
       fieldset: WDT_RESET_WIDTH
 
@@ -91,11 +90,13 @@ fieldset/WDT_RESTART:
 
 fieldset/WDT_CTRL:
   description: >
-    Timer control.
+    Timer control. Resets to 0x52 on WDT2 and to 0x153 on WDT3.
   fields:
     - name: WDT_EN
       description: >
-        Bit [0]: 1 = count down.
+        Bit [0]: 1 = count down. On WDT2 it starts with the second-boot strap;
+        firmware must clear it after a good boot. WDT3 starts enabled, to
+        detect the address mode of the flash; firmware should stop it early.
       bit_offset: 0
       bit_size: 1
     - name: RST_SYS
@@ -191,10 +192,8 @@ fieldset/WDT_CLEAR_TIMEOUT_STATUS:
 
 fieldset/WDT_RESET_WIDTH:
   description: >
-    Output pulse of the reset pin. Not on WDT3. The two polarity bits (31 and
-    30) change only when bits 31:24 of the same write hold a key: 0xA5 sets
-    ACTIVE_HIGH and 0x5A clears it, 0xA8 sets PUSH_PULL and 0x8A clears it.
-    Any other key leaves them as they are.
+    Output pulse of the reset pin. Not on WDT3. ACTIVE_HIGH and PUSH_PULL
+    change only through KEY, which shares their bits.
   fields:
     - name: WIDTH
       description: >
@@ -205,18 +204,20 @@ fieldset/WDT_RESET_WIDTH:
       bit_size: 20
     - name: KEY
       description: >
-        Bits [29:24] (write-only): Upper part of the key byte, see above. Bits
-        31 and 30 of the key byte are the two bits above.
+        Bits [31:24] (write-only): Key: 0xA5 sets ACTIVE_HIGH and 0x5A clears
+        it, 0xA8 sets PUSH_PULL and 0x8A clears it. Any other value changes
+        neither.
       bit_offset: 24
-      bit_size: 6
+      bit_size: 8
     - name: PUSH_PULL
       description: >
-        Bit [30]: Output driver: 0 = open drain, 1 = push-pull.
+        Bit [30] (read-only): Output driver: 0 = open drain, 1 = push-pull.
       bit_offset: 30
       bit_size: 1
     - name: ACTIVE_HIGH
       description: >
-        Bit [31]: Pulse level: 0 = low, 1 = high. Open drain output.
+        Bit [31] (read-only): Pulse level: 0 = low, 1 = high. Open drain
+        output.
       bit_offset: 31
       bit_size: 1
 

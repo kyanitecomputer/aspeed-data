@@ -59796,14 +59796,14 @@ pub mod sdmc_ast2500_v1 {
         pub const fn set_LOOPBACK(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
         }
-        ///Bit \[9\]: 1 = ECC initialisation mode, 0 = normal test mode. Sequence: set ECC_EN and ECC_RANGE, clear TEST_INIT_VAL, write TEST_CTRL = 0x221, wait for DONE, write TEST_CTRL = 0, write INT_CTRL = 0x80000000, then 0.
+        ///Bit \[9\]: 1 = ECC initialisation mode, 0 = normal test mode. ECC needs the cache: if it is off, set CONFIG.CACHE_INIT_EN, wait for CONFIG.CACHE_INIT_DONE, then set CONFIG.CACHE_EN. Sequence: set ECC_EN and ECC_RANGE, clear TEST_INIT_VAL, write TEST_CTRL = 0x221, wait for DONE, write TEST_CTRL = 0, write INT_CTRL = 0x80000000, then 0.
         #[must_use]
         #[inline(always)]
         pub const fn ECC_INIT(&self) -> bool {
             let val = (self.0 >> 9usize) & 0x01;
             val != 0
         }
-        ///Bit \[9\]: 1 = ECC initialisation mode, 0 = normal test mode. Sequence: set ECC_EN and ECC_RANGE, clear TEST_INIT_VAL, write TEST_CTRL = 0x221, wait for DONE, write TEST_CTRL = 0, write INT_CTRL = 0x80000000, then 0.
+        ///Bit \[9\]: 1 = ECC initialisation mode, 0 = normal test mode. ECC needs the cache: if it is off, set CONFIG.CACHE_INIT_EN, wait for CONFIG.CACHE_INIT_DONE, then set CONFIG.CACHE_EN. Sequence: set ECC_EN and ECC_RANGE, clear TEST_INIT_VAL, write TEST_CTRL = 0x221, wait for DONE, write TEST_CTRL = 0, write INT_CTRL = 0x80000000, then 0.
         #[inline(always)]
         pub const fn set_ECC_INIT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
@@ -63296,6 +63296,18 @@ pub mod timer_ast2500_v1 {
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct TMC_CTRL3(pub u32);
     impl TMC_CTRL3 {
+        ///Bits \[7:0\] (write-only): Command: 0xAE sets SEPARATE_CLR, 0xEA clears it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (write-only): Command: 0xAE sets SEPARATE_CLR, 0xEA clears it.
+        #[inline(always)]
+        pub const fn set_CMD(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
         ///Bit \[0\] (read-only): 0 = writes to CTRL set and clear bits, 1 = writes only set bits and CTRL_CLR clears them.
         #[must_use]
         #[inline(always)]
@@ -63308,18 +63320,6 @@ pub mod timer_ast2500_v1 {
         pub const fn set_SEPARATE_CLR(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
         }
-        ///Bits \[7:1\] (write-only): Upper bits of the command byte. Write the whole byte, 0xAE selects the separate clear mode and 0xEA the plain mode.
-        #[must_use]
-        #[inline(always)]
-        pub const fn CMD(&self) -> u8 {
-            let val = (self.0 >> 1usize) & 0x7f;
-            val as u8
-        }
-        ///Bits \[7:1\] (write-only): Upper bits of the command byte. Write the whole byte, 0xAE selects the separate clear mode and 0xEA the plain mode.
-        #[inline(always)]
-        pub const fn set_CMD(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x7f << 1usize)) | (((val as u32) & 0x7f) << 1usize);
-        }
     }
     impl Default for TMC_CTRL3 {
         #[inline(always)]
@@ -63330,8 +63330,8 @@ pub mod timer_ast2500_v1 {
     impl core::fmt::Debug for TMC_CTRL3 {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
             f.debug_struct("TMC_CTRL3")
-                .field("SEPARATE_CLR", &self.SEPARATE_CLR())
                 .field("CMD", &self.CMD())
+                .field("SEPARATE_CLR", &self.SEPARATE_CLR())
                 .finish()
         }
     }
@@ -63339,8 +63339,8 @@ pub mod timer_ast2500_v1 {
     impl defmt::Format for TMC_CTRL3 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
-                f, "TMC_CTRL3 {{ SEPARATE_CLR: {=bool:?}, CMD: {=u8:?} }}", self
-                .SEPARATE_CLR(), self.CMD()
+                f, "TMC_CTRL3 {{ CMD: {=u8:?}, SEPARATE_CLR: {=bool:?} }}", self.CMD(),
+                self.SEPARATE_CLR()
             )
         }
     }
@@ -79676,12 +79676,12 @@ pub mod wdt_ast2500_v1 {
         pub const fn as_ptr(&self) -> *mut () {
             self.ptr as _
         }
-        ///Current counter value, 22 s after reset. Holds while the timer is disabled. Reset 0x014FB180.
+        ///Current counter value. It starts with 22 s, on WDT3 with 1 s. Holds while the timer is disabled. Reset 0x014FB180.
         #[inline(always)]
         pub const fn STATUS(self) -> crate::common::Reg<WDT_COUNTER, crate::common::R> {
             unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
         }
-        ///Value that is copied into STATUS after a reset or a restart. Reset 0x014FB180.
+        ///Value that is copied into STATUS after a reset or a restart. Resets to 0x000F4240 on WDT3. Reset 0x014FB180.
         #[inline(always)]
         pub const fn RELOAD(self) -> crate::common::Reg<WDT_COUNTER, crate::common::RW> {
             unsafe {
@@ -79695,7 +79695,7 @@ pub mod wdt_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
             }
         }
-        ///Timer control. Reset 0x10.
+        ///Timer control. Resets to 0x52 on WDT2 and to 0x153 on WDT3. Reset 0x10.
         #[inline(always)]
         pub const fn CTRL(self) -> crate::common::Reg<WDT_CTRL, crate::common::RW> {
             unsafe {
@@ -79720,7 +79720,7 @@ pub mod wdt_ast2500_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
             }
         }
-        ///Output pulse of the reset pin. Not on WDT3. The two polarity bits (31 and 30) change only when bits 31:24 of the same write hold a key: 0xA5 sets ACTIVE_HIGH and 0x5A clears it, 0xA8 sets PUSH_PULL and 0x8A clears it. Any other key leaves them as they are. Reset 0xFF.
+        ///Output pulse of the reset pin. Not on WDT3. ACTIVE_HIGH and PUSH_PULL change only through KEY, which shares their bits. Reset 0xFF.
         #[inline(always)]
         pub const fn RESET_WIDTH(
             self,
@@ -79829,19 +79829,19 @@ pub mod wdt_ast2500_v1 {
             defmt::write!(f, "WDT_COUNTER {{ VALUE: {=u32:?} }}", self.VALUE())
         }
     }
-    ///Timer control.
+    ///Timer control. Resets to 0x52 on WDT2 and to 0x153 on WDT3.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct WDT_CTRL(pub u32);
     impl WDT_CTRL {
-        ///Bit \[0\]: 1 = count down.
+        ///Bit \[0\]: 1 = count down. On WDT2 it starts with the second-boot strap; firmware must clear it after a good boot. WDT3 starts enabled, to detect the address mode of the flash; firmware should stop it early.
         #[must_use]
         #[inline(always)]
         pub const fn WDT_EN(&self) -> bool {
             let val = (self.0 >> 0usize) & 0x01;
             val != 0
         }
-        ///Bit \[0\]: 1 = count down.
+        ///Bit \[0\]: 1 = count down. On WDT2 it starts with the second-boot strap; firmware must clear it after a good boot. WDT3 starts enabled, to detect the address mode of the flash; firmware should stop it early.
         #[inline(always)]
         pub const fn set_WDT_EN(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
@@ -80347,7 +80347,7 @@ pub mod wdt_ast2500_v1 {
             )
         }
     }
-    ///Output pulse of the reset pin. Not on WDT3. The two polarity bits (31 and 30) change only when bits 31:24 of the same write hold a key: 0xA5 sets ACTIVE_HIGH and 0x5A clears it, 0xA8 sets PUSH_PULL and 0x8A clears it. Any other key leaves them as they are.
+    ///Output pulse of the reset pin. Not on WDT3. ACTIVE_HIGH and PUSH_PULL change only through KEY, which shares their bits.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct WDT_RESET_WIDTH(pub u32);
@@ -80365,38 +80365,38 @@ pub mod wdt_ast2500_v1 {
             self.0 = (self.0 & !(0x000f_ffff << 0usize))
                 | (((val as u32) & 0x000f_ffff) << 0usize);
         }
-        ///Bits \[29:24\] (write-only): Upper part of the key byte, see above. Bits 31 and 30 of the key byte are the two bits above.
+        ///Bits \[31:24\] (write-only): Key: 0xA5 sets ACTIVE_HIGH and 0x5A clears it, 0xA8 sets PUSH_PULL and 0x8A clears it. Any other value changes neither.
         #[must_use]
         #[inline(always)]
         pub const fn KEY(&self) -> u8 {
-            let val = (self.0 >> 24usize) & 0x3f;
+            let val = (self.0 >> 24usize) & 0xff;
             val as u8
         }
-        ///Bits \[29:24\] (write-only): Upper part of the key byte, see above. Bits 31 and 30 of the key byte are the two bits above.
+        ///Bits \[31:24\] (write-only): Key: 0xA5 sets ACTIVE_HIGH and 0x5A clears it, 0xA8 sets PUSH_PULL and 0x8A clears it. Any other value changes neither.
         #[inline(always)]
         pub const fn set_KEY(&mut self, val: u8) {
-            self.0 = (self.0 & !(0x3f << 24usize)) | (((val as u32) & 0x3f) << 24usize);
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
         }
-        ///Bit \[30\]: Output driver: 0 = open drain, 1 = push-pull.
+        ///Bit \[30\] (read-only): Output driver: 0 = open drain, 1 = push-pull.
         #[must_use]
         #[inline(always)]
         pub const fn PUSH_PULL(&self) -> bool {
             let val = (self.0 >> 30usize) & 0x01;
             val != 0
         }
-        ///Bit \[30\]: Output driver: 0 = open drain, 1 = push-pull.
+        ///Bit \[30\] (read-only): Output driver: 0 = open drain, 1 = push-pull.
         #[inline(always)]
         pub const fn set_PUSH_PULL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
         }
-        ///Bit \[31\]: Pulse level: 0 = low, 1 = high. Open drain output.
+        ///Bit \[31\] (read-only): Pulse level: 0 = low, 1 = high. Open drain output.
         #[must_use]
         #[inline(always)]
         pub const fn ACTIVE_HIGH(&self) -> bool {
             let val = (self.0 >> 31usize) & 0x01;
             val != 0
         }
-        ///Bit \[31\]: Pulse level: 0 = low, 1 = high. Open drain output.
+        ///Bit \[31\] (read-only): Pulse level: 0 = low, 1 = high. Open drain output.
         #[inline(always)]
         pub const fn set_ACTIVE_HIGH(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);

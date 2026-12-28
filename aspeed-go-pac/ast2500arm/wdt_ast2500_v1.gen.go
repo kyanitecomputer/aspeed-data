@@ -9,10 +9,10 @@ type WDT struct {
 	Base uintptr
 }
 
-// ReadStatus reads STATUS: Current counter value, 22 s after reset. Holds while the timer is disabled. Reset 0x014FB180.
+// ReadStatus reads STATUS: Current counter value. It starts with 22 s, on WDT3 with 1 s. Holds while the timer is disabled. Reset 0x014FB180.
 func (p WDT) ReadStatus() WDTCounter { return WDTCounter(reg.Read32(p.Base)) }
 
-// ReadReload reads RELOAD: Value that is copied into STATUS after a reset or a restart. Reset 0x014FB180.
+// ReadReload reads RELOAD: Value that is copied into STATUS after a reset or a restart. Resets to 0x000F4240 on WDT3. Reset 0x014FB180.
 func (p WDT) ReadReload() WDTCounter { return WDTCounter(reg.Read32(p.Base + 0x4)) }
 
 // WriteReload writes RELOAD.
@@ -21,7 +21,7 @@ func (p WDT) WriteReload(v WDTCounter) { reg.Write32(p.Base+0x4, uint32(v)) }
 // WriteRestart writes RESTART: Restart: copy RELOAD into the counter. Reset 0.
 func (p WDT) WriteRestart(v WDTRestart) { reg.Write32(p.Base+0x8, uint32(v)) }
 
-// ReadCtrl reads CTRL: Timer control. Reset 0x10.
+// ReadCtrl reads CTRL: Timer control. Resets to 0x52 on WDT2 and to 0x153 on WDT3. Reset 0x10.
 func (p WDT) ReadCtrl() WDTCtrl { return WDTCtrl(reg.Read32(p.Base + 0xc)) }
 
 // WriteCtrl writes CTRL.
@@ -33,7 +33,7 @@ func (p WDT) ReadTimeoutStatus() WDTTimeoutStatus { return WDTTimeoutStatus(reg.
 // WriteClearTimeoutStatus writes CLEAR_TIMEOUT_STATUS: Clears bits of TIMEOUT_STATUS. Reset 0.
 func (p WDT) WriteClearTimeoutStatus(v WDTClearTimeoutStatus) { reg.Write32(p.Base+0x14, uint32(v)) }
 
-// ReadResetWidth reads RESET_WIDTH: Output pulse of the reset pin. Not on WDT3. The two polarity bits (31 and 30) change only when bits 31:24 of the same write hold a key: 0xA5 sets ACTIVE_HIGH and 0x5A clears it, 0xA8 sets PUSH_PULL and 0x8A clears it. Any other key leaves them as they are. Reset 0xFF.
+// ReadResetWidth reads RESET_WIDTH: Output pulse of the reset pin. Not on WDT3. ACTIVE_HIGH and PUSH_PULL change only through KEY, which shares their bits. Reset 0xFF.
 func (p WDT) ReadResetWidth() WDTResetWidth { return WDTResetWidth(reg.Read32(p.Base + 0x18)) }
 
 // WriteResetWidth writes RESET_WIDTH.
@@ -76,10 +76,10 @@ func (v WDTCounter) Value() uint32 { return uint32(v) }
 // WithValue returns v with another Value.
 func (v WDTCounter) WithValue(x uint32) WDTCounter { return WDTCounter(x) }
 
-// WDTCtrl: Timer control.
+// WDTCtrl: Timer control. Resets to 0x52 on WDT2 and to 0x153 on WDT3.
 type WDTCtrl uint32
 
-// WDTEn returns bit [0]: 1 = count down.
+// WDTEn returns bit [0]: 1 = count down. On WDT2 it starts with the second-boot strap; firmware must clear it after a good boot. WDT3 starts enabled, to detect the address mode of the flash; firmware should stop it early.
 func (v WDTCtrl) WDTEn() bool { return v&1 != 0 }
 
 // WithWDTEn returns v with another WDTEn.
@@ -457,7 +457,7 @@ func (v WDTResetMask) WithMisc(on bool) WDTResetMask {
 	return v &^ (1 << 25)
 }
 
-// WDTResetWidth: Output pulse of the reset pin. Not on WDT3. The two polarity bits (31 and 30) change only when bits 31:24 of the same write hold a key: 0xA5 sets ACTIVE_HIGH and 0x5A clears it, 0xA8 sets PUSH_PULL and 0x8A clears it. Any other key leaves them as they are.
+// WDTResetWidth: Output pulse of the reset pin. Not on WDT3. ACTIVE_HIGH and PUSH_PULL change only through KEY, which shares their bits.
 type WDTResetWidth uint32
 
 // Width returns bits [19:0]: Pulse length in microseconds, 256 after reset. The hardware counts it down while the pulse runs and restores it afterwards.
@@ -468,15 +468,15 @@ func (v WDTResetWidth) WithWidth(x uint32) WDTResetWidth {
 	return v&^0xfffff | WDTResetWidth(x)&0xfffff
 }
 
-// Key returns bits [29:24] (write-only): Upper part of the key byte, see above. Bits 31 and 30 of the key byte are the two bits above.
-func (v WDTResetWidth) Key() uint8 { return uint8(v >> 24 & 0x3f) }
+// Key returns bits [31:24] (write-only): Key: 0xA5 sets ACTIVE_HIGH and 0x5A clears it, 0xA8 sets PUSH_PULL and 0x8A clears it. Any other value changes neither.
+func (v WDTResetWidth) Key() uint8 { return uint8(v >> 24 & 0xff) }
 
 // WithKey returns v with another Key.
 func (v WDTResetWidth) WithKey(x uint8) WDTResetWidth {
-	return v&^(0x3f<<24) | WDTResetWidth(x)&0x3f<<24
+	return v&^(0xff<<24) | WDTResetWidth(x)&0xff<<24
 }
 
-// PushPull returns bit [30]: Output driver: 0 = open drain, 1 = push-pull.
+// PushPull returns bit [30] (read-only): Output driver: 0 = open drain, 1 = push-pull.
 func (v WDTResetWidth) PushPull() bool { return v&(1<<30) != 0 }
 
 // WithPushPull returns v with another PushPull.
@@ -487,7 +487,7 @@ func (v WDTResetWidth) WithPushPull(on bool) WDTResetWidth {
 	return v &^ (1 << 30)
 }
 
-// ActiveHigh returns bit [31]: Pulse level: 0 = low, 1 = high. Open drain output.
+// ActiveHigh returns bit [31] (read-only): Pulse level: 0 = low, 1 = high. Open drain output.
 func (v WDTResetWidth) ActiveHigh() bool { return v&(1<<31) != 0 }
 
 // WithActiveHigh returns v with another ActiveHigh.

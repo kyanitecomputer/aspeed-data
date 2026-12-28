@@ -1146,10 +1146,11 @@ fieldset/SDMC_TEST_CTRL:
       bit_size: 1
     - name: ECC_INIT
       description: >
-        Bit [9]: 1 = ECC initialisation mode, 0 = normal test mode. Sequence:
-        set ECC_EN and ECC_RANGE, clear TEST_INIT_VAL, write TEST_CTRL =
-        0x221, wait for DONE, write TEST_CTRL = 0, write INT_CTRL =
-        0x80000000, then 0.
+        Bit [9]: 1 = ECC initialisation mode, 0 = normal test mode. ECC needs
+        the cache: if it is off, set CONFIG.CACHE_INIT_EN, wait for
+        CONFIG.CACHE_INIT_DONE, then set CONFIG.CACHE_EN. Sequence: set ECC_EN
+        and ECC_RANGE, clear TEST_INIT_VAL, write TEST_CTRL = 0x221, wait for
+        DONE, write TEST_CTRL = 0, write INT_CTRL = 0x80000000, then 0.
       bit_offset: 9
       bit_size: 1
     - name: ECC_SCRUB_EN

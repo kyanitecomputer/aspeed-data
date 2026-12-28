@@ -153972,7 +153972,7 @@ pub mod wdt_ast2600_v1 {
                 crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
             }
         }
-        ///Pulse on the output pin. Bits 31:24 are written with a key: 0xA5 sets and 0x5A clears ACTIVE_HIGH, 0xA8 and 0x8A do it for PUSH_PULL, 0xA3 and 0x3A for ON_PRE_TIMEOUT. Any other value changes none of them. Reset 0xFF.
+        ///Pulse on the output pin. ACTIVE_HIGH, PUSH_PULL and ON_PRE_TIMEOUT change only through KEY, which shares their bits. Reset 0xFF.
         #[inline(always)]
         pub const fn RESET_WIDTH(
             self,
@@ -155058,7 +155058,7 @@ pub mod wdt_ast2600_v1 {
             )
         }
     }
-    ///Pulse on the output pin. Bits 31:24 are written with a key: 0xA5 sets and 0x5A clears ACTIVE_HIGH, 0xA8 and 0x8A do it for PUSH_PULL, 0xA3 and 0x3A for ON_PRE_TIMEOUT. Any other value changes none of them.
+    ///Pulse on the output pin. ACTIVE_HIGH, PUSH_PULL and ON_PRE_TIMEOUT change only through KEY, which shares their bits.
     #[repr(transparent)]
     #[derive(Copy, Clone, Eq, PartialEq)]
     pub struct WDT_RESET_WIDTH(pub u32);
@@ -155076,38 +155076,50 @@ pub mod wdt_ast2600_v1 {
             self.0 = (self.0 & !(0x000f_ffff << 0usize))
                 | (((val as u32) & 0x000f_ffff) << 0usize);
         }
-        ///Bit \[29\]: Pulse: 0 = when the time is over, 1 = at the pre-timeout.
+        ///Bits \[31:24\] (write-only): Key: 0xA5 sets and 0x5A clears ACTIVE_HIGH, 0xA8 and 0x8A do it for PUSH_PULL, 0xA3 and 0x3A for ON_PRE_TIMEOUT. Any other value changes none of them.
+        #[must_use]
+        #[inline(always)]
+        pub const fn KEY(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[31:24\] (write-only): Key: 0xA5 sets and 0x5A clears ACTIVE_HIGH, 0xA8 and 0x8A do it for PUSH_PULL, 0xA3 and 0x3A for ON_PRE_TIMEOUT. Any other value changes none of them.
+        #[inline(always)]
+        pub const fn set_KEY(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 24usize)) | (((val as u32) & 0xff) << 24usize);
+        }
+        ///Bit \[29\] (read-only): Pulse: 0 = when the time is over, 1 = at the pre-timeout.
         #[must_use]
         #[inline(always)]
         pub const fn ON_PRE_TIMEOUT(&self) -> bool {
             let val = (self.0 >> 29usize) & 0x01;
             val != 0
         }
-        ///Bit \[29\]: Pulse: 0 = when the time is over, 1 = at the pre-timeout.
+        ///Bit \[29\] (read-only): Pulse: 0 = when the time is over, 1 = at the pre-timeout.
         #[inline(always)]
         pub const fn set_ON_PRE_TIMEOUT(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
         }
-        ///Bit \[30\]: Driver: 0 = open drain, 1 = push-pull.
+        ///Bit \[30\] (read-only): Driver: 0 = open drain, 1 = push-pull.
         #[must_use]
         #[inline(always)]
         pub const fn PUSH_PULL(&self) -> bool {
             let val = (self.0 >> 30usize) & 0x01;
             val != 0
         }
-        ///Bit \[30\]: Driver: 0 = open drain, 1 = push-pull.
+        ///Bit \[30\] (read-only): Driver: 0 = open drain, 1 = push-pull.
         #[inline(always)]
         pub const fn set_PUSH_PULL(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
         }
-        ///Bit \[31\]: Level of the pulse: 0 = low, 1 = high.
+        ///Bit \[31\] (read-only): Level of the pulse: 0 = low, 1 = high.
         #[must_use]
         #[inline(always)]
         pub const fn ACTIVE_HIGH(&self) -> bool {
             let val = (self.0 >> 31usize) & 0x01;
             val != 0
         }
-        ///Bit \[31\]: Level of the pulse: 0 = low, 1 = high.
+        ///Bit \[31\] (read-only): Level of the pulse: 0 = low, 1 = high.
         #[inline(always)]
         pub const fn set_ACTIVE_HIGH(&mut self, val: bool) {
             self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
@@ -155123,6 +155135,7 @@ pub mod wdt_ast2600_v1 {
         fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
             f.debug_struct("WDT_RESET_WIDTH")
                 .field("WIDTH", &self.WIDTH())
+                .field("KEY", &self.KEY())
                 .field("ON_PRE_TIMEOUT", &self.ON_PRE_TIMEOUT())
                 .field("PUSH_PULL", &self.PUSH_PULL())
                 .field("ACTIVE_HIGH", &self.ACTIVE_HIGH())
@@ -155134,8 +155147,9 @@ pub mod wdt_ast2600_v1 {
         fn format(&self, f: defmt::Formatter) {
             defmt::write!(
                 f,
-                "WDT_RESET_WIDTH {{ WIDTH: {=u32:?}, ON_PRE_TIMEOUT: {=bool:?}, PUSH_PULL: {=bool:?}, ACTIVE_HIGH: {=bool:?} }}",
-                self.WIDTH(), self.ON_PRE_TIMEOUT(), self.PUSH_PULL(), self.ACTIVE_HIGH()
+                "WDT_RESET_WIDTH {{ WIDTH: {=u32:?}, KEY: {=u8:?}, ON_PRE_TIMEOUT: {=bool:?}, PUSH_PULL: {=bool:?}, ACTIVE_HIGH: {=bool:?} }}",
+                self.WIDTH(), self.KEY(), self.ON_PRE_TIMEOUT(), self.PUSH_PULL(), self
+                .ACTIVE_HIGH()
             )
         }
     }
