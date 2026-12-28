@@ -1,0 +1,32 @@
+# AST2600, view of the main cores (two Cortex-A7).
+#
+# data/chips/ast2600.yaml is the same chip as its Cortex-M3 sees it, with
+# the peripherals at 0x7E00_0000 instead of 0x1E00_0000.
+#
+# Memory: DDR3L or DDR4 at 0x8000_0000 (up to 2 GiB), flash window of the
+#      FMC at 0x2000_0000.
+# Interrupts: GIC, driven by the firmware itself (arch: bare).
+#
+# UARTs reuse uart_v1 (16550, 4-byte stride).
+
+name:   AST2600_ARM
+family: ast26xx
+core:   cortex-a7
+target: armv7a-none-eabi
+arch:   bare
+num_irqs: 197
+
+# ── Peripheral instances ──────────────────────────────────────────────────────
+
+peripherals:
+  - name:    SDMC
+    block:   sdmc_ast2600_v1::SDMC
+    address: 0x1E6E0000
+    description: "SDRAM memory controller (SDMC)"
+
+  - name:    UART5
+    block:   uart_v1::UART
+    address: 0x1E784000
+    description: "UART5 (BMC debug UART, 16550, 4-byte stride)"
+
+interrupts: []

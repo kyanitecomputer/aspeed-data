@@ -14,6 +14,7 @@ built on the result.
 | AST2400 | ARM926EJ-S |
 | AST2500 | ColdFire V1 |
 | AST2500 | ARM1176JZF-S |
+| AST2600 | Cortex-A7 |
 | AST2600 SSP | Cortex-M3 |
 | AST2700 BootMCU | RISC-V (RV32IMC) |
 | AST2700 SSP and TSP | Cortex-M4F |
