@@ -1,0 +1,1643 @@
+# AST2600 SPI flash controllers: firmware memory controller (FMC), SPI1, SPI2.
+#
+# Flash windows: FMC 0x2000_0000, SPI1 0x3000_0000, SPI2 0x5000_0000, 256 MiB
+# each. CE0 of the FMC also appears at address 0, where the CPU boots.
+
+block/FMC:
+  description: >
+    Firmware memory controller: boot SPI flash with 3 chip selects, DMA and
+    two boot watchdogs.
+  items:
+    - name: CE_TYPE
+      description: >
+        Write protection of whole chip selects and flash type. Reset 0x2A.
+      byte_offset: 0x0
+      fieldset: FMC_CE_TYPE
+
+    - name: CE_CTRL
+      description: >
+        Address mode and minimum idle time of the chip selects. Reset
+        0x00002A00.
+      byte_offset: 0x4
+      fieldset: FMC_CE_CTRL
+
+    - name: IRQ_CTRL
+      description: >
+        Interrupts and status. Reset 0.
+      byte_offset: 0x8
+      fieldset: FMC_IRQ_CTRL
+
+    - name: CMD_CTRL
+      description: >
+        Address and data bytes to leave out. Reset 0.
+      byte_offset: 0xc
+      fieldset: FMC_CMD_CTRL
+
+    - name: CE_N_CTRL
+      description: >
+        Control of a chip select. Reset 0x00000400.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x10
+      fieldset: FMC_CE_N_CTRL
+
+    - name: CE_N_ADDR_RANGE
+      description: >
+        Address range of a chip select. CE0 starts with 0x07F0_0000, 128 MiB,
+        the others with 0 = off.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x30
+      fieldset: FMC_ADDR_RANGE
+
+    - name: RESET_CMD_CTRL
+      description: >
+        Software reset of the flash after a watchdog reset. Brings the boot
+        flash back into its default state, for example out of QPI or 4-byte
+        address mode: wait for idle, 0x66, 0x99, wait for idle. Reset 0.
+      byte_offset: 0x50
+      fieldset: FMC_RESET_CMD_CTRL
+
+    - name: DUMMY_CYCLE_DATA
+      description: >
+        Data during the dummy cycles. Reset 0.
+      byte_offset: 0x54
+      fieldset: FMC_DUMMY_CYCLE_DATA
+
+    - name: WDT1_CTRL
+      description: >
+        Boot watchdog 1: finds the address mode of the boot flash. Changes
+        CE_CTRL.CE0_ADDR_4B every 2 seconds until the firmware stops it. Reset
+        0.
+      byte_offset: 0x60
+      fieldset: FMC_WDT1_CTRL
+
+    - name: WDT2_CTRL
+      description: >
+        Boot watchdog 2: starts the alternate firmware. When it expires, the
+        chip resets and boots from the other flash. The firmware has to stop
+        it if the straps started it. Reset 0.
+      byte_offset: 0x64
+      fieldset: FMC_WDT2_CTRL
+
+    - name: WDT2_RELOAD
+      description: >
+        Time of boot watchdog 2. Reset 0xE0.
+      byte_offset: 0x68
+      fieldset: FMC_WDT2_RELOAD
+
+    - name: WDT2_RESTART
+      description: >
+        Restarts boot watchdog 2. Reset 0.
+      byte_offset: 0x6c
+      access: Write
+      fieldset: FMC_WDT2_RESTART
+
+    - name: DMA_FIFO_LEVEL
+      description: >
+        Fill level of the FIFO in buffer mode. Reset 0.
+      byte_offset: 0x7c
+      fieldset: FMC_DMA_FIFO_LEVEL
+
+    - name: DMA_CTRL
+      description: >
+        DMA control. Reset 0.
+      byte_offset: 0x80
+      fieldset: FMC_DMA_CTRL
+
+    - name: DMA_FLASH_ADDR
+      description: >
+        Address in the flash. Undefined after reset.
+      byte_offset: 0x84
+      fieldset: FMC_DMA_FLASH_ADDR
+
+    - name: DMA_DRAM_ADDR
+      description: >
+        Address in DRAM or SRAM. Undefined after reset.
+      byte_offset: 0x88
+      fieldset: FMC_DMA_DRAM_ADDR
+
+    - name: DMA_LEN
+      description: >
+        Length of the transfer. Undefined after reset.
+      byte_offset: 0x8c
+      fieldset: FMC_DMA_LEN
+
+    - name: DMA_CHECKSUM
+      description: >
+        Sum of the 32-bit words read. Cleared by switching the DMA off. Reset
+        0.
+      byte_offset: 0x90
+      access: Read
+      fieldset: FMC_VALUE32
+
+    - name: READ_TIMING
+      description: >
+        Read delays of a chip select, one byte for each fast clock. Reset 0.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x94
+      fieldset: FMC_READ_TIMING
+
+    - name: CMD_FILTER_CTRL
+      description: >
+        Command filter: allow only the commands in FQCD and AQCD. Reset 0.
+      byte_offset: 0xa0
+      fieldset: FMC_CMD_FILTER_CTRL
+
+    - name: WRITE_FILTER_CTRL
+      description: >
+        Modes of the write address filters. Reset 0.
+      byte_offset: 0xa4
+      fieldset: FMC_WRITE_FILTER_CTRL
+
+    - name: LOCK_SRST
+      description: >
+        Locks registers until the next SRST#. A bit can only be set. Reset 0.
+      byte_offset: 0xa8
+      fieldset: FMC_LOCK_CTRL
+
+    - name: LOCK_WDT
+      description: >
+        Locks registers until the next watchdog reset. A bit can only be set.
+        Reset 0.
+      byte_offset: 0xac
+      fieldset: FMC_LOCK_CTRL
+
+    - name: WRITE_ADDR_FILTER
+      description: >
+        Address range of a write address filter. Reset 0.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0xb0
+      fieldset: FMC_WRITE_ADDR_FILTER
+
+    - name: FQCD
+      description: >
+        Commands that the command filter allows without a look at the address.
+        After reset 0x03, 0x0B, 0x9F, 0x05, 0x01, 0x06, 0x04. The controller
+        itself uses 0x03, 0x13, 0x05, 0x66 and 0x99.
+      array:
+        len: 20
+        stride: 0x4
+      byte_offset: 0x100
+      fieldset: FMC_FQCD
+
+    - name: AQCD
+      description: >
+        Commands that the command filter allows if the write address filters
+        allow the address. After reset 0x02 and 0xD8.
+      array:
+        len: 12
+        stride: 0x4
+      byte_offset: 0x150
+      fieldset: FMC_AQCD
+
+    - name: DMA_BUFFER
+      description: >
+        Buffer of the DMA, 256 bytes. With the DMA off it is plain memory. In
+        buffer mode the first word is the port of the FIFO: write it while the
+        FIFO is not full, read it while it is not empty. Undefined after
+        reset.
+      array:
+        len: 64
+        stride: 0x4
+      byte_offset: 0x200
+      fieldset: FMC_VALUE32
+
+block/SPI:
+  description: >
+    SPI flash controller. SPI1 serves the host's flash with 2 chip selects,
+    SPI2 has 3 chip selects.
+  items:
+    - name: CE_TYPE
+      description: >
+        Write protection of whole chip selects. Reset 0x0000000A.
+      byte_offset: 0x0
+      fieldset: SPI_CE_TYPE
+
+    - name: CE_CTRL
+      description: >
+        Address mode and minimum idle time of the chip selects. Reset
+        0x00002A00.
+      byte_offset: 0x4
+      fieldset: SPI_CE_CTRL
+
+    - name: IRQ_CTRL
+      description: >
+        Interrupts and status. Reset 0.
+      byte_offset: 0x8
+      fieldset: SPI_IRQ_CTRL
+
+    - name: CMD_CTRL
+      description: >
+        Address and data bytes to leave out. Reset 0.
+      byte_offset: 0xc
+      fieldset: SPI_CMD_CTRL
+
+    - name: CE_N_CTRL
+      description: >
+        Control of a chip select. CE2 only on SPI2. Reset 0x00000400.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x10
+      fieldset: FMC_CE_N_CTRL
+
+    - name: CE_N_ADDR_RANGE
+      description: >
+        Address range of a chip select. CE0 starts with 0x07F0_0000, 128 MiB,
+        the others with 0 = off.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x30
+      fieldset: FMC_ADDR_RANGE
+
+    - name: DUMMY_CYCLE_DATA
+      description: >
+        Data during the dummy cycles. Reset 0.
+      byte_offset: 0x54
+      fieldset: SPI_DUMMY_CYCLE_DATA
+
+    - name: ALT_BOOT
+      description: >
+        Alternate firmware of the host, only on SPI1. The straps can fix these
+        fields; otherwise the firmware sets a bit by writing 1. Reset 0.
+      byte_offset: 0x64
+      fieldset: SPI_ALT_BOOT
+
+    - name: HOST_CMD4
+      description: >
+        Commands for the host's direct access, only on SPI1. Reset 0x00001303.
+      byte_offset: 0x6c
+      fieldset: SPI_HOST_CMD4
+
+    - name: HOST_CMD1
+      description: >
+        Commands for the host's direct access and its state, only on SPI1.
+        Reset 0x80000605.
+      byte_offset: 0x70
+      fieldset: SPI_HOST_CMD1
+
+    - name: HOST_CMD2
+      description: >
+        Commands for the host's direct access, only on SPI1. Reset 0x21201202.
+      byte_offset: 0x74
+      fieldset: SPI_HOST_CMD2
+
+    - name: HOST_CMD3
+      description: >
+        Commands for the host's direct access, only on SPI1. Reset 0xDCD85C52.
+      byte_offset: 0x78
+      fieldset: SPI_HOST_CMD3
+
+    - name: DMA_FIFO_LEVEL
+      description: >
+        Fill level of the FIFO in buffer mode. Reset 0.
+      byte_offset: 0x7c
+      fieldset: SPI_DMA_FIFO_LEVEL
+
+    - name: DMA_CTRL
+      description: >
+        DMA control. The host and the BMC share the DMA: ask with REQUEST and
+        wait for GRANT, or all DMA registers ignore writes. Reset 0.
+      byte_offset: 0x80
+      fieldset: SPI_DMA_CTRL
+
+    - name: DMA_FLASH_ADDR
+      description: >
+        Address in the flash. Undefined after reset.
+      byte_offset: 0x84
+      fieldset: SPI_DMA_FLASH_ADDR
+
+    - name: DMA_DRAM_ADDR
+      description: >
+        Address in DRAM or SRAM. Undefined after reset.
+      byte_offset: 0x88
+      fieldset: SPI_DMA_DRAM_ADDR
+
+    - name: DMA_LEN
+      description: >
+        Length of the transfer. Undefined after reset.
+      byte_offset: 0x8c
+      fieldset: SPI_DMA_LEN
+
+    - name: DMA_CHECKSUM
+      description: >
+        Sum of the 32-bit words read. Cleared by switching the DMA off. Reset
+        0.
+      byte_offset: 0x90
+      access: Read
+      fieldset: FMC_VALUE32
+
+    - name: READ_TIMING
+      description: >
+        Read delays of a chip select, one byte for each fast clock. Reset 0.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x94
+      fieldset: FMC_READ_TIMING
+
+    - name: CMD_FILTER_CTRL
+      description: >
+        Command filter: allow only the commands in FQCD and AQCD. Reset 0.
+      byte_offset: 0xa0
+      fieldset: SPI_CMD_FILTER_CTRL
+
+    - name: WRITE_FILTER_CTRL
+      description: >
+        Modes of the write address filters. Reset 0.
+      byte_offset: 0xa4
+      fieldset: SPI_WRITE_FILTER_CTRL
+
+    - name: LOCK_SRST
+      description: >
+        Locks registers until the next SRST#. A bit can only be set. Reset 0.
+      byte_offset: 0xa8
+      fieldset: SPI_LOCK_CTRL
+
+    - name: LOCK_WDT
+      description: >
+        Locks registers until the next watchdog reset. A bit can only be set.
+        Reset 0.
+      byte_offset: 0xac
+      fieldset: SPI_LOCK_CTRL
+
+    - name: WRITE_ADDR_FILTER
+      description: >
+        Address range of a write address filter. Reset 0.
+      array:
+        len: 6
+        stride: 0x4
+      byte_offset: 0xb0
+      fieldset: FMC_WRITE_ADDR_FILTER
+
+    - name: FQCD
+      description: >
+        Commands that the command filter allows without a look at the address.
+        After reset 0x03 and 0x13, 0x0B and 0x0C, 0x9F, 0x05, 0x01, 0x06,
+        0x04. The controller itself uses 0x03, 0x13, 0x05, 0x66 and 0x99.
+      array:
+        len: 20
+        stride: 0x4
+      byte_offset: 0x100
+      fieldset: FMC_FQCD
+
+    - name: AQCD
+      description: >
+        Commands that the command filter allows if the write address filters
+        allow the address. After reset 0x02 and 0x12, 0xD8 and 0xDC.
+      array:
+        len: 12
+        stride: 0x4
+      byte_offset: 0x150
+      fieldset: FMC_AQCD
+
+    - name: DMA_BUFFER
+      description: >
+        Buffer of the DMA, 256 bytes. With the DMA off it is plain memory. In
+        buffer mode the first word is the port of the FIFO: write it while the
+        FIFO is not full, read it while it is not empty. Undefined after
+        reset.
+      array:
+        len: 64
+        stride: 0x4
+      byte_offset: 0x200
+      fieldset: FMC_VALUE32
+
+fieldset/FMC_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/FMC_LOCK_CTRL:
+  description: >
+    Registers to lock.
+  fields:
+    - name: CE_TYPE
+      description: >
+        Bit [0]: CE_TYPE.
+      bit_offset: 0
+      bit_size: 1
+    - name: CE_CTRL
+      description: >
+        Bit [1]: CE_CTRL.
+      bit_offset: 1
+      bit_size: 1
+    - name: CE0_CTRL
+      description: >
+        Bit [2]: Control register of CE0.
+      bit_offset: 2
+      bit_size: 1
+    - name: CE1_CTRL
+      description: >
+        Bit [3]: Control register of CE1.
+      bit_offset: 3
+      bit_size: 1
+    - name: CE2_CTRL
+      description: >
+        Bit [4]: Control register of CE2.
+      bit_offset: 4
+      bit_size: 1
+    - name: CE0_ADDR_RANGE
+      description: >
+        Bit [5]: Address range of CE0.
+      bit_offset: 5
+      bit_size: 1
+    - name: CE1_ADDR_RANGE
+      description: >
+        Bit [6]: Address range of CE1.
+      bit_offset: 6
+      bit_size: 1
+    - name: CE2_ADDR_RANGE
+      description: >
+        Bit [7]: Address range of CE2.
+      bit_offset: 7
+      bit_size: 1
+    - name: READ_TIMING
+      description: >
+        Bit [8]: READ_TIMING.
+      bit_offset: 8
+      bit_size: 1
+    - name: CMD_FILTER
+      description: >
+        Bit [9]: CMD_FILTER_CTRL, FQCD and AQCD.
+      bit_offset: 9
+      bit_size: 1
+    - name: WRITE_FILTER
+      description: >
+        Bit [10]: WRITE_FILTER_CTRL and WRITE_ADDR_FILTER.
+      bit_offset: 10
+      bit_size: 1
+
+fieldset/SPI_LOCK_CTRL:
+  description: >
+    Registers to lock.
+  fields:
+    - name: CE_TYPE
+      description: >
+        Bit [0]: CE_TYPE.
+      bit_offset: 0
+      bit_size: 1
+    - name: CE_CTRL
+      description: >
+        Bit [1]: CE_CTRL.
+      bit_offset: 1
+      bit_size: 1
+    - name: CE0_CTRL
+      description: >
+        Bit [2]: Control register of CE0.
+      bit_offset: 2
+      bit_size: 1
+    - name: CE1_CTRL
+      description: >
+        Bit [3]: Control register of CE1.
+      bit_offset: 3
+      bit_size: 1
+    - name: CE2_CTRL
+      description: >
+        Bit [4]: Control register of CE2.
+      bit_offset: 4
+      bit_size: 1
+    - name: CE0_ADDR_RANGE
+      description: >
+        Bit [5]: Address range of CE0.
+      bit_offset: 5
+      bit_size: 1
+    - name: CE1_ADDR_RANGE
+      description: >
+        Bit [6]: Address range of CE1.
+      bit_offset: 6
+      bit_size: 1
+    - name: CE2_ADDR_RANGE
+      description: >
+        Bit [7]: Address range of CE2.
+      bit_offset: 7
+      bit_size: 1
+    - name: READ_TIMING
+      description: >
+        Bit [8]: READ_TIMING.
+      bit_offset: 8
+      bit_size: 1
+    - name: CMD_FILTER
+      description: >
+        Bit [9]: CMD_FILTER_CTRL, FQCD and AQCD.
+      bit_offset: 9
+      bit_size: 1
+    - name: WRITE_FILTER
+      description: >
+        Bit [10]: WRITE_FILTER_CTRL and WRITE_ADDR_FILTER.
+      bit_offset: 10
+      bit_size: 1
+    - name: ALT_BOOT
+      description: >
+        Bit [11]: ALT_BOOT, on SPI1.
+      bit_offset: 11
+      bit_size: 1
+    - name: HOST_CMD
+      description: >
+        Bit [12]: HOST_CMD1 to 3, on SPI1.
+      bit_offset: 12
+      bit_size: 1
+
+fieldset/FMC_CE_N_CTRL:
+  description: >
+    Control of a chip select.
+  fields:
+    - name: CMD_MODE
+      description: >
+        Bits [1:0]: 0 = auto-read with command 0x03 or 0x13, 1 = normal read
+        and 2 = normal write with SPI_CMD, 3 = user mode, in which every
+        access to the window moves bytes, lowest byte first.
+      bit_offset: 0
+      bit_size: 2
+    - name: CE_STOP
+      description: >
+        Bit [2]: User mode: 1 releases the chip select. Clear it to start a
+        command.
+      bit_offset: 2
+      bit_size: 1
+    - name: RESERVED3
+      description: >
+        Bit [3]: Old way to read with two lines; use IO_MODE.
+      bit_offset: 3
+      bit_size: 1
+    - name: RESERVED4
+      description: >
+        Bit [4]: Reserved, writable.
+      bit_offset: 4
+      bit_size: 1
+    - name: BIT_ORDER
+      description: >
+        Bit [5]: 0 = most significant bit first, 1 = least significant bit
+        first.
+      bit_offset: 5
+      bit_size: 1
+    - name: DUMMY_CYCLES_LO
+      description: >
+        Bits [7:6]: Bits 1:0 of the number of dummy bytes of a normal read, 0
+        to 7.
+      bit_offset: 6
+      bit_size: 2
+    - name: CLK_FREQ_SEL
+      description: >
+        Bits [11:8]: Clock period: 0 to 7 = 16, 14, 12, 10, 8, 6, 4, 2 HCLK, 8
+        to 15 = 15, 13, 11, 9, 7, 5, 3, 1 HCLK. The last one only with
+        CLK_BASE above 0.
+      bit_offset: 8
+      bit_size: 4
+    - name: DISABLE_CMD_MERGE
+      description: >
+        Bit [12]: Send a command for every access, which is slow. Otherwise
+        accesses to consecutive addresses within 256 HCLK share one command.
+      bit_offset: 12
+      bit_size: 1
+    - name: RESERVED13
+      description: >
+        Bit [13]: Reserved, writable.
+      bit_offset: 13
+      bit_size: 1
+    - name: DUMMY_CYCLES_HI
+      description: >
+        Bit [14]: Bit 2 of the number of dummy bytes of a normal read.
+      bit_offset: 14
+      bit_size: 1
+    - name: DUMMY_CMD_OUT
+      description: >
+        Bit [15]: Send DUMMY_CYCLE_DATA in the first dummy cycle.
+      bit_offset: 15
+      bit_size: 1
+    - name: SPI_CMD
+      description: >
+        Bits [23:16]: Command of normal read and normal write.
+      bit_offset: 16
+      bit_size: 8
+    - name: CLK_BASE
+      description: >
+        Bits [27:24]: Adds 16n HCLK to the clock period of CLK_FREQ_SEL.
+      bit_offset: 24
+      bit_size: 4
+    - name: IO_MODE
+      description: >
+        Bits [31:28]: Number of lines: 0 = one, 2 = two for the data, 3 = two
+        for address, dummy cycles and data, 4 = four for the data, 5 = four
+        for address, dummy cycles and data, 8 to 15 = QPI, four for
+        everything.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/FMC_ADDR_RANGE:
+  description: >
+    Address range of a chip select. Ranges must not overlap, and start on a
+    multiple of the size of the flash. END equal to START switches the chip
+    select off. Only address bits 27:20 count, so the unit is 1 MiB.
+  fields:
+    - name: START
+      description: >
+        Bits [15:0]: Address bits 31:16 of the first MiB. Fixed to 0 for CE0.
+      bit_offset: 0
+      bit_size: 16
+    - name: END
+      description: >
+        Bits [31:16]: Address bits 31:16 of the last MiB.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/FMC_READ_TIMING:
+  description: >
+    Read delays of a chip select. Bits 2:0 of a byte delay by 0 to 5 HCLK, bit
+    3 switches on the fine delay in bits 7:4, in steps of about 0.5 ns.
+  fields:
+    - name: HCLK_DIV2
+      description: >
+        Bits [7:0]: For a clock of HCLK / 2.
+      bit_offset: 0
+      bit_size: 8
+    - name: HCLK_DIV3
+      description: >
+        Bits [15:8]: For a clock of HCLK / 3.
+      bit_offset: 8
+      bit_size: 8
+    - name: HCLK_DIV4
+      description: >
+        Bits [23:16]: For a clock of HCLK / 4.
+      bit_offset: 16
+      bit_size: 8
+    - name: HCLK_DIV5
+      description: >
+        Bits [31:24]: For a clock of HCLK / 5.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/FMC_WRITE_ADDR_FILTER:
+  description: >
+    Address range of a write address filter.
+  fields:
+    - name: LOWER
+      description: >
+        Bits [15:0]: Address bits 27:12 of the first 4 KiB.
+      bit_offset: 0
+      bit_size: 16
+    - name: UPPER
+      description: >
+        Bits [31:16]: Address bits 27:12 of the last 4 KiB.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/FMC_FQCD:
+  description: >
+    Two allowed commands. Set one that is not needed to 0.
+  fields:
+    - name: CMD1
+      description: >
+        Bits [7:0]: First command.
+      bit_offset: 0
+      bit_size: 8
+    - name: CMD2
+      description: >
+        Bits [15:8]: Second command.
+      bit_offset: 8
+      bit_size: 8
+    - name: EN
+      description: >
+        Bit [31]: The entry is valid.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/FMC_AQCD:
+  description: >
+    Two allowed commands with an address. Set one that is not needed to 0.
+  fields:
+    - name: CMD_3B
+      description: >
+        Bits [7:0]: Command with a 3-byte address.
+      bit_offset: 0
+      bit_size: 8
+    - name: CMD_4B
+      description: >
+        Bits [15:8]: Command with a 4-byte address.
+      bit_offset: 8
+      bit_size: 8
+    - name: EN
+      description: >
+        Bit [31]: The entry is valid.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/FMC_CE_TYPE:
+  description: >
+    Write protection of whole chip selects and flash type.
+  fields:
+    - name: CE0_FLASH_TYPE
+      description: >
+        Bits [1:0] (read-only): CE0: always 2, SPI flash.
+      bit_offset: 0
+      bit_size: 2
+    - name: CE1_FLASH_TYPE
+      description: >
+        Bits [3:2] (read-only): CE1: always 2, SPI flash.
+      bit_offset: 2
+      bit_size: 2
+    - name: CE2_FLASH_TYPE
+      description: >
+        Bits [5:4] (read-only): CE2: always 2, SPI flash.
+      bit_offset: 4
+      bit_size: 2
+    - name: CE0_DEFAULT_WRITE
+      description: >
+        Bit [16]: CE0: 0 = writes are blocked, 1 = writes are allowed, both
+        except where a write address filter says otherwise.
+      bit_offset: 16
+      bit_size: 1
+    - name: CE1_DEFAULT_WRITE
+      description: >
+        Bit [17]: CE1: 0 = writes are blocked, 1 = writes are allowed, both
+        except where a write address filter says otherwise.
+      bit_offset: 17
+      bit_size: 1
+    - name: CE2_DEFAULT_WRITE
+      description: >
+        Bit [18]: CE2: 0 = writes are blocked, 1 = writes are allowed, both
+        except where a write address filter says otherwise.
+      bit_offset: 18
+      bit_size: 1
+
+fieldset/FMC_CE_CTRL:
+  description: >
+    Address mode and minimum idle time of the chip selects.
+  fields:
+    - name: CE0_ADDR_4B
+      description: >
+        Bit [0]: CE0: 0 = 3-byte addresses, up to 16 MiB, 1 = 4-byte
+        addresses. A flash size in the straps fixes this bit and CE0_READ_13.
+      bit_offset: 0
+      bit_size: 1
+    - name: CE1_ADDR_4B
+      description: >
+        Bit [1]: CE1: 0 = 3-byte addresses, up to 16 MiB, 1 = 4-byte
+        addresses.
+      bit_offset: 1
+      bit_size: 1
+    - name: CE2_ADDR_4B
+      description: >
+        Bit [2]: CE2: 0 = 3-byte addresses, up to 16 MiB, 1 = 4-byte
+        addresses.
+      bit_offset: 2
+      bit_size: 1
+    - name: CE0_READ_13
+      description: >
+        Bit [4]: CE0: command of auto-read: 0 = 0x03, 1 = 0x13.
+      bit_offset: 4
+      bit_size: 1
+    - name: CE1_READ_13
+      description: >
+        Bit [5]: CE1: command of auto-read: 0 = 0x03, 1 = 0x13.
+      bit_offset: 5
+      bit_size: 1
+    - name: CE2_READ_13
+      description: >
+        Bit [6]: CE2: command of auto-read: 0 = 0x03, 1 = 0x13.
+      bit_offset: 6
+      bit_size: 1
+    - name: CE0_IDLE
+      description: >
+        Bits [9:8]: CE0: shortest time between two accesses: 16 + 8n HCLK.
+      bit_offset: 8
+      bit_size: 2
+    - name: CE1_IDLE
+      description: >
+        Bits [11:10]: CE1: shortest time between two accesses: 16 + 8n HCLK.
+      bit_offset: 10
+      bit_size: 2
+    - name: CE2_IDLE
+      description: >
+        Bits [13:12]: CE2: shortest time between two accesses: 16 + 8n HCLK.
+      bit_offset: 12
+      bit_size: 2
+
+fieldset/FMC_IRQ_CTRL:
+  description: >
+    Interrupts and status.
+  fields:
+    - name: WRITE_PROTECT_IRQ_EN
+      description: >
+        Bit [1]: Interrupt on a refused write.
+      bit_offset: 1
+      bit_size: 1
+    - name: CMD_ABORT_IRQ_EN
+      description: >
+        Bit [2]: Interrupt on a refused command.
+      bit_offset: 2
+      bit_size: 1
+    - name: DMA_IRQ_EN
+      description: >
+        Bit [3]: Interrupt when the DMA is done.
+      bit_offset: 3
+      bit_size: 1
+    - name: FIFO_IRQ_EN
+      description: >
+        Bit [4]: Interrupt when the FIFO is full or empty.
+      bit_offset: 4
+      bit_size: 1
+    - name: WRITE_PROTECT_STATUS
+      description: >
+        Bit [9] (write 1 to clear): A write to a blocked address was refused.
+      bit_offset: 9
+      bit_size: 1
+    - name: CMD_ABORT_STATUS
+      description: >
+        Bit [10] (write 1 to clear): A command was refused: not allowed by the
+        command filter, a write to a blocked address, or user mode while
+        filters are on.
+      bit_offset: 10
+      bit_size: 1
+    - name: DMA_STATUS
+      description: >
+        Bit [11] (read-only): 0 = DMA is running or off, 1 = done. Cleared by
+        switching the DMA off.
+      bit_offset: 11
+      bit_size: 1
+    - name: FIFO_EMPTY
+      description: >
+        Bit [12] (read-only): The FIFO of buffer mode is empty.
+      bit_offset: 12
+      bit_size: 1
+    - name: FIFO_FULL
+      description: >
+        Bit [13] (read-only): The FIFO of buffer mode is full.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/FMC_CMD_CTRL:
+  description: >
+    Address and data bytes to leave out.
+  fields:
+    - name: DATA_LANE_DIS
+      description: >
+        Bits [3:0]: Bit n leaves out byte n of the data.
+      bit_offset: 0
+      bit_size: 4
+    - name: ADDR_LANE_DIS
+      description: >
+        Bits [7:4]: Bit n leaves out byte n of the address, except in user
+        mode. With all address and data bytes left out only the command is
+        sent.
+      bit_offset: 4
+      bit_size: 4
+
+fieldset/FMC_RESET_CMD_CTRL:
+  description: >
+    Software reset of the flash after a watchdog reset. Brings the boot flash
+    back into its default state, for example out of QPI or 4-byte address
+    mode: wait for idle, 0x66, 0x99, wait for idle.
+  fields:
+    - name: RESET_EN
+      description: >
+        Bit [0]: Send the reset commands.
+      bit_offset: 0
+      bit_size: 1
+    - name: WAIT_IDLE_EN
+      description: >
+        Bit [1]: Wait until the flash is idle before the CPU starts. Does not
+        work with a flash in QPI mode.
+      bit_offset: 1
+      bit_size: 1
+    - name: QPI
+      description: >
+        Bit [2] (read-only): Send the commands in QPI mode; copied from
+        IO_MODE of CE0.
+      bit_offset: 2
+      bit_size: 1
+    - name: FLASH_STATUS
+      description: >
+        Bits [15:8] (read-only): Status register of the flash, as read last.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/FMC_DUMMY_CYCLE_DATA:
+  description: >
+    Data during the dummy cycles.
+  fields:
+    - name: DATA
+      description: >
+        Bits [7:0]: Byte that is sent at the start of the dummy cycles.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/FMC_WDT1_CTRL:
+  description: >
+    Boot watchdog 1: finds the address mode of the boot flash. Changes
+    CE_CTRL.CE0_ADDR_4B every 2 seconds until the firmware stops it.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: Run.
+      bit_offset: 0
+      bit_size: 1
+    - name: EVENT_COUNT
+      description: >
+        Bits [11:8] (read-only): Number of times it expired.
+      bit_offset: 8
+      bit_size: 4
+    - name: KEY
+      description: >
+        Bits [31:24] (write-only): 0xEA clears EVENT_COUNT.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/FMC_WDT2_CTRL:
+  description: >
+    Boot watchdog 2: starts the alternate firmware. When it expires, the chip
+    resets and boots from the other flash. The firmware has to stop it if the
+    straps started it.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: Run.
+      bit_offset: 0
+      bit_size: 1
+    - name: ALTERNATE
+      description: >
+        Bit [4] (read-only): Booted from: 0 = the primary, 1 = the alternate
+        firmware.
+      bit_offset: 4
+      bit_size: 1
+    - name: SINGLE_CHIP_ALTERNATE
+      description: >
+        Bit [5] (read-only): Source with one flash.
+      bit_offset: 5
+      bit_size: 1
+    - name: SINGLE_CHIP
+      description: >
+        Bit [6] (read-only): Alternate firmware: 0 = in a second flash, 1 = in
+        the second half of the same one.
+      bit_offset: 6
+      bit_size: 1
+    - name: EVENT_COUNT
+      description: >
+        Bits [15:8] (read-only): Number of times it expired.
+      bit_offset: 8
+      bit_size: 8
+    - name: SOURCE_KEY
+      description: >
+        Bits [23:16] (write-only): 0xEA clears ALTERNATE.
+      bit_offset: 16
+      bit_size: 8
+    - name: KEY
+      description: >
+        Bits [31:24] (write-only): 0xEA clears EVENT_COUNT.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/FMC_WDT2_RELOAD:
+  description: >
+    Time of boot watchdog 2.
+  fields:
+    - name: RELOAD
+      description: >
+        Bits [12:0]: Time in units of 0.1 s; 22 s after reset.
+      bit_offset: 0
+      bit_size: 13
+    - name: COUNTER
+      description: >
+        Bits [31:16] (read-only): Time that is left.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/FMC_WDT2_RESTART:
+  description: >
+    Restarts boot watchdog 2.
+  fields:
+    - name: KEY
+      description: >
+        Bits [15:0] (write-only): 0x4755 loads RELOAD into the counter.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/FMC_DMA_FIFO_LEVEL:
+  description: >
+    Fill level of the FIFO in buffer mode.
+  fields:
+    - name: LEVEL
+      description: >
+        Bits [6:0]: Number of 32-bit words, 0x40 = full. Writable only while
+        the DMA is off, to say how much of the buffer is filled.
+      bit_offset: 0
+      bit_size: 7
+
+fieldset/FMC_DMA_CTRL:
+  description: >
+    DMA control.
+  fields:
+    - name: DMA_EN
+      description: >
+        Bit [0]: Run. Set it to 0 after each transfer.
+      bit_offset: 0
+      bit_size: 1
+    - name: DMA_WRITE
+      description: >
+        Bit [1]: Direction: 0 = read the flash, 1 = write it.
+      bit_offset: 1
+      bit_size: 1
+    - name: CHECKSUM_ONLY
+      description: >
+        Bit [2]: Read the flash only to add it up in DMA_CHECKSUM, not to
+        store it.
+      bit_offset: 2
+      bit_size: 1
+    - name: CALIB_MODE
+      description: >
+        Bit [3]: Use CALIB_CLK_FREQ and CALIB_DELAY. Set CHECKSUM_ONLY too.
+      bit_offset: 3
+      bit_size: 1
+    - name: BUFFER_MODE
+      description: >
+        Bit [4]: 0 = to and from DRAM or SRAM, 1 = to and from DMA_BUFFER,
+        which then works as a FIFO.
+      bit_offset: 4
+      bit_size: 1
+    - name: CALIB_DELAY
+      description: >
+        Bits [15:8]: Read delay in calibration mode, coded like a byte of
+        READ_TIMING.
+      bit_offset: 8
+      bit_size: 8
+    - name: CALIB_CLK_FREQ
+      description: >
+        Bits [19:16]: Clock in calibration mode, coded like
+        CE_N_CTRL.CLK_FREQ_SEL.
+      bit_offset: 16
+      bit_size: 4
+
+fieldset/FMC_DMA_FLASH_ADDR:
+  description: >
+    Address in the flash.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [27:2]: Address bits 27:2 in the flash window; counts up during
+        the transfer.
+      bit_offset: 2
+      bit_size: 26
+
+fieldset/FMC_DMA_DRAM_ADDR:
+  description: >
+    Address in DRAM or SRAM.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:2]: Address bits 31:2; counts up during the transfer.
+      bit_offset: 2
+      bit_size: 30
+
+fieldset/FMC_DMA_LEN:
+  description: >
+    Length of the transfer.
+  fields:
+    - name: LEN
+      description: >
+        Bits [24:0]: Number of bytes - 1; counts down during the transfer.
+      bit_offset: 0
+      bit_size: 25
+
+fieldset/FMC_CMD_FILTER_CTRL:
+  description: >
+    Command filter: allow only the commands in FQCD and AQCD.
+  fields:
+    - name: CE0_EN
+      description: >
+        Bit [0]: CE0: filter commands. User mode then no longer works.
+      bit_offset: 0
+      bit_size: 1
+    - name: CE1_EN
+      description: >
+        Bit [1]: CE1: filter commands. User mode then no longer works.
+      bit_offset: 1
+      bit_size: 1
+    - name: CE2_EN
+      description: >
+        Bit [2]: CE2: filter commands. User mode then no longer works.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/FMC_WRITE_FILTER_CTRL:
+  description: >
+    Modes of the write address filters.
+  fields:
+    - name: FILTER1_MODE
+      description: >
+        Bits [1:0]: Filter 1: 0 and 1 = off, 2 = writes are allowed in its
+        range, 3 = writes are blocked in its range.
+      bit_offset: 0
+      bit_size: 2
+    - name: FILTER2_MODE
+      description: >
+        Bits [3:2]: Filter 2: 0 and 1 = off, 2 = writes are allowed in its
+        range, 3 = writes are blocked in its range.
+      bit_offset: 2
+      bit_size: 2
+    - name: FILTER3_MODE
+      description: >
+        Bits [5:4]: Filter 3: 0 and 1 = off, 2 = writes are allowed in its
+        range, 3 = writes are blocked in its range.
+      bit_offset: 4
+      bit_size: 2
+    - name: FILTER4_MODE
+      description: >
+        Bits [7:6]: Filter 4: 0 and 1 = off, 2 = writes are allowed in its
+        range, 3 = writes are blocked in its range.
+      bit_offset: 6
+      bit_size: 2
+    - name: FILTER5_MODE
+      description: >
+        Bits [9:8]: Filter 5: 0 and 1 = off, 2 = writes are allowed in its
+        range, 3 = writes are blocked in its range.
+      bit_offset: 8
+      bit_size: 2
+    - name: FILTER6_MODE
+      description: >
+        Bits [11:10]: Filter 6: 0 and 1 = off, 2 = writes are allowed in its
+        range, 3 = writes are blocked in its range.
+      bit_offset: 10
+      bit_size: 2
+    - name: FILTER7_MODE
+      description: >
+        Bits [13:12]: Filter 7: 0 and 1 = off, 2 = writes are allowed in its
+        range, 3 = writes are blocked in its range.
+      bit_offset: 12
+      bit_size: 2
+    - name: FILTER8_MODE
+      description: >
+        Bits [15:14]: Filter 8: 0 and 1 = off, 2 = writes are allowed in its
+        range, 3 = writes are blocked in its range.
+      bit_offset: 14
+      bit_size: 2
+
+fieldset/SPI_CE_TYPE:
+  description: >
+    Write protection of whole chip selects.
+  fields:
+    - name: CE0_DEFAULT_WRITE
+      description: >
+        Bit [16]: CE0: 0 = writes are blocked, 1 = writes are allowed, both
+        except where a write address filter says otherwise.
+      bit_offset: 16
+      bit_size: 1
+    - name: CE1_DEFAULT_WRITE
+      description: >
+        Bit [17]: CE1: 0 = writes are blocked, 1 = writes are allowed, both
+        except where a write address filter says otherwise.
+      bit_offset: 17
+      bit_size: 1
+    - name: CE2_DEFAULT_WRITE
+      description: >
+        Bit [18]: CE2: 0 = writes are blocked, 1 = writes are allowed, both
+        except where a write address filter says otherwise.
+      bit_offset: 18
+      bit_size: 1
+
+fieldset/SPI_CE_CTRL:
+  description: >
+    Address mode and minimum idle time of the chip selects.
+  fields:
+    - name: CE0_ADDR_4B
+      description: >
+        Bit [0]: CE0: 0 = 3-byte addresses, up to 16 MiB, 1 = 4-byte
+        addresses. A flash size in the straps fixes this bit and CE0_READ_13.
+      bit_offset: 0
+      bit_size: 1
+    - name: CE1_ADDR_4B
+      description: >
+        Bit [1]: CE1: 0 = 3-byte addresses, up to 16 MiB, 1 = 4-byte
+        addresses.
+      bit_offset: 1
+      bit_size: 1
+    - name: CE2_ADDR_4B
+      description: >
+        Bit [2]: CE2: 0 = 3-byte addresses, up to 16 MiB, 1 = 4-byte
+        addresses.
+      bit_offset: 2
+      bit_size: 1
+    - name: CE0_READ_13
+      description: >
+        Bit [4]: CE0: command of auto-read: 0 = 0x03, 1 = 0x13.
+      bit_offset: 4
+      bit_size: 1
+    - name: CE1_READ_13
+      description: >
+        Bit [5]: CE1: command of auto-read: 0 = 0x03, 1 = 0x13.
+      bit_offset: 5
+      bit_size: 1
+    - name: CE2_READ_13
+      description: >
+        Bit [6]: CE2: command of auto-read: 0 = 0x03, 1 = 0x13.
+      bit_offset: 6
+      bit_size: 1
+    - name: CE0_IDLE
+      description: >
+        Bits [9:8]: CE0: shortest time between two accesses: 16 + 8n HCLK.
+      bit_offset: 8
+      bit_size: 2
+    - name: CE1_IDLE
+      description: >
+        Bits [11:10]: CE1: shortest time between two accesses: 16 + 8n HCLK.
+      bit_offset: 10
+      bit_size: 2
+    - name: CE2_IDLE
+      description: >
+        Bits [13:12]: CE2: shortest time between two accesses: 16 + 8n HCLK.
+      bit_offset: 12
+      bit_size: 2
+
+fieldset/SPI_IRQ_CTRL:
+  description: >
+    Interrupts and status.
+  fields:
+    - name: WRITE_PROTECT_IRQ_EN
+      description: >
+        Bit [1]: Interrupt on a refused write.
+      bit_offset: 1
+      bit_size: 1
+    - name: CMD_ABORT_IRQ_EN
+      description: >
+        Bit [2]: Interrupt on a refused command.
+      bit_offset: 2
+      bit_size: 1
+    - name: DMA_IRQ_EN
+      description: >
+        Bit [3]: Interrupt when the DMA is done.
+      bit_offset: 3
+      bit_size: 1
+    - name: FIFO_IRQ_EN
+      description: >
+        Bit [4]: Interrupt when the FIFO is full or empty.
+      bit_offset: 4
+      bit_size: 1
+    - name: WRITE_PROTECT_STATUS
+      description: >
+        Bit [9] (write 1 to clear): A write to a blocked address was refused.
+      bit_offset: 9
+      bit_size: 1
+    - name: CMD_ABORT_STATUS
+      description: >
+        Bit [10] (write 1 to clear): A command was refused: not allowed by the
+        command filter, a write to a blocked address, or user mode while
+        filters are on.
+      bit_offset: 10
+      bit_size: 1
+    - name: DMA_STATUS
+      description: >
+        Bit [11] (read-only): 0 = DMA is running or off, 1 = done. Cleared by
+        switching the DMA off.
+      bit_offset: 11
+      bit_size: 1
+    - name: FIFO_EMPTY
+      description: >
+        Bit [12] (read-only): The FIFO of buffer mode is empty.
+      bit_offset: 12
+      bit_size: 1
+    - name: FIFO_FULL
+      description: >
+        Bit [13] (read-only): The FIFO of buffer mode is full.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/SPI_CMD_CTRL:
+  description: >
+    Address and data bytes to leave out.
+  fields:
+    - name: DATA_LANE_DIS
+      description: >
+        Bits [3:0]: Bit n leaves out byte n of the data.
+      bit_offset: 0
+      bit_size: 4
+    - name: ADDR_LANE_DIS
+      description: >
+        Bits [7:4]: Bit n leaves out byte n of the address, except in user
+        mode. With all address and data bytes left out only the command is
+        sent.
+      bit_offset: 4
+      bit_size: 4
+
+fieldset/SPI_DUMMY_CYCLE_DATA:
+  description: >
+    Data during the dummy cycles.
+  fields:
+    - name: DATA
+      description: >
+        Bits [7:0]: Byte that is sent at the start of the dummy cycles.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/SPI_ALT_BOOT:
+  description: >
+    Alternate firmware of the host, only on SPI1. The straps can fix these
+    fields; otherwise the firmware sets a bit by writing 1.
+  fields:
+    - name: SIZE
+      description: >
+        Bits [3:1]: Size of the flash: 0 = not given, n = 1 MiB << n. A size
+        also fixes the address mode, the address ranges and, with a protected
+        boot region, write address filters 1 and 2.
+      bit_offset: 1
+      bit_size: 3
+    - name: ALTERNATE
+      description: >
+        Bit [4]: The host uses: 0 = the primary, 1 = the alternate firmware.
+      bit_offset: 4
+      bit_size: 1
+    - name: SINGLE_CHIP
+      description: >
+        Bit [6]: Alternate firmware: 0 = in a second flash, 1 = in the second
+        half of the same one.
+      bit_offset: 6
+      bit_size: 1
+    - name: SOURCE_KEY
+      description: >
+        Bits [23:16] (write-only): 0xEA clears ALTERNATE.
+      bit_offset: 16
+      bit_size: 8
+    - name: MODE_KEY
+      description: >
+        Bits [31:24] (write-only): 0xEA clears SINGLE_CHIP.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SPI_HOST_CMD4:
+  description: >
+    Commands for the host's direct access, only on SPI1.
+  fields:
+    - name: READ_3B
+      description: >
+        Bits [7:0]: Read command with 3-byte addresses.
+      bit_offset: 0
+      bit_size: 8
+    - name: READ_4B
+      description: >
+        Bits [15:8]: Read command with 4-byte addresses.
+      bit_offset: 8
+      bit_size: 8
+    - name: PROGRAM_IO_MODE
+      description: >
+        Bits [27:24]: IO mode for page program.
+      bit_offset: 24
+      bit_size: 4
+    - name: READ_IO_MODE
+      description: >
+        Bits [31:28]: IO mode for reads, coded like CE_N_CTRL.IO_MODE.
+      bit_offset: 28
+      bit_size: 4
+
+fieldset/SPI_HOST_CMD1:
+  description: >
+    Commands for the host's direct access and its state, only on SPI1.
+  fields:
+    - name: READ_STATUS
+      description: >
+        Bits [7:0]: Read status command.
+      bit_offset: 0
+      bit_size: 8
+    - name: WRITE_ENABLE
+      description: >
+        Bits [15:8]: Write enable command.
+      bit_offset: 8
+      bit_size: 8
+    - name: FLASH_STATUS
+      description: >
+        Bits [23:16] (read-only): For debugging: status register of the flash.
+      bit_offset: 16
+      bit_size: 8
+    - name: CE
+      description: >
+        Bit [24]: Flash of the host: 0 = CE0, 1 = CE1.
+      bit_offset: 24
+      bit_size: 1
+    - name: STATE
+      description: >
+        Bits [30:26] (read-only): For debugging: 0 = idle.
+      bit_offset: 26
+      bit_size: 5
+    - name: PROGRAM_ERASE_EN
+      description: >
+        Bit [31]: Turn the host's encoded program and erase accesses into
+        flash commands.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/SPI_HOST_CMD2:
+  description: >
+    Commands for the host's direct access, only on SPI1.
+  fields:
+    - name: PROGRAM_3B
+      description: >
+        Bits [7:0]: Page program with 3-byte addresses.
+      bit_offset: 0
+      bit_size: 8
+    - name: PROGRAM_4B
+      description: >
+        Bits [15:8]: Page program with 4-byte addresses.
+      bit_offset: 8
+      bit_size: 8
+    - name: ERASE_4K_3B
+      description: >
+        Bits [23:16]: Erase 4 KiB with 3-byte addresses.
+      bit_offset: 16
+      bit_size: 8
+    - name: ERASE_4K_4B
+      description: >
+        Bits [31:24]: Erase 4 KiB with 4-byte addresses.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SPI_HOST_CMD3:
+  description: >
+    Commands for the host's direct access, only on SPI1.
+  fields:
+    - name: ERASE_32K_3B
+      description: >
+        Bits [7:0]: Erase 32 KiB with 3-byte addresses.
+      bit_offset: 0
+      bit_size: 8
+    - name: ERASE_32K_4B
+      description: >
+        Bits [15:8]: Erase 32 KiB with 4-byte addresses.
+      bit_offset: 8
+      bit_size: 8
+    - name: ERASE_64K_3B
+      description: >
+        Bits [23:16]: Erase 64 KiB with 3-byte addresses.
+      bit_offset: 16
+      bit_size: 8
+    - name: ERASE_64K_4B
+      description: >
+        Bits [31:24]: Erase 64 KiB with 4-byte addresses.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/SPI_DMA_FIFO_LEVEL:
+  description: >
+    Fill level of the FIFO in buffer mode.
+  fields:
+    - name: LEVEL
+      description: >
+        Bits [6:0]: Number of 32-bit words, 0x40 = full. Writable only while
+        the DMA is off, to say how much of the buffer is filled.
+      bit_offset: 0
+      bit_size: 7
+
+fieldset/SPI_DMA_CTRL:
+  description: >
+    DMA control. The host and the BMC share the DMA: ask with REQUEST and wait
+    for GRANT, or all DMA registers ignore writes.
+  fields:
+    - name: DMA_EN
+      description: >
+        Bit [0]: Run. Set it to 0 after each transfer.
+      bit_offset: 0
+      bit_size: 1
+    - name: DMA_WRITE
+      description: >
+        Bit [1]: Direction: 0 = read the flash, 1 = write it.
+      bit_offset: 1
+      bit_size: 1
+    - name: CHECKSUM_ONLY
+      description: >
+        Bit [2]: Read the flash only to add it up in DMA_CHECKSUM, not to
+        store it.
+      bit_offset: 2
+      bit_size: 1
+    - name: CALIB_MODE
+      description: >
+        Bit [3]: Use CALIB_CLK_FREQ and CALIB_DELAY. Set CHECKSUM_ONLY too.
+      bit_offset: 3
+      bit_size: 1
+    - name: BUFFER_MODE
+      description: >
+        Bit [4]: 0 = to and from DRAM or SRAM, 1 = to and from DMA_BUFFER,
+        which then works as a FIFO.
+      bit_offset: 4
+      bit_size: 1
+    - name: CALIB_DELAY
+      description: >
+        Bits [15:8]: Read delay in calibration mode, coded like a byte of
+        READ_TIMING.
+      bit_offset: 8
+      bit_size: 8
+    - name: CALIB_CLK_FREQ
+      description: >
+        Bits [19:16]: Clock in calibration mode, coded like
+        CE_N_CTRL.CLK_FREQ_SEL.
+      bit_offset: 16
+      bit_size: 4
+    - name: GRANT
+      description: >
+        Bit [30] (read-only): The BMC may use the DMA.
+      bit_offset: 30
+      bit_size: 1
+    - name: REQUEST
+      description: >
+        Bit [31] (read-only): Writing 0xAEED_0000 to the register asks for the
+        DMA, 0xDEEA_0000 gives it back. Cleared when the DMA is done.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/SPI_DMA_FLASH_ADDR:
+  description: >
+    Address in the flash.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [27:2]: Address bits 27:2 in the flash window; counts up during
+        the transfer.
+      bit_offset: 2
+      bit_size: 26
+
+fieldset/SPI_DMA_DRAM_ADDR:
+  description: >
+    Address in DRAM or SRAM.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [31:2]: Address bits 31:2; counts up during the transfer.
+      bit_offset: 2
+      bit_size: 30
+
+fieldset/SPI_DMA_LEN:
+  description: >
+    Length of the transfer.
+  fields:
+    - name: LEN
+      description: >
+        Bits [24:0]: Number of bytes - 1; counts down during the transfer.
+      bit_offset: 0
+      bit_size: 25
+
+fieldset/SPI_CMD_FILTER_CTRL:
+  description: >
+    Command filter: allow only the commands in FQCD and AQCD.
+  fields:
+    - name: CE0_EN
+      description: >
+        Bit [0]: CE0: filter commands. User mode then no longer works.
+      bit_offset: 0
+      bit_size: 1
+    - name: CE1_EN
+      description: >
+        Bit [1]: CE1: filter commands. User mode then no longer works.
+      bit_offset: 1
+      bit_size: 1
+    - name: CE2_EN
+      description: >
+        Bit [2]: CE2: filter commands. User mode then no longer works.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/SPI_WRITE_FILTER_CTRL:
+  description: >
+    Modes of the write address filters.
+  fields:
+    - name: FILTER1_MODE
+      description: >
+        Bits [1:0]: Filter 1: 0 and 1 = off, 2 = writes are allowed in its
+        range, 3 = writes are blocked in its range.
+      bit_offset: 0
+      bit_size: 2
+    - name: FILTER2_MODE
+      description: >
+        Bits [3:2]: Filter 2: 0 and 1 = off, 2 = writes are allowed in its
+        range, 3 = writes are blocked in its range.
+      bit_offset: 2
+      bit_size: 2
+    - name: FILTER3_MODE
+      description: >
+        Bits [5:4]: Filter 3: 0 and 1 = off, 2 = writes are allowed in its
+        range, 3 = writes are blocked in its range.
+      bit_offset: 4
+      bit_size: 2
+    - name: FILTER4_MODE
+      description: >
+        Bits [7:6]: Filter 4: 0 and 1 = off, 2 = writes are allowed in its
+        range, 3 = writes are blocked in its range.
+      bit_offset: 6
+      bit_size: 2
+    - name: FILTER5_MODE
+      description: >
+        Bits [9:8]: Filter 5: 0 and 1 = off, 2 = writes are allowed in its
+        range, 3 = writes are blocked in its range.
+      bit_offset: 8
+      bit_size: 2
+    - name: FILTER6_MODE
+      description: >
+        Bits [11:10]: Filter 6: 0 and 1 = off, 2 = writes are allowed in its
+        range, 3 = writes are blocked in its range.
+      bit_offset: 10
+      bit_size: 2

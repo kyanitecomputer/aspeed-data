@@ -11,4 +11,10 @@ const (
 	SCUBase = 0x1e6e2000
 	// UART5 (BMC debug UART, 16550, 4-byte stride)
 	UART5Base = 0x1e784000
+	// Firmware memory controller (boot SPI flash)
+	FMCBase = 0x1e620000
+	// SPI controller 1 (flash of the host)
+	SPI1Base = 0x1e630000
+	// SPI controller 2
+	SPI2Base = 0x1e631000
 )
