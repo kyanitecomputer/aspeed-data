@@ -185,4 +185,8 @@ const (
 	VUART1Base = 0x1e787000
 	// Virtual UART 2, BMC side
 	VUART2Base = 0x1e788000
+	// Virtual UART 1 over PCIe, BMC side
+	XVUART1Base = 0x1e787800
+	// Virtual UART 2 over PCIe, BMC side
+	XVUART2Base = 0x1e788800
 )

@@ -1,0 +1,589 @@
+# AST2600 virtual UARTs reached by the host over PCIe, the BMC (slave) side. Two instances:
+#   XVUART1 0x1E787800, XVUART2 0x1E788800.
+# Same design as the LPC virtual UART: a UART with two faces. The host reaches a 16550 register set as memory behind BAR1
+# of the BMC PCIe device, at the offset set in ADDR_LO and ADDR_HI, and the BMC reaches the registers below. Data moves
+# as bytes between two 16-byte FIFOs, nothing is shifted out serially, so line settings on either side change no behaviour.
+# The host-side registers are not described here.
+# Registers at 0x00 and 0x04 change meaning with LCR.DLAB: block XVUART is the view with DLAB = 0, XVUART_DIV with DLAB = 1.
+
+block/XVUART:
+  description: >
+    BMC side of a PCIe virtual UART, view with LCR.DLAB = 0.
+  items:
+    - name: RBR_THR
+      description: >
+        Data: a read takes the oldest byte that the host sent, a write queues
+        a byte for the host. Undefined after reset.
+      byte_offset: 0x0
+      fieldset: XVUART_RBR_THR
+
+    - name: IER
+      description: >
+        Interrupt enable of the BMC side. Reset 0.
+      byte_offset: 0x4
+      fieldset: XVUART_IER
+
+    - name: FCR_IIR
+      description: >
+        FIFO control when written, interrupt identity when read. The reset
+        value is that of the read. Reset 0xC1.
+      byte_offset: 0x8
+      fieldset: XVUART_FCR_IIR
+
+    - name: LCR
+      description: >
+        Line control of the BMC side. Reset 0x03.
+      byte_offset: 0xc
+      fieldset: XVUART_LCR
+
+    - name: MCR
+      description: >
+        Modem control of the BMC side. Reset 0.
+      byte_offset: 0x10
+      fieldset: XVUART_MCR
+
+    - name: LSR
+      description: >
+        Line status of the BMC side. Reset 0x60.
+      byte_offset: 0x14
+      access: Read
+      fieldset: XVUART_LSR
+
+    - name: MSR
+      description: >
+        Modem status of the BMC side. Undefined after reset.
+      byte_offset: 0x18
+      access: Read
+      fieldset: XVUART_MSR
+
+    - name: SCR
+      description: >
+        Scratch register. When GCR_F.MON_HOST is 1 it reads the host's scratch
+        register instead. Undefined after reset.
+      byte_offset: 0x1c
+      fieldset: XVUART_SCR
+
+    - name: GCR_A
+      description: >
+        General control A. Undefined after reset.
+      byte_offset: 0x20
+      fieldset: XVUART_GCR_A
+
+    - name: GCR_B
+      description: >
+        General control B. Undefined after reset.
+      byte_offset: 0x24
+      fieldset: XVUART_GCR_B
+
+    - name: ADDR_LO
+      description: >
+        Low part of the offset behind BAR1 of the BMC PCIe device where the
+        host finds this UART. Undefined after reset.
+      byte_offset: 0x28
+      fieldset: XVUART_ADDR_LO
+
+    - name: ADDR_HI
+      description: >
+        High part of the offset behind BAR1 of the BMC PCIe device where the
+        host finds this UART. Undefined after reset.
+      byte_offset: 0x2c
+      fieldset: XVUART_ADDR_HI
+
+    - name: GCR_E
+      description: >
+        General status E. Reset 0x0E.
+      byte_offset: 0x30
+      access: Read
+      fieldset: XVUART_GCR_E
+
+    - name: GCR_F
+      description: >
+        General control F. Undefined after reset.
+      byte_offset: 0x34
+      fieldset: XVUART_GCR_F
+
+    - name: GCR_G
+      description: >
+        General control G. A read returns the last byte of the transmit FIFO,
+        unless GCR_F.MON_HOST is 1. Undefined after reset.
+      byte_offset: 0x38
+      fieldset: XVUART_GCR_G
+
+    - name: GCR_H
+      description: >
+        General status H, a view of the host registers. Undefined after reset.
+      byte_offset: 0x3c
+      access: Read
+      fieldset: XVUART_GCR_H
+
+    - name: DIV
+      description: >
+        Divisor, while LCR.DLAB is 1.
+      byte_offset: 0x0
+      block: XVUART_DIV
+
+block/XVUART_DIV:
+  description: >
+    BMC side divisor latches, view with LCR.DLAB = 1. They have no effect on
+    the data rate.
+  items:
+    - name: DLL
+      description: >
+        Divisor low byte. When GCR_F.MON_HOST is 1 a read returns the host's
+        value. Undefined after reset.
+      byte_offset: 0x0
+      fieldset: XVUART_DIV_DLL
+
+    - name: DLH
+      description: >
+        Divisor high byte. When GCR_F.MON_HOST is 1 a read returns the host's
+        value. Reset 0.
+      byte_offset: 0x4
+      fieldset: XVUART_DIV_DLH
+
+fieldset/XVUART_RBR_THR:
+  description: >
+    Data: a read takes the oldest byte that the host sent, a write queues a
+    byte for the host.
+  fields:
+    - name: DATA
+      description: >
+        Bits [7:0]: Received byte on read, byte to send on write. Writes are
+        lost when the 16-byte transmit FIFO is full.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/XVUART_IER:
+  description: >
+    Interrupt enable of the BMC side.
+  fields:
+    - name: ERBFI
+      description: >
+        Bit [0]: 0 = off, 1 = interrupt when received data is available.
+      bit_offset: 0
+      bit_size: 1
+    - name: ETBEI
+      description: >
+        Bit [1]: 0 = off, 1 = interrupt when the transmit holding register is
+        empty.
+      bit_offset: 1
+      bit_size: 1
+    - name: ELSI
+      description: >
+        Bit [2]: 0 = off, 1 = interrupt on a receive line status condition.
+      bit_offset: 2
+      bit_size: 1
+    - name: EDSSI
+      description: >
+        Bit [3]: 0 = off, 1 = interrupt on a modem status change.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/XVUART_FCR_IIR:
+  description: >
+    FIFO control when written, interrupt identity when read. The reset value
+    is that of the read.
+  fields:
+    - name: FIFO_EN
+      description: >
+        Bit [0]: Write: the FIFOs are always on, the bit reads as 1 in the
+        FCR. Read: 0 = an interrupt is pending, 1 = none.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_FIFO_RESET
+      description: >
+        Bit [1]: Write 1 to empty the receive FIFO. Read: bit 1 of the
+        interrupt cause code. The cause code in bits 3:1 reads 011 for
+        receiver line status (highest priority, overrun or break), 010 for
+        received data available, 110 for character time-out, 001 for transmit
+        holding register empty, 000 for modem status (lowest).
+      bit_offset: 1
+      bit_size: 1
+    - name: TX_FIFO_RESET
+      description: >
+        Bit [2]: Write 1 to empty the transmit FIFO. Read: bit 2 of the
+        interrupt cause code.
+      bit_offset: 2
+      bit_size: 1
+    - name: INT_ID_TIMEOUT
+      description: >
+        Bit [3] (read-only): Read: set for the character time-out cause (code
+        110).
+      bit_offset: 3
+      bit_size: 1
+    - name: RX_TRIGGER
+      description: >
+        Bits [7:6] (write-only): Write: receive FIFO trigger level, 0 = 1
+        byte, 1 = 4 bytes, 2 = 8 bytes, 3 = 14 bytes.
+      bit_offset: 6
+      bit_size: 2
+
+fieldset/XVUART_LCR:
+  description: >
+    Line control of the BMC side.
+  fields:
+    - name: CLS
+      description: >
+        Bits [1:0]: Bits per character.
+      bit_offset: 0
+      bit_size: 2
+      enum: VUART_CHAR_LEN
+    - name: BREAK
+      description: >
+        Bit [6]: 1 = send a break event to the host.
+      bit_offset: 6
+      bit_size: 1
+    - name: DLAB
+      description: >
+        Bit [7]: 1 = offsets 0x00 and 0x04 give the divisor latches. Clear it
+        afterwards.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/XVUART_MCR:
+  description: >
+    Modem control of the BMC side.
+  fields:
+    - name: DTR
+      description: >
+        Bit [0]: 1 = nDTR driven low.
+      bit_offset: 0
+      bit_size: 1
+    - name: RTS
+      description: >
+        Bit [1]: 1 = nRTS driven low.
+      bit_offset: 1
+      bit_size: 1
+    - name: OUT1
+      description: >
+        Bit [2]: Extra output. In loopback it appears as RI.
+      bit_offset: 2
+      bit_size: 1
+    - name: OUT2
+      description: >
+        Bit [3]: Extra output. In loopback it appears as DCD.
+      bit_offset: 3
+      bit_size: 1
+    - name: LOOP
+      description: >
+        Bit [4]: 1 = loopback: transmitter feeds the receiver, DTR to DSR, RTS
+        to CTS, OUT1 to RI, OUT2 to DCD.
+      bit_offset: 4
+      bit_size: 1
+
+fieldset/XVUART_LSR:
+  description: >
+    Line status of the BMC side.
+  fields:
+    - name: DR
+      description: >
+        Bit [0] (read-only): 1 = at least one byte is waiting to be read.
+      bit_offset: 0
+      bit_size: 1
+    - name: OE
+      description: >
+        Bit [1] (read-only): 1 = the receive FIFO is full and a new byte
+        arrived.
+      bit_offset: 1
+      bit_size: 1
+    - name: BI
+      description: >
+        Bit [4] (read-only): 1 = the host set BREAK in its line control
+        register.
+      bit_offset: 4
+      bit_size: 1
+    - name: THRE
+      description: >
+        Bit [5] (read-only): 1 = the transmit FIFO or holding register is
+        empty, and the interrupt is raised if enabled.
+      bit_offset: 5
+      bit_size: 1
+    - name: TEMT
+      description: >
+        Bit [6] (read-only): 1 = the transmit FIFO or holding register is
+        empty.
+      bit_offset: 6
+      bit_size: 1
+
+fieldset/XVUART_MSR:
+  description: >
+    Modem status of the BMC side.
+  fields:
+    - name: DCTS
+      description: >
+        Bit [0] (read-only): 1 = CTS changed since the last read.
+      bit_offset: 0
+      bit_size: 1
+    - name: DDSR
+      description: >
+        Bit [1] (read-only): 1 = DSR changed since the last read.
+      bit_offset: 1
+      bit_size: 1
+    - name: DDCD
+      description: >
+        Bit [3] (read-only): 1 = DCD changed since the last read.
+      bit_offset: 3
+      bit_size: 1
+    - name: CTS
+      description: >
+        Bit [4] (read-only): In loopback it equals RTS.
+      bit_offset: 4
+      bit_size: 1
+    - name: DSR
+      description: >
+        Bit [5] (read-only): In loopback it equals DTR.
+      bit_offset: 5
+      bit_size: 1
+    - name: RI
+      description: >
+        Bit [6] (read-only): In loopback it equals OUT1.
+      bit_offset: 6
+      bit_size: 1
+    - name: DCD
+      description: >
+        Bit [7] (read-only): In loopback it equals OUT2.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/XVUART_SCR:
+  description: >
+    Scratch register. When GCR_F.MON_HOST is 1 it reads the host's scratch
+    register instead.
+  fields:
+    - name: DATA
+      description: >
+        Bits [7:0]: Any value.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/XVUART_GCR_A:
+  description: >
+    General control A.
+  fields:
+    - name: ENABLE
+      description: >
+        Bit [0]: 0 = PCIe virtual UART off, 1 = on.
+      bit_offset: 0
+      bit_size: 1
+    - name: TIMEOUT_SEL
+      description: >
+        Bits [3:2]: Time-out of the BMC side. GCR_G bit 1 = 0: 0 = 1/3600 s, 1
+        = 1/7200 s, 2 = 1/14400 s, 3 = 1/28800 s. GCR_G bit 1 = 1: 0 = 512, 1
+        = 256, 2 = 128, 3 = 64 clock cycles.
+      bit_offset: 2
+      bit_size: 2
+    - name: HOST_LOOP
+      description: >
+        Bit [4] (read-only): 1 = the host side is in loopback mode.
+      bit_offset: 4
+      bit_size: 1
+    - name: HOST_TX_DISCARD_DIS
+      description: >
+        Bit [5]: 0 = the BMC side throws away data automatically while the
+        host transmit FIFO is not empty, so a stalled BMC cannot block the
+        host, 1 = no automatic discard.
+      bit_offset: 5
+      bit_size: 1
+    - name: HOST_RX_TRIGGER
+      description: >
+        Bits [7:6] (read-only): Receive trigger level set by the host.
+      bit_offset: 6
+      bit_size: 2
+
+fieldset/XVUART_GCR_B:
+  description: >
+    General control B.
+  fields:
+    - name: HOST_CLS
+      description: >
+        Bits [1:0] (read-only): Bits per character set by the host.
+      bit_offset: 0
+      bit_size: 2
+    - name: HOST_TIMEOUT_SEL
+      description: >
+        Bits [3:2]: Time-out of the host side, with the same units as in
+        GCR_A. GCR_G bit 1 = 0: 0 = 1/3600 s, 1 = 1/7200 s, 2 = 1/14400 s, 3 =
+        1/28800 s. GCR_G bit 1 = 1: 0 = 512, 1 = 256, 2 = 128, 3 = 64 clock
+        cycles.
+      bit_offset: 2
+      bit_size: 2
+    - name: MSI
+      description: >
+        Bits [7:4]: MSI number of the host interrupt.
+      bit_offset: 4
+      bit_size: 4
+
+fieldset/XVUART_ADDR_LO:
+  description: >
+    Low part of the offset behind BAR1 of the BMC PCIe device where the host
+    finds this UART.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [7:3]: Offset bits 9:5.
+      bit_offset: 3
+      bit_size: 5
+
+fieldset/XVUART_ADDR_HI:
+  description: >
+    High part of the offset behind BAR1 of the BMC PCIe device where the host
+    finds this UART.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [5:0]: Offset bits 15:10.
+      bit_offset: 0
+      bit_size: 6
+
+fieldset/XVUART_GCR_E:
+  description: >
+    General status E.
+  fields:
+    - name: HOST_IIR_N
+      description: >
+        Bits [3:0] (read-only): Host interrupt identity, inverted.
+      bit_offset: 0
+      bit_size: 4
+    - name: THR_RPTR
+      description: >
+        Bits [6:4] (read-only): Read pointer of the transmit FIFO, low 3 bits.
+      bit_offset: 4
+      bit_size: 3
+    - name: TX_FULL
+      description: >
+        Bit [7] (read-only): 1 = the transmit FIFO of the BMC side is full.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/XVUART_GCR_F:
+  description: >
+    General control F.
+  fields:
+    - name: HOST_CHAR_TIMEOUT_DIS
+      description: >
+        Bit [0]: 1 = no character time-out interrupt on the host side.
+      bit_offset: 0
+      bit_size: 1
+    - name: CHAR_TIMEOUT_DIS
+      description: >
+        Bit [1]: 1 = no character time-out interrupt on the BMC side.
+      bit_offset: 1
+      bit_size: 1
+    - name: MON_HOST
+      description: >
+        Bit [2]: 1 = the BMC can read the host's divisor and scratch registers
+        at the usual offsets.
+      bit_offset: 2
+      bit_size: 1
+    - name: HOST_THRE_FORCE
+      description: >
+        Bit [5]: 1 = raise the transmit-empty interrupt on the host side even
+        if the FIFO is already empty.
+      bit_offset: 5
+      bit_size: 1
+    - name: HOST_THRE_HALF_CTL
+      description: >
+        Bit [6]: 1 = allow the host side to use the half-empty transmit
+        interrupt mode.
+      bit_offset: 6
+      bit_size: 1
+    - name: THRE_HALF_EN
+      description: >
+        Bit [7]: 1 = the BMC side raises the transmit-empty interrupt when its
+        FIFO is half empty.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/XVUART_GCR_G:
+  description: >
+    General control G. A read returns the last byte of the transmit FIFO,
+    unless GCR_F.MON_HOST is 1.
+  fields:
+    - name: TIMEOUT_CLK_HOST
+      description: >
+        Bit [0]: Time-out unit for the host side: 0 = fractions of a second, 1
+        = clock cycles.
+      bit_offset: 0
+      bit_size: 1
+    - name: TIMEOUT_CLK_SLAVE
+      description: >
+        Bit [1]: Time-out unit, selects fractions of a second or clock cycles
+        for the time-outs in GCR_A and GCR_B: 0 = fractions of a second, 1 =
+        clock cycles.
+      bit_offset: 1
+      bit_size: 1
+    - name: THR_DATA
+      description: >
+        Bits [7:2] (read-only): Transmit FIFO data bits 7:2.
+      bit_offset: 2
+      bit_size: 6
+
+fieldset/XVUART_GCR_H:
+  description: >
+    General status H, a view of the host registers.
+  fields:
+    - name: HOST_IER
+      description: >
+        Bits [3:0] (read-only): Bits 3:0 of the host interrupt enable
+        register.
+      bit_offset: 0
+      bit_size: 4
+    - name: HOST_FIFO_EN
+      description: >
+        Bit [4] (read-only): The host has the FIFOs on.
+      bit_offset: 4
+      bit_size: 1
+    - name: HOST_IER7
+      description: >
+        Bit [5] (read-only): Bit 7 of the host interrupt enable register.
+      bit_offset: 5
+      bit_size: 1
+    - name: HOST_RX_TRIGGER
+      description: >
+        Bits [7:6] (read-only): Receive trigger level set by the host.
+      bit_offset: 6
+      bit_size: 2
+
+fieldset/XVUART_DIV_DLL:
+  description: >
+    Divisor low byte. When GCR_F.MON_HOST is 1 a read returns the host's
+    value.
+  fields:
+    - name: DIV
+      description: >
+        Bits [7:0]: Low 8 bits of the divisor.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/XVUART_DIV_DLH:
+  description: >
+    Divisor high byte. When GCR_F.MON_HOST is 1 a read returns the host's
+    value.
+  fields:
+    - name: DIV
+      description: >
+        Bits [7:0]: High 8 bits of the divisor.
+      bit_offset: 0
+      bit_size: 8
+
+enum/VUART_CHAR_LEN:
+  description: >
+    Character length.
+  bit_size: 2
+  variants:
+    - name: BITS5
+      description: >
+        5 bits.
+      value: 0
+    - name: BITS6
+      description: >
+        6 bits.
+      value: 1
+    - name: BITS7
+      description: >
+        7 bits.
+      value: 2
+    - name: BITS8
+      description: >
+        8 bits.
+      value: 3
