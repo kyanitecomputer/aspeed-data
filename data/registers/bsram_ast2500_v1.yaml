@@ -1,0 +1,35 @@
+# AST2500 battery backed SRAM at 0x1E6EF000: 64 bytes kept alive by an external battery when the chip is powered off. Writes need the key.
+
+block/BSRAM:
+  description: >
+    64 bytes of battery backed memory behind a write lock. Reads always work,
+    writes need the lock opened.
+  items:
+    - name: KEY
+      description: >
+        Write protection key of the SRAM. Write 0xDBA078E2 to unlock with slow
+        timing (preferred), 0xDBA078E0 to unlock with fast timing, any other
+        value to lock. Reads give 3 when unlocked slow, 1 when unlocked fast,
+        0 when locked. The lock is set again by power-on reset, watchdog reset
+        and an SCU software reset. Wait at least 1 microsecond after reset
+        before unlocking. Reset 0.
+      byte_offset: 0x0
+      fieldset: BSRAM_VALUE32
+
+    - name: DATA
+      description: >
+        Battery backed memory, 16 words. Contents are undefined until written
+        once. Undefined after reset.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0x100
+      fieldset: BSRAM_VALUE32
+
+fieldset/BSRAM_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
