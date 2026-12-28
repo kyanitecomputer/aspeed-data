@@ -519,4 +519,9 @@ peripherals:
     address: 0x1E6A1800
     description: "USB 2.0 host controller that the host sees on PCIe"
 
+  - name:    PCIESEC
+    block:   pciesec_ast2600_v1::PCIESEC
+    address: 0x1E7F2000
+    description: "Security extension of the PCIe device"
+
 interrupts: []

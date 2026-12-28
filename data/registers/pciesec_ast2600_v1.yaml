@@ -1,0 +1,251 @@
+# AST2600 security extension of the PCIe device at 0x1E7F2000: digests and authentication messages that the host reads from the
+# configuration space. The 8 KiB of SRAM behind the message mailbox start at 0x1E7F0000.
+
+block/PCIESEC:
+  description: >
+    PCIe device security: digests, vendor specific capabilities and message
+    mailbox.
+  items:
+    - name: DVSEC_3E
+      description: >
+        Header of the vendor specific capability 0x3E, which holds the
+        digests. Resets to 0x2C010023, 0x05018086 and 0x0003003E.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0x0
+      fieldset: PCIESEC_VALUE32
+
+    - name: DIGEST_CTRL
+      description: >
+        Digest that the host can read. Reset 0x0000000D.
+      byte_offset: 0xc
+      fieldset: PCIESEC_DIGEST_CTRL
+
+    - name: DIGEST
+      description: >
+        Words of the digest. Reset 0.
+      array:
+        len: 16
+        stride: 0x4
+      byte_offset: 0x10
+      fieldset: PCIESEC_VALUE32
+
+    - name: DVSEC_2E
+      description: >
+        Header of the vendor specific capability 0x2E, which holds the
+        authentication mailbox. Resets to 0x80010023, 0x02418086 and
+        0x0000002E.
+      array:
+        len: 3
+        stride: 0x4
+      byte_offset: 0xc0
+      fieldset: PCIESEC_VALUE32
+
+    - name: AUTH_HEADER
+      description: >
+        Header of the authentication. Reset 0x00000100.
+      byte_offset: 0xcc
+      fieldset: PCIESEC_VALUE32
+
+    - name: AUTH_CAP
+      description: >
+        Capabilities of the authentication. Reset 0x01000900.
+      byte_offset: 0xd0
+      fieldset: PCIESEC_VALUE32
+
+    - name: AUTH_STATUS
+      description: >
+        State of the authentication. Reset 0x00000021.
+      byte_offset: 0xd4
+      fieldset: PCIESEC_VALUE32
+
+    - name: MBOX_LAST
+      description: >
+        Last word that the host wrote to the mailbox. Reset 0.
+      byte_offset: 0xd8
+      access: Read
+      fieldset: PCIESEC_VALUE32
+
+    - name: MBOX_WRITE
+      description: >
+        Write pointers of the mailbox SRAM. Reset 0.
+      byte_offset: 0xdc
+      fieldset: PCIESEC_MBOX_WRITE
+
+    - name: MBOX_READ
+      description: >
+        Read pointers of the mailbox SRAM. Reset 0.
+      byte_offset: 0xe0
+      fieldset: PCIESEC_MBOX_READ
+
+    - name: MBOX_READ_LEN
+      description: >
+        Size of the answer for the host. Reset 0.
+      byte_offset: 0xe4
+      fieldset: PCIESEC_MBOX_READ_LEN
+
+    - name: SCRATCH_WRITE
+      description: >
+        Value that the host wrote to offset 0x2CC of its configuration space.
+        Reset 0.
+      byte_offset: 0xe8
+      access: Read
+      fieldset: PCIESEC_VALUE32
+
+    - name: SCRATCH_READ
+      description: >
+        Value that the host reads at offset 0x2CC of its configuration space.
+        Reset 0.
+      byte_offset: 0xec
+      fieldset: PCIESEC_VALUE32
+
+    - name: CTRL
+      description: >
+        Control. Reset 0.
+      byte_offset: 0xf0
+      fieldset: PCIESEC_CTRL
+
+    - name: STATUS
+      description: >
+        State and interrupts. Reset 0.
+      byte_offset: 0xf4
+      fieldset: PCIESEC_STATUS
+
+    - name: VALID_LO
+      description: >
+        Words of the capabilities that exist for the host, 0 to 31. Reset
+        0x000FFFFF.
+      byte_offset: 0xf8
+      fieldset: PCIESEC_VALUE32
+
+    - name: VALID_HI
+      description: >
+        Words of the capabilities that exist for the host, 32 to 63. Reset
+        0x017F0000.
+      byte_offset: 0xfc
+      fieldset: PCIESEC_VALUE32
+
+fieldset/PCIESEC_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/PCIESEC_DIGEST_CTRL:
+  description: >
+    Digest that the host can read.
+  fields:
+    - name: ALG_ID
+      description: >
+        Bits [15:0]: Hash algorithm, as numbered by the TCG.
+      bit_offset: 0
+      bit_size: 16
+    - name: COUNT
+      description: >
+        Bits [23:16]: Number of digests.
+      bit_offset: 16
+      bit_size: 8
+    - name: SEL
+      description: >
+        Bits [31:24]: Selected digest.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/PCIESEC_MBOX_WRITE:
+  description: >
+    Write pointers of the mailbox SRAM.
+  fields:
+    - name: START
+      description: >
+        Bits [10:0]: First position.
+      bit_offset: 0
+      bit_size: 11
+    - name: CURRENT
+      description: >
+        Bits [26:16] (read-only): Where the next word goes.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/PCIESEC_MBOX_READ:
+  description: >
+    Read pointers of the mailbox SRAM.
+  fields:
+    - name: START
+      description: >
+        Bits [10:0]: First position.
+      bit_offset: 0
+      bit_size: 11
+    - name: CURRENT
+      description: >
+        Bits [26:16] (read-only): Where the next word comes from.
+      bit_offset: 16
+      bit_size: 11
+
+fieldset/PCIESEC_MBOX_READ_LEN:
+  description: >
+    Size of the answer for the host.
+  fields:
+    - name: LEN
+      description: >
+        Bits [10:0]: Length of the data to read.
+      bit_offset: 0
+      bit_size: 11
+
+fieldset/PCIESEC_CTRL:
+  description: >
+    Control.
+  fields:
+    - name: INT_EN
+      description: >
+        Bits [15:0]: Interrupts to the BMC, one bit for each source.
+      bit_offset: 0
+      bit_size: 16
+    - name: DISABLE
+      description: >
+        Bit [16]: Turn the security extension off.
+      bit_offset: 16
+      bit_size: 1
+    - name: SRAM_EN
+      description: >
+        Bit [17]: Enable the SRAM.
+      bit_offset: 17
+      bit_size: 1
+    - name: WRITE_DIS
+      description: >
+        Bit [18]: Disable the writing side of the mailbox.
+      bit_offset: 18
+      bit_size: 1
+    - name: READ_EN
+      description: >
+        Bit [19]: Enable the reading side of the mailbox.
+      bit_offset: 19
+      bit_size: 1
+    - name: FIFO_8K
+      description: >
+        Bit [20]: Use all 8 KiB of the SRAM as FIFO.
+      bit_offset: 20
+      bit_size: 1
+
+fieldset/PCIESEC_STATUS:
+  description: >
+    State and interrupts.
+  fields:
+    - name: INT
+      description: >
+        Bits [15:0]: Pending interrupts to the BMC, one bit for each source.
+      bit_offset: 0
+      bit_size: 16
+    - name: DIGEST_SEL
+      description: >
+        Bits [23:16] (read-only): What the host wrote to select a digest.
+      bit_offset: 16
+      bit_size: 8
+    - name: HOST_2D8_1
+      description: >
+        Bit [31] (read-only): Bit 1 of offset 0x2D8 in the configuration space
+        of the host.
+      bit_offset: 31
+      bit_size: 1

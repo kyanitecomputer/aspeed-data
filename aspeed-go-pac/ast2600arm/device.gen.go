@@ -205,4 +205,6 @@ const (
 	PECIBase = 0x1e78b000
 	// USB 2.0 host controller that the host sees on PCIe
 	EHCIPCIBase = 0x1e6a1800
+	// Security extension of the PCIe device
+	PciesecBase = 0x1e7f2000
 )
