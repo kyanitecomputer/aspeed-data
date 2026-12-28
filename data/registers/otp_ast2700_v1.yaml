@@ -1,622 +1,905 @@
-# ASPEED AST2700 OTP controller registers.
-#
-# Base addresses:
-#   BootMCU / IO-die: 0x14C0_7000
-#   CPU-die:          0x30C0_7000
-#
-# OTP memory addresses are 16-bit word indices. The controller has one
-# command lane per master at stride 0x20; BootMCU uses master 0.
+# AST2700 OTP controller: six command lanes (one per bus master), access rights per OTP region, key and SVN registers, interrupts.
+# OTP addresses are word indices (16-bit words). A driver unlocks with KEY, writes ADDR (and WDATA), then writes a command code to CMD
+# of its lane, polls STATUS.BUSY and checks STATUS.RESULT, and reads RDATA.
 
 block/OTP:
   description: >
-    ASPEED AST2700 one-time-programmable memory controller. OTP read/write
-    commands operate on 16-bit OTP word offsets.
+    One-time-programmable memory controller: command lanes, region protection
+    per master, rollback-protection and key registers, interrupts.
   items:
     - name: KEY
-      description: Unlock key register. Write 0x349FE38A before commands.
-      byte_offset: 0x000
-      fieldset: KEY
+      description: >
+        Unlock key. Write 0x349FE38A before the first command. Reset 0.
+      byte_offset: 0x0
+      fieldset: OTP_VALUE32
 
     - name: CMD
-      description: Master command register.
-      byte_offset: 0x004
-      fieldset: CMD
+      description: >
+        Command of the lane: writing a command code starts it. Lanes 0 to 5
+        belong to masters 0 to 5. Reset 0.
+      array:
+        len: 6
+        stride: 0x20
+      byte_offset: 0x4
+      fieldset: OTP_CMD
 
     - name: WDATA0
-      description: Write-data word 0.
-      byte_offset: 0x008
+      description: >
+        Write data word 0 of the lane. Bits 15:0 are the word to program, the
+        whole register is used by compare and by programming of more than 16
+        bits. Reset 0.
+      array:
+        len: 6
+        stride: 0x20
+      byte_offset: 0x8
+      fieldset: OTP_VALUE32
 
     - name: WDATA1
-      description: Write-data word 1.
-      byte_offset: 0x00c
+      description: >
+        Write data word 1 of the lane, used by compare and by programming of
+        more than 16 bits. Reset 0.
+      array:
+        len: 6
+        stride: 0x20
+      byte_offset: 0xc
+      fieldset: OTP_VALUE32
 
     - name: WDATA2
-      description: Write-data word 2.
-      byte_offset: 0x010
+      description: >
+        Write data word 2 of the lane, used by compare and by programming of
+        more than 16 bits. Reset 0.
+      array:
+        len: 6
+        stride: 0x20
+      byte_offset: 0x10
+      fieldset: OTP_VALUE32
 
     - name: WDATA3
-      description: Write-data word 3.
-      byte_offset: 0x014
+      description: >
+        Write data word 3 of the lane, used by compare and by programming of
+        more than 16 bits. Reset 0.
+      array:
+        len: 6
+        stride: 0x20
+      byte_offset: 0x14
+      fieldset: OTP_VALUE32
 
     - name: STATUS
-      description: Command status; bit 0 set while busy, bits 7:4 hold result.
-      byte_offset: 0x018
-      fieldset: STATUS
+      description: >
+        Result of the last command of the lane. Reset 0.
+      array:
+        len: 6
+        stride: 0x20
+      byte_offset: 0x18
+      access: Read
+      fieldset: OTP_STATUS
 
     - name: ADDR
-      description: OTP word address for command.
-      byte_offset: 0x01c
-      fieldset: ADDR
+      description: >
+        Word address of the lane. Reset 0.
+      array:
+        len: 6
+        stride: 0x20
+      byte_offset: 0x1c
+      fieldset: OTP_ADDR
 
     - name: RDATA
-      description: Read-data register; low 16 bits contain one OTP word.
-      byte_offset: 0x020
-      access: Read
-      fieldset: RDATA
-
-    - name: CMD_M1
-      description: Master 1 command register.
-      byte_offset: 0x024
-      fieldset: CMD
-    - name: WDATA_M1
-      description: Master 1 write-data words.
-      byte_offset: 0x028
+      description: >
+        Read data of the lane. Reset 0.
       array:
-        len: 4
-        stride: 4
-    - name: STATUS_M1
-      description: Master 1 command status register.
-      byte_offset: 0x038
+        len: 6
+        stride: 0x20
+      byte_offset: 0x20
       access: Read
-      fieldset: STATUS
-    - name: ADDR_M1
-      description: Master 1 OTP word address register.
-      byte_offset: 0x03c
-      fieldset: ADDR
-    - name: RDATA_M1
-      description: Master 1 read-data register.
-      byte_offset: 0x040
-      access: Read
-      fieldset: RDATA
-
-    - name: CMD_M2
-      description: Master 2 command register.
-      byte_offset: 0x044
-      fieldset: CMD
-    - name: WDATA_M2
-      description: Master 2 write-data words.
-      byte_offset: 0x048
-      array:
-        len: 4
-        stride: 4
-    - name: STATUS_M2
-      description: Master 2 command status register.
-      byte_offset: 0x058
-      access: Read
-      fieldset: STATUS
-    - name: ADDR_M2
-      description: Master 2 OTP word address register.
-      byte_offset: 0x05c
-      fieldset: ADDR
-    - name: RDATA_M2
-      description: Master 2 read-data register.
-      byte_offset: 0x060
-      access: Read
-      fieldset: RDATA
-
-    - name: CMD_M3
-      description: Master 3 command register.
-      byte_offset: 0x064
-      fieldset: CMD
-    - name: WDATA_M3
-      description: Master 3 write-data words.
-      byte_offset: 0x068
-      array:
-        len: 4
-        stride: 4
-    - name: STATUS_M3
-      description: Master 3 command status register.
-      byte_offset: 0x078
-      access: Read
-      fieldset: STATUS
-    - name: ADDR_M3
-      description: Master 3 OTP word address register.
-      byte_offset: 0x07c
-      fieldset: ADDR
-    - name: RDATA_M3
-      description: Master 3 read-data register.
-      byte_offset: 0x080
-      access: Read
-      fieldset: RDATA
-
-    - name: CMD_M4
-      description: Master 4 command register.
-      byte_offset: 0x084
-      fieldset: CMD
-    - name: WDATA_M4
-      description: Master 4 write-data words.
-      byte_offset: 0x088
-      array:
-        len: 4
-        stride: 4
-    - name: STATUS_M4
-      description: Master 4 command status register.
-      byte_offset: 0x098
-      access: Read
-      fieldset: STATUS
-    - name: ADDR_M4
-      description: Master 4 OTP word address register.
-      byte_offset: 0x09c
-      fieldset: ADDR
-    - name: RDATA_M4
-      description: Master 4 read-data register.
-      byte_offset: 0x0a0
-      access: Read
-      fieldset: RDATA
-
-    - name: CMD_M5
-      description: Master 5 command register.
-      byte_offset: 0x0a4
-      fieldset: CMD
-    - name: WDATA_M5
-      description: Master 5 write-data words.
-      byte_offset: 0x0a8
-      array:
-        len: 4
-        stride: 4
-    - name: STATUS_M5
-      description: Master 5 command status register.
-      byte_offset: 0x0b8
-      access: Read
-      fieldset: STATUS
-    - name: ADDR_M5
-      description: Master 5 OTP word address register.
-      byte_offset: 0x0bc
-      fieldset: ADDR
-    - name: RDATA_M5
-      description: Master 5 read-data register.
-      byte_offset: 0x0c0
-      access: Read
-      fieldset: RDATA
+      fieldset: OTP_RDATA
 
     - name: DBG00
-      byte_offset: 0x0c4
+      description: >
+        Boot result. Reset 0.
+      byte_offset: 0xc4
       access: Read
+      fieldset: OTP_DBG00
 
     - name: DBG01
-      byte_offset: 0x0c8
+      description: >
+        ECC and bit-repair code of the last successful read. Reset 0.
+      byte_offset: 0xc8
       access: Read
+      fieldset: OTP_DBG01
 
     - name: MASTER_PID
-      byte_offset: 0x0d0
+      description: >
+        Identity of the master that accesses the controller, used by the
+        hardware to check writes. Reset 0.
+      byte_offset: 0xd0
       access: Read
-      fieldset: MASTER_PID
+      fieldset: OTP_MASTER_PID
+
     - name: ECC_EN
-      description: ECC enable control. Bit 0 enables ECC-aware accesses.
-      byte_offset: 0x0d4
-      fieldset: ECC_EN
+      description: >
+        Error correction of OTP commands. Reset 0.
+      byte_offset: 0xd4
+      fieldset: OTP_ECC_EN
+
     - name: CMD_LOCK
-      byte_offset: 0x0d8
-      fieldset: CMD_LOCK
+      description: >
+        Locks command codes of all lanes. A bit can only be set, not cleared.
+        Reset 0.
+      byte_offset: 0xd8
+      fieldset: OTP_CMD_LOCK
+
     - name: SW_RST
-      byte_offset: 0x0dc
-      fieldset: SW_RST
+      description: >
+        Debug resets of internal state machines. Reset 0.
+      byte_offset: 0xdc
+      fieldset: OTP_SW_RST
+
     - name: SLV_ID
-      byte_offset: 0x0e0
-      fieldset: SLV_ID
+      description: >
+        Debug adjustment of the bus slave IDs used inside the controller.
+        Reset 0x0002003A.
+      byte_offset: 0xe0
+      fieldset: OTP_SLV_ID
+
     - name: PMC_CQ
-      byte_offset: 0x0e4
-      fieldset: PMC_CQ
-    - name: FPGA
-      byte_offset: 0x0ec
+      description: >
+        Debug bypass of steps in the read and program sequences. Reset 0.
+      byte_offset: 0xe4
+      fieldset: OTP_PMC_CQ
+
     - name: CLR_FPGA
-      byte_offset: 0x0f0
-      fieldset: ROM_CLR
+      description: >
+        FPGA test only: clears one word of the OTP. Reset 0.
+      byte_offset: 0xf0
+      fieldset: OTP_CLR_FPGA
 
     - name: REGION_ROM_PATCH
+      description: >
+        Access of masters to the ROM patch region. Reset 0xFFFF.
       byte_offset: 0x100
-      fieldset: REGION_PERM
+      fieldset: OTP_REGION_PERM
+
     - name: REGION_OTPCFG
+      description: >
+        Access of masters to the configuration region. Reset 0xFFFF.
       byte_offset: 0x104
-      fieldset: REGION_PERM
+      fieldset: OTP_REGION_PERM
+
     - name: REGION_OTPSTRAP
+      description: >
+        Access of masters to the hardware strap region. Reset 0xFFFF.
       byte_offset: 0x108
-      fieldset: REGION_PERM
-    - name: REGION_OTPSTRAP_EXT
+      fieldset: OTP_REGION_PERM
+
+    - name: REGION_FLASHSTRAP
+      description: >
+        Access of masters to the flash strap region. Reset 0xFFFF.
       byte_offset: 0x10c
-      fieldset: REGION_PERM
-    - name: REGION_SECURE0
+      fieldset: OTP_REGION_PERM
+
+    - name: REGION_SECURE
+      description: >
+        Access of masters to a secure (key) region. LOCK also freezes the
+        range register of the region. Reset 0xFFFF.
+      array:
+        len: 4
+        stride: 0x8
       byte_offset: 0x120
-      fieldset: REGION_PERM
-    - name: REGION_SECURE0_RANGE
+      fieldset: OTP_REGION_PERM
+
+    - name: REGION_SECURE_RANGE
+      description: >
+        Start and size of a secure region. Reset 0x0C000000.
+      array:
+        len: 4
+        stride: 0x8
       byte_offset: 0x124
-      fieldset: REGION_RANGE
-    - name: REGION_SECURE1
-      byte_offset: 0x128
-      fieldset: REGION_PERM
-    - name: REGION_SECURE1_RANGE
-      byte_offset: 0x12c
-      fieldset: REGION_RANGE
-    - name: REGION_SECURE2
-      byte_offset: 0x130
-      fieldset: REGION_PERM
-    - name: REGION_SECURE2_RANGE
-      byte_offset: 0x134
-      fieldset: REGION_RANGE
-    - name: REGION_SECURE3
-      byte_offset: 0x138
-      fieldset: REGION_PERM
-    - name: REGION_SECURE3_RANGE
-      byte_offset: 0x13c
-      fieldset: REGION_RANGE
-    - name: REGION_USR0
+      fieldset: OTP_REGION_RANGE
+
+    - name: REGION_USR
+      description: >
+        Access of masters to a user data region. LOCK also freezes the range
+        register of the region. Reset 0xFFFF.
+      array:
+        len: 4
+        stride: 0x8
       byte_offset: 0x140
-      fieldset: REGION_PERM
-    - name: REGION_USR0_RANGE
+      fieldset: OTP_REGION_PERM
+
+    - name: REGION_USR_RANGE
+      description: >
+        Start and size of a user region. Reset 0x0BC00000.
+      array:
+        len: 4
+        stride: 0x8
       byte_offset: 0x144
-      fieldset: REGION_RANGE
-    - name: REGION_USR1
-      byte_offset: 0x148
-      fieldset: REGION_PERM
-    - name: REGION_USR1_RANGE
-      byte_offset: 0x14c
-      fieldset: REGION_RANGE
-    - name: REGION_USR2
-      byte_offset: 0x150
-      fieldset: REGION_PERM
-    - name: REGION_USR2_RANGE
-      byte_offset: 0x154
-      fieldset: REGION_RANGE
-    - name: REGION_USR3
-      byte_offset: 0x158
-      fieldset: REGION_PERM
-    - name: REGION_USR3_RANGE
-      byte_offset: 0x15c
-      fieldset: REGION_RANGE
-    - name: REGION_CALIPTRA0
+      fieldset: OTP_REGION_RANGE
+
+    - name: REGION_CALIPTRA
+      description: >
+        Access of masters to a Caliptra region. LOCK also freezes the range
+        register of the region. Reset 0xFFFF.
+      array:
+        len: 4
+        stride: 0x8
       byte_offset: 0x160
-      fieldset: REGION_PERM
-    - name: REGION_CALIPTRA0_RANGE
+      fieldset: OTP_REGION_PERM
+
+    - name: REGION_CALIPTRA_RANGE
+      description: >
+        Start and size of a Caliptra region. Reset 0x03800000.
+      array:
+        len: 4
+        stride: 0x8
       byte_offset: 0x164
-      fieldset: REGION_RANGE
-    - name: REGION_CALIPTRA1
-      byte_offset: 0x168
-      fieldset: REGION_PERM
-    - name: REGION_CALIPTRA1_RANGE
-      byte_offset: 0x16c
-      fieldset: REGION_RANGE
-    - name: REGION_CALIPTRA2
-      byte_offset: 0x170
-      fieldset: REGION_PERM
-    - name: REGION_CALIPTRA2_RANGE
-      byte_offset: 0x174
-      fieldset: REGION_RANGE
-    - name: REGION_CALIPTRA3
-      byte_offset: 0x178
-      fieldset: REGION_PERM
-    - name: REGION_CALIPTRA3_RANGE
-      byte_offset: 0x17c
-      fieldset: REGION_RANGE
+      fieldset: OTP_REGION_RANGE
 
     - name: RBP_SOC_SVN
+      description: >
+        Access of masters to the SoC security version numbers. Reset 0xFFFF.
       byte_offset: 0x180
-      fieldset: REGION_PERM
+      fieldset: OTP_REGION_PERM
+
     - name: RBP_SOC_KEYRETIRE
+      description: >
+        Access of masters to the SoC key retire bits. Reset 0xFFFF.
       byte_offset: 0x184
-      fieldset: REGION_PERM
+      fieldset: OTP_REGION_PERM
+
     - name: RBP_CALIP_SVN
+      description: >
+        Access of masters to the Caliptra security version numbers. Reset
+        0xFFFF.
       byte_offset: 0x188
-      fieldset: REGION_PERM
+      fieldset: OTP_REGION_PERM
+
     - name: RBP_CALIP_KEYRETIRE
+      description: >
+        Access of masters to the Caliptra key retire bits. Reset 0xFFFF.
       byte_offset: 0x18c
-      fieldset: REGION_PERM
+      fieldset: OTP_REGION_PERM
+
     - name: PUF
+      description: >
+        Locks of the PUF areas. A bit can only be set, not cleared. Reset 0.
       byte_offset: 0x1a0
-      fieldset: PUF
+      fieldset: OTP_PUF
+
     - name: MASTER_ID
+      description: >
+        Master IDs that write commands of lanes 0 to 3 accept. Reset
+        0xFFFFFFFF.
       byte_offset: 0x1b0
-      fieldset: MASTER_ID
+      fieldset: OTP_MASTER_ID
+
     - name: MASTER_ID_EXT
+      description: >
+        Master IDs that write commands of lanes 4 and 5 accept, and the lock.
+        Reset 0xFFFF.
       byte_offset: 0x1b4
-      fieldset: MASTER_ID_EXT
+      fieldset: OTP_MASTER_ID_EXT
+
     - name: R_MASTER_ID
+      description: >
+        Master IDs that read commands of lanes 0 to 3 accept. Reset
+        0xFFFFFFFF.
       byte_offset: 0x1b8
-      fieldset: MASTER_ID
+      fieldset: OTP_MASTER_ID
+
     - name: R_MASTER_ID_EXT
+      description: >
+        Master IDs that read commands of lanes 4 and 5 accept, and the lock.
+        Reset 0xFFFF.
       byte_offset: 0x1bc
-      fieldset: MASTER_ID_EXT
+      fieldset: OTP_MASTER_ID_EXT
+
     - name: SOC_ECCKEY
+      description: >
+        SoC ECC key register. Reset 0.
       byte_offset: 0x1c0
-      fieldset: WORD16_WLOCK
+      fieldset: OTP_WORD16_WLOCK
+
     - name: SEC_BOOT_EN
+      description: >
+        Secure boot switch. Reset 0.
       byte_offset: 0x1c4
-      fieldset: SEC_BOOT_EN
+      fieldset: OTP_SEC_BOOT_EN
+
     - name: SOC_KEY
+      description: >
+        SoC LMS key register. Reset 0.
       byte_offset: 0x1c8
-      fieldset: WORD16_WLOCK
+      fieldset: OTP_WORD16_WLOCK
+
     - name: CALIPTRA_MANU_KEY
+      description: >
+        Caliptra manufacturer key register. Reset 0.
       byte_offset: 0x1cc
-      fieldset: WORD16_WLOCK
+      fieldset: OTP_WORD16_WLOCK
+
     - name: CALIPTRA_OWNER_KEY
+      description: >
+        Caliptra owner key register. Reset 0.
       byte_offset: 0x1d0
-      fieldset: WORD16_WLOCK
+      fieldset: OTP_WORD16_WLOCK
+
     - name: FW_ID_LSB
+      description: >
+        Firmware hardware revision ID, bits 31:0. Reset 0.
       byte_offset: 0x1d4
+      fieldset: OTP_VALUE32
+
     - name: FW_ID_MSB
+      description: >
+        Firmware hardware revision ID, bits 63:32. Reset 0.
       byte_offset: 0x1d8
+      fieldset: OTP_VALUE32
+
     - name: CALIP_FMC_SVN
+      description: >
+        Caliptra FMC security version number. Reset 0.
       byte_offset: 0x1dc
+      fieldset: OTP_VALUE32
+
     - name: CALIP_RUNTIME_SVN0
+      description: >
+        Caliptra runtime security version number, bits 31:0. Reset 0.
       byte_offset: 0x1e0
+      fieldset: OTP_VALUE32
+
     - name: CALIP_RUNTIME_SVN1
+      description: >
+        Caliptra runtime security version number, bits 63:32. Reset 0.
       byte_offset: 0x1e4
+      fieldset: OTP_VALUE32
+
     - name: CALIP_RUNTIME_SVN2
+      description: >
+        Caliptra runtime security version number, bits 95:64. Reset 0.
       byte_offset: 0x1e8
+      fieldset: OTP_VALUE32
+
     - name: CALIP_RUNTIME_SVN3
+      description: >
+        Caliptra runtime security version number, bits 127:96. Reset 0.
       byte_offset: 0x1ec
+      fieldset: OTP_VALUE32
+
     - name: SVN_WLOCK
+      description: >
+        Write locks of the version number registers. A bit can only be set,
+        not cleared. Reset 0.
       byte_offset: 0x1f0
-      fieldset: SVN_WLOCK
+      fieldset: OTP_SVN_WLOCK
 
     - name: INTR_EN
+      description: >
+        Interrupt enables. Reset 0.
       byte_offset: 0x200
-      fieldset: INTR
+      fieldset: OTP_INTR
+
     - name: INTR_STS
+      description: >
+        Interrupt causes. Reset 0.
       byte_offset: 0x204
       access: Read
-      fieldset: INTR
+      fieldset: OTP_INTR_STS
+
     - name: INTR_MID
+      description: >
+        Master ID that may use the interrupt info registers. Reset 0xFF.
       byte_offset: 0x208
-      fieldset: INTR_MID
+      fieldset: OTP_INTR_MID
+
     - name: INTR_FUNC_INFO
+      description: >
+        Details of the last failed command. Reset 0.
       byte_offset: 0x20c
       access: Read
-      fieldset: INTR_INFO
+      fieldset: OTP_INTR_INFO
+
     - name: INTR_M_INFO
+      description: >
+        Details of the last access to a lane of another master. Reset 0.
       byte_offset: 0x210
       access: Read
-      fieldset: INTR_INFO
+      fieldset: OTP_INTR_INFO
+
     - name: INTR_R_INFO
+      description: >
+        Details of the last access that a region rule refused. Reset 0.
       byte_offset: 0x214
       access: Read
-      fieldset: INTR_INFO
+      fieldset: OTP_INTR_INFO
 
-fieldset/KEY:
+fieldset/OTP_VALUE32:
+  description: A plain 32-bit value.
   fields:
     - name: VALUE
+      description: The register value.
       bit_offset: 0
       bit_size: 32
 
-fieldset/CMD:
+fieldset/OTP_CMD:
+  description: >
+    A command code.
   fields:
     - name: VALUE
-      description: Command trigger value; read=0x23b1e361, compare=0x23b1e363, program=0x23b1e364, program-over-16b=0x23b1e365.
+      description: >
+        Bits [31:0]: Command code. Other values do nothing.
       bit_offset: 0
       bit_size: 32
+      enum: OTP_CMD_CODE
 
-fieldset/ADDR:
-  fields:
-    - name: WORD
-      description: OTP word address; valid range is 13 bits.
-      bit_offset: 0
-      bit_size: 13
-
-fieldset/RDATA:
-  fields:
-    - name: WORD
-      description: OTP read data word; reads 0xbeef on master mismatch.
-      bit_offset: 0
-      bit_size: 16
-
-fieldset/STATUS:
+fieldset/OTP_STATUS:
+  description: >
+    Lane status.
   fields:
     - name: BUSY
+      description: >
+        Bit [0] (read-only): 1 = a command runs, 0 = idle.
       bit_offset: 0
       bit_size: 1
-    - name: CMD_STS
+    - name: RESULT
+      description: >
+        Bits [7:4] (read-only): Result of the last command. Valid when BUSY is
+        0.
       bit_offset: 4
       bit_size: 4
+      enum: OTP_RESULT
 
-fieldset/ECC_EN:
-  fields:
-    - name: ECCBRP_EN
-      bit_offset: 0
-      bit_size: 1
-    - name: SOAKPROG_EN
-      bit_offset: 1
-      bit_size: 1
-
-fieldset/MASTER_PID:
-  fields:
-    - name: PID
-      bit_offset: 0
-      bit_size: 6
-    - name: PSECURE
-      bit_offset: 9
-      bit_size: 2
-
-fieldset/CMD_LOCK:
-  fields:
-    - name: CMP_LOCK
-      bit_offset: 0
-      bit_size: 1
-    - name: PROG_LOCK
-      bit_offset: 1
-      bit_size: 1
-
-fieldset/SW_RST:
-  fields:
-    - name: CLR_BOOT_FSM
-      bit_offset: 0
-      bit_size: 1
-    - name: CLR_SBPI_MASTER
-      bit_offset: 1
-      bit_size: 1
-    - name: CLR_CMD_FSM
-      bit_offset: 2
-      bit_size: 1
-
-fieldset/SLV_ID:
-  fields:
-    - name: PMC_ID
-      bit_offset: 0
-      bit_size: 6
-    - name: DAP_ID
-      bit_offset: 16
-      bit_size: 6
-
-fieldset/PMC_CQ:
-  fields:
-    - name: BYP_PROG_PMCDAP_RQCQ
-      bit_offset: 0
-      bit_size: 1
-    - name: BYP_PROG_PMC_EXITENTRY
-      bit_offset: 1
-      bit_size: 1
-    - name: BYP_READ_DAP_RQ
-      bit_offset: 2
-      bit_size: 1
-
-fieldset/ROM_CLR:
-  fields:
-    - name: ADDR
-      bit_offset: 0
-      bit_size: 13
-    - name: CLR
-      bit_offset: 31
-      bit_size: 1
-
-fieldset/REGION_PERM:
+fieldset/OTP_REGION_PERM:
+  description: >
+    Rights of the bus masters on one region.
   fields:
     - name: REN
-      description: Per-master read enable bitmap.
+      description: >
+        Bits [7:0]: Read enable, one bit per master: bit n is master n.
       bit_offset: 0
       bit_size: 8
     - name: WEN
-      description: Per-master write enable bitmap.
+      description: >
+        Bits [15:8]: Write enable, one bit per master: bit n is master n.
       bit_offset: 8
       bit_size: 8
     - name: LOCK
-      description: Lock permission fields until reset.
+      description: >
+        Bit [31]: Set to freeze the WEN and REN bits. Cannot be cleared.
       bit_offset: 31
       bit_size: 1
 
-fieldset/REGION_RANGE:
+fieldset/OTP_REGION_RANGE:
+  description: >
+    Place of a region in the OTP.
   fields:
     - name: START_OFFSET
+      description: >
+        Bits [15:0]: First word of the region.
       bit_offset: 0
       bit_size: 16
     - name: SIZE
+      description: >
+        Bits [31:16]: Size of the region.
       bit_offset: 16
       bit_size: 16
 
-fieldset/PUF:
-  fields:
-    - name: SW_PUF_WLOCK
-      bit_offset: 0
-      bit_size: 1
-    - name: HW_PUF_WLOCK
-      bit_offset: 1
-      bit_size: 1
-    - name: SW_PUF_RLOCK
-      bit_offset: 8
-      bit_size: 1
-
-fieldset/MASTER_ID:
+fieldset/OTP_MASTER_ID:
+  description: >
+    Four master ID entries.
   fields:
     - name: ID0
+      description: >
+        Bits [7:0]: Entry 0, same layout as entry 3.
       bit_offset: 0
       bit_size: 8
     - name: ID1
+      description: >
+        Bits [15:8]: Entry 1, same layout as entry 3.
       bit_offset: 8
       bit_size: 8
     - name: ID2
+      description: >
+        Bits [23:16]: Entry 2, same layout as entry 3.
       bit_offset: 16
       bit_size: 8
     - name: ID3
+      description: >
+        Bits [31:24]: Entry 3: bit 7 disables the ID check, bit 6 is the
+        secure flag, bits 5:0 the master ID.
       bit_offset: 24
       bit_size: 8
 
-fieldset/MASTER_ID_EXT:
+fieldset/OTP_MASTER_ID_EXT:
+  description: >
+    Two more master ID entries.
   fields:
     - name: ID4
+      description: >
+        Bits [7:0]: Entry 4, same layout as entry 5.
       bit_offset: 0
       bit_size: 8
     - name: ID5
+      description: >
+        Bits [15:8]: Entry 5: bit 7 disables the ID check, bit 6 is the secure
+        flag, bits 5:0 the master ID.
       bit_offset: 8
       bit_size: 8
     - name: LOCK
+      description: >
+        Bit [31]: Set to freeze all six entries. Cannot be cleared.
       bit_offset: 31
       bit_size: 1
 
-fieldset/WORD16_WLOCK:
+fieldset/OTP_WORD16_WLOCK:
+  description: >
+    A 16-bit value with a write lock.
   fields:
     - name: VALUE
+      description: >
+        Bits [15:0]: The value.
       bit_offset: 0
       bit_size: 16
     - name: WLOCK
+      description: >
+        Bit [31]: Set to freeze the value. Cannot be cleared.
       bit_offset: 31
       bit_size: 1
 
-fieldset/SEC_BOOT_EN:
-  fields:
-    - name: EN
-      bit_offset: 0
-      bit_size: 1
-    - name: WLOCK
-      bit_offset: 31
-      bit_size: 1
-
-fieldset/SVN_WLOCK:
-  fields:
-    - name: FW_HRID_WLOCK
-      bit_offset: 0
-      bit_size: 1
-    - name: CALIPTRA_FMC_SVN_WLOCK
-      bit_offset: 1
-      bit_size: 1
-    - name: CALIPTRA_RUNTIME_SVN_WLOCK
-      bit_offset: 2
-      bit_size: 1
-
-fieldset/INTR:
+fieldset/OTP_INTR:
+  description: >
+    Interrupt enables.
   fields:
     - name: FUNC
+      description: >
+        Bit [0]: Interrupt when a command fails.
       bit_offset: 0
       bit_size: 1
     - name: MASTER
+      description: >
+        Bit [1]: Interrupt when a master uses a lane that is not its own.
       bit_offset: 1
       bit_size: 1
     - name: REGION
+      description: >
+        Bit [2]: Interrupt when a region rule refuses an access.
       bit_offset: 2
       bit_size: 1
 
-fieldset/INTR_MID:
+fieldset/OTP_INTR_STS:
+  description: >
+    Interrupt causes.
   fields:
-    - name: MASTER_ID
+    - name: FUNC
+      description: >
+        Bit [0] (read-only): A command failed.
       bit_offset: 0
-      bit_size: 8
-    - name: LOCK
-      bit_offset: 31
+      bit_size: 1
+    - name: MASTER
+      description: >
+        Bit [1] (read-only): A master used a lane that is not its own.
+      bit_offset: 1
+      bit_size: 1
+    - name: REGION
+      description: >
+        Bit [2] (read-only): A region rule refused an access.
+      bit_offset: 2
       bit_size: 1
 
-fieldset/INTR_INFO:
+fieldset/OTP_INTR_INFO:
+  description: >
+    Details of an access that raised an interrupt.
   fields:
     - name: ADDR
+      description: >
+        Bits [12:0] (read-only): Word address.
       bit_offset: 0
       bit_size: 13
     - name: MASTER_ID
+      description: >
+        Bits [23:16] (read-only): Master that issued it.
       bit_offset: 16
       bit_size: 8
     - name: CMD_W
+      description: >
+        Bit [24] (read-only): The command was a program.
       bit_offset: 24
       bit_size: 1
     - name: CMD_R
+      description: >
+        Bit [25] (read-only): The command was a read.
       bit_offset: 25
       bit_size: 1
     - name: CMD_CMP
+      description: >
+        Bit [26] (read-only): The command was a compare.
       bit_offset: 26
       bit_size: 1
     - name: CMD_MULTI_WRITE
+      description: >
+        Bit [27] (read-only): The command was a program of more than 16 bits.
       bit_offset: 27
       bit_size: 1
+
+fieldset/OTP_ADDR:
+  description: >
+    Word address of the lane.
+  fields:
+    - name: WORD
+      description: >
+        Bits [15:0]: OTP word address of the next command. Only 13 bits are
+        valid.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/OTP_RDATA:
+  description: >
+    Read data of the lane.
+  fields:
+    - name: WORD
+      description: >
+        Bits [15:0]: The word that the last read command fetched. Reads 0xBEEF
+        if the lane does not belong to the master that reads it.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/OTP_DBG00:
+  description: >
+    Boot result.
+  fields:
+    - name: BOOT_FAIL
+      description: >
+        Bit [0]: Boot failed: 0 = booted, 1 = failed.
+      bit_offset: 0
+      bit_size: 1
+
+fieldset/OTP_DBG01:
+  description: >
+    ECC and bit-repair code of the last successful read.
+  fields:
+    - name: CODE
+      description: >
+        Bits [7:0]: Bits 7:6 are the bit-repair code, bits 5:0 the ECC code.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/OTP_MASTER_PID:
+  description: >
+    Identity of the master that accesses the controller, used by the hardware
+    to check writes.
+  fields:
+    - name: PID
+      description: >
+        Bits [5:0] (read-only): Master ID.
+      bit_offset: 0
+      bit_size: 6
+    - name: PSECURE
+      description: >
+        Bits [10:9] (read-only): Security level of the master.
+      bit_offset: 9
+      bit_size: 2
+
+fieldset/OTP_ECC_EN:
+  description: >
+    Error correction of OTP commands.
+  fields:
+    - name: ECCBRP_EN
+      description: >
+        Bit [0]: Commands use ECC and bit repair, except in the
+        rollback-protection and strap regions. A word can then be programmed
+        only once.
+      bit_offset: 0
+      bit_size: 1
+    - name: SOAKPROG_EN
+      description: >
+        Bit [1]: Use the soak program mode when programming.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/OTP_CMD_LOCK:
+  description: >
+    Locks command codes of all lanes. A bit can only be set, not cleared.
+  fields:
+    - name: CMP_LOCK
+      description: >
+        Bit [0]: Set to refuse compare commands.
+      bit_offset: 0
+      bit_size: 1
+    - name: PROG_LOCK
+      description: >
+        Bit [1]: Set to refuse program commands.
+      bit_offset: 1
+      bit_size: 1
+
+fieldset/OTP_SW_RST:
+  description: >
+    Debug resets of internal state machines.
+  fields:
+    - name: CLR_BOOT_FSM
+      description: >
+        Bit [0]: Clears the boot state machine.
+      bit_offset: 0
+      bit_size: 1
+    - name: CLR_SBPI_MASTER
+      description: >
+        Bit [1]: Clears the serial bus master.
+      bit_offset: 1
+      bit_size: 1
+    - name: CLR_CMD_FSM
+      description: >
+        Bit [2]: Clears the command state machine.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/OTP_SLV_ID:
+  description: >
+    Debug adjustment of the bus slave IDs used inside the controller.
+  fields:
+    - name: PMC_ID
+      description: >
+        Bits [5:0]: Slave ID of the PMC.
+      bit_offset: 0
+      bit_size: 6
+    - name: DAP_ID
+      description: >
+        Bits [21:16]: Slave ID of the DAP.
+      bit_offset: 16
+      bit_size: 6
+
+fieldset/OTP_PMC_CQ:
+  description: >
+    Debug bypass of steps in the read and program sequences.
+  fields:
+    - name: BYP_PROG_PMCDAP_RQCQ
+      description: >
+        Bit [0]: 1 = skip setting the PMC and DAP requests during a program.
+      bit_offset: 0
+      bit_size: 1
+    - name: BYP_PROG_PMC_EXITENTRY
+      description: >
+        Bit [1]: 1 = skip setting the PMC exit entry code during a program.
+      bit_offset: 1
+      bit_size: 1
+    - name: BYP_READ_DAP_RQ
+      description: >
+        Bit [2]: 1 = skip setting the ECC and bit-repair config of the DAP
+        during a read.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/OTP_CLR_FPGA:
+  description: >
+    FPGA test only: clears one word of the OTP.
+  fields:
+    - name: ADDR
+      description: >
+        Bits [12:0]: Word address to clear.
+      bit_offset: 0
+      bit_size: 13
+    - name: CLR
+      description: >
+        Bit [31]: Set to 1 and back to 0 to clear the word at ADDR.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/OTP_PUF:
+  description: >
+    Locks of the PUF areas. A bit can only be set, not cleared.
+  fields:
+    - name: SW_PUF_WLOCK
+      description: >
+        Bit [0]: Set to block writes of the software PUF area, words 0x1F80 to
+        0x1FBF.
+      bit_offset: 0
+      bit_size: 1
+    - name: HW_PUF_WLOCK
+      description: >
+        Bit [1]: Set to block writes of the hardware PUF area, words 0x1FC0 to
+        0x1FFF.
+      bit_offset: 1
+      bit_size: 1
+    - name: SW_PUF_RLOCK
+      description: >
+        Bit [8]: Set to block reads of the software PUF area.
+      bit_offset: 8
+      bit_size: 1
+
+fieldset/OTP_SEC_BOOT_EN:
+  description: >
+    Secure boot switch.
+  fields:
+    - name: EN
+      description: >
+        Bit [0]: 1 = secure boot is on.
+      bit_offset: 0
+      bit_size: 1
+    - name: WLOCK
+      description: >
+        Bit [31]: Set to freeze this register. Cannot be cleared.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/OTP_SVN_WLOCK:
+  description: >
+    Write locks of the version number registers. A bit can only be set, not
+    cleared.
+  fields:
+    - name: FW_HRID_WLOCK
+      description: >
+        Bit [0]: Set to freeze FW_ID_LSB and FW_ID_MSB.
+      bit_offset: 0
+      bit_size: 1
+    - name: CALIPTRA_FMC_SVN_WLOCK
+      description: >
+        Bit [1]: Set to freeze CALIP_FMC_SVN.
+      bit_offset: 1
+      bit_size: 1
+    - name: CALIPTRA_RUNTIME_SVN_WLOCK
+      description: >
+        Bit [2]: Set to freeze CALIP_RUNTIME_SVN0 to 3.
+      bit_offset: 2
+      bit_size: 1
+
+fieldset/OTP_INTR_MID:
+  description: >
+    Master ID that may use the interrupt info registers.
+  fields:
+    - name: MASTER_ID
+      description: >
+        Bits [7:0]: Bit 7 disables the ID check, bit 6 is the secure flag,
+        bits 5:0 the master ID.
+      bit_offset: 0
+      bit_size: 8
+    - name: LOCK
+      description: >
+        Bit [31]: Set to freeze this register. Cannot be cleared.
+      bit_offset: 31
+      bit_size: 1
+
+enum/OTP_CMD_CODE:
+  description: >
+    Command codes of CMD.
+  bit_size: 32
+  variants:
+    - name: READ
+      description: >
+        Read the word at ADDR into RDATA.
+      value: 598860641
+    - name: COMPARE
+      description: >
+        Compare the 128 bits at ADDR with WDATA0 to 3.
+      value: 598860643
+    - name: PROGRAM
+      description: >
+        Program the word at ADDR with WDATA0 bits 15:0.
+      value: 598860644
+    - name: PROGRAM_OVER16
+      description: >
+        Program with more than 16 bits. Only for the words 0x3E4, 0x3E8 and
+        0x3EA.
+      value: 598860645
+
+enum/OTP_RESULT:
+  description: >
+    Result of a command.
+  bit_size: 4
+  variants:
+    - name: PASS
+      description: >
+        Done.
+      value: 0
+    - name: FAIL
+      description: >
+        Programming failed or the soak limit was exceeded.
+      value: 1
+    - name: COMPARE_MISMATCH
+      description: >
+        The data differs. Cannot happen when ECC and bit repair are off.
+      value: 2
+    - name: PROTECTED
+      description: >
+        The command is not allowed: the region is write or read protected.
+      value: 3
+    - name: MASTER_ERROR
+      description: >
+        The master used the command registers of another lane.
+      value: 4

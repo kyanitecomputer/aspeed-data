@@ -31,6 +31,8 @@ const (
 	Pric0Base = 0x12140000
 	// Privilege controller of the I/O die
 	Pric1Base = 0x14100000
+	// One-time programmable memory
+	OTPBase = 0x14c07000
 )
 
 // Interrupt numbers.

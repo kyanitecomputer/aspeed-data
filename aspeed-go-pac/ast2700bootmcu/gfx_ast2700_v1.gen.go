@@ -55,10 +55,10 @@ func (p GFX) ReadVert1() Vert1 { return Vert1(reg.Read32(p.Base + 0x7c)) }
 func (p GFX) WriteVert1(v Vert1) { reg.Write32(p.Base+0x7c, uint32(v)) }
 
 // ReadAddr reads ADDR: Display starting address. On AST2700 write framebuffer_address >> 2.
-func (p GFX) ReadAddr() GFXAddr { return GFXAddr(reg.Read32(p.Base + 0x80)) }
+func (p GFX) ReadAddr() Addr { return Addr(reg.Read32(p.Base + 0x80)) }
 
 // WriteAddr writes ADDR.
-func (p GFX) WriteAddr(v GFXAddr) { reg.Write32(p.Base+0x80, uint32(v)) }
+func (p GFX) WriteAddr(v Addr) { reg.Write32(p.Base+0x80, uint32(v)) }
 
 // ReadOffset reads OFFSET: Display offset and terminal count.
 func (p GFX) ReadOffset() Offset { return Offset(reg.Read32(p.Base + 0x84)) }
@@ -91,10 +91,10 @@ func (p GFX) ReadCursor1() CursorPosition { return CursorPosition(reg.Read32(p.B
 func (p GFX) WriteCursor1(v CursorPosition) { reg.Write32(p.Base+0x94, uint32(v)) }
 
 // ReadCursor2 reads CURSOR2: Hardware cursor pattern address.
-func (p GFX) ReadCursor2() GFXAddr { return GFXAddr(reg.Read32(p.Base + 0x98)) }
+func (p GFX) ReadCursor2() Addr { return Addr(reg.Read32(p.Base + 0x98)) }
 
 // WriteCursor2 writes CURSOR2.
-func (p GFX) WriteCursor2(v GFXAddr) { reg.Write32(p.Base+0x98, uint32(v)) }
+func (p GFX) WriteCursor2(v Addr) { reg.Write32(p.Base+0x98, uint32(v)) }
 
 // ReadStatus5 reads STATUS5: GFX Status Register V.
 func (p GFX) ReadStatus5() Status5 { return Status5(reg.Read32(p.Base + 0xb8)) }
@@ -123,14 +123,14 @@ func (p GFX) ReadBbCount() uint32 { return reg.Read32(p.Base + 0xd8) }
 // WriteBbCount writes BB_COUNT.
 func (p GFX) WriteBbCount(v uint32) { reg.Write32(p.Base+0xd8, v) }
 
-// GFXAddr.
-type GFXAddr uint32
+// Addr.
+type Addr uint32
 
 // InterlaceAddrEn returns INTERLACE_ADDR_EN.
-func (v GFXAddr) InterlaceAddrEn() bool { return v&(1<<1) != 0 }
+func (v Addr) InterlaceAddrEn() bool { return v&(1<<1) != 0 }
 
 // WithInterlaceAddrEn returns v with another InterlaceAddrEn.
-func (v GFXAddr) WithInterlaceAddrEn(on bool) GFXAddr {
+func (v Addr) WithInterlaceAddrEn(on bool) Addr {
 	if on {
 		return v | 1<<1
 	}
@@ -138,10 +138,10 @@ func (v GFXAddr) WithInterlaceAddrEn(on bool) GFXAddr {
 }
 
 // Addr returns ADDR.
-func (v GFXAddr) Addr() uint32 { return uint32(v >> 2 & 0x3fffffff) }
+func (v Addr) Addr() uint32 { return uint32(v >> 2 & 0x3fffffff) }
 
 // WithAddr returns v with another Addr.
-func (v GFXAddr) WithAddr(x uint32) GFXAddr { return v&^(0x3fffffff<<2) | GFXAddr(x)&0x3fffffff<<2 }
+func (v Addr) WithAddr(x uint32) Addr { return v&^(0x3fffffff<<2) | Addr(x)&0x3fffffff<<2 }
 
 // GFXCtrl1.
 type GFXCtrl1 uint32
