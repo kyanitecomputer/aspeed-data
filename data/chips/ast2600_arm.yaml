@@ -254,4 +254,9 @@ peripherals:
     address: 0x1E6EE800
     description: "Memory mapped buffers shared with the host"
 
+  - name:    BSRAM
+    block:   bsram_ast2600_v1::BSRAM
+    address: 0x1E6EF000
+    description: "Battery backed SRAM"
+
 interrupts: []

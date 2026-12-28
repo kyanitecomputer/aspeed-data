@@ -1,0 +1,105 @@
+# AST2600 battery backed SRAM: 128 bytes kept alive by an external battery, plus the chassis intrusion and power-good logic that sits beside it.
+
+block/BSRAM:
+  description: >
+    128 bytes of battery backed memory behind a write lock, with chassis
+    intrusion and power loss detection. Reads always work, writes need the
+    lock opened.
+  items:
+    - name: KEY
+      description: >
+        Write protection key of the SRAM. Write 0xDBA078E2 to unlock with slow
+        timing (preferred), 0xDBA078E0 to unlock with fast timing, any other
+        value to lock. Reads give 3 when unlocked slow, 1 when unlocked fast,
+        0 when locked. The lock is set again by power-on reset, watchdog reset
+        and an SCU software reset. Wait at least 1 microsecond after reset
+        before unlocking. Reset 0.
+      byte_offset: 0x0
+      fieldset: BSRAM_VALUE32
+
+    - name: INTRUSION_CTRL
+      description: >
+        Chassis intrusion and power loss flags. Reset 0.
+      byte_offset: 0x10
+      fieldset: BSRAM_INTRUSION_CTRL
+
+    - name: DATA
+      description: >
+        Battery backed memory, 32 words. Contents are undefined until written
+        once. Undefined after reset.
+      array:
+        len: 32
+        stride: 0x4
+      byte_offset: 0x100
+      fieldset: BSRAM_VALUE32
+
+fieldset/BSRAM_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/BSRAM_INTRUSION_CTRL:
+  description: >
+    Chassis intrusion and power loss flags.
+  fields:
+    - name: INTRUSION_CLR
+      description: >
+        Bit [0]: Hold at 1 to clear INTRUSION, then return to 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: INTRUSION_INTR_EN
+      description: >
+        Bit [1]: Interrupt for INTRUSION.
+      bit_offset: 1
+      bit_size: 1
+    - name: INTRUSION
+      description: >
+        Bit [2] (read-only): CHASI# was pulled low since the flag was last
+        cleared.
+      bit_offset: 2
+      bit_size: 1
+    - name: BATTERY_GOOD
+      description: >
+        Bit [3] (read-only): The battery power is good.
+      bit_offset: 3
+      bit_size: 1
+    - name: CHASI_PIN
+      description: >
+        Bit [4] (read-only): Level of the CHASI# pin: 0 = low, 1 = high.
+      bit_offset: 4
+      bit_size: 1
+    - name: CORE_PG_CLR
+      description: >
+        Bit [8]: Hold at 1 to clear CORE_PG_LOST, then return to 0.
+      bit_offset: 8
+      bit_size: 1
+    - name: CORE_PG_INTR_EN
+      description: >
+        Bit [9]: Interrupt for CORE_PG_LOST.
+      bit_offset: 9
+      bit_size: 1
+    - name: CORE_PG_LOST
+      description: >
+        Bit [10] (read-only): Core power good was pulled low since the flag
+        was last cleared.
+      bit_offset: 10
+      bit_size: 1
+    - name: IO_PG_CLR
+      description: >
+        Bit [16]: Hold at 1 to clear IO_PG_LOST, then return to 0.
+      bit_offset: 16
+      bit_size: 1
+    - name: IO_PG_INTR_EN
+      description: >
+        Bit [17]: Interrupt for IO_PG_LOST.
+      bit_offset: 17
+      bit_size: 1
+    - name: IO_PG_LOST
+      description: >
+        Bit [18] (read-only): I/O power good was pulled low since the flag was
+        last cleared.
+      bit_offset: 18
+      bit_size: 1

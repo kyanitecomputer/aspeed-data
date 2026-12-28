@@ -99,4 +99,6 @@ const (
 	ESPIBase = 0x1e6ee000
 	// Memory mapped buffers shared with the host
 	MMBIBase = 0x1e6ee800
+	// Battery backed SRAM
+	BSRAMBase = 0x1e6ef000
 )
