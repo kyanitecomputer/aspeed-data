@@ -299,4 +299,9 @@ peripherals:
     address: 0x18000000
     description: "DisplayPort microcontroller"
 
+  - name:    GPMCU
+    block:   gpmcu_ast2600_v1::GPMCU
+    address: 0x18800000
+    description: "PCIe authentication microcontroller"
+
 interrupts: []

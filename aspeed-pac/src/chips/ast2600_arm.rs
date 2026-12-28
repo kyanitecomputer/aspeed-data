@@ -10,6 +10,10 @@ pub enum Interrupt {}
 pub const DPMCU: dpmcu_ast2600_v1::DPMCU = unsafe {
     dpmcu_ast2600_v1::DPMCU::from_ptr(0x1800_0000usize as _)
 };
+///PCIe authentication microcontroller
+pub const GPMCU: gpmcu_ast2600_v1::GPMCU = unsafe {
+    gpmcu_ast2600_v1::GPMCU::from_ptr(0x1880_0000usize as _)
+};
 ///AHB bus controller
 pub const AHBC: ahbc_ast2600_v1::AHBC = unsafe {
     ahbc_ast2600_v1::AHBC::from_ptr(0x1e60_0000usize as _)
@@ -32791,6 +32795,955 @@ pub mod gfx_ast2600_v1 {
         #[inline(always)]
         fn from(val: GFX_FORMAT) -> u8 {
             GFX_FORMAT::to_bits(val)
+        }
+    }
+}
+pub mod gpmcu_ast2600_v1 {
+    ///PCIe authentication microcontroller: debug control, register bank, memory and reset control.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPMCU {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for GPMCU {}
+    unsafe impl Sync for GPMCU {}
+    impl GPMCU {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///Register bank word 0, read-only for the bus. After reset it holds 0. Reset 0x00000000.
+        #[inline(always)]
+        pub const fn BANK00(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0000usize) as _,
+                )
+            }
+        }
+        ///Register bank word 1, read-only for the bus. After reset it holds 1. Reset 0x00000001.
+        #[inline(always)]
+        pub const fn BANK01(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0004usize) as _,
+                )
+            }
+        }
+        ///Register bank word 2, read-only for the bus. After reset it holds 2. Reset 0x00000002.
+        #[inline(always)]
+        pub const fn BANK02(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0008usize) as _,
+                )
+            }
+        }
+        ///Register bank word 3, read-only for the bus. After reset it holds 3. Reset 0x00000003.
+        #[inline(always)]
+        pub const fn BANK03(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_000cusize) as _,
+                )
+            }
+        }
+        ///Register bank word 4, read-only for the bus. After reset it holds 4. Reset 0x00000004.
+        #[inline(always)]
+        pub const fn BANK04(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0010usize) as _,
+                )
+            }
+        }
+        ///Register bank word 5, read-only for the bus. After reset it holds 5. Reset 0x00000005.
+        #[inline(always)]
+        pub const fn BANK05(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0014usize) as _,
+                )
+            }
+        }
+        ///Register bank word 6, read-only for the bus. After reset it holds 6. Reset 0x00000006.
+        #[inline(always)]
+        pub const fn BANK06(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0018usize) as _,
+                )
+            }
+        }
+        ///Register bank word 7, read-only for the bus. After reset it holds 7. Reset 0x00000007.
+        #[inline(always)]
+        pub const fn BANK07(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_001cusize) as _,
+                )
+            }
+        }
+        ///Register bank word 8, read-only for the bus. After reset it holds 8. Reset 0x00000008.
+        #[inline(always)]
+        pub const fn BANK08(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0020usize) as _,
+                )
+            }
+        }
+        ///Register bank word 9, read-only for the bus. After reset it holds 9. Reset 0x00000009.
+        #[inline(always)]
+        pub const fn BANK09(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0024usize) as _,
+                )
+            }
+        }
+        ///Register bank word 10, read-only for the bus. After reset it holds 10. Reset 0x0000000a.
+        #[inline(always)]
+        pub const fn BANK10(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0028usize) as _,
+                )
+            }
+        }
+        ///Register bank word 11, read-only for the bus. After reset it holds 11. Reset 0x0000000b.
+        #[inline(always)]
+        pub const fn BANK11(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_002cusize) as _,
+                )
+            }
+        }
+        ///Register bank word 12, read-only for the bus. After reset it holds 12. Reset 0x0000000c.
+        #[inline(always)]
+        pub const fn BANK12(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0030usize) as _,
+                )
+            }
+        }
+        ///Register bank word 13, read-only for the bus. After reset it holds 13. Reset 0x0000000d.
+        #[inline(always)]
+        pub const fn BANK13(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0034usize) as _,
+                )
+            }
+        }
+        ///Register bank word 14, read-only for the bus. After reset it holds 14. Reset 0x0000000e.
+        #[inline(always)]
+        pub const fn BANK14(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0038usize) as _,
+                )
+            }
+        }
+        ///Register bank word 15, read-only for the bus. After reset it holds 15. Reset 0x0000000f.
+        #[inline(always)]
+        pub const fn BANK15(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_003cusize) as _,
+                )
+            }
+        }
+        ///Register bank word 16, read-only for the bus. After reset it holds 16. Reset 0x00000010.
+        #[inline(always)]
+        pub const fn BANK16(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0040usize) as _,
+                )
+            }
+        }
+        ///Register bank word 17, read-only for the bus. After reset it holds 17. Reset 0x00000011.
+        #[inline(always)]
+        pub const fn BANK17(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0044usize) as _,
+                )
+            }
+        }
+        ///Register bank word 18, read-only for the bus. After reset it holds 18. Reset 0x00000012.
+        #[inline(always)]
+        pub const fn BANK18(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0048usize) as _,
+                )
+            }
+        }
+        ///Register bank word 19, read-only for the bus. After reset it holds 19. Reset 0x00000013.
+        #[inline(always)]
+        pub const fn BANK19(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_004cusize) as _,
+                )
+            }
+        }
+        ///Register bank word 20, read-only for the bus. After reset it holds 20. Reset 0x00000014.
+        #[inline(always)]
+        pub const fn BANK20(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0050usize) as _,
+                )
+            }
+        }
+        ///Register bank word 21, read-only for the bus. After reset it holds 21. Reset 0x00000015.
+        #[inline(always)]
+        pub const fn BANK21(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0054usize) as _,
+                )
+            }
+        }
+        ///Register bank word 22, read-only for the bus. After reset it holds 22. Reset 0x00000016.
+        #[inline(always)]
+        pub const fn BANK22(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0058usize) as _,
+                )
+            }
+        }
+        ///Register bank word 23, read-only for the bus. After reset it holds 23. Reset 0x00000017.
+        #[inline(always)]
+        pub const fn BANK23(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_005cusize) as _,
+                )
+            }
+        }
+        ///Register bank word 24, read-only for the bus. After reset it holds 24. Reset 0x00000018.
+        #[inline(always)]
+        pub const fn BANK24(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0060usize) as _,
+                )
+            }
+        }
+        ///Register bank word 25, read-only for the bus. After reset it holds 25. Reset 0x00000019.
+        #[inline(always)]
+        pub const fn BANK25(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0064usize) as _,
+                )
+            }
+        }
+        ///Register bank word 26, read-only for the bus. After reset it holds 26. Reset 0x0000001a.
+        #[inline(always)]
+        pub const fn BANK26(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0068usize) as _,
+                )
+            }
+        }
+        ///Register bank word 27, read-only for the bus. After reset it holds 27. Reset 0x0000001b.
+        #[inline(always)]
+        pub const fn BANK27(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_006cusize) as _,
+                )
+            }
+        }
+        ///Register bank word 28, read-only for the bus. After reset it holds 0. Reset 0.
+        #[inline(always)]
+        pub const fn BANK28(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0070usize) as _,
+                )
+            }
+        }
+        ///Register bank word 29, read-only for the bus. After reset it holds 0. Reset 0.
+        #[inline(always)]
+        pub const fn BANK29(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0074usize) as _,
+                )
+            }
+        }
+        ///Register bank word 30, read-only for the bus. After reset it holds 0. Reset 0.
+        #[inline(always)]
+        pub const fn BANK30(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0078usize) as _,
+                )
+            }
+        }
+        ///Register bank word 31, read-only for the bus. After reset it holds 0. Reset 0.
+        #[inline(always)]
+        pub const fn BANK31(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_007cusize) as _,
+                )
+            }
+        }
+        ///Pause control of the core. Reset 0.
+        #[inline(always)]
+        pub const fn PAUSE_CFG(
+            self,
+        ) -> crate::common::Reg<GPMCU_PAUSE_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0080usize) as _,
+                )
+            }
+        }
+        ///Breakpoint. Reset 0.
+        #[inline(always)]
+        pub const fn BP_CFG(
+            self,
+        ) -> crate::common::Reg<GPMCU_BP_CFG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0084usize) as _,
+                )
+            }
+        }
+        ///Next program counter. Reset 0.
+        #[inline(always)]
+        pub const fn PC_NEXT(
+            self,
+        ) -> crate::common::Reg<GPMCU_PC_NEXT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0088usize) as _,
+                )
+            }
+        }
+        ///Current program counter. Reset 0.
+        #[inline(always)]
+        pub const fn PC_CURR(
+            self,
+        ) -> crate::common::Reg<GPMCU_PC_CURR, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_008cusize) as _,
+                )
+            }
+        }
+        ///Instruction at the next program counter. Reset 0.
+        #[inline(always)]
+        pub const fn INST_NEXT(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0090usize) as _,
+                )
+            }
+        }
+        ///Instruction at the current program counter. Reset 0x2C000000.
+        #[inline(always)]
+        pub const fn INST_CURR(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0094usize) as _,
+                )
+            }
+        }
+        ///Interrupt enable bits, as set by the interrupt enable instruction of the core. Reset 0xFFFFFFFF.
+        #[inline(always)]
+        pub const fn INT_EN(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_0098usize) as _,
+                )
+            }
+        }
+        ///Interrupt sources as the core sees them. Reset 0.
+        #[inline(always)]
+        pub const fn INT_SRC(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_009cusize) as _,
+                )
+            }
+        }
+        ///Version of the core. Reset 0x20190710.
+        #[inline(always)]
+        pub const fn VERSION(
+            self,
+        ) -> crate::common::Reg<GPMCU_VALUE32, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_00d0usize) as _,
+                )
+            }
+        }
+        ///Power, reset and memory access. The other bits change only while CFG_EN is 1. Reset 0x10550010.
+        #[inline(always)]
+        pub const fn CONFIG(
+            self,
+        ) -> crate::common::Reg<GPMCU_CONFIG, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x0001_00e0usize) as _,
+                )
+            }
+        }
+    }
+    ///Breakpoint.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPMCU_BP_CFG(pub u32);
+    impl GPMCU_BP_CFG {
+        ///Bits \[16:2\]: Breakpoint address, bits 16:2 (bits 1:0 are 0).
+        #[must_use]
+        #[inline(always)]
+        pub const fn BP_ADDR(&self) -> u16 {
+            let val = (self.0 >> 2usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[16:2\]: Breakpoint address, bits 16:2 (bits 1:0 are 0).
+        #[inline(always)]
+        pub const fn set_BP_ADDR(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 2usize))
+                | (((val as u32) & 0x7fff) << 2usize);
+        }
+        ///Bit \[20\]: 1 = pause the core when the program counter reaches BP_ADDR.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BP_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = pause the core when the program counter reaches BP_ADDR.
+        #[inline(always)]
+        pub const fn set_BP_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+    }
+    impl Default for GPMCU_BP_CFG {
+        #[inline(always)]
+        fn default() -> GPMCU_BP_CFG {
+            GPMCU_BP_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for GPMCU_BP_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPMCU_BP_CFG")
+                .field("BP_ADDR", &self.BP_ADDR())
+                .field("BP_EN", &self.BP_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPMCU_BP_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPMCU_BP_CFG {{ BP_ADDR: {=u16:?}, BP_EN: {=bool:?} }}", self
+                .BP_ADDR(), self.BP_EN()
+            )
+        }
+    }
+    ///Power, reset and memory access. The other bits change only while CFG_EN is 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPMCU_CONFIG(pub u32);
+    impl GPMCU_CONFIG {
+        ///Bit \[0\]: 0 = only the core reaches the instruction memory, 1 = bus masters can reach it, to load the program.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHBS_IMEM_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: 0 = only the core reaches the instruction memory, 1 = bus masters can reach it, to load the program.
+        #[inline(always)]
+        pub const fn set_AHBS_IMEM_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\]: 0 = hold the AHB slave port and its registers in reset, 1 = run them.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHBS_RESETN(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: 0 = hold the AHB slave port and its registers in reset, 1 = run them.
+        #[inline(always)]
+        pub const fn set_AHBS_RESETN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\]: 0 = hold the AHB master port in reset, 1 = run it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AHBM_RESETN(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: 0 = hold the AHB master port in reset, 1 = run it.
+        #[inline(always)]
+        pub const fn set_AHBM_RESETN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[12\]: 0 = hold the core in reset, 1 = run it.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CORE_RESETN(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 0 = hold the core in reset, 1 = run it.
+        #[inline(always)]
+        pub const fn set_CORE_RESETN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[16\]: 1 = shut the data memory down.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMEM_SHUTDOWN(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: 1 = shut the data memory down.
+        #[inline(always)]
+        pub const fn set_DMEM_SHUTDOWN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: 1 = put the data memory to sleep.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMEM_SLEEP(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: 1 = put the data memory to sleep.
+        #[inline(always)]
+        pub const fn set_DMEM_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: 1 = stop the clock of the data memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMEM_CLK_OFF(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: 1 = stop the clock of the data memory.
+        #[inline(always)]
+        pub const fn set_DMEM_CLK_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[20\]: 1 = shut the instruction memory down.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IMEM_SHUTDOWN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: 1 = shut the instruction memory down.
+        #[inline(always)]
+        pub const fn set_IMEM_SHUTDOWN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: 1 = put the instruction memory to sleep.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IMEM_SLEEP(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: 1 = put the instruction memory to sleep.
+        #[inline(always)]
+        pub const fn set_IMEM_SLEEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: 1 = stop the clock of the instruction memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IMEM_CLK_OFF(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: 1 = stop the clock of the instruction memory.
+        #[inline(always)]
+        pub const fn set_IMEM_CLK_OFF(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[28\]: 1 = the bits below can be changed, 0 = they are locked.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CFG_EN(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\]: 1 = the bits below can be changed, 0 = they are locked.
+        #[inline(always)]
+        pub const fn set_CFG_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+    }
+    impl Default for GPMCU_CONFIG {
+        #[inline(always)]
+        fn default() -> GPMCU_CONFIG {
+            GPMCU_CONFIG(0)
+        }
+    }
+    impl core::fmt::Debug for GPMCU_CONFIG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPMCU_CONFIG")
+                .field("AHBS_IMEM_EN", &self.AHBS_IMEM_EN())
+                .field("AHBS_RESETN", &self.AHBS_RESETN())
+                .field("AHBM_RESETN", &self.AHBM_RESETN())
+                .field("CORE_RESETN", &self.CORE_RESETN())
+                .field("DMEM_SHUTDOWN", &self.DMEM_SHUTDOWN())
+                .field("DMEM_SLEEP", &self.DMEM_SLEEP())
+                .field("DMEM_CLK_OFF", &self.DMEM_CLK_OFF())
+                .field("IMEM_SHUTDOWN", &self.IMEM_SHUTDOWN())
+                .field("IMEM_SLEEP", &self.IMEM_SLEEP())
+                .field("IMEM_CLK_OFF", &self.IMEM_CLK_OFF())
+                .field("CFG_EN", &self.CFG_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPMCU_CONFIG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPMCU_CONFIG {{ AHBS_IMEM_EN: {=bool:?}, AHBS_RESETN: {=bool:?}, AHBM_RESETN: {=bool:?}, CORE_RESETN: {=bool:?}, DMEM_SHUTDOWN: {=bool:?}, DMEM_SLEEP: {=bool:?}, DMEM_CLK_OFF: {=bool:?}, IMEM_SHUTDOWN: {=bool:?}, IMEM_SLEEP: {=bool:?}, IMEM_CLK_OFF: {=bool:?}, CFG_EN: {=bool:?} }}",
+                self.AHBS_IMEM_EN(), self.AHBS_RESETN(), self.AHBM_RESETN(), self
+                .CORE_RESETN(), self.DMEM_SHUTDOWN(), self.DMEM_SLEEP(), self
+                .DMEM_CLK_OFF(), self.IMEM_SHUTDOWN(), self.IMEM_SLEEP(), self
+                .IMEM_CLK_OFF(), self.CFG_EN()
+            )
+        }
+    }
+    ///Pause control of the core.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPMCU_PAUSE_CFG(pub u32);
+    impl GPMCU_PAUSE_CFG {
+        ///Bit \[0\] (read-only): 1 = the core is paused for any of the reasons above.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAUSED(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): 1 = the core is paused for any of the reasons above.
+        #[inline(always)]
+        pub const fn set_PAUSED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[4\] (read-only): 1 = the core stopped at the breakpoint.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAUSED_BP(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): 1 = the core stopped at the breakpoint.
+        #[inline(always)]
+        pub const fn set_PAUSED_BP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[8\] (read-only): 1 = the core waits in a wait-for-interrupt instruction.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAUSED_WFI(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): 1 = the core waits in a wait-for-interrupt instruction.
+        #[inline(always)]
+        pub const fn set_PAUSED_WFI(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[12\]: 1 = pause the core.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PAUSE_FORCE(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: 1 = pause the core.
+        #[inline(always)]
+        pub const fn set_PAUSE_FORCE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[16\] (write-only): While the core is paused by PAUSE_FORCE or at a breakpoint, write 1 to run one instruction.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STEP(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write-only): While the core is paused by PAUSE_FORCE or at a breakpoint, write 1 to run one instruction.
+        #[inline(always)]
+        pub const fn set_STEP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+    }
+    impl Default for GPMCU_PAUSE_CFG {
+        #[inline(always)]
+        fn default() -> GPMCU_PAUSE_CFG {
+            GPMCU_PAUSE_CFG(0)
+        }
+    }
+    impl core::fmt::Debug for GPMCU_PAUSE_CFG {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPMCU_PAUSE_CFG")
+                .field("PAUSED", &self.PAUSED())
+                .field("PAUSED_BP", &self.PAUSED_BP())
+                .field("PAUSED_WFI", &self.PAUSED_WFI())
+                .field("PAUSE_FORCE", &self.PAUSE_FORCE())
+                .field("STEP", &self.STEP())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPMCU_PAUSE_CFG {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "GPMCU_PAUSE_CFG {{ PAUSED: {=bool:?}, PAUSED_BP: {=bool:?}, PAUSED_WFI: {=bool:?}, PAUSE_FORCE: {=bool:?}, STEP: {=bool:?} }}",
+                self.PAUSED(), self.PAUSED_BP(), self.PAUSED_WFI(), self.PAUSE_FORCE(),
+                self.STEP()
+            )
+        }
+    }
+    ///Current program counter.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPMCU_PC_CURR(pub u32);
+    impl GPMCU_PC_CURR {
+        ///Bits \[16:0\] (read-only): Program counter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PC(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[16:0\] (read-only): Program counter.
+        #[inline(always)]
+        pub const fn set_PC(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 0usize))
+                | (((val as u32) & 0x0001_ffff) << 0usize);
+        }
+        ///Bits \[31:17\] (read-only): Upper 15 bits of the byte address of the instruction memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IMEM_BASE(&self) -> u16 {
+            let val = (self.0 >> 17usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[31:17\] (read-only): Upper 15 bits of the byte address of the instruction memory.
+        #[inline(always)]
+        pub const fn set_IMEM_BASE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 17usize))
+                | (((val as u32) & 0x7fff) << 17usize);
+        }
+    }
+    impl Default for GPMCU_PC_CURR {
+        #[inline(always)]
+        fn default() -> GPMCU_PC_CURR {
+            GPMCU_PC_CURR(0)
+        }
+    }
+    impl core::fmt::Debug for GPMCU_PC_CURR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPMCU_PC_CURR")
+                .field("PC", &self.PC())
+                .field("IMEM_BASE", &self.IMEM_BASE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPMCU_PC_CURR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPMCU_PC_CURR {{ PC: {=u32:?}, IMEM_BASE: {=u16:?} }}", self.PC(),
+                self.IMEM_BASE()
+            )
+        }
+    }
+    ///Next program counter.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPMCU_PC_NEXT(pub u32);
+    impl GPMCU_PC_NEXT {
+        ///Bits \[16:0\] (read-only): Program counter.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PC(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x0001_ffff;
+            val as u32
+        }
+        ///Bits \[16:0\] (read-only): Program counter.
+        #[inline(always)]
+        pub const fn set_PC(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x0001_ffff << 0usize))
+                | (((val as u32) & 0x0001_ffff) << 0usize);
+        }
+        ///Bits \[31:17\] (read-only): Upper 15 bits of the byte address of the instruction memory.
+        #[must_use]
+        #[inline(always)]
+        pub const fn IMEM_BASE(&self) -> u16 {
+            let val = (self.0 >> 17usize) & 0x7fff;
+            val as u16
+        }
+        ///Bits \[31:17\] (read-only): Upper 15 bits of the byte address of the instruction memory.
+        #[inline(always)]
+        pub const fn set_IMEM_BASE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x7fff << 17usize))
+                | (((val as u32) & 0x7fff) << 17usize);
+        }
+    }
+    impl Default for GPMCU_PC_NEXT {
+        #[inline(always)]
+        fn default() -> GPMCU_PC_NEXT {
+            GPMCU_PC_NEXT(0)
+        }
+    }
+    impl core::fmt::Debug for GPMCU_PC_NEXT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPMCU_PC_NEXT")
+                .field("PC", &self.PC())
+                .field("IMEM_BASE", &self.IMEM_BASE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPMCU_PC_NEXT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "GPMCU_PC_NEXT {{ PC: {=u32:?}, IMEM_BASE: {=u16:?} }}", self.PC(),
+                self.IMEM_BASE()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct GPMCU_VALUE32(pub u32);
+    impl GPMCU_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for GPMCU_VALUE32 {
+        #[inline(always)]
+        fn default() -> GPMCU_VALUE32 {
+            GPMCU_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for GPMCU_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("GPMCU_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for GPMCU_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "GPMCU_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
         }
     }
 }
