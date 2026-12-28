@@ -367,6 +367,8 @@ const (
 	I3C15Base = 0x14c2f000
 	// PECI controller
 	PECIBase = 0x14c1f000
+	// Message queues of PCIe node 1
+	H2b1Base = 0x1212a000
 )
 
 // Interrupt numbers.

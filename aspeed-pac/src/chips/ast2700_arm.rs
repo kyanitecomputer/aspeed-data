@@ -499,6 +499,10 @@ pub const INTC0: intcg_ast2700_v1::INTCG = unsafe {
 pub const H2B0: host2bmc_ast2700_v1::H2B = unsafe {
     host2bmc_ast2700_v1::H2B::from_ptr(0x1211_a000usize as _)
 };
+///Message queues of PCIe node 1
+pub const H2B1: host2bmc_ast2700_v1::H2B = unsafe {
+    host2bmc_ast2700_v1::H2B::from_ptr(0x1212_a000usize as _)
+};
 ///Privilege controller of the CPU die
 pub const PRIC0: pric0_ast2700_v1::PRIC0 = unsafe {
     pric0_ast2700_v1::PRIC0::from_ptr(0x1214_0000usize as _)
