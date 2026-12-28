@@ -1,0 +1,2598 @@
+# AST2600 I3C: one global block and six controller ports.
+#
+# I3C_GLOBAL is at 0x1E7A_0000. Controller port X (X = 0..5) is at 0x1E7A_2000 + X * 0x1000 and has the layout of block I3C.
+# The pad and mode registers of port X are entry X of the arrays in I3C_GLOBAL.
+# The controller core can work as master or as slave. A register that means different things in the two roles has the fields
+# of the master role (or the shared ones); the other role is said in the description.
+
+block/I3C_GLOBAL:
+  description: >
+    I3C global registers: pad settings, deglitch filters, software control of
+    the pins and slave identity for each of the six ports.
+  items:
+    - name: REG0
+      description: >
+        Pad and filter settings of a port. Reset 0.
+      array:
+        len: 6
+        stride: 0x10
+      byte_offset: 0x10
+      fieldset: I3C_GLOBAL_REG0
+
+    - name: REG1
+      description: >
+        Pin override and slave settings of a port. Reset 0.
+      array:
+        len: 6
+        stride: 0x10
+      byte_offset: 0x14
+      fieldset: I3C_GLOBAL_REG1
+
+    - name: DBG1
+      description: >
+        Debug state of the controller of a port, bit meanings depend on the
+        role of the port. Reset 0.
+      array:
+        len: 6
+        stride: 0x10
+      byte_offset: 0x18
+      access: Read
+      fieldset: I3C_GLOBAL_DBG1
+
+    - name: DBG2
+      description: >
+        Pin levels of a port and more debug state, bit meanings depend on the
+        role of the port. Reset 0.
+      array:
+        len: 6
+        stride: 0x10
+      byte_offset: 0x1c
+      access: Read
+      fieldset: I3C_GLOBAL_DBG2
+
+block/I3C:
+  description: >
+    I3C controller port, master or slave, with command, response, IBI and data
+    queues and tables for 8 devices.
+  items:
+    - name: DEVICE_CTRL
+      description: >
+        Enable, resume, abort and slave/master options. Reset 0.
+      byte_offset: 0x0
+      fieldset: I3C_DEVICE_CTRL
+
+    - name: DEVICE_ADDR
+      description: >
+        Address of this controller. Reset 0.
+      byte_offset: 0x4
+      fieldset: I3C_DEVICE_ADDR
+
+    - name: HW_CAPABILITY
+      description: >
+        What this controller is built with.
+      byte_offset: 0x8
+      access: Read
+      fieldset: I3C_HW_CAPABILITY
+
+    - name: CMD_QUEUE_PORT
+      description: >
+        Push a command into the command queue. Master role: a transfer command
+        is preceded by an optional argument word. The layout shown is that of
+        a transfer command (CMD_ATTR 0). Transfer argument (CMD_ATTR 1): bits
+        15:8 defining byte, 31:16 data length. Short data argument (CMD_ATTR
+        2): bits 5:3 byte valid flags (001, 011 or 111), 15:8, 23:16, 31:24
+        the data bytes, the first one is the defining byte when DBP is set.
+        Address assignment command (CMD_ATTR 3): the TID, CMD, CP, DEV_INDX,
+        ROC and TOC fields as shown, bits 23:21 are the number of devices to
+        assign. Slave role: bits 2:0 are 0, bits 5:3 the transaction ID and
+        bits 31:16 the length of the data that the master may read. Reset 0.
+      byte_offset: 0xc
+      access: Write
+      fieldset: I3C_CMD_QUEUE_PORT
+
+    - name: RESP_QUEUE_PORT
+      description: >
+        Pop a response from the response queue. Master role layout. Slave
+        role: bit 27 is RX_RSP (0 = transmit response, 1 = receive response),
+        bits 26:24 are the transaction ID, bits 23:16 the CCC or DDR command
+        code header (0 for an SDR transfer), 15:0 the length of the master
+        write or the length left of a master read. An error status of 1, 2 or
+        3 is a CRC, parity or frame error of a master write, 6 is overflow or
+        underflow, 10 is early end by the master. Reset 0.
+      byte_offset: 0x10
+      access: Read
+      fieldset: I3C_RESP_QUEUE_PORT
+
+    - name: DATA_PORT
+      description: >
+        Receive data port when read and transmit data port when written. Data
+        is in 32-bit words. Bytes after the end of a transfer that is not a
+        multiple of 4 are padding. Reset 0.
+      byte_offset: 0x14
+      fieldset: I3C_GLOBAL_VALUE32
+
+    - name: IBI_QUEUE_PORT
+      description: >
+        In-band interrupt queue: a status word and then the data words of the
+        IBI. The status word is shown. Data words follow it, packed in 32
+        bits, with unused bytes at the end. Reset 0.
+      byte_offset: 0x18
+      access: Read
+      fieldset: I3C_IBI_QUEUE_PORT
+
+    - name: QUEUE_THLD_CTRL
+      description: >
+        Levels of the queues at which interrupts are raised. Reset 0x01000101.
+      byte_offset: 0x1c
+      fieldset: I3C_QUEUE_THLD_CTRL
+
+    - name: DATA_BUF_THLD_CTRL
+      description: >
+        Levels of the data buffers. Reset 0x01010101.
+      byte_offset: 0x20
+      fieldset: I3C_DATA_BUF_THLD_CTRL
+
+    - name: IBI_QUEUE_CTRL
+      description: >
+        Whether refused IBIs are put into the IBI queue. Reset 0.
+      byte_offset: 0x24
+      fieldset: I3C_IBI_QUEUE_CTRL
+
+    - name: IBI_MR_REQ_REJECT
+      description: >
+        Master requests to refuse. Reset 0.
+      byte_offset: 0x2c
+      fieldset: I3C_IBI_MR_REQ_REJECT
+
+    - name: IBI_SIR_REQ_REJECT
+      description: >
+        Slave interrupt requests to refuse. Reset 0.
+      byte_offset: 0x30
+      fieldset: I3C_IBI_SIR_REQ_REJECT
+
+    - name: RESET_CTRL
+      description: >
+        Reset of the bus and of parts of the controller. The reset bits clear
+        themselves when done. Reset 0.
+      byte_offset: 0x34
+      fieldset: I3C_RESET_CTRL
+
+    - name: SLV_EVENT_CTRL
+      description: >
+        Slave role: events that the master allows, and updates from it. Reset
+        0xB.
+      byte_offset: 0x38
+      fieldset: I3C_SLV_EVENT_CTRL
+
+    - name: INTR_STATUS
+      description: >
+        Interrupt events. Reset 0.
+      byte_offset: 0x3c
+      fieldset: I3C_INTR_STATUS
+
+    - name: INTR_STATUS_EN
+      description: >
+        Which events can set a bit of INTR_STATUS. Reset 0.
+      byte_offset: 0x40
+      fieldset: I3C_INTR_EN
+
+    - name: INTR_SIGNAL_EN
+      description: >
+        Which events of INTR_STATUS raise the interrupt line. Reset 0.
+      byte_offset: 0x44
+      fieldset: I3C_INTR_EN
+
+    - name: INTR_FORCE
+      description: >
+        Write 1 to a bit to fake that event, for testing. Reset 0.
+      byte_offset: 0x48
+      access: Write
+      fieldset: I3C_INTR_FORCE
+
+    - name: QUEUE_STATUS_LEVEL
+      description: >
+        How full the queues are. Reset 0x10.
+      byte_offset: 0x4c
+      access: Read
+      fieldset: I3C_QUEUE_STATUS_LEVEL
+
+    - name: DATA_BUF_STATUS_LEVEL
+      description: >
+        How full the data buffers are. Reset 0x40.
+      byte_offset: 0x50
+      access: Read
+      fieldset: I3C_DATA_BUF_STATUS_LEVEL
+
+    - name: PRESENT_STATE
+      description: >
+        State of the controller and the bus. Reset 0x10000003.
+      byte_offset: 0x54
+      access: Read
+      fieldset: I3C_PRESENT_STATE
+
+    - name: DEV_OPERATING_STATUS
+      description: >
+        Slave role: status that GETSTATUS reports. Reset 0.
+      byte_offset: 0x58
+      access: Read
+      fieldset: I3C_DEV_OPERATING_STATUS
+
+    - name: DEV_ADDR_TABLE_PTR
+      description: >
+        Where the device address table is. Reset 0x00080280.
+      byte_offset: 0x5c
+      access: Read
+      fieldset: I3C_DEV_ADDR_TABLE_PTR
+
+    - name: DEV_CHAR_TABLE_PTR
+      description: >
+        Where the device characteristics table is. Reset 0x00020200.
+      byte_offset: 0x60
+      fieldset: I3C_DEV_CHAR_TABLE_PTR
+
+    - name: VENDOR_REG_PTR
+      description: >
+        Where the vendor specific registers start. Reset 0xB0.
+      byte_offset: 0x6c
+      access: Read
+      fieldset: I3C_VENDOR_REG_PTR
+
+    - name: SLV_MIPI_PID
+      description: >
+        Slave role: upper part of the provisional ID. Reset 0.
+      byte_offset: 0x70
+      fieldset: I3C_SLV_MIPI_PID
+
+    - name: SLV_PID
+      description: >
+        Slave role: lower part of the provisional ID. Reset 0.
+      byte_offset: 0x74
+      fieldset: I3C_SLV_PID
+
+    - name: SLV_CHAR_CTRL
+      description: >
+        Slave role: characteristics that the slave reports. Reset 0x00070066.
+      byte_offset: 0x78
+      access: Read
+      fieldset: I3C_SLV_CHAR_CTRL
+
+    - name: SLV_MAX_LEN
+      description: >
+        Slave role: maximum lengths of data. Reset 0x00FF00FF.
+      byte_offset: 0x7c
+      access: Read
+      fieldset: I3C_SLV_MAX_LEN
+
+    - name: MAX_READ_TURNAROUND
+      description: >
+        Slave role: longest read turnaround time. Reset 0.
+      byte_offset: 0x80
+      access: Read
+      fieldset: I3C_MAX_READ_TURNAROUND
+
+    - name: MAX_DATA_SPEED
+      description: >
+        Slave role: maximum data rates. Reset 0.
+      byte_offset: 0x84
+      fieldset: I3C_MAX_DATA_SPEED
+
+    - name: SLV_INTR_REQ
+      description: >
+        Slave role: ask for an interrupt. Reset 0.
+      byte_offset: 0x8c
+      fieldset: I3C_SLV_INTR_REQ
+
+    - name: SLV_TSX_SYMBL_TIMING
+      description: >
+        Slave role: length of a symbol in HDR ternary modes. Reset 0x3F.
+      byte_offset: 0x90
+      fieldset: I3C_SLV_TSX_SYMBL_TIMING
+
+    - name: DEVICE_CTRL_EXT
+      description: >
+        Role selection. Reset 0.
+      byte_offset: 0xb0
+      fieldset: I3C_DEVICE_CTRL_EXT
+
+    - name: SCL_I3C_OD_TIMING
+      description: >
+        SCL open drain timing for I3C transfers. Reset 0x000A0010.
+      byte_offset: 0xb4
+      fieldset: I3C_SCL_I3C_OD_TIMING
+
+    - name: SCL_I3C_PP_TIMING
+      description: >
+        SCL push-pull timing for I3C transfers. Reset 0x000A000A.
+      byte_offset: 0xb8
+      fieldset: I3C_SCL_I3C_PP_TIMING
+
+    - name: SCL_I2C_FM_TIMING
+      description: >
+        SCL timing for I2C fast mode. Reset 0x00100010.
+      byte_offset: 0xbc
+      fieldset: I3C_SCL_I2C_FM_TIMING
+
+    - name: SCL_I2C_FMP_TIMING
+      description: >
+        SCL timing for I2C fast mode plus. Reset 0x00100010.
+      byte_offset: 0xc0
+      fieldset: I3C_SCL_I2C_FMP_TIMING
+
+    - name: SCL_EXT_LCNT_TIMING
+      description: >
+        Low counts of the faster SDR speeds. Reset 0x20202020.
+      byte_offset: 0xc8
+      fieldset: I3C_SCL_EXT_LCNT_TIMING
+
+    - name: SCL_EXT_TERMN_LCNT_TIMING
+      description: >
+        Termination bit and ternary skew timing. Reset 0x00030000.
+      byte_offset: 0xcc
+      fieldset: I3C_SCL_EXT_TERMN_LCNT_TIMING
+
+    - name: SDA_HOLD_SWITCH_DLY_TIMING
+      description: >
+        SDA hold time. Reset 0x00010000.
+      byte_offset: 0xd0
+      fieldset: I3C_SDA_HOLD_SWITCH_DLY_TIMING
+
+    - name: BUS_FREE_TIMING
+      description: >
+        Bus free counts. Reset 0x00200020.
+      byte_offset: 0xd4
+      fieldset: I3C_BUS_FREE_TIMING
+
+    - name: BUS_IDLE_TIMING
+      description: >
+        Idle time before a hot-join request. Reset 0x20.
+      byte_offset: 0xd8
+      fieldset: I3C_BUS_IDLE_TIMING
+
+    - name: SCL_LOW_MST_EXT_TIMEOUT
+      description: >
+        Time of SCL held low that makes a bus reset pattern. Reset 0x003567E0.
+      byte_offset: 0xdc
+      fieldset: I3C_SCL_LOW_MST_EXT_TIMEOUT
+
+    - name: VER_ID
+      description: >
+        Version of the core, as ASCII text. The low 8 bits can be ignored.
+        Reset 0x3130302A.
+      byte_offset: 0xe0
+      access: Read
+      fieldset: I3C_GLOBAL_VALUE32
+
+    - name: VER_TYPE
+      description: >
+        Release type of the core, as ASCII text. Reset 0x6C633033.
+      byte_offset: 0xe4
+      access: Read
+      fieldset: I3C_GLOBAL_VALUE32
+
+    - name: QUEUE_SIZE_CAPABILITY
+      description: >
+        Sizes of the queues and buffers. Reset 0x00032355.
+      byte_offset: 0xe8
+      access: Read
+      fieldset: I3C_QUEUE_SIZE_CAPABILITY
+
+    - name: DCT_PID_LO
+      description: >
+        Master role: lower 32 bits of the provisional ID of device n+1, found
+        by ENTDAA or DEFSLV. In the secondary master role the 32 words from
+        0x200 are one device each, in the layout 31:24 static address, 23:16
+        BCR, 15:8 DCR, 7:0 dynamic address. Device 1 is at 0x200, device 2 at
+        0x204, and so on up to 32 at 0x27C. Reset 0.
+      array:
+        len: 8
+        stride: 0x10
+      byte_offset: 0x200
+      access: Read
+      fieldset: I3C_DCT_PID_LO
+
+    - name: DCT_PID_HI
+      description: >
+        Master role: upper 16 bits of the provisional ID of device n+1. Layout
+        of a secondary master as for DCT_PID_LO. Reset 0.
+      array:
+        len: 8
+        stride: 0x10
+      byte_offset: 0x204
+      access: Read
+      fieldset: I3C_DCT_PID_HI
+
+    - name: DCT_CHAR
+      description: >
+        Master role: bus and device characteristics of device n+1. Layout of a
+        secondary master as for DCT_PID_LO. Reset 0.
+      array:
+        len: 8
+        stride: 0x10
+      byte_offset: 0x208
+      access: Read
+      fieldset: I3C_DCT_CHAR
+
+    - name: DCT_DYN_ADDR
+      description: >
+        Master role: dynamic address assigned to device n+1. Layout of a
+        secondary master as for DCT_PID_LO. Reset 0.
+      array:
+        len: 8
+        stride: 0x10
+      byte_offset: 0x20c
+      access: Read
+      fieldset: I3C_DCT_DYN_ADDR
+
+    - name: DAT
+      description: >
+        Device address table, entry for device n+1. Reset 0.
+      array:
+        len: 8
+        stride: 0x4
+      byte_offset: 0x280
+      fieldset: I3C_DAT_ENTRY
+
+fieldset/I3C_GLOBAL_VALUE32:
+  description: A plain 32-bit value.
+  fields:
+    - name: VALUE
+      description: The register value.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_GLOBAL_REG0:
+  description: >
+    Pad and filter settings.
+  fields:
+    - name: DG_SDA_FMAX
+      description: >
+        Bits [3:0]: Deglitch limit of SDA, falling edge.
+      bit_offset: 0
+      bit_size: 4
+    - name: DG_SDA_RMAX
+      description: >
+        Bits [7:4]: Deglitch limit of SDA, rising edge.
+      bit_offset: 4
+      bit_size: 4
+    - name: DG_SCL_FMAX
+      description: >
+        Bits [11:8]: Deglitch limit of SCL, falling edge.
+      bit_offset: 8
+      bit_size: 4
+    - name: DG_SCL_RMAX
+      description: >
+        Bits [15:12]: Deglitch limit of SCL, rising edge.
+      bit_offset: 12
+      bit_size: 4
+    - name: CDR_DLYMAX
+      description: >
+        Bits [23:16]: Largest delay of the clock and data recovery.
+      bit_offset: 16
+      bit_size: 8
+    - name: CDR_EN_DG
+      description: >
+        Bit [24]: Deglitch filter of the clock and data recovery enable.
+      bit_offset: 24
+      bit_size: 1
+    - name: CDR_EN_MASK
+      description: >
+        Bit [25]: Mask of the clock and data recovery enable.
+      bit_offset: 25
+      bit_size: 1
+    - name: SDA_PULLUP_EN
+      description: >
+        Bits [29:28]: Strength of the SDA pull-up. Do not use 1.
+      bit_offset: 28
+      bit_size: 2
+      enum: I3C_PULLUP
+
+fieldset/I3C_GLOBAL_REG1:
+  description: >
+    Software control of the pins, and fixed settings of the slave role.
+  fields:
+    - name: MODE_I2C
+      description: >
+        Bit [0]: Slave role only: 0 = I3C, 1 = I2C.
+      bit_offset: 0
+      bit_size: 1
+    - name: SLV_TEST_MODE
+      description: >
+        Bit [1]: Test mode of the slave. Slave role only.
+      bit_offset: 1
+      bit_size: 1
+    - name: ACT_MODE
+      description: >
+        Bits [3:2]: Activity mode that GETSTATUS reports. Slave role only.
+      bit_offset: 2
+      bit_size: 2
+    - name: PENDING_INT
+      description: >
+        Bits [7:4]: Pending interrupt number that GETSTATUS reports. Slave
+        role only.
+      bit_offset: 4
+      bit_size: 4
+    - name: STATIC_ADDR
+      description: >
+        Bits [14:8]: Static address of the slave. Slave role only.
+      bit_offset: 8
+      bit_size: 7
+    - name: STATIC_ADDR_EN
+      description: >
+        Bit [15]: The static address is valid. Slave role only.
+      bit_offset: 15
+      bit_size: 1
+    - name: INST_ID
+      description: >
+        Bits [19:16]: Instance ID of the slave. Slave role only.
+      bit_offset: 16
+      bit_size: 4
+    - name: SCL_FRCO_OE
+      description: >
+        Bit [20]: SCL output enable while SCL_FRCO_EN is 1.
+      bit_offset: 20
+      bit_size: 1
+    - name: SCL_FRCO_OUT
+      description: >
+        Bit [21]: SCL output level while SCL_FRCO_EN is 1.
+      bit_offset: 21
+      bit_size: 1
+    - name: SCL_FRCO_PULLUP
+      description: >
+        Bit [22]: SCL pull-up enable while SCL_FRCO_EN is 1.
+      bit_offset: 22
+      bit_size: 1
+    - name: SCL_FRCI_IN
+      description: >
+        Bit [23]: Level of SCL that the controller sees while SCL_FRCI_EN is
+        1.
+      bit_offset: 23
+      bit_size: 1
+    - name: SDA_FRCO_OE
+      description: >
+        Bit [24]: SDA output enable while SDA_FRCO_EN is 1.
+      bit_offset: 24
+      bit_size: 1
+    - name: SDA_FRCO_OUT
+      description: >
+        Bit [25]: SDA output level while SDA_FRCO_EN is 1.
+      bit_offset: 25
+      bit_size: 1
+    - name: SDA_FRCO_PULLUP
+      description: >
+        Bit [26]: SDA pull-up enable while SDA_FRCO_EN is 1.
+      bit_offset: 26
+      bit_size: 1
+    - name: SDA_FRCI_IN
+      description: >
+        Bit [27]: Level of SDA that the controller sees while SDA_FRCI_EN is
+        1.
+      bit_offset: 27
+      bit_size: 1
+    - name: SCL_FRCI_EN
+      description: >
+        Bit [28]: Software sets what the controller sees on SCL, to
+        SCL_FRCI_IN.
+      bit_offset: 28
+      bit_size: 1
+    - name: SDA_FRCI_EN
+      description: >
+        Bit [29]: Software sets what the controller sees on SDA, to
+        SDA_FRCI_IN.
+      bit_offset: 29
+      bit_size: 1
+    - name: SCL_FRCO_EN
+      description: >
+        Bit [30]: Software drives SCL, with the values of bits 23:20.
+      bit_offset: 30
+      bit_size: 1
+    - name: SDA_FRCO_EN
+      description: >
+        Bit [31]: Software drives SDA, with the values of bits 26:24.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I3C_GLOBAL_DBG1:
+  description: >
+    Debug state of the controller. The master role has more signals, the slave
+    role leaves bits 4:0, 10:9 and 31:15 at 0.
+  fields:
+    - name: MST_CURRENT_MASTER
+      description: >
+        Bit [0] (read-only): Master role: this controller is the current
+        master.
+      bit_offset: 0
+      bit_size: 1
+    - name: MST_SCL_PUSH_PULL
+      description: >
+        Bit [1] (read-only): Master role: SCL is in push-pull mode.
+      bit_offset: 1
+      bit_size: 1
+    - name: MST_SDA_PUSH_PULL
+      description: >
+        Bit [2] (read-only): Master role: SDA is in push-pull mode.
+      bit_offset: 2
+      bit_size: 1
+    - name: MST_SCL_LEVEL
+      description: >
+        Bit [3] (read-only): Master role: level of SCL.
+      bit_offset: 3
+      bit_size: 1
+    - name: MST_SDA_LEVEL
+      description: >
+        Bit [4] (read-only): Master role: level of SDA.
+      bit_offset: 4
+      bit_size: 1
+    - name: CMD_QUEUE_FULL
+      description: >
+        Bit [5] (read-only): Command queue is full.
+      bit_offset: 5
+      bit_size: 1
+    - name: CMD_QUEUE_EMPTY
+      description: >
+        Bit [6] (read-only): Command queue is empty.
+      bit_offset: 6
+      bit_size: 1
+    - name: RESP_QUEUE_FULL
+      description: >
+        Bit [7] (read-only): Response queue is full.
+      bit_offset: 7
+      bit_size: 1
+    - name: RESP_QUEUE_EMPTY
+      description: >
+        Bit [8] (read-only): Response queue is empty.
+      bit_offset: 8
+      bit_size: 1
+    - name: MST_IBI_QUEUE_FULL
+      description: >
+        Bit [9] (read-only): Master role: the IBI queue is full.
+      bit_offset: 9
+      bit_size: 1
+    - name: MST_IBI_QUEUE_EMPTY
+      description: >
+        Bit [10] (read-only): Master role: the IBI queue is empty.
+      bit_offset: 10
+      bit_size: 1
+    - name: TX_BUF_FULL
+      description: >
+        Bit [11] (read-only): Transmit buffer is full.
+      bit_offset: 11
+      bit_size: 1
+    - name: TX_BUF_EMPTY
+      description: >
+        Bit [12] (read-only): Transmit buffer is empty.
+      bit_offset: 12
+      bit_size: 1
+    - name: RX_BUF_FULL
+      description: >
+        Bit [13] (read-only): Receive buffer is full.
+      bit_offset: 13
+      bit_size: 1
+    - name: RX_BUF_EMPTY
+      description: >
+        Bit [14] (read-only): Receive buffer is empty.
+      bit_offset: 14
+      bit_size: 1
+    - name: MST_CMD
+      description: >
+        Bits [20:15] (read-only): Master role: the current transfer command.
+      bit_offset: 15
+      bit_size: 6
+    - name: MST_CMD_STATE
+      description: >
+        Bits [26:21] (read-only): Master role: state of the current command.
+      bit_offset: 21
+      bit_size: 6
+    - name: MST_CMD_TID
+      description: >
+        Bits [30:27] (read-only): Master role: transaction ID of the current
+        command.
+      bit_offset: 27
+      bit_size: 4
+    - name: MST_IDLE
+      description: >
+        Bit [31] (read-only): Master role: the controller is idle.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I3C_GLOBAL_DBG2:
+  description: >
+    Pin levels and more debug state. Slave role bits 11:3 differ from the
+    master role.
+  fields:
+    - name: ENABLED
+      description: >
+        Bit [0] (read-only): The controller is enabled.
+      bit_offset: 0
+      bit_size: 1
+    - name: MST_POLL_BUSY
+      description: >
+        Bit [1] (read-only): Master role: a periodic poll command is running.
+      bit_offset: 1
+      bit_size: 1
+    - name: MST_POLL_TICK
+      description: >
+        Bit [2] (read-only): Master role: pulse when the periodic poll slot
+        changes.
+      bit_offset: 2
+      bit_size: 1
+    - name: SLV_XFER_STATE
+      description: >
+        Bits [7:3] (read-only): Slave role: state of the slave transfer.
+      bit_offset: 3
+      bit_size: 5
+    - name: SLV_CMD_TID
+      description: >
+        Bits [11:8] (read-only): Slave role: transaction ID of the slave
+        command.
+      bit_offset: 8
+      bit_size: 4
+    - name: SCL_OE
+      description: >
+        Bit [16] (read-only): SCL output enable.
+      bit_offset: 16
+      bit_size: 1
+    - name: SCL_OUT
+      description: >
+        Bit [17] (read-only): SCL output.
+      bit_offset: 17
+      bit_size: 1
+    - name: SCL_PULLUP_EN
+      description: >
+        Bit [18] (read-only): SCL pull-up enable.
+      bit_offset: 18
+      bit_size: 1
+    - name: SCL_IN
+      description: >
+        Bit [19] (read-only): SCL input.
+      bit_offset: 19
+      bit_size: 1
+    - name: SDA_OE
+      description: >
+        Bit [20] (read-only): SDA output enable.
+      bit_offset: 20
+      bit_size: 1
+    - name: SDA_OUT
+      description: >
+        Bit [21] (read-only): SDA output.
+      bit_offset: 21
+      bit_size: 1
+    - name: SDA_PULLUP_EN
+      description: >
+        Bit [22] (read-only): SDA pull-up enable.
+      bit_offset: 22
+      bit_size: 1
+    - name: SDA_IN
+      description: >
+        Bit [23] (read-only): SDA input.
+      bit_offset: 23
+      bit_size: 1
+
+fieldset/I3C_INTR_STATUS:
+  description: >
+    Interrupt events.
+  fields:
+    - name: TX_THLD
+      description: >
+        Bit [0]: Transmit buffer has enough empty places. Follows the level.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_THLD
+      description: >
+        Bit [1]: Receive buffer has reached its threshold. Follows the level.
+      bit_offset: 1
+      bit_size: 1
+    - name: IBI_THLD
+      description: >
+        Bit [2]: Master role: IBI queue has reached its threshold. Follows the
+        level.
+      bit_offset: 2
+      bit_size: 1
+    - name: CMD_QUEUE_READY
+      description: >
+        Bit [3]: The command queue has enough empty places, see
+        QUEUE_THLD_CTRL. Follows the level.
+      bit_offset: 3
+      bit_size: 1
+    - name: RESP_READY
+      description: >
+        Bit [4]: Master role: response queue has at least RESP_BUF_THLD + 1
+        entries. Follows the level.
+      bit_offset: 4
+      bit_size: 1
+    - name: TRANSFER_ABORT
+      description: >
+        Bit [5] (write 1 to clear): Master role: a transfer was aborted.
+      bit_offset: 5
+      bit_size: 1
+    - name: CCC_UPDATED
+      description: >
+        Bit [6] (write 1 to clear): Slave role: the master changed a CCC
+        value.
+      bit_offset: 6
+      bit_size: 1
+    - name: DYN_ADDR_ASSGN
+      description: >
+        Bit [8] (write 1 to clear): Slave role: a dynamic address was
+        assigned.
+      bit_offset: 8
+      bit_size: 1
+    - name: TRANSFER_ERR
+      description: >
+        Bit [9] (write 1 to clear): A transfer failed. The response queue says
+        why.
+      bit_offset: 9
+      bit_size: 1
+    - name: DEFSLV
+      description: >
+        Bit [10] (write 1 to clear): A DEFSLV CCC was received.
+      bit_offset: 10
+      bit_size: 1
+    - name: READ_REQ_RECV
+      description: >
+        Bit [11] (write 1 to clear): Slave role: the master asked for a read
+        while the command queue was empty.
+      bit_offset: 11
+      bit_size: 1
+    - name: IBI_UPDATED
+      description: >
+        Bit [12] (write 1 to clear): Slave role: the IBI request has been
+        handled and the status is updated.
+      bit_offset: 12
+      bit_size: 1
+    - name: BUSOWNER_UPDATED
+      description: >
+        Bit [13] (write 1 to clear): The controller changed between master and
+        slave role.
+      bit_offset: 13
+      bit_size: 1
+    - name: BUS_RESET_DONE
+      description: >
+        Bit [15] (write 1 to clear): The bus reset pattern after an SCL low
+        timeout is done. Master role.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/I3C_INTR_EN:
+  description: >
+    Enable bits, one for each event of INTR_STATUS.
+  fields:
+    - name: TX_THLD
+      description: >
+        Bit [0]: Transmit buffer threshold.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_THLD
+      description: >
+        Bit [1]: Receive buffer threshold.
+      bit_offset: 1
+      bit_size: 1
+    - name: IBI_THLD
+      description: >
+        Bit [2]: IBI queue threshold.
+      bit_offset: 2
+      bit_size: 1
+    - name: CMD_QUEUE_READY
+      description: >
+        Bit [3]: Command queue ready.
+      bit_offset: 3
+      bit_size: 1
+    - name: RESP_READY
+      description: >
+        Bit [4]: Response queue ready.
+      bit_offset: 4
+      bit_size: 1
+    - name: TRANSFER_ABORT
+      description: >
+        Bit [5]: Transfer aborted.
+      bit_offset: 5
+      bit_size: 1
+    - name: CCC_UPDATED
+      description: >
+        Bit [6]: CCC value changed.
+      bit_offset: 6
+      bit_size: 1
+    - name: DYN_ADDR_ASSGN
+      description: >
+        Bit [8]: Dynamic address assigned.
+      bit_offset: 8
+      bit_size: 1
+    - name: TRANSFER_ERR
+      description: >
+        Bit [9]: Transfer error.
+      bit_offset: 9
+      bit_size: 1
+    - name: DEFSLV
+      description: >
+        Bit [10]: DEFSLV CCC received.
+      bit_offset: 10
+      bit_size: 1
+    - name: READ_REQ_RECV
+      description: >
+        Bit [11]: Read request received.
+      bit_offset: 11
+      bit_size: 1
+    - name: IBI_UPDATED
+      description: >
+        Bit [12]: IBI status updated.
+      bit_offset: 12
+      bit_size: 1
+    - name: BUSOWNER_UPDATED
+      description: >
+        Bit [13]: Role changed.
+      bit_offset: 13
+      bit_size: 1
+    - name: BUS_RESET_DONE
+      description: >
+        Bit [15]: Bus reset pattern done.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/I3C_INTR_FORCE:
+  description: >
+    Write bits, one for each event of INTR_STATUS.
+  fields:
+    - name: TX_THLD
+      description: >
+        Bit [0] (write-only): Transmit buffer threshold.
+      bit_offset: 0
+      bit_size: 1
+    - name: RX_THLD
+      description: >
+        Bit [1] (write-only): Receive buffer threshold.
+      bit_offset: 1
+      bit_size: 1
+    - name: IBI_THLD
+      description: >
+        Bit [2] (write-only): IBI queue threshold.
+      bit_offset: 2
+      bit_size: 1
+    - name: CMD_QUEUE_READY
+      description: >
+        Bit [3] (write-only): Command queue ready.
+      bit_offset: 3
+      bit_size: 1
+    - name: RESP_READY
+      description: >
+        Bit [4] (write-only): Response queue ready.
+      bit_offset: 4
+      bit_size: 1
+    - name: TRANSFER_ABORT
+      description: >
+        Bit [5] (write-only): Transfer aborted.
+      bit_offset: 5
+      bit_size: 1
+    - name: CCC_UPDATED
+      description: >
+        Bit [6] (write-only): CCC value changed.
+      bit_offset: 6
+      bit_size: 1
+    - name: DYN_ADDR_ASSGN
+      description: >
+        Bit [8] (write-only): Dynamic address assigned.
+      bit_offset: 8
+      bit_size: 1
+    - name: TRANSFER_ERR
+      description: >
+        Bit [9] (write-only): Transfer error.
+      bit_offset: 9
+      bit_size: 1
+    - name: DEFSLV
+      description: >
+        Bit [10] (write-only): DEFSLV CCC received.
+      bit_offset: 10
+      bit_size: 1
+    - name: READ_REQ_RECV
+      description: >
+        Bit [11] (write-only): Read request received.
+      bit_offset: 11
+      bit_size: 1
+    - name: IBI_UPDATED
+      description: >
+        Bit [12] (write-only): IBI status updated.
+      bit_offset: 12
+      bit_size: 1
+    - name: BUSOWNER_UPDATED
+      description: >
+        Bit [13] (write-only): Role changed.
+      bit_offset: 13
+      bit_size: 1
+    - name: BUS_RESET_DONE
+      description: >
+        Bit [15] (write-only): Bus reset pattern done.
+      bit_offset: 15
+      bit_size: 1
+
+fieldset/I3C_DCT_PID_LO:
+  description: >
+    Lower provisional ID.
+  fields:
+    - name: PID_LO
+      description: >
+        Bits [31:0] (read-only): Bits 31:0 of the provisional ID.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_DCT_PID_HI:
+  description: >
+    Upper provisional ID.
+  fields:
+    - name: PID_HI
+      description: >
+        Bits [15:0] (read-only): Bits 47:32 of the provisional ID.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/I3C_DCT_CHAR:
+  description: >
+    Characteristics of a device.
+  fields:
+    - name: DCR
+      description: >
+        Bits [7:0] (read-only): Device characteristic value.
+      bit_offset: 0
+      bit_size: 8
+    - name: BCR
+      description: >
+        Bits [15:8] (read-only): Bus characteristic value.
+      bit_offset: 8
+      bit_size: 8
+
+fieldset/I3C_DCT_DYN_ADDR:
+  description: >
+    Dynamic address of a device.
+  fields:
+    - name: DEV_DYNAMIC_ADDR
+      description: >
+        Bits [7:0] (read-only): Dynamic address that was assigned.
+      bit_offset: 0
+      bit_size: 8
+
+fieldset/I3C_DAT_ENTRY:
+  description: >
+    Device address table entry.
+  fields:
+    - name: DEV_STATIC_ADDR
+      description: >
+        Bits [6:0]: Static address of the device.
+      bit_offset: 0
+      bit_size: 7
+    - name: IBI_PEC_EN
+      description: >
+        Bit [11]: PEC on IBI data, and a PEC byte on the automatic disable
+        CCC. Only with PEC built in.
+      bit_offset: 11
+      bit_size: 1
+    - name: IBI_WITH_DATA
+      description: >
+        Bit [12]: 1 = the device sends one or more mandatory data bytes with
+        an IBI.
+      bit_offset: 12
+      bit_size: 1
+    - name: SIR_REJECT
+      description: >
+        Bit [13]: 0 = accept slave interrupt requests of the device, 1 =
+        refuse and send a disable CCC.
+      bit_offset: 13
+      bit_size: 1
+    - name: MR_REJECT
+      description: >
+        Bit [14]: 0 = accept master requests of the device, 1 = refuse and
+        send a disable CCC.
+      bit_offset: 14
+      bit_size: 1
+    - name: DEV_DYNAMIC_ADDR
+      description: >
+        Bits [23:16]: Dynamic address of the device. Bit 23 is the parity bit
+        of the address and has to be set by software.
+      bit_offset: 16
+      bit_size: 8
+    - name: ADDR_MASK
+      description: >
+        Bits [25:24]: Which low address bits are ignored when an IBI arrives.
+      bit_offset: 24
+      bit_size: 2
+      enum: I3C_ADDR_MASK
+    - name: DEV_NACK_RETRY_CNT
+      description: >
+        Bits [30:29]: How often to retry when the device does not acknowledge,
+        before the controller reports an error and halts. For direct GET CCCs
+        and for IBIs that match the address.
+      bit_offset: 29
+      bit_size: 2
+    - name: LEGACY_I2C_DEVICE
+      description: >
+        Bit [31]: Set for a device that speaks only I2C.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I3C_DEVICE_CTRL:
+  description: >
+    Enable, resume, abort and slave/master options.
+  fields:
+    - name: I3C_BROADCAST_ADDR_INCLUDE
+      description: >
+        Bit [0]: Master role: 1 = private transfers start with the broadcast
+        address 0x7E. Without it, IBIs from devices may lose the arbitration
+        and get late.
+      bit_offset: 0
+      bit_size: 1
+    - name: I2C_SLAVE_PRESENT
+      description: >
+        Bit [7]: Master role: 1 = legacy I2C devices are on the bus. The idle
+        time after a stop then comes from the I2C open drain low count and not
+        from I3C_MST_FREE. Also picks TSL over TSP in HDR.
+      bit_offset: 7
+      bit_size: 1
+    - name: HOT_JOIN_CTRL
+      description: >
+        Bit [8]: Master role: 0 = accept hot-join requests, 1 = refuse them
+        and send the CCC that disables them.
+      bit_offset: 8
+      bit_size: 1
+    - name: IBI_PAYLOAD_EN
+      description: >
+        Bit [9]: Slave role: IBIs carry data.
+      bit_offset: 9
+      bit_size: 1
+    - name: SLAVE_PEC_EN
+      description: >
+        Bit [10]: Slave role: hardware PEC on.
+      bit_offset: 10
+      bit_size: 1
+    - name: MDB
+      description: >
+        Bits [23:16]: Slave role: mandatory byte of an IBI.
+      bit_offset: 16
+      bit_size: 8
+    - name: IDLE_CNT_MULTIPLIER
+      description: >
+        Bits [25:24]: Slave role: the bus idle time before the slave answers
+        is I3C_IBI_FREE times 1, 2, 4 or 8 for values 0 to 3.
+      bit_offset: 24
+      bit_size: 2
+    - name: ADAPTIVE_I2C_I3C
+      description: >
+        Bit [27]: Slave role: find out from the bus whether it is I2C or I3C
+        (a static address seen first means I2C, 0x7E means I3C). Hot-join is
+        only started when I3C is sure. Cleared when I3C is detected.
+      bit_offset: 27
+      bit_size: 1
+    - name: DMA_HANDSHAKE_EN
+      description: >
+        Bit [28]: 1 = the DMA handshake lines are used by an external DMA.
+      bit_offset: 28
+      bit_size: 1
+    - name: ABORT
+      description: >
+        Bit [29]: Master role: give the bus up before the transfer is
+        finished. A stop is sent after the current byte. Clears itself when
+        the abort is done.
+      bit_offset: 29
+      bit_size: 1
+    - name: RESUME
+      description: >
+        Bit [30]: Write 1 to continue after the controller has halted because
+        of an error or, in slave role, after a change of the maximum read
+        length. Clears itself.
+      bit_offset: 30
+      bit_size: 1
+    - name: ENABLE
+      description: >
+        Bit [31]: Enable the controller, master or slave. Reads 0 again when
+        it is off. Switching off waits until the running transfer or commands
+        are done. A slave answers on the bus only after it has seen the bus
+        idle for IDLE_CNT_MULTIPLIER times I3C_IBI_FREE.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I3C_DEVICE_ADDR:
+  description: >
+    Address of this controller.
+  fields:
+    - name: STATIC_ADDR
+      description: >
+        Bits [6:0]: Slave role: static address, answers SETDASA. Shows the
+        level of an input of the controller.
+      bit_offset: 0
+      bit_size: 7
+    - name: STATIC_ADDR_VALID
+      description: >
+        Bit [15]: Slave role: the static address is valid. Shows the level of
+        an input of the controller.
+      bit_offset: 15
+      bit_size: 1
+    - name: DYNAMIC_ADDR
+      description: >
+        Bits [22:16]: Dynamic address used on the bus.
+      bit_offset: 16
+      bit_size: 7
+    - name: DYNAMIC_ADDR_VALID
+      description: >
+        Bit [31]: The dynamic address is valid. A main master sets it when it
+        gives itself an address, otherwise the controller sets it when the
+        main master assigns one with ENTDAA or SETDASA.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I3C_HW_CAPABILITY:
+  description: >
+    What this controller is built with.
+  fields:
+    - name: DEVICE_ROLE
+      description: >
+        Bits [2:0] (read-only): Role that the controller is built for.
+      bit_offset: 0
+      bit_size: 3
+      enum: I3C_ROLE
+    - name: HDR_DDR_CAP
+      description: >
+        Bit [3] (read-only): Master supports HDR double data rate transfers.
+      bit_offset: 3
+      bit_size: 1
+    - name: HDR_TS_CAP
+      description: >
+        Bit [4] (read-only): Master supports HDR ternary symbol transfers.
+      bit_offset: 4
+      bit_size: 1
+    - name: CLOCK_PERIOD
+      description: >
+        Bits [10:5] (read-only): Period of the core clock.
+      bit_offset: 5
+      bit_size: 6
+    - name: HDR_TX_CLOCK_PERIOD
+      description: >
+        Bits [16:11] (read-only): Period of the HDR transmit clock.
+      bit_offset: 11
+      bit_size: 6
+    - name: DMA_EN
+      description: >
+        Bit [17] (read-only): The DMA handshake interface exists.
+      bit_offset: 17
+      bit_size: 1
+    - name: SLV_HJ_CAP
+      description: >
+        Bit [18] (read-only): The slave can ask for a hot-join.
+      bit_offset: 18
+      bit_size: 1
+    - name: SLV_IBI_CAP
+      description: >
+        Bit [19] (read-only): The slave can ask for an interrupt.
+      bit_offset: 19
+      bit_size: 1
+
+fieldset/I3C_CMD_QUEUE_PORT:
+  description: >
+    Push a command into the command queue. Master role: a transfer command is
+    preceded by an optional argument word. The layout shown is that of a
+    transfer command (CMD_ATTR 0). Transfer argument (CMD_ATTR 1): bits 15:8
+    defining byte, 31:16 data length. Short data argument (CMD_ATTR 2): bits
+    5:3 byte valid flags (001, 011 or 111), 15:8, 23:16, 31:24 the data bytes,
+    the first one is the defining byte when DBP is set. Address assignment
+    command (CMD_ATTR 3): the TID, CMD, CP, DEV_INDX, ROC and TOC fields as
+    shown, bits 23:21 are the number of devices to assign. Slave role: bits
+    2:0 are 0, bits 5:3 the transaction ID and bits 31:16 the length of the
+    data that the master may read.
+  fields:
+    - name: CMD_ATTR
+      description: >
+        Bits [2:0] (write-only): Kind of command word.
+      bit_offset: 0
+      bit_size: 3
+      enum: I3C_CMD_ATTR
+    - name: TID
+      description: >
+        Bits [6:3] (write-only): Transaction ID that comes back in the
+        response. 0 to 7 are for software.
+      bit_offset: 3
+      bit_size: 4
+    - name: CMD
+      description: >
+        Bits [14:7] (write-only): CCC code for a CCC transfer, or the 7-bit
+        command code of an HDR transfer.
+      bit_offset: 7
+      bit_size: 8
+    - name: CP
+      description: >
+        Bit [15] (write-only): CMD is valid.
+      bit_offset: 15
+      bit_size: 1
+    - name: DEV_INDX
+      description: >
+        Bits [20:16] (write-only): Index of the device address table entry of
+        the target.
+      bit_offset: 16
+      bit_size: 5
+    - name: SPEED
+      description: >
+        Bits [23:21] (write-only): Bus speed of the transfer. HDR needs a
+        transfer argument, not a short data argument.
+      bit_offset: 21
+      bit_size: 3
+      enum: I3C_SPEED
+    - name: DBP
+      description: >
+        Bit [24] (write-only): The CCC has a defining byte. Only with CP set,
+        for SDR CCCs.
+      bit_offset: 24
+      bit_size: 1
+    - name: ROC
+      description: >
+        Bit [26] (write-only): 1 = give a response also on success. Errors
+        always give one. Set it for reads so that the received length is
+        reported.
+      bit_offset: 26
+      bit_size: 1
+    - name: SDAP
+      description: >
+        Bit [27] (write-only): The word before this one is a short data
+        argument and not a transfer argument.
+      bit_offset: 27
+      bit_size: 1
+    - name: RNW
+      description: >
+        Bit [28] (write-only): 0 = write, 1 = read.
+      bit_offset: 28
+      bit_size: 1
+    - name: TOC
+      description: >
+        Bit [30] (write-only): 1 = send a stop after the transfer, 0 =
+        continue with a repeated start.
+      bit_offset: 30
+      bit_size: 1
+    - name: PEC
+      description: >
+        Bit [31] (write-only): PEC byte on SDR CCC and private transfers.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I3C_RESP_QUEUE_PORT:
+  description: >
+    Pop a response from the response queue. Master role layout. Slave role:
+    bit 27 is RX_RSP (0 = transmit response, 1 = receive response), bits 26:24
+    are the transaction ID, bits 23:16 the CCC or DDR command code header (0
+    for an SDR transfer), 15:0 the length of the master write or the length
+    left of a master read. An error status of 1, 2 or 3 is a CRC, parity or
+    frame error of a master write, 6 is overflow or underflow, 10 is early end
+    by the master.
+  fields:
+    - name: DL
+      description: >
+        Bits [15:0] (read-only): Write: bytes left when it ended early. Read:
+        bytes received. Address assignment: devices left.
+      bit_offset: 0
+      bit_size: 16
+    - name: CCCT
+      description: >
+        Bits [23:16] (read-only): Type of the received CCC or HDR header,
+        valid when TID is 15, else 0.
+      bit_offset: 16
+      bit_size: 8
+    - name: TID
+      description: >
+        Bits [27:24] (read-only): Transaction ID of the command. In the slave
+        role 8 means master write data and 15 means CCC write data.
+      bit_offset: 24
+      bit_size: 4
+    - name: ERR_STATUS
+      description: >
+        Bits [31:28] (read-only): Error of the command.
+      bit_offset: 28
+      bit_size: 4
+      enum: I3C_ERR
+
+fieldset/I3C_IBI_QUEUE_PORT:
+  description: >
+    In-band interrupt queue: a status word and then the data words of the IBI.
+    The status word is shown. Data words follow it, packed in 32 bits, with
+    unused bytes at the end.
+  fields:
+    - name: IBI_DATA_LEN
+      description: >
+        Bits [7:0] (read-only): Length of the data of the IBI in bytes.
+      bit_offset: 0
+      bit_size: 8
+    - name: IBI_ID
+      description: >
+        Bits [15:8] (read-only): Address byte after the start with the R/W
+        bit, or the hot-join ID.
+      bit_offset: 8
+      bit_size: 8
+    - name: LAST_STATUS
+      description: >
+        Bit [24] (read-only): This is the last status of the IBI. A long
+        payload is cut in chunks of IBI_DATA_THLD words.
+      bit_offset: 24
+      bit_size: 1
+    - name: ERROR
+      description: >
+        Bit [30] (read-only): An error happened during the automatic command
+        of the IBI and its data is partly or fully lost.
+      bit_offset: 30
+      bit_size: 1
+    - name: IBI_STATUS
+      description: >
+        Bit [31] (read-only): 0 = the IBI was acknowledged, 1 = it was refused
+        (also an IBI from an address that is not in the device address table).
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I3C_QUEUE_THLD_CTRL:
+  description: >
+    Levels of the queues at which interrupts are raised.
+  fields:
+    - name: CMD_EMPTY_BUF_THLD
+      description: >
+        Bits [7:0]: Interrupt when N or more places of the command queue are
+        empty. 0 means completely empty.
+      bit_offset: 0
+      bit_size: 8
+    - name: RESP_BUF_THLD
+      description: >
+        Bits [15:8]: Interrupt when there are N + 1 or more responses (N is 0
+        or 1).
+      bit_offset: 8
+      bit_size: 8
+    - name: IBI_DATA_THLD
+      description: >
+        Bits [20:16]: Size of a piece of IBI data in words, 1 to 31. The
+        controller cuts long IBI data in pieces of this size.
+      bit_offset: 16
+      bit_size: 5
+    - name: IBI_STATUS_THLD
+      description: >
+        Bits [31:24]: Interrupt when there are N + 1 or more IBI status
+        entries (N from 0 to 7).
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/I3C_DATA_BUF_THLD_CTRL:
+  description: >
+    Levels of the data buffers.
+  fields:
+    - name: TX_EMPTY_BUF_THLD
+      description: >
+        Bits [2:0]: Transmit interrupt when this many places of the transmit
+        buffer are free.
+      bit_offset: 0
+      bit_size: 3
+      enum: I3C_BUF_THLD
+    - name: RX_BUF_THLD
+      description: >
+        Bits [10:8]: Receive interrupt when this many words are in the receive
+        buffer.
+      bit_offset: 8
+      bit_size: 3
+      enum: I3C_BUF_THLD
+    - name: TX_START_THLD
+      description: >
+        Bits [18:16]: Master write: starts when this many words are in the
+        transmit buffer.
+      bit_offset: 16
+      bit_size: 3
+      enum: I3C_BUF_THLD
+    - name: RX_START_THLD
+      description: >
+        Bits [26:24]: Master read: starts when this many places of the receive
+        buffer are free. The buffer size means wait for an empty buffer.
+      bit_offset: 24
+      bit_size: 3
+      enum: I3C_BUF_THLD
+
+fieldset/I3C_IBI_QUEUE_CTRL:
+  description: >
+    Whether refused IBIs are put into the IBI queue.
+  fields:
+    - name: NOTIFY_HJ_REJECTED
+      description: >
+        Bit [0]: 1 = put an entry for a hot-join that was refused.
+      bit_offset: 0
+      bit_size: 1
+    - name: NOTIFY_MR_REJECTED
+      description: >
+        Bit [1]: 1 = put an entry for a master request that was refused. Not
+        used yet.
+      bit_offset: 1
+      bit_size: 1
+    - name: NOTIFY_SIR_REJECTED
+      description: >
+        Bit [3]: 1 = put an entry for a slave interrupt request that was
+        refused through IBI_SIR_REQ_REJECT.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/I3C_IBI_MR_REQ_REJECT:
+  description: >
+    Master requests to refuse.
+  fields:
+    - name: DEVICE_BITS
+      description: >
+        Bits [31:0]: A set bit refuses the master requests of the device of
+        that table entry and sends a DISEC to it.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_IBI_SIR_REQ_REJECT:
+  description: >
+    Slave interrupt requests to refuse.
+  fields:
+    - name: DEVICE_BITS
+      description: >
+        Bits [31:0]: A set bit refuses the interrupt requests of the device of
+        that table entry and sends a DISEC to it.
+      bit_offset: 0
+      bit_size: 32
+
+fieldset/I3C_RESET_CTRL:
+  description: >
+    Reset of the bus and of parts of the controller. The reset bits clear
+    themselves when done.
+  fields:
+    - name: CORE_RST
+      description: >
+        Bit [0]: Reset the whole controller including all queues and buffers.
+      bit_offset: 0
+      bit_size: 1
+    - name: CMD_QUEUE_RST
+      description: >
+        Bit [1]: Reset the command queue.
+      bit_offset: 1
+      bit_size: 1
+    - name: RESP_QUEUE_RST
+      description: >
+        Bit [2]: Reset the response queue.
+      bit_offset: 2
+      bit_size: 1
+    - name: TX_FIFO_RST
+      description: >
+        Bit [3]: Reset the transmit buffer.
+      bit_offset: 3
+      bit_size: 1
+    - name: RX_FIFO_RST
+      description: >
+        Bit [4]: Reset the receive buffer.
+      bit_offset: 4
+      bit_size: 1
+    - name: IBI_QUEUE_RST
+      description: >
+        Bit [5]: Reset the IBI queue (master role).
+      bit_offset: 5
+      bit_size: 1
+    - name: BUS_RESET_TYPE
+      description: >
+        Bits [30:29]: Pattern for BUS_RESET.
+      bit_offset: 29
+      bit_size: 2
+      enum: I3C_BUS_RESET
+    - name: BUS_RESET
+      description: >
+        Bit [31]: Master role: send the bus reset pattern selected by
+        BUS_RESET_TYPE.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/I3C_SLV_EVENT_CTRL:
+  description: >
+    Slave role: events that the master allows, and updates from it.
+  fields:
+    - name: SIR_ALLOWED
+      description: >
+        Bit [0] (read-only): Slave interrupt requests are allowed. The master
+        changes it with ENEC and DISEC.
+      bit_offset: 0
+      bit_size: 1
+    - name: MR_ALLOWED
+      description: >
+        Bit [1] (read-only): Master requests are allowed. The master changes
+        it with ENEC and DISEC.
+      bit_offset: 1
+      bit_size: 1
+    - name: HJ_INTR_REQ
+      description: >
+        Bit [3]: Hot-join requests are allowed. The master changes it with
+        ENEC and DISEC.
+      bit_offset: 3
+      bit_size: 1
+    - name: ACTIVITY_STATE
+      description: >
+        Bits [5:4] (read-only): Activity state that the master set, ENTAS0 to
+        ENTAS3 for values 0 to 3.
+      bit_offset: 4
+      bit_size: 2
+    - name: MRL_UPDATED
+      description: >
+        Bit [6] (write 1 to clear): The master changed the maximum read
+        length. Read SLV_MAX_LEN, then write 1 to clear.
+      bit_offset: 6
+      bit_size: 1
+    - name: MWL_UPDATED
+      description: >
+        Bit [7] (write 1 to clear): The master changed the maximum write
+        length. Read SLV_MAX_LEN, then write 1 to clear.
+      bit_offset: 7
+      bit_size: 1
+
+fieldset/I3C_QUEUE_STATUS_LEVEL:
+  description: >
+    How full the queues are.
+  fields:
+    - name: CMD_QUEUE_EMPTY_LOC
+      description: >
+        Bits [7:0] (read-only): Number of empty places in the command queue.
+      bit_offset: 0
+      bit_size: 8
+    - name: RESP_BUF_BLR
+      description: >
+        Bits [15:8] (read-only): Number of valid entries in the response
+        queue.
+      bit_offset: 8
+      bit_size: 8
+    - name: IBI_BUF_BLR
+      description: >
+        Bits [23:16] (read-only): Master role: how many data entries wait in
+        the IBI queue.
+      bit_offset: 16
+      bit_size: 8
+    - name: IBI_STATUS_CNT
+      description: >
+        Bits [28:24] (read-only): Master role: number of IBI status entries.
+      bit_offset: 24
+      bit_size: 5
+
+fieldset/I3C_DATA_BUF_STATUS_LEVEL:
+  description: >
+    How full the data buffers are.
+  fields:
+    - name: TX_BUF_EMPTY_LOC
+      description: >
+        Bits [7:0] (read-only): Number of empty places in the transmit buffer.
+      bit_offset: 0
+      bit_size: 8
+    - name: RX_BUF_BLR
+      description: >
+        Bits [23:16] (read-only): Number of valid entries in the receive
+        buffer.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/I3C_PRESENT_STATE:
+  description: >
+    State of the controller and the bus.
+  fields:
+    - name: SCL_LINE_SIGNAL_LEVEL
+      description: >
+        Bit [0] (read-only): Synchronised level of SCL.
+      bit_offset: 0
+      bit_size: 1
+    - name: SDA_LINE_SIGNAL_LEVEL
+      description: >
+        Bit [1] (read-only): Synchronised level of SDA.
+      bit_offset: 1
+      bit_size: 1
+    - name: CURRENT_MASTER
+      description: >
+        Bit [2] (read-only): 1 = this master owns the bus and may start
+        transfers.
+      bit_offset: 2
+      bit_size: 1
+    - name: CM_TFR_STATUS
+      description: >
+        Bits [13:8] (read-only): Master role: type of the running transfer. In
+        the slave role it is the state of the slave: 0 idle, 1 hot-join, 2
+        IBI, 3 master write, 4 read data prefetch, 5 master read, 6 halted
+        until DEVICE_CTRL.RESUME.
+      bit_offset: 8
+      bit_size: 6
+      enum: I3C_XFER_TYPE
+    - name: CM_TFR_ST_STATUS
+      description: >
+        Bits [21:16] (read-only): Master role: state of the running transfer.
+      bit_offset: 16
+      bit_size: 6
+      enum: I3C_XFER_STATE
+    - name: CMD_TID
+      description: >
+        Bits [27:24] (read-only): Transaction ID of the command that runs.
+      bit_offset: 24
+      bit_size: 4
+    - name: MASTER_IDLE
+      description: >
+        Bit [28] (read-only): 1 = queues and buffers are empty and the master
+        state machine is idle.
+      bit_offset: 28
+      bit_size: 1
+
+fieldset/I3C_DEV_OPERATING_STATUS:
+  description: >
+    Slave role: status that GETSTATUS reports.
+  fields:
+    - name: PENDING_INTR
+      description: >
+        Bits [3:0] (read-only): Shows the pending interrupt input of the
+        controller.
+      bit_offset: 0
+      bit_size: 4
+    - name: ACTIVITY_MODE
+      description: >
+        Bits [7:6] (read-only): Shows the activity mode input of the
+        controller.
+      bit_offset: 6
+      bit_size: 2
+    - name: SLAVE_BUSY
+      description: >
+        Bit [9] (read-only): Set after an error or when the master changed the
+        maximum read length. Cleared by DEVICE_CTRL.RESUME.
+      bit_offset: 9
+      bit_size: 1
+    - name: OVERFLOW_ERR
+      description: >
+        Bit [10] (read-only): Overflow during a master write. Cleared by
+        GETSTATUS.
+      bit_offset: 10
+      bit_size: 1
+    - name: DATA_NOT_READY
+      description: >
+        Bit [11] (read-only): A private read was refused because the command
+        queue is empty, the transmit threshold is not reached or the response
+        queue is full.
+      bit_offset: 11
+      bit_size: 1
+    - name: BUFFER_NOT_AVAIL
+      description: >
+        Bit [12] (read-only): A private write was refused because there was no
+        room in the receive buffer or the response queue is full.
+      bit_offset: 12
+      bit_size: 1
+    - name: FRAME_ERROR
+      description: >
+        Bit [13] (read-only): A private write had a frame error in an HDR
+        mode. Cleared by GETSTATUS.
+      bit_offset: 13
+      bit_size: 1
+
+fieldset/I3C_DEV_ADDR_TABLE_PTR:
+  description: >
+    Where the device address table is.
+  fields:
+    - name: TABLE_START_ADDR
+      description: >
+        Bits [15:0] (read-only): Offset of the first entry.
+      bit_offset: 0
+      bit_size: 16
+    - name: TABLE_DEPTH
+      description: >
+        Bits [31:16] (read-only): Number of entries.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/I3C_DEV_CHAR_TABLE_PTR:
+  description: >
+    Where the device characteristics table is.
+  fields:
+    - name: TABLE_START_ADDR
+      description: >
+        Bits [11:0] (read-only): Offset of the first entry.
+      bit_offset: 0
+      bit_size: 12
+    - name: TABLE_DEPTH
+      description: >
+        Bits [18:12] (read-only): Number of entries.
+      bit_offset: 12
+      bit_size: 7
+    - name: PRESENT_INDEX
+      description: >
+        Bits [21:19]: Master role: entry that gets the data of the next device
+        found by ENTDAA. Counts up by itself. Read-only unless this is the
+        current master.
+      bit_offset: 19
+      bit_size: 3
+
+fieldset/I3C_VENDOR_REG_PTR:
+  description: >
+    Where the vendor specific registers start.
+  fields:
+    - name: START_ADDR
+      description: >
+        Bits [15:0] (read-only): Offset.
+      bit_offset: 0
+      bit_size: 16
+
+fieldset/I3C_SLV_MIPI_PID:
+  description: >
+    Slave role: upper part of the provisional ID.
+  fields:
+    - name: PID_TYPE
+      description: >
+        Bit [0]: Bit 32 of the provisional ID: 0 = fixed by the vendor, 1 =
+        random.
+      bit_offset: 0
+      bit_size: 1
+    - name: MFG_ID
+      description: >
+        Bits [15:1]: MIPI manufacturer ID, bits 47:33 of the provisional ID.
+      bit_offset: 1
+      bit_size: 15
+
+fieldset/I3C_SLV_PID:
+  description: >
+    Slave role: lower part of the provisional ID.
+  fields:
+    - name: PID_EXTRA
+      description: >
+        Bits [11:0]: Bits 11:0 of the provisional ID.
+      bit_offset: 0
+      bit_size: 12
+    - name: INST_ID
+      description: >
+        Bits [15:12]: Instance ID, starts with the value of an input of the
+        controller.
+      bit_offset: 12
+      bit_size: 4
+    - name: PART_ID
+      description: >
+        Bits [31:16]: Part ID, bits 31:16 of the provisional ID.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/I3C_SLV_CHAR_CTRL:
+  description: >
+    Slave role: characteristics that the slave reports.
+  fields:
+    - name: BCR
+      description: >
+        Bits [7:0] (read-only): Bus characteristic value: bit 5 HDR capable,
+        bit 4 bridge, bit 3 offline capable, bit 2 IBI payload, bit 1 can
+        request IBI, bit 0 speed limit. Bits 7:6 are the device role.
+      bit_offset: 0
+      bit_size: 8
+    - name: DCR
+      description: >
+        Bits [15:8] (read-only): Device characteristic value.
+      bit_offset: 8
+      bit_size: 8
+    - name: HDR_CAP
+      description: >
+        Bits [23:16] (read-only): HDR modes, bit n for HDR mode n.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/I3C_SLV_MAX_LEN:
+  description: >
+    Slave role: maximum lengths of data.
+  fields:
+    - name: MWL
+      description: >
+        Bits [15:0] (read-only): Maximum write length.
+      bit_offset: 0
+      bit_size: 16
+    - name: MRL
+      description: >
+        Bits [31:16] (read-only): Maximum read length.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/I3C_MAX_READ_TURNAROUND:
+  description: >
+    Slave role: longest read turnaround time.
+  fields:
+    - name: MXDS_MAX_RD_TURN
+      description: >
+        Bits [23:0] (read-only): Microseconds.
+      bit_offset: 0
+      bit_size: 24
+
+fieldset/I3C_MAX_DATA_SPEED:
+  description: >
+    Slave role: maximum data rates.
+  fields:
+    - name: MXDS_MAX_WR_SPEED
+      description: >
+        Bits [2:0]: Fastest rate of writes of the master to the slave.
+      bit_offset: 0
+      bit_size: 3
+      enum: I3C_DATA_SPEED
+    - name: MXDS_MAX_RD_SPEED
+      description: >
+        Bits [10:8]: Fastest rate of reads of the master from the slave.
+      bit_offset: 8
+      bit_size: 3
+      enum: I3C_DATA_SPEED
+    - name: TSCO
+      description: >
+        Bits [18:16]: Time from clock to data.
+      bit_offset: 16
+      bit_size: 3
+      enum: I3C_TSCO
+
+fieldset/I3C_SLV_INTR_REQ:
+  description: >
+    Slave role: ask for an interrupt.
+  fields:
+    - name: SIR
+      description: >
+        Bit [0]: Send a slave interrupt request. Clears itself when the master
+        accepts. It is not sent, and the bit clears, when
+        SLV_EVENT_CTRL.SIR_ALLOWED is 0.
+      bit_offset: 0
+      bit_size: 1
+    - name: SIR_CTRL
+      description: >
+        Bits [2:1]: Interrupt request type, 0 is the only valid value (IBI).
+      bit_offset: 1
+      bit_size: 2
+    - name: MIR
+      description: >
+        Bit [3]: Secondary master: ask for the bus. Clears itself when the
+        current master accepts. After a refusal the controller tries again at
+        the next start or free bus.
+      bit_offset: 3
+      bit_size: 1
+    - name: IBI_STS
+      description: >
+        Bits [9:8] (read-only): Result of the IBI: 1 = done, 3 = not tried
+        because the interrupt is disabled or there is no dynamic address.
+      bit_offset: 8
+      bit_size: 2
+
+fieldset/I3C_SLV_TSX_SYMBL_TIMING:
+  description: >
+    Slave role: length of a symbol in HDR ternary modes.
+  fields:
+    - name: SLV_TSX_SYMBL_CNT
+      description: >
+        Bits [5:0]: Symbol time in periods of the HDR transmit clock.
+      bit_offset: 0
+      bit_size: 6
+
+fieldset/I3C_DEVICE_CTRL_EXT:
+  description: >
+    Role selection.
+  fields:
+    - name: DEV_OPERATION_MODE
+      description: >
+        Bits [1:0]: Role of the controller. Only the master role is supported.
+      bit_offset: 0
+      bit_size: 2
+      enum: I3C_OP_MODE
+    - name: REQMST_ACK_CTRL
+      description: >
+        Bit [3]: Slave role: 0 = accept GETACCMST, 1 = refuse it.
+      bit_offset: 3
+      bit_size: 1
+
+fieldset/I3C_SCL_I3C_OD_TIMING:
+  description: >
+    SCL open drain timing for I3C transfers.
+  fields:
+    - name: I3C_OD_LCNT
+      description: >
+        Bits [7:0]: Low count.
+      bit_offset: 0
+      bit_size: 8
+    - name: I3C_OD_HCNT
+      description: >
+        Bits [23:16]: High count.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/I3C_SCL_I3C_PP_TIMING:
+  description: >
+    SCL push-pull timing for I3C transfers.
+  fields:
+    - name: I3C_PP_LCNT
+      description: >
+        Bits [7:0]: Low count.
+      bit_offset: 0
+      bit_size: 8
+    - name: I3C_PP_HCNT
+      description: >
+        Bits [23:16]: High count.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/I3C_SCL_I2C_FM_TIMING:
+  description: >
+    SCL timing for I2C fast mode.
+  fields:
+    - name: I2C_FM_LCNT
+      description: >
+        Bits [15:0]: Low count.
+      bit_offset: 0
+      bit_size: 16
+    - name: I2C_FM_HCNT
+      description: >
+        Bits [31:16]: High count.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/I3C_SCL_I2C_FMP_TIMING:
+  description: >
+    SCL timing for I2C fast mode plus.
+  fields:
+    - name: I2C_FMP_LCNT
+      description: >
+        Bits [15:0]: Low count.
+      bit_offset: 0
+      bit_size: 16
+    - name: I2C_FMP_HCNT
+      description: >
+        Bits [23:16]: High count.
+      bit_offset: 16
+      bit_size: 8
+
+fieldset/I3C_SCL_EXT_LCNT_TIMING:
+  description: >
+    Low counts of the faster SDR speeds.
+  fields:
+    - name: I3C_EXT_LCNT_1
+      description: >
+        Bits [7:0]: Low count for SDR1.
+      bit_offset: 0
+      bit_size: 8
+    - name: I3C_EXT_LCNT_2
+      description: >
+        Bits [15:8]: Low count for SDR2.
+      bit_offset: 8
+      bit_size: 8
+    - name: I3C_EXT_LCNT_3
+      description: >
+        Bits [23:16]: Low count for SDR3.
+      bit_offset: 16
+      bit_size: 8
+    - name: I3C_EXT_LCNT_4
+      description: >
+        Bits [31:24]: Low count for SDR4.
+      bit_offset: 24
+      bit_size: 8
+
+fieldset/I3C_SCL_EXT_TERMN_LCNT_TIMING:
+  description: >
+    Termination bit and ternary skew timing.
+  fields:
+    - name: I3C_EXT_TERMN_LCNT
+      description: >
+        Bits [3:0]: Extra low count of the termination bit of an I3C read.
+        Added to I3C_PP_LCNT (SDR0) or to I3C_EXT_LCNT_n (SDRn).
+      bit_offset: 0
+      bit_size: 4
+    - name: I3C_TS_SKEW_CNT
+      description: >
+        Bits [19:16]: Ternary skew in core clocks, for detecting the bus
+        turn-around in HDR ternary mode.
+      bit_offset: 16
+      bit_size: 4
+
+fieldset/I3C_SDA_HOLD_SWITCH_DLY_TIMING:
+  description: >
+    SDA hold time.
+  fields:
+    - name: SDA_TX_HOLD
+      description: >
+        Bits [18:16]: Hold time of SDA after an SCL edge in core clocks, for
+        FM, FM+, SDR and DDR. Valid 1 to 7; not used in ternary modes.
+      bit_offset: 16
+      bit_size: 3
+
+fieldset/I3C_BUS_FREE_TIMING:
+  description: >
+    Bus free counts.
+  fields:
+    - name: I3C_MST_FREE
+      description: >
+        Bits [15:0]: Master role: bus free time. In a pure I3C system this is
+        tCAS; with I2C devices it should be tLOW of the I2C timing.
+      bit_offset: 0
+      bit_size: 16
+    - name: I3C_IBI_FREE
+      description: >
+        Bits [31:16]: Slave role: free time after a stop before an IBI may
+        start.
+      bit_offset: 16
+      bit_size: 16
+
+fieldset/I3C_BUS_IDLE_TIMING:
+  description: >
+    Idle time before a hot-join request.
+  fields:
+    - name: BUS_IDLE_TIME
+      description: >
+        Bits [19:0]: Slave or non-current master: how long the bus must be
+        idle before a hot-join is started when there is no dynamic address.
+      bit_offset: 0
+      bit_size: 20
+
+fieldset/I3C_SCL_LOW_MST_EXT_TIMEOUT:
+  description: >
+    Time of SCL held low that makes a bus reset pattern.
+  fields:
+    - name: SCL_LOW_MST_TIMEOUT_COUNT
+      description: >
+        Bits [25:0]: Core clock periods.
+      bit_offset: 0
+      bit_size: 26
+
+fieldset/I3C_QUEUE_SIZE_CAPABILITY:
+  description: >
+    Sizes of the queues and buffers.
+  fields:
+    - name: TX_BUF_SIZE
+      description: >
+        Bits [3:0] (read-only): Transmit buffer size.
+      bit_offset: 0
+      bit_size: 4
+      enum: I3C_QUEUE_SIZE
+    - name: RX_BUF_SIZE
+      description: >
+        Bits [7:4] (read-only): Receive buffer size.
+      bit_offset: 4
+      bit_size: 4
+      enum: I3C_QUEUE_SIZE
+    - name: CMD_BUF_SIZE
+      description: >
+        Bits [11:8] (read-only): Command queue size.
+      bit_offset: 8
+      bit_size: 4
+      enum: I3C_QUEUE_SIZE
+    - name: RESP_BUF_SIZE
+      description: >
+        Bits [15:12] (read-only): Response queue size.
+      bit_offset: 12
+      bit_size: 4
+      enum: I3C_QUEUE_SIZE
+    - name: IBI_BUF_SIZE
+      description: >
+        Bits [19:16] (read-only): IBI queue size.
+      bit_offset: 16
+      bit_size: 4
+      enum: I3C_QUEUE_SIZE
+
+enum/I3C_PULLUP:
+  description: >
+    SDA pull-up resistor.
+  bit_size: 2
+  variants:
+    - name: R2K
+      description: >
+        2 kOhm.
+      value: 0
+    - name: R750
+      description: >
+        750 Ohm.
+      value: 2
+    - name: R545
+      description: >
+        545 Ohm.
+      value: 3
+
+enum/I3C_ROLE:
+  description: >
+    Role of the controller as built.
+  bit_size: 3
+  variants:
+    - name: MASTER_ONLY
+      description: >
+        Master only.
+      value: 1
+    - name: PROGRAMMABLE
+      description: >
+        Programmable master or slave.
+      value: 2
+    - name: SECONDARY_MASTER
+      description: >
+        Secondary master.
+      value: 3
+    - name: SLAVE_ONLY
+      description: >
+        Slave only.
+      value: 4
+
+enum/I3C_CMD_ATTR:
+  description: >
+    Kind of a word written to the command queue.
+  bit_size: 3
+  variants:
+    - name: TRANSFER
+      description: >
+        Transfer command.
+      value: 0
+    - name: TRANSFER_ARG
+      description: >
+        Transfer argument.
+      value: 1
+    - name: SHORT_DATA_ARG
+      description: >
+        Short data argument.
+      value: 2
+    - name: ADDR_ASSIGN
+      description: >
+        Address assignment command.
+      value: 3
+
+enum/I3C_SPEED:
+  description: >
+    Speed of a transfer.
+  bit_size: 3
+  variants:
+    - name: SDR0
+      description: >
+        SDR speed 0.
+      value: 0
+    - name: SDR1
+      description: >
+        SDR speed 1.
+      value: 1
+    - name: SDR2
+      description: >
+        SDR speed 2.
+      value: 2
+    - name: SDR3
+      description: >
+        SDR speed 3.
+      value: 3
+    - name: SDR4
+      description: >
+        SDR speed 4.
+      value: 4
+    - name: HDR_TS
+      description: >
+        HDR ternary symbol.
+      value: 5
+    - name: HDR_DDR
+      description: >
+        HDR double data rate.
+      value: 6
+
+enum/I3C_ERR:
+  description: >
+    Error of a command.
+  bit_size: 4
+  variants:
+    - name: NONE
+      description: >
+        No error.
+      value: 0
+    - name: CRC
+      description: >
+        CRC error.
+      value: 1
+    - name: PARITY
+      description: >
+        Parity error.
+      value: 2
+    - name: FRAME
+      description: >
+        Frame error.
+      value: 3
+    - name: BCAST_NACK
+      description: >
+        The broadcast address was not acknowledged.
+      value: 4
+    - name: ADDR_NACK
+      description: >
+        Address not acknowledged, also when a slave refuses ENTDAA.
+      value: 5
+    - name: BUF_OVERFLOW
+      description: >
+        Receive overflow or transmit underflow, HDR only.
+      value: 6
+    - name: ABORTED
+      description: >
+        Transfer aborted.
+      value: 8
+    - name: I2C_DATA_NACK
+      description: >
+        An I2C slave did not acknowledge write data.
+      value: 9
+    - name: EARLY_TERM
+      description: >
+        The master ended the transfer early.
+      value: 10
+    - name: PEC
+      description: >
+        PEC byte check failed in a read.
+      value: 12
+
+enum/I3C_BUF_THLD:
+  description: >
+    Number of entries.
+  bit_size: 3
+  variants:
+    - name: ONE
+      description: >
+        1.
+      value: 0
+    - name: FOUR
+      description: >
+        4.
+      value: 1
+    - name: EIGHT
+      description: >
+        8.
+      value: 2
+    - name: SIXTEEN
+      description: >
+        16.
+      value: 3
+    - name: THIRTY_TWO
+      description: >
+        32.
+      value: 4
+    - name: SIXTY_FOUR
+      description: >
+        64.
+      value: 5
+
+enum/I3C_BUS_RESET:
+  description: >
+    Pattern sent by BUS_RESET.
+  bit_size: 2
+  variants:
+    - name: EXIT
+      description: >
+        Exit pattern.
+      value: 0
+    - name: SCL_LOW_RESET
+      description: >
+        SCL low reset pattern.
+      value: 3
+
+enum/I3C_XFER_STATE:
+  description: >
+    State of the master transfer.
+  bit_size: 6
+  variants:
+    - name: IDLE
+      description: >
+        Idle.
+      value: 0
+    - name: START
+      description: >
+        Start condition.
+      value: 1
+    - name: RESTART
+      description: >
+        Repeated start condition.
+      value: 2
+    - name: STOP
+      description: >
+        Stop condition.
+      value: 3
+    - name: START_HOLD
+      description: >
+        Start hold for a start by a slave.
+      value: 4
+    - name: BCAST_WRITE
+      description: >
+        Broadcast address with write.
+      value: 5
+    - name: BCAST_READ
+      description: >
+        Broadcast address with read.
+      value: 6
+    - name: DYN_ADDR_ASSIGN
+      description: >
+        Dynamic address assignment.
+      value: 7
+    - name: SLAVE_ADDR
+      description: >
+        Slave address.
+      value: 8
+    - name: CCC_BYTE
+      description: >
+        CCC byte.
+      value: 11
+    - name: HDR_CMD
+      description: >
+        HDR command.
+      value: 12
+    - name: WRITE_DATA
+      description: >
+        Write data.
+      value: 13
+    - name: READ_DATA
+      description: >
+        Read data.
+      value: 14
+    - name: IBI_READ_DATA
+      description: >
+        Reading the data of an IBI.
+      value: 15
+    - name: IBI_AUTO_DISABLE
+      description: >
+        Automatic disable of an IBI source.
+      value: 16
+    - name: HDR_DDR_CRC
+      description: >
+        HDR-DDR CRC.
+      value: 17
+    - name: CLOCK_EXT
+      description: >
+        Clock extension.
+      value: 18
+    - name: HALT
+      description: >
+        Halted, waiting for DEVICE_CTRL.RESUME.
+      value: 19
+
+enum/I3C_XFER_TYPE:
+  description: >
+    Type of the master transfer.
+  bit_size: 6
+  variants:
+    - name: IDLE
+      description: >
+        Idle.
+      value: 0
+    - name: BCAST_CCC_WRITE
+      description: >
+        Broadcast CCC write.
+      value: 1
+    - name: DIRECT_CCC_WRITE
+      description: >
+        Directed CCC write.
+      value: 2
+    - name: DIRECT_CCC_READ
+      description: >
+        Directed CCC read.
+      value: 3
+    - name: ENTDAA
+      description: >
+        ENTDAA address assignment.
+      value: 4
+    - name: SETDASA
+      description: >
+        SETDASA address assignment.
+      value: 5
+    - name: I3C_WRITE
+      description: >
+        Private I3C SDR write.
+      value: 6
+    - name: I3C_READ
+      description: >
+        Private I3C SDR read.
+      value: 7
+    - name: I2C_WRITE
+      description: >
+        Private I2C write.
+      value: 8
+    - name: I2C_READ
+      description: >
+        Private I2C read.
+      value: 9
+    - name: HDR_TS_WRITE
+      description: >
+        Private HDR-TS write.
+      value: 10
+    - name: HDR_TS_READ
+      description: >
+        Private HDR-TS read.
+      value: 11
+    - name: HDR_DDR_WRITE
+      description: >
+        Private HDR-DDR write.
+      value: 12
+    - name: HDR_DDR_READ
+      description: >
+        Private HDR-DDR read.
+      value: 13
+    - name: IBI
+      description: >
+        Servicing an in-band interrupt.
+      value: 14
+    - name: HALT
+      description: >
+        Halted, waiting for DEVICE_CTRL.RESUME.
+      value: 15
+
+enum/I3C_TSCO:
+  description: >
+    Clock to data time of the slave.
+  bit_size: 3
+  variants:
+    - name: NS8
+      description: >
+        8 ns.
+      value: 0
+    - name: NS9
+      description: >
+        9 ns.
+      value: 1
+    - name: NS10
+      description: >
+        10 ns.
+      value: 2
+    - name: NS11
+      description: >
+        11 ns.
+      value: 3
+    - name: NS12
+      description: >
+        12 ns.
+      value: 4
+
+enum/I3C_DATA_SPEED:
+  description: >
+    Highest data rate for non-CCC messages.
+  bit_size: 3
+  variants:
+    - name: MHZ12_5
+      description: >
+        12.5 MHz.
+      value: 0
+    - name: MHZ8
+      description: >
+        8 MHz.
+      value: 1
+    - name: MHZ6
+      description: >
+        6 MHz.
+      value: 2
+    - name: MHZ4
+      description: >
+        4 MHz.
+      value: 3
+    - name: MHZ2
+      description: >
+        2 MHz.
+      value: 4
+
+enum/I3C_OP_MODE:
+  description: >
+    Role of the controller.
+  bit_size: 2
+  variants:
+    - name: MASTER
+      description: >
+        Master.
+      value: 0
+    - name: SLAVE
+      description: >
+        Slave.
+      value: 1
+
+enum/I3C_QUEUE_SIZE:
+  description: >
+    Size in 32-bit words.
+  bit_size: 4
+  variants:
+    - name: W2
+      description: >
+        2 words.
+      value: 0
+    - name: W4
+      description: >
+        4 words.
+      value: 1
+    - name: W8
+      description: >
+        8 words.
+      value: 2
+    - name: W16
+      description: >
+        16 words.
+      value: 3
+    - name: W64
+      description: >
+        64 words.
+      value: 5
+
+enum/I3C_ADDR_MASK:
+  description: >
+    Address bits ignored for IBIs.
+  bit_size: 2
+  variants:
+    - name: NONE
+      description: >
+        None.
+      value: 0
+    - name: LOW3
+      description: >
+        Bits 2:0 are ignored.
+      value: 1
+    - name: LOW4
+      description: >
+        Bits 3:0 are ignored.
+      value: 2
+    - name: NONE2
+      description: >
+        None.
+      value: 3

@@ -359,4 +359,39 @@ peripherals:
     address: 0x1E651000
     description: "DMA controller of the I3C"
 
+  - name:    I3C_GLOBAL
+    block:   i3c_ast2600_v1::I3C_GLOBAL
+    address: 0x1E7A0000
+    description: "I3C global registers"
+
+  - name:    I3C1
+    block:   i3c_ast2600_v1::I3C
+    address: 0x1E7A2000
+    description: "I3C controller 1"
+
+  - name:    I3C2
+    block:   i3c_ast2600_v1::I3C
+    address: 0x1E7A3000
+    description: "I3C controller 2"
+
+  - name:    I3C3
+    block:   i3c_ast2600_v1::I3C
+    address: 0x1E7A4000
+    description: "I3C controller 3"
+
+  - name:    I3C4
+    block:   i3c_ast2600_v1::I3C
+    address: 0x1E7A5000
+    description: "I3C controller 4"
+
+  - name:    I3C5
+    block:   i3c_ast2600_v1::I3C
+    address: 0x1E7A6000
+    description: "I3C controller 5"
+
+  - name:    I3C6
+    block:   i3c_ast2600_v1::I3C
+    address: 0x1E7A7000
+    description: "I3C controller 6"
+
 interrupts: []

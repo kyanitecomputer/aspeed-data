@@ -141,4 +141,18 @@ const (
 	FSI2Base = 0x1e79b100
 	// DMA controller of the I3C
 	I3CDMABase = 0x1e651000
+	// I3C global registers
+	I3CGlobalBase = 0x1e7a0000
+	// I3C controller 1
+	I3C1Base = 0x1e7a2000
+	// I3C controller 2
+	I3C2Base = 0x1e7a3000
+	// I3C controller 3
+	I3C3Base = 0x1e7a4000
+	// I3C controller 4
+	I3C4Base = 0x1e7a5000
+	// I3C controller 5
+	I3C5Base = 0x1e7a6000
+	// I3C controller 6
+	I3C6Base = 0x1e7a7000
 )
