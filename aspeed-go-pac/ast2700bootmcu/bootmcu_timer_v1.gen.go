@@ -28,33 +28,31 @@ func (p Timer) ReadMatchH() uint32 { return reg.Read32(p.Base + 0xc) }
 func (p Timer) WriteMatchH(v uint32) { reg.Write32(p.Base+0xc, v) }
 
 // ReadCtrl reads CTRL: Timer control and interrupt status register. Bits written 1 in this register set the corresponding function. Use CTRL_CLR to clear bits.
-func (p Timer) ReadCtrl() BootmcuCtrl { return BootmcuCtrl(reg.Read32(p.Base + 0x10)) }
+func (p Timer) ReadCtrl() Ctrl { return Ctrl(reg.Read32(p.Base + 0x10)) }
 
 // WriteCtrl writes CTRL.
-func (p Timer) WriteCtrl(v BootmcuCtrl) { reg.Write32(p.Base+0x10, uint32(v)) }
+func (p Timer) WriteCtrl(v Ctrl) { reg.Write32(p.Base+0x10, uint32(v)) }
 
 // ReadCtrlClr reads CTRL_CLR: Write-1-clear mirror of CTRL. Write 1 to a bit to clear the corresponding CTRL bit.
-func (p Timer) ReadCtrlClr() BootmcuCtrl { return BootmcuCtrl(reg.Read32(p.Base + 0x14)) }
+func (p Timer) ReadCtrlClr() Ctrl { return Ctrl(reg.Read32(p.Base + 0x14)) }
 
 // WriteCtrlClr writes CTRL_CLR.
-func (p Timer) WriteCtrlClr(v BootmcuCtrl) { reg.Write32(p.Base+0x14, uint32(v)) }
+func (p Timer) WriteCtrlClr(v Ctrl) { reg.Write32(p.Base+0x14, uint32(v)) }
 
 // ReadWriteProtect reads WRITE_PROTECT: Counter write protection register (RVTMC1C).
-func (p Timer) ReadWriteProtect() BootmcuWriteProtect {
-	return BootmcuWriteProtect(reg.Read32(p.Base + 0x1c))
-}
+func (p Timer) ReadWriteProtect() WriteProtect { return WriteProtect(reg.Read32(p.Base + 0x1c)) }
 
 // WriteWriteProtect writes WRITE_PROTECT.
-func (p Timer) WriteWriteProtect(v BootmcuWriteProtect) { reg.Write32(p.Base+0x1c, uint32(v)) }
+func (p Timer) WriteWriteProtect(v WriteProtect) { reg.Write32(p.Base+0x1c, uint32(v)) }
 
-// BootmcuCtrl: Timer control register (used for both CTRL and CTRL_CLR).
-type BootmcuCtrl uint32
+// Ctrl: Timer control register (used for both CTRL and CTRL_CLR).
+type Ctrl uint32
 
 // IntrEn returns INTR_EN: Timer interrupt enable. 0 = disable; 1 = enable counter/reload/interrupt actions.
-func (v BootmcuCtrl) IntrEn() bool { return v&1 != 0 }
+func (v Ctrl) IntrEn() bool { return v&1 != 0 }
 
 // WithIntrEn returns v with another IntrEn.
-func (v BootmcuCtrl) WithIntrEn(on bool) BootmcuCtrl {
+func (v Ctrl) WithIntrEn(on bool) Ctrl {
 	if on {
 		return v | 1
 	}
@@ -62,10 +60,10 @@ func (v BootmcuCtrl) WithIntrEn(on bool) BootmcuCtrl {
 }
 
 // ClkSel returns CLK_SEL: Counter clock selection. 0 = APB PCLK; 1 = 1 MHz clock.
-func (v BootmcuCtrl) ClkSel() bool { return v&(1<<1) != 0 }
+func (v Ctrl) ClkSel() bool { return v&(1<<1) != 0 }
 
 // WithClkSel returns v with another ClkSel.
-func (v BootmcuCtrl) WithClkSel(on bool) BootmcuCtrl {
+func (v Ctrl) WithClkSel(on bool) Ctrl {
 	if on {
 		return v | 1<<1
 	}
@@ -73,10 +71,10 @@ func (v BootmcuCtrl) WithClkSel(on bool) BootmcuCtrl {
 }
 
 // CountClr returns COUNT_CLR: Counter clear. Write 1 to clear the 64-bit counter to 0.
-func (v BootmcuCtrl) CountClr() bool { return v&(1<<3) != 0 }
+func (v Ctrl) CountClr() bool { return v&(1<<3) != 0 }
 
 // WithCountClr returns v with another CountClr.
-func (v BootmcuCtrl) WithCountClr(on bool) BootmcuCtrl {
+func (v Ctrl) WithCountClr(on bool) Ctrl {
 	if on {
 		return v | 1<<3
 	}
@@ -84,24 +82,24 @@ func (v BootmcuCtrl) WithCountClr(on bool) BootmcuCtrl {
 }
 
 // IntrSts returns INTR_STS: Interrupt status. Set when COUNT reaches MATCH. Cleared by writing MATCH_L or MATCH_H.
-func (v BootmcuCtrl) IntrSts() bool { return v&(1<<16) != 0 }
+func (v Ctrl) IntrSts() bool { return v&(1<<16) != 0 }
 
 // WithIntrSts returns v with another IntrSts.
-func (v BootmcuCtrl) WithIntrSts(on bool) BootmcuCtrl {
+func (v Ctrl) WithIntrSts(on bool) Ctrl {
 	if on {
 		return v | 1<<16
 	}
 	return v &^ (1 << 16)
 }
 
-// BootmcuWriteProtect: BootMCU timer write protection register.
-type BootmcuWriteProtect uint32
+// WriteProtect: BootMCU timer write protection register.
+type WriteProtect uint32
 
 // MatchLWp returns MATCH_L_WP.
-func (v BootmcuWriteProtect) MatchLWp() bool { return v&(1<<2) != 0 }
+func (v WriteProtect) MatchLWp() bool { return v&(1<<2) != 0 }
 
 // WithMatchLWp returns v with another MatchLWp.
-func (v BootmcuWriteProtect) WithMatchLWp(on bool) BootmcuWriteProtect {
+func (v WriteProtect) WithMatchLWp(on bool) WriteProtect {
 	if on {
 		return v | 1<<2
 	}
@@ -109,10 +107,10 @@ func (v BootmcuWriteProtect) WithMatchLWp(on bool) BootmcuWriteProtect {
 }
 
 // MatchHWp returns MATCH_H_WP.
-func (v BootmcuWriteProtect) MatchHWp() bool { return v&(1<<3) != 0 }
+func (v WriteProtect) MatchHWp() bool { return v&(1<<3) != 0 }
 
 // WithMatchHWp returns v with another MatchHWp.
-func (v BootmcuWriteProtect) WithMatchHWp(on bool) BootmcuWriteProtect {
+func (v WriteProtect) WithMatchHWp(on bool) WriteProtect {
 	if on {
 		return v | 1<<3
 	}
@@ -120,10 +118,10 @@ func (v BootmcuWriteProtect) WithMatchHWp(on bool) BootmcuWriteProtect {
 }
 
 // CtrlWp returns CTRL_WP.
-func (v BootmcuWriteProtect) CtrlWp() bool { return v&(1<<4) != 0 }
+func (v WriteProtect) CtrlWp() bool { return v&(1<<4) != 0 }
 
 // WithCtrlWp returns v with another CtrlWp.
-func (v BootmcuWriteProtect) WithCtrlWp(on bool) BootmcuWriteProtect {
+func (v WriteProtect) WithCtrlWp(on bool) WriteProtect {
 	if on {
 		return v | 1<<4
 	}
@@ -131,10 +129,10 @@ func (v BootmcuWriteProtect) WithCtrlWp(on bool) BootmcuWriteProtect {
 }
 
 // CtrlClrWp returns CTRL_CLR_WP.
-func (v BootmcuWriteProtect) CtrlClrWp() bool { return v&(1<<5) != 0 }
+func (v WriteProtect) CtrlClrWp() bool { return v&(1<<5) != 0 }
 
 // WithCtrlClrWp returns v with another CtrlClrWp.
-func (v BootmcuWriteProtect) WithCtrlClrWp(on bool) BootmcuWriteProtect {
+func (v WriteProtect) WithCtrlClrWp(on bool) WriteProtect {
 	if on {
 		return v | 1<<5
 	}

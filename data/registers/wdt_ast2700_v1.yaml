@@ -1,332 +1,1494 @@
-# AST2700 Watchdog Timer (WDT) registers.
+# AST2700 watchdogs on the I/O die: WDT0 to WDT7 at 0x14C3_7000 + n * 0x80 and WDTA at 0x14C3_7400. Each has the same 0x80 bytes of registers. They count down in microseconds.
+# The nine watchdogs are the same, only WDT0 to WDT7 drive the output pin (WDT_EXT).
 #
-# WDT0-WDT7 are at 0x14C3_7000 + n * 0x80. WDTA is at 0x14C3_7400.
-# Each WDT instance has 0x80 bytes of registers.
+# A time-out resets the CPU only, the SoC (the controllers chosen in RESET_MASK1 to RESET_MASK5) or the full chip, depending on CTRL.RST_MODE.
+# Reset by software uses SW_RESET_CTRL and the SW_RESET_MASK registers the same way. Every mask has a write protection register:
+# a bit set there freezes the same bit of the mask. The masks have one bit per controller.
+# Start: disable, set RELOAD, write 0x4755 to RESTART, set the CTRL bits.
 
 block/WDT:
-  description: AST2700 watchdog timer register block.
+  description: >
+    Watchdog: resets the SoC, the full chip or only the CPU, drives an output
+    pin, or raises an interrupt.
   items:
     - name: STATUS
-      description: Counter status register (WDT00), current down-counter value.
-      byte_offset: 0x00
+      description: >
+        Current count. After a reset or a time-out it holds 0x14FB180 (22 s).
+        A write of 0x4755 to RESTART loads RELOAD into it. Reset 0x014FB180.
+      byte_offset: 0x0
       access: Read
-      fieldset: COUNTER
+      fieldset: WDT_VALUE32
 
     - name: RELOAD
-      description: Counter reload value register (WDT04), units of 1 us.
-      byte_offset: 0x04
-      fieldset: COUNTER
+      description: >
+        Time in microseconds that the counter restarts from, 22 s after reset.
+        Reset 0x014FB180.
+      byte_offset: 0x4
+      fieldset: WDT_VALUE32
 
     - name: RESTART
-      description: Counter restart register (WDT08); write 0x4755 to restart.
-      byte_offset: 0x08
-      fieldset: RESTART
+      description: >
+        Restarts the counter. Reset 0.
+      byte_offset: 0x8
+      access: Write
+      fieldset: WDT_RESTART
 
     - name: CTRL
-      description: Watchdog control register (WDT0C).
-      byte_offset: 0x0C
-      fieldset: CTRL
+      description: >
+        Control. Reset 0x0010.
+      byte_offset: 0xc
+      fieldset: WDT_CTRL
 
     - name: TIMEOUT_STATUS
-      description: Timeout and interrupt status register (WDT10).
+      description: >
+        What happened. Reset 0.
       byte_offset: 0x10
       access: Read
-      fieldset: TIMEOUT_STATUS
+      fieldset: WDT_TIMEOUT_STATUS
 
     - name: CLEAR_TIMEOUT_STATUS
-      description: Clear timeout and interrupt status register (WDT14).
+      description: >
+        Clears TIMEOUT_STATUS. Reset 0.
       byte_offset: 0x14
-      fieldset: CLEAR_TIMEOUT_STATUS
+      access: Write
+      fieldset: WDT_CLEAR_TIMEOUT_STATUS
 
     - name: RESET_WIDTH
-      description: External reset pulse width/control register (WDT18).
+      description: >
+        Pulse on the output pin, also length of a CPU reset. Bits 31:24 work
+        as a key when written: 0xA5 sets and 0x5A clears ACTIVE_HIGH, 0xA8 and
+        0x8A do it for PUSH_PULL, 0xA3 and 0x3A for PRE_TIMEOUT_TRIGGER. Any
+        other value changes none of them. Reset 0xFF.
       byte_offset: 0x18
-      fieldset: RESET_WIDTH
+      fieldset: WDT_RESET_WIDTH
 
-    - name: RESET_MASK
-      description: Watchdog reset mask registers #1-#5 (WDT1C-WDT2C).
-      byte_offset: 0x1C
-      array:
-        len: 5
-        stride: 4
-      fieldset: MASK
+    - name: RESET_MASK1
+      description: >
+        Controllers that a SoC reset includes, group 1. 1 = reset it. Reset
+        0x030F1FF1.
+      byte_offset: 0x1c
+      fieldset: WDT_MASK1
+
+    - name: RESET_MASK2
+      description: >
+        Controllers that a SoC reset includes, group 2. 1 = reset it. Reset 0.
+      byte_offset: 0x20
+      fieldset: WDT_MASK2
+
+    - name: RESET_MASK3
+      description: >
+        Controllers that a SoC reset includes, group 3. 1 = reset it. Reset
+        0x3FFFFF1.
+      byte_offset: 0x24
+      fieldset: WDT_MASK3
+
+    - name: RESET_MASK4
+      description: >
+        Controllers that a SoC reset includes, group 4. 1 = reset it. Reset 0.
+      byte_offset: 0x28
+      fieldset: WDT_MASK4
+
+    - name: RESET_MASK5
+      description: >
+        Controllers that a SoC reset includes, group 5. 1 = reset it. Reset 0.
+      byte_offset: 0x2c
+      fieldset: WDT_MASK5
 
     - name: SW_RESET_CTRL
-      description: Software mode reset control register (WDT30).
+      description: >
+        Reset by software, always as a SoC reset. Writing 0xAEED_F123 to the
+        register resets the SoC at once as the SW_RESET masks say. Writing
+        0xDEAD_DEAD clears the counter. Reset 0.
       byte_offset: 0x30
-      fieldset: SW_RESET_CTRL
+      fieldset: WDT_SW_RESET_CTRL
 
-    - name: SW_RESET_MASK
-      description: Software mode reset mask registers #1-#5 (WDT34-WDT44).
+    - name: SW_RESET_MASK1
+      description: >
+        Controllers that a reset by software includes, group 1. 1 = reset it.
+        Reset 0.
       byte_offset: 0x34
-      array:
-        len: 5
-        stride: 4
-      fieldset: MASK
+      fieldset: WDT_MASK1
+
+    - name: SW_RESET_MASK2
+      description: >
+        Controllers that a reset by software includes, group 2. 1 = reset it.
+        Reset 0.
+      byte_offset: 0x38
+      fieldset: WDT_MASK2_SW
+
+    - name: SW_RESET_MASK3
+      description: >
+        Controllers that a reset by software includes, group 3. 1 = reset it.
+        Reset 0.
+      byte_offset: 0x3c
+      fieldset: WDT_MASK3
+
+    - name: SW_RESET_MASK4
+      description: >
+        Controllers that a reset by software includes, group 4. 1 = reset it.
+        Reset 0.
+      byte_offset: 0x40
+      fieldset: WDT_MASK4_SW
+
+    - name: SW_RESET_MASK5
+      description: >
+        Controllers that a reset by software includes, group 5. 1 = reset it.
+        Reset 0.
+      byte_offset: 0x44
+      fieldset: WDT_MASK5_SW
 
     - name: FUNCTION_DISABLE
-      description: Function disable control register (WDT48), write-1-set until SRST#.
+      description: >
+        Switches functions off until the next SRST#. A bit can only be set.
+        Reset 0.
       byte_offset: 0x48
-      fieldset: FUNCTION_DISABLE
+      fieldset: WDT_FUNCTION_DISABLE
 
     - name: SCRATCH
-      description: Scratch register (WDT4C).
-      byte_offset: 0x4C
-      fieldset: SCRATCH
+      description: >
+        Scratch byte. Reset 0.
+      byte_offset: 0x4c
+      fieldset: WDT_SCRATCH
 
-    - name: RESET_MASK_WRITE_PROTECT
-      description: Reset mask write protection registers #1-#5 (WDT50-WDT60).
+    - name: RESET_MASK_WRITE_PROTECT1
+      description: >
+        Write protection of RESET_MASK1. A bit set to 1 freezes the same bit
+        there. Reset 0.
       byte_offset: 0x50
-      array:
-        len: 5
-        stride: 4
-      fieldset: MASK
+      fieldset: WDT_MASK1
 
-    - name: SW_RESET_MASK_WRITE_PROTECT
-      description: Software reset mask write protection registers #1-#5 (WDT64-WDT74).
+    - name: RESET_MASK_WRITE_PROTECT2
+      description: >
+        Write protection of RESET_MASK2. A bit set to 1 freezes the same bit
+        there. Reset 0.
+      byte_offset: 0x54
+      fieldset: WDT_MASK2_SW
+
+    - name: RESET_MASK_WRITE_PROTECT3
+      description: >
+        Write protection of RESET_MASK3. A bit set to 1 freezes the same bit
+        there. Reset 0.
+      byte_offset: 0x58
+      fieldset: WDT_MASK3
+
+    - name: RESET_MASK_WRITE_PROTECT4
+      description: >
+        Write protection of RESET_MASK4. A bit set to 1 freezes the same bit
+        there. Reset 0.
+      byte_offset: 0x5c
+      fieldset: WDT_MASK4_SW
+
+    - name: RESET_MASK_WRITE_PROTECT5
+      description: >
+        Write protection of RESET_MASK5. A bit set to 1 freezes the same bit
+        there. Reset 0.
+      byte_offset: 0x60
+      fieldset: WDT_MASK5_SW
+
+    - name: SW_RESET_MASK_WRITE_PROTECT1
+      description: >
+        Write protection of SW_RESET_MASK1. A bit set to 1 freezes the same
+        bit there. Reset 0.
       byte_offset: 0x64
-      array:
-        len: 5
-        stride: 4
-      fieldset: MASK
+      fieldset: WDT_MASK1
+
+    - name: SW_RESET_MASK_WRITE_PROTECT2
+      description: >
+        Write protection of SW_RESET_MASK2. A bit set to 1 freezes the same
+        bit there. Reset 0.
+      byte_offset: 0x68
+      fieldset: WDT_MASK2_SW
+
+    - name: SW_RESET_MASK_WRITE_PROTECT3
+      description: >
+        Write protection of SW_RESET_MASK3. A bit set to 1 freezes the same
+        bit there. Reset 0.
+      byte_offset: 0x6c
+      fieldset: WDT_MASK3
+
+    - name: SW_RESET_MASK_WRITE_PROTECT4
+      description: >
+        Write protection of SW_RESET_MASK4. A bit set to 1 freezes the same
+        bit there. Reset 0.
+      byte_offset: 0x70
+      fieldset: WDT_MASK4_SW
+
+    - name: SW_RESET_MASK_WRITE_PROTECT5
+      description: >
+        Write protection of SW_RESET_MASK5. A bit set to 1 freezes the same
+        bit there. Reset 0.
+      byte_offset: 0x74
+      fieldset: WDT_MASK5_SW
 
     - name: WRITE_PROTECT
-      description: WDT register write protection register (WDT7C).
-      byte_offset: 0x7C
-      fieldset: WRITE_PROTECT
+      description: >
+        Write protection of the registers of this block. A bit set to 1
+        freezes the register at the offset in its name. Reset 0.
+      byte_offset: 0x7c
+      fieldset: WDT_WRITE_PROTECT
 
-fieldset/COUNTER:
-  description: 32-bit watchdog counter value.
+fieldset/WDT_VALUE32:
+  description: A plain 32-bit value.
   fields:
     - name: VALUE
+      description: The register value.
       bit_offset: 0
       bit_size: 32
 
-fieldset/RESTART:
-  description: Counter restart key register.
+fieldset/WDT_MASK1:
+  description: >
+    Controllers of the first group.
+  fields:
+    - name: ARM
+      description: >
+        Bit [0]: ARM related controllers.
+      bit_offset: 0
+      bit_size: 1
+    - name: SDRAM
+      description: >
+        Bit [1]: SDRAM controller.
+      bit_offset: 1
+      bit_size: 1
+    - name: AHB0_SLI0
+      description: >
+        Bit [2]: AHB 0 and SLI 0 bridges.
+      bit_offset: 2
+      bit_size: 1
+    - name: EHCI
+      description: >
+        Bit [3]: EHCI controller.
+      bit_offset: 3
+      bit_size: 1
+    - name: HACE
+      description: >
+        Bit [4]: Hash and crypto engine.
+      bit_offset: 4
+      bit_size: 1
+    - name: SOC
+      description: >
+        Bit [5]: SoC controller: watchdogs, RTC, timers, UARTs and SRAM.
+      bit_offset: 5
+      bit_size: 1
+    - name: VIDEO
+      description: >
+        Bit [6]: Video engine.
+      bit_offset: 6
+      bit_size: 1
+    - name: G2D
+      description: >
+        Bit [7]: 2D engine of the CRT mode.
+      bit_offset: 7
+      bit_size: 1
+    - name: RVAS0
+      description: >
+        Bit [8]: Remote video RVAS 0.
+      bit_offset: 8
+      bit_size: 1
+    - name: RVAS1
+      description: >
+        Bit [9]: Remote video RVAS 1.
+      bit_offset: 9
+      bit_size: 1
+    - name: GPIO0
+      description: >
+        Bit [10]: GPIO controller 0.
+      bit_offset: 10
+      bit_size: 1
+    - name: SSP
+      description: >
+        Bit [11]: SSP.
+      bit_offset: 11
+      bit_size: 1
+    - name: TSP
+      description: >
+        Bit [12]: TSP.
+      bit_offset: 12
+      bit_size: 1
+    - name: CRT0
+      description: >
+        Bit [13]: Graphics CRT controller 0.
+      bit_offset: 13
+      bit_size: 1
+    - name: USB2_HOST
+      description: >
+        Bit [14]: USB 2.0 host and hub controller.
+      bit_offset: 14
+      bit_size: 1
+    - name: UHCI
+      description: >
+        Bit [15]: USB 1.1 UHCI host controller.
+      bit_offset: 15
+      bit_size: 1
+    - name: UFS
+      description: >
+        Bit [16]: UFS controller.
+      bit_offset: 16
+      bit_size: 1
+    - name: SDIO0
+      description: >
+        Bit [17]: SD/SDIO controller 0.
+      bit_offset: 17
+      bit_size: 1
+    - name: H2X8
+      description: >
+        Bit [18]: H2X8 controller.
+      bit_offset: 18
+      bit_size: 1
+    - name: XDMA0
+      description: >
+        Bit [22]: XDMA controller 0.
+      bit_offset: 22
+      bit_size: 1
+    - name: MCTP8
+      description: >
+        Bit [23]: MCTP8 controller.
+      bit_offset: 23
+      bit_size: 1
+    - name: MCTP
+      description: >
+        Bit [24]: MCTP controller.
+      bit_offset: 24
+      bit_size: 1
+    - name: JTAG0
+      description: >
+        Bit [25]: JTAG master 0.
+      bit_offset: 25
+      bit_size: 1
+    - name: CRT1
+      description: >
+        Bit [26]: Graphics CRT controller 1.
+      bit_offset: 26
+      bit_size: 1
+    - name: XDMA1
+      description: >
+        Bit [27]: XDMA controller 1.
+      bit_offset: 27
+      bit_size: 1
+    - name: DP
+      description: >
+        Bit [28]: DisplayPort controller.
+      bit_offset: 28
+      bit_size: 1
+    - name: DP_MCU
+      description: >
+        Bit [29]: DisplayPort MCU.
+      bit_offset: 29
+      bit_size: 1
+    - name: GP_MCU
+      description: >
+        Bit [30]: General purpose MCU.
+      bit_offset: 30
+      bit_size: 1
+    - name: H2X
+      description: >
+        Bit [31]: H2X controller.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/WDT_MASK2:
+  description: >
+    Controllers of the second group.
+  fields:
+    - name: USB3A_HOST
+      description: >
+        Bit [0]: USB 3 port A, host controller.
+      bit_offset: 0
+      bit_size: 1
+    - name: USB3A_VHUB3
+      description: >
+        Bit [1]: USB 3 port A, virtual hub USB 3 part.
+      bit_offset: 1
+      bit_size: 1
+    - name: USB3A_VHUB2
+      description: >
+        Bit [2]: USB 3 port A, virtual hub USB 2 part.
+      bit_offset: 2
+      bit_size: 1
+    - name: USB3B_HOST
+      description: >
+        Bit [3]: USB 3 port B, host controller.
+      bit_offset: 3
+      bit_size: 1
+    - name: USB3B_VHUB3
+      description: >
+        Bit [4]: USB 3 port B, virtual hub USB 3 part.
+      bit_offset: 4
+      bit_size: 1
+    - name: USB3B_VHUB2
+      description: >
+        Bit [5]: USB 3 port B, virtual hub USB 2 part.
+      bit_offset: 5
+      bit_size: 1
+    - name: SM3
+      description: >
+        Bit [6]: SM3 engine.
+      bit_offset: 6
+      bit_size: 1
+    - name: SM4
+      description: >
+        Bit [7]: SM4 engine.
+      bit_offset: 7
+      bit_size: 1
+    - name: SHA3
+      description: >
+        Bit [8]: SHA3 engine.
+      bit_offset: 8
+      bit_size: 1
+    - name: RSA
+      description: >
+        Bit [9]: RSA engine.
+      bit_offset: 9
+      bit_size: 1
+    - name: E2M0
+      description: >
+        Bit [10]: E2M controller 0.
+      bit_offset: 10
+      bit_size: 1
+    - name: E2M1
+      description: >
+        Bit [11]: E2M controller 1.
+      bit_offset: 11
+      bit_size: 1
+
+fieldset/WDT_MASK2_SW:
+  description: >
+    Controllers of the second group that the software reset and the
+    protections know.
+  fields:
+    - name: USB3A_HOST
+      description: >
+        Bit [0]: USB 3 port A, host controller.
+      bit_offset: 0
+      bit_size: 1
+    - name: USB3A_VHUB3
+      description: >
+        Bit [1]: USB 3 port A, virtual hub USB 3 part.
+      bit_offset: 1
+      bit_size: 1
+    - name: USB3A_VHUB2
+      description: >
+        Bit [2]: USB 3 port A, virtual hub USB 2 part.
+      bit_offset: 2
+      bit_size: 1
+    - name: USB3B_HOST
+      description: >
+        Bit [3]: USB 3 port B, host controller.
+      bit_offset: 3
+      bit_size: 1
+    - name: USB3B_VHUB3
+      description: >
+        Bit [4]: USB 3 port B, virtual hub USB 3 part.
+      bit_offset: 4
+      bit_size: 1
+    - name: USB3B_VHUB2
+      description: >
+        Bit [5]: USB 3 port B, virtual hub USB 2 part.
+      bit_offset: 5
+      bit_size: 1
+    - name: SM3
+      description: >
+        Bit [6]: SM3 engine.
+      bit_offset: 6
+      bit_size: 1
+    - name: SM4
+      description: >
+        Bit [7]: SM4 engine.
+      bit_offset: 7
+      bit_size: 1
+    - name: SHA3
+      description: >
+        Bit [8]: SHA3 engine.
+      bit_offset: 8
+      bit_size: 1
+
+fieldset/WDT_MASK3:
+  description: >
+    Controllers of the third group.
+  fields:
+    - name: LPC0
+      description: >
+        Bit [0]: LPC controller 0 and what belongs to it.
+      bit_offset: 0
+      bit_size: 1
+    - name: LPC1
+      description: >
+        Bit [1]: LPC controller 1.
+      bit_offset: 1
+      bit_size: 1
+    - name: MDIO
+      description: >
+        Bit [2]: MDC/MDIO bridges.
+      bit_offset: 2
+      bit_size: 1
+    - name: PECI
+      description: >
+        Bit [3]: PECI bridge.
+      bit_offset: 3
+      bit_size: 1
+    - name: PWM
+      description: >
+        Bit [4]: PWM controller.
+      bit_offset: 4
+      bit_size: 1
+    - name: MAC0
+      description: >
+        Bit [5]: Ethernet MAC 0.
+      bit_offset: 5
+      bit_size: 1
+    - name: MAC1
+      description: >
+        Bit [6]: Ethernet MAC 1.
+      bit_offset: 6
+      bit_size: 1
+    - name: MAC2
+      description: >
+        Bit [7]: Ethernet MAC 2.
+      bit_offset: 7
+      bit_size: 1
+    - name: ADC
+      description: >
+        Bit [8]: ADC.
+      bit_offset: 8
+      bit_size: 1
+    - name: SDIO1
+      description: >
+        Bit [9]: SD/SDIO controller 1.
+      bit_offset: 9
+      bit_size: 1
+    - name: ESPI0
+      description: >
+        Bit [10]: eSPI controller 0.
+      bit_offset: 10
+      bit_size: 1
+    - name: ESPI1
+      description: >
+        Bit [11]: eSPI controller 1.
+      bit_offset: 11
+      bit_size: 1
+    - name: JTAG1
+      description: >
+        Bit [12]: JTAG master 1.
+      bit_offset: 12
+      bit_size: 1
+    - name: SPI0
+      description: >
+        Bit [13]: SPI controller 0.
+      bit_offset: 13
+      bit_size: 1
+    - name: SPI1
+      description: >
+        Bit [14]: SPI controller 1.
+      bit_offset: 14
+      bit_size: 1
+    - name: SPI2
+      description: >
+        Bit [15]: SPI controller 2.
+      bit_offset: 15
+      bit_size: 1
+    - name: I3C0
+      description: >
+        Bit [16]: I3C bus 0 controller.
+      bit_offset: 16
+      bit_size: 1
+    - name: I3C1
+      description: >
+        Bit [17]: I3C bus 1 controller.
+      bit_offset: 17
+      bit_size: 1
+    - name: I3C2
+      description: >
+        Bit [18]: I3C bus 2 controller.
+      bit_offset: 18
+      bit_size: 1
+    - name: I3C3
+      description: >
+        Bit [19]: I3C bus 3 controller.
+      bit_offset: 19
+      bit_size: 1
+    - name: I3C4
+      description: >
+        Bit [20]: I3C bus 4 controller.
+      bit_offset: 20
+      bit_size: 1
+    - name: I3C5
+      description: >
+        Bit [21]: I3C bus 5 controller.
+      bit_offset: 21
+      bit_size: 1
+    - name: I3C6
+      description: >
+        Bit [22]: I3C bus 6 controller.
+      bit_offset: 22
+      bit_size: 1
+    - name: I3C7
+      description: >
+        Bit [23]: I3C bus 7 controller.
+      bit_offset: 23
+      bit_size: 1
+    - name: I3C8
+      description: >
+        Bit [24]: I3C bus 8 controller.
+      bit_offset: 24
+      bit_size: 1
+    - name: I3C9
+      description: >
+        Bit [25]: I3C bus 9 controller.
+      bit_offset: 25
+      bit_size: 1
+    - name: I3C10
+      description: >
+        Bit [26]: I3C bus 10 controller.
+      bit_offset: 26
+      bit_size: 1
+    - name: I3C11
+      description: >
+        Bit [27]: I3C bus 11 controller.
+      bit_offset: 27
+      bit_size: 1
+    - name: I3C12
+      description: >
+        Bit [28]: I3C bus 12 controller.
+      bit_offset: 28
+      bit_size: 1
+    - name: I3C13
+      description: >
+        Bit [29]: I3C bus 13 controller.
+      bit_offset: 29
+      bit_size: 1
+    - name: I3C14
+      description: >
+        Bit [30]: I3C bus 14 controller.
+      bit_offset: 30
+      bit_size: 1
+    - name: I3C15
+      description: >
+        Bit [31]: I3C bus 15 controller.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/WDT_MASK4:
+  description: >
+    Controllers of the fourth group.
+  fields:
+    - name: ARM
+      description: >
+        Bit [0]: ARM related controllers. Set it together with bit 0 of the
+        first mask.
+      bit_offset: 0
+      bit_size: 1
+    - name: SOC
+      description: >
+        Bit [1]: SoC controller: watchdogs, UARTs and boot SRAM.
+      bit_offset: 1
+      bit_size: 1
+    - name: AHB2
+      description: >
+        Bit [2]: AHB 2 bridges.
+      bit_offset: 2
+      bit_size: 1
+    - name: SLI2
+      description: >
+        Bit [3]: SLI 2 bridge.
+      bit_offset: 3
+      bit_size: 1
+    - name: UART0
+      description: >
+        Bit [5]: UART 0.
+      bit_offset: 5
+      bit_size: 1
+    - name: UART1
+      description: >
+        Bit [6]: UART 1.
+      bit_offset: 6
+      bit_size: 1
+    - name: UART2
+      description: >
+        Bit [7]: UART 2.
+      bit_offset: 7
+      bit_size: 1
+    - name: UART3
+      description: >
+        Bit [8]: UART 3.
+      bit_offset: 8
+      bit_size: 1
+    - name: I2C_FILTER
+      description: >
+        Bit [9]: I2C filter.
+      bit_offset: 9
+      bit_size: 1
+    - name: SAFS0
+      description: >
+        Bit [10]: SAFS controller 0.
+      bit_offset: 10
+      bit_size: 1
+    - name: SAFS1
+      description: >
+        Bit [11]: SAFS controller 1.
+      bit_offset: 11
+      bit_size: 1
+    - name: GPIO1
+      description: >
+        Bit [12]: GPIO controller 1.
+      bit_offset: 12
+      bit_size: 1
+    - name: FSI
+      description: >
+        Bit [13]: FSI controller.
+      bit_offset: 13
+      bit_size: 1
+    - name: CAN
+      description: >
+        Bit [14]: CAN controller.
+      bit_offset: 14
+      bit_size: 1
+    - name: MCTP_B
+      description: >
+        Bit [15]: MCTP controller (a second one, next to bit 24 of the first
+        masks).
+      bit_offset: 15
+      bit_size: 1
+    - name: UART5
+      description: >
+        Bit [16]: UART 5.
+      bit_offset: 16
+      bit_size: 1
+    - name: UART6
+      description: >
+        Bit [17]: UART 6.
+      bit_offset: 17
+      bit_size: 1
+    - name: UART7
+      description: >
+        Bit [18]: UART 7.
+      bit_offset: 18
+      bit_size: 1
+    - name: UART8
+      description: >
+        Bit [19]: UART 8.
+      bit_offset: 19
+      bit_size: 1
+    - name: BOOTMCU
+      description: >
+        Bit [20]: Boot MCU.
+      bit_offset: 20
+      bit_size: 1
+    - name: IOMCU
+      description: >
+        Bit [21]: IO MCU.
+      bit_offset: 21
+      bit_size: 1
+    - name: LTPI
+      description: >
+        Bit [22]: LTPI controller.
+      bit_offset: 22
+      bit_size: 1
+    - name: VGALINK
+      description: >
+        Bit [23]: VGA link controller.
+      bit_offset: 23
+      bit_size: 1
+    - name: LTPI1
+      description: >
+        Bit [25]: LTPI controller 1.
+      bit_offset: 25
+      bit_size: 1
+    - name: LTPI_GPIO0
+      description: >
+        Bit [28]: LTPI GPIO controller 0.
+      bit_offset: 28
+      bit_size: 1
+    - name: LTPI_GPIO1
+      description: >
+        Bit [29]: LTPI GPIO controller 1.
+      bit_offset: 29
+      bit_size: 1
+    - name: I3C_GLOBAL
+      description: >
+        Bit [31]: Global registers of the I3C controllers.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/WDT_MASK4_SW:
+  description: >
+    Controllers of the fourth group that the software reset and the
+    protections know.
+  fields:
+    - name: ARM
+      description: >
+        Bit [0]: ARM related controllers. Set it together with bit 0 of the
+        first mask.
+      bit_offset: 0
+      bit_size: 1
+    - name: SOC
+      description: >
+        Bit [1]: SoC controller: watchdogs, UARTs and boot SRAM.
+      bit_offset: 1
+      bit_size: 1
+    - name: AHB2
+      description: >
+        Bit [2]: AHB 2 bridges.
+      bit_offset: 2
+      bit_size: 1
+    - name: SLI2
+      description: >
+        Bit [3]: SLI 2 bridge.
+      bit_offset: 3
+      bit_size: 1
+    - name: UART0
+      description: >
+        Bit [5]: UART 0.
+      bit_offset: 5
+      bit_size: 1
+    - name: UART1
+      description: >
+        Bit [6]: UART 1.
+      bit_offset: 6
+      bit_size: 1
+    - name: UART2
+      description: >
+        Bit [7]: UART 2.
+      bit_offset: 7
+      bit_size: 1
+    - name: UART3
+      description: >
+        Bit [8]: UART 3.
+      bit_offset: 8
+      bit_size: 1
+    - name: I2C_FILTER
+      description: >
+        Bit [9]: I2C filter.
+      bit_offset: 9
+      bit_size: 1
+    - name: SAFS0
+      description: >
+        Bit [10]: SAFS controller 0.
+      bit_offset: 10
+      bit_size: 1
+    - name: SAFS1
+      description: >
+        Bit [11]: SAFS controller 1.
+      bit_offset: 11
+      bit_size: 1
+    - name: GPIO1
+      description: >
+        Bit [12]: GPIO controller 1.
+      bit_offset: 12
+      bit_size: 1
+    - name: FSI
+      description: >
+        Bit [13]: FSI controller.
+      bit_offset: 13
+      bit_size: 1
+    - name: CAN
+      description: >
+        Bit [14]: CAN controller.
+      bit_offset: 14
+      bit_size: 1
+    - name: MCTP_B
+      description: >
+        Bit [15]: MCTP controller (a second one, next to bit 24 of the first
+        masks).
+      bit_offset: 15
+      bit_size: 1
+    - name: UART5
+      description: >
+        Bit [16]: UART 5.
+      bit_offset: 16
+      bit_size: 1
+    - name: UART6
+      description: >
+        Bit [17]: UART 6.
+      bit_offset: 17
+      bit_size: 1
+    - name: UART7
+      description: >
+        Bit [18]: UART 7.
+      bit_offset: 18
+      bit_size: 1
+    - name: UART8
+      description: >
+        Bit [19]: UART 8.
+      bit_offset: 19
+      bit_size: 1
+    - name: IOMCU
+      description: >
+        Bit [21]: IO MCU.
+      bit_offset: 21
+      bit_size: 1
+    - name: LTPI
+      description: >
+        Bit [22]: LTPI controller.
+      bit_offset: 22
+      bit_size: 1
+    - name: VGALINK
+      description: >
+        Bit [23]: VGA link controller.
+      bit_offset: 23
+      bit_size: 1
+    - name: I3C_GLOBAL
+      description: >
+        Bit [31]: Global registers of the I3C controllers.
+      bit_offset: 31
+      bit_size: 1
+
+fieldset/WDT_MASK5:
+  description: >
+    Controllers of the fifth group.
+  fields:
+    - name: I2C_GLOBAL
+      description: >
+        Bit [0]: Global registers of the I2C controllers.
+      bit_offset: 0
+      bit_size: 1
+    - name: I2C0
+      description: >
+        Bit [1]: I2C bus 0 controller.
+      bit_offset: 1
+      bit_size: 1
+    - name: I2C1
+      description: >
+        Bit [2]: I2C bus 1 controller.
+      bit_offset: 2
+      bit_size: 1
+    - name: I2C2
+      description: >
+        Bit [3]: I2C bus 2 controller.
+      bit_offset: 3
+      bit_size: 1
+    - name: I2C3
+      description: >
+        Bit [4]: I2C bus 3 controller.
+      bit_offset: 4
+      bit_size: 1
+    - name: I2C4
+      description: >
+        Bit [5]: I2C bus 4 controller.
+      bit_offset: 5
+      bit_size: 1
+    - name: I2C5
+      description: >
+        Bit [6]: I2C bus 5 controller.
+      bit_offset: 6
+      bit_size: 1
+    - name: I2C6
+      description: >
+        Bit [7]: I2C bus 6 controller.
+      bit_offset: 7
+      bit_size: 1
+    - name: I2C7
+      description: >
+        Bit [8]: I2C bus 7 controller.
+      bit_offset: 8
+      bit_size: 1
+    - name: I2C8
+      description: >
+        Bit [9]: I2C bus 8 controller.
+      bit_offset: 9
+      bit_size: 1
+    - name: I2C9
+      description: >
+        Bit [10]: I2C bus 9 controller.
+      bit_offset: 10
+      bit_size: 1
+    - name: I2C10
+      description: >
+        Bit [11]: I2C bus 10 controller.
+      bit_offset: 11
+      bit_size: 1
+    - name: I2C11
+      description: >
+        Bit [12]: I2C bus 11 controller.
+      bit_offset: 12
+      bit_size: 1
+    - name: I2C12
+      description: >
+        Bit [13]: I2C bus 12 controller.
+      bit_offset: 13
+      bit_size: 1
+    - name: I2C13
+      description: >
+        Bit [14]: I2C bus 13 controller.
+      bit_offset: 14
+      bit_size: 1
+    - name: I2C14
+      description: >
+        Bit [15]: I2C bus 14 controller.
+      bit_offset: 15
+      bit_size: 1
+    - name: I2C15
+      description: >
+        Bit [16]: I2C bus 15 controller.
+      bit_offset: 16
+      bit_size: 1
+    - name: UHCI
+      description: >
+        Bit [17]: UHCI controller.
+      bit_offset: 17
+      bit_size: 1
+    - name: USB2C_EHCI_B
+      description: >
+        Bit [18]: USB 2 port C EHCI controller (second listing).
+      bit_offset: 18
+      bit_size: 1
+    - name: USB2C_VHUB_B
+      description: >
+        Bit [19]: USB 2 port C virtual hub (second listing).
+      bit_offset: 19
+      bit_size: 1
+    - name: USB2C_EHCI
+      description: >
+        Bit [20]: USB 2 port C EHCI controller.
+      bit_offset: 20
+      bit_size: 1
+    - name: USB2C_VHUB
+      description: >
+        Bit [21]: USB 2 port C virtual hub.
+      bit_offset: 21
+      bit_size: 1
+
+fieldset/WDT_MASK5_SW:
+  description: >
+    Controllers of the fifth group that the software reset and the protections
+    know.
+  fields:
+    - name: I2C_GLOBAL
+      description: >
+        Bit [0]: Global registers of the I2C controllers.
+      bit_offset: 0
+      bit_size: 1
+    - name: I2C0
+      description: >
+        Bit [1]: I2C bus 0 controller.
+      bit_offset: 1
+      bit_size: 1
+    - name: I2C1
+      description: >
+        Bit [2]: I2C bus 1 controller.
+      bit_offset: 2
+      bit_size: 1
+    - name: I2C2
+      description: >
+        Bit [3]: I2C bus 2 controller.
+      bit_offset: 3
+      bit_size: 1
+    - name: I2C3
+      description: >
+        Bit [4]: I2C bus 3 controller.
+      bit_offset: 4
+      bit_size: 1
+    - name: I2C4
+      description: >
+        Bit [5]: I2C bus 4 controller.
+      bit_offset: 5
+      bit_size: 1
+    - name: I2C5
+      description: >
+        Bit [6]: I2C bus 5 controller.
+      bit_offset: 6
+      bit_size: 1
+    - name: I2C6
+      description: >
+        Bit [7]: I2C bus 6 controller.
+      bit_offset: 7
+      bit_size: 1
+    - name: I2C7
+      description: >
+        Bit [8]: I2C bus 7 controller.
+      bit_offset: 8
+      bit_size: 1
+    - name: I2C8
+      description: >
+        Bit [9]: I2C bus 8 controller.
+      bit_offset: 9
+      bit_size: 1
+    - name: I2C9
+      description: >
+        Bit [10]: I2C bus 9 controller.
+      bit_offset: 10
+      bit_size: 1
+    - name: I2C10
+      description: >
+        Bit [11]: I2C bus 10 controller.
+      bit_offset: 11
+      bit_size: 1
+    - name: I2C11
+      description: >
+        Bit [12]: I2C bus 11 controller.
+      bit_offset: 12
+      bit_size: 1
+    - name: I2C12
+      description: >
+        Bit [13]: I2C bus 12 controller.
+      bit_offset: 13
+      bit_size: 1
+    - name: I2C13
+      description: >
+        Bit [14]: I2C bus 13 controller.
+      bit_offset: 14
+      bit_size: 1
+    - name: I2C14
+      description: >
+        Bit [15]: I2C bus 14 controller.
+      bit_offset: 15
+      bit_size: 1
+    - name: I2C15
+      description: >
+        Bit [16]: I2C bus 15 controller.
+      bit_offset: 16
+      bit_size: 1
+
+fieldset/WDT_RESTART:
+  description: >
+    Restarts the counter.
   fields:
     - name: KEY
-      description: Write 0x4755 to reload and restart the counter.
+      description: >
+        Bits [15:0] (write-only): 0x4755 loads RELOAD into the counter and
+        keeps it counting if it is enabled.
       bit_offset: 0
       bit_size: 16
 
-fieldset/CTRL:
-  description: Watchdog control register.
+fieldset/WDT_CTRL:
+  description: >
+    Control.
   fields:
     - name: WDT_EN
+      description: >
+        Bit [0]: Run. When off, the count holds its value.
       bit_offset: 0
       bit_size: 1
     - name: RST_SYS
+      description: >
+        Bit [1]: Reset when the time is over, then the watchdog is cleared and
+        stops. Clear TIMEOUT_STATUS.TIMEOUT first.
       bit_offset: 1
       bit_size: 1
     - name: WDT_INTR
+      description: >
+        Bit [2]: Interrupt when the count reaches PRE_TIMEOUT.
       bit_offset: 2
       bit_size: 1
     - name: WDT_EXT
+      description: >
+        Bit [3]: Pulse on the output pin when the time is over, as RESET_WIDTH
+        says.
       bit_offset: 3
       bit_size: 1
     - name: WDT_RESET_BY_SOC
+      description: >
+        Bit [4]: 1 = a SoC reset also resets this watchdog. With 0 only SRST#
+        and a full chip reset do.
       bit_offset: 4
       bit_size: 1
     - name: RST_MODE
-      description: 00 = SOC reset; 01 = full-chip reset; 1x = CPU/FMC-only reset.
+      description: >
+        Bits [6:5]: Reset kind: 0 = SoC, as the reset masks say, 1 = full
+        chip, 2 or 3 = only CPU and FMC, no other block is reset.
       bit_offset: 5
       bit_size: 2
     - name: PRE_TIMEOUT
+      description: >
+        Bits [31:10]: Interrupt when bits 31:10 of the count equal this and
+        bits 9:0 are 0.
       bit_offset: 10
       bit_size: 22
 
-fieldset/TIMEOUT_STATUS:
-  description: Watchdog timeout and pre-timeout interrupt status.
+fieldset/WDT_TIMEOUT_STATUS:
+  description: >
+    What happened.
   fields:
     - name: TIMEOUT
+      description: >
+        Bit [0] (read-only): The time was over. Setting CTRL.RST_SYS clears
+        it.
       bit_offset: 0
       bit_size: 1
     - name: INTERRUPT
+      description: >
+        Bit [2] (read-only): The pre-timeout interrupt was raised.
       bit_offset: 2
       bit_size: 1
     - name: SOC_RESET_COUNT
+      description: >
+        Bits [15:8] (read-only): Number of SoC resets.
       bit_offset: 8
       bit_size: 8
     - name: FULL_RESET_COUNT
+      description: >
+        Bits [19:16] (read-only): Number of full chip resets.
       bit_offset: 16
       bit_size: 4
     - name: ARM_RESET_COUNT
+      description: >
+        Bits [23:20] (read-only): Number of CPU resets.
       bit_offset: 20
       bit_size: 4
 
-fieldset/CLEAR_TIMEOUT_STATUS:
-  description: Clear timeout and interrupt status register.
+fieldset/WDT_CLEAR_TIMEOUT_STATUS:
+  description: >
+    Clears TIMEOUT_STATUS.
   fields:
     - name: CLEAR_TIMEOUT_INTERRUPT
+      description: >
+        Bit [0] (write-only): Write 1 to clear TIMEOUT and INTERRUPT.
       bit_offset: 0
       bit_size: 1
     - name: CLEAR_COUNTER_STATUS_KEY
-      description: Write 0x3B to clear timeout counter status.
+      description: >
+        Bits [7:1] (write-only): 0x3B clears the reset counters.
       bit_offset: 1
       bit_size: 7
 
-fieldset/RESET_WIDTH:
-  description: Watchdog external reset pulse width/control register.
+fieldset/WDT_RESET_WIDTH:
+  description: >
+    Pulse on the output pin, also length of a CPU reset. Bits 31:24 work as a
+    key when written: 0xA5 sets and 0x5A clears ACTIVE_HIGH, 0xA8 and 0x8A do
+    it for PUSH_PULL, 0xA3 and 0x3A for PRE_TIMEOUT_TRIGGER. Any other value
+    changes none of them.
   fields:
     - name: WIDTH
+      description: >
+        Bits [19:0]: Length in microseconds minus 1. The default 0xFF gives
+        256 us. Hardware counts it down during the pulse and restores it
+        after.
       bit_offset: 0
       bit_size: 20
     - name: PRE_TIMEOUT_TRIGGER
+      description: >
+        Bit [29]: Pulse: 0 = when the time is over, 1 = at the pre-timeout.
       bit_offset: 29
       bit_size: 1
     - name: PUSH_PULL
+      description: >
+        Bit [30]: Driver: 0 = open drain, 1 = push-pull.
       bit_offset: 30
       bit_size: 1
     - name: ACTIVE_HIGH
+      description: >
+        Bit [31]: Level of the pulse: 0 = low, 1 = high.
       bit_offset: 31
       bit_size: 1
 
-fieldset/MASK:
-  description: 32-bit reset selection or write-protection mask.
-  fields:
-    - name: BITS
-      bit_offset: 0
-      bit_size: 32
-
-fieldset/SW_RESET_CTRL:
-  description: Software mode reset control register.
+fieldset/WDT_SW_RESET_CTRL:
+  description: >
+    Reset by software, always as a SoC reset. Writing 0xAEED_F123 to the
+    register resets the SoC at once as the SW_RESET masks say. Writing
+    0xDEAD_DEAD clears the counter.
   fields:
     - name: TRIGGER
-      description: Write 0xAEEDF123 to trigger software mode SOC reset.
+      description: >
+        Bit [0]: 1 = a reset by software is under way. Clears itself after the
+        reset.
       bit_offset: 0
       bit_size: 1
     - name: EVENT_COUNT
-      description: Write 0xDEADDEAD to clear the software reset event counter.
+      description: >
+        Bits [7:4]: Number of resets by software.
       bit_offset: 4
       bit_size: 4
 
-fieldset/FUNCTION_DISABLE:
-  description: Watchdog function disable control register.
+fieldset/WDT_FUNCTION_DISABLE:
+  description: >
+    Switches functions off until the next SRST#. A bit can only be set.
   fields:
     - name: DISABLE_WDT
+      description: >
+        Bit [0]: The whole watchdog.
       bit_offset: 0
       bit_size: 1
     - name: DISABLE_SOC_RESET
+      description: >
+        Bit [1]: Reset of the SoC.
       bit_offset: 1
       bit_size: 1
     - name: DISABLE_FULL_RESET
+      description: >
+        Bit [2]: Reset of the full chip.
       bit_offset: 2
       bit_size: 1
     - name: DISABLE_CPU_FMC_RESET
+      description: >
+        Bit [3]: Reset of the CPU.
       bit_offset: 3
       bit_size: 1
     - name: DISABLE_INTERRUPT
+      description: >
+        Bit [4]: Interrupt.
       bit_offset: 4
       bit_size: 1
     - name: DISABLE_SW_RESET
+      description: >
+        Bit [5]: Reset by software.
       bit_offset: 5
       bit_size: 1
 
-fieldset/SCRATCH:
-  description: Watchdog scratch register.
+fieldset/WDT_SCRATCH:
+  description: >
+    Scratch byte.
   fields:
     - name: VALUE
+      description: >
+        Bits [7:0]: Any value.
       bit_offset: 0
       bit_size: 8
     - name: CLEAR_KEY
-      description: Write 0xEA to clear VALUE.
+      description: >
+        Bits [31:24] (write-only): 0xEA clears VALUE.
       bit_offset: 24
       bit_size: 8
 
-fieldset/WRITE_PROTECT:
-  description: WDT register write protection bits.
+fieldset/WDT_WRITE_PROTECT:
+  description: >
+    Write protection of the registers of this block. A bit set to 1 freezes
+    the register at the offset in its name.
   fields:
     - name: WDT00_WP
+      description: >
+        Bit [0]: Locks the register at offset 0x00.
       bit_offset: 0
       bit_size: 1
     - name: WDT04_WP
+      description: >
+        Bit [1]: Locks the register at offset 0x04.
       bit_offset: 1
       bit_size: 1
     - name: WDT08_WP
+      description: >
+        Bit [2]: Locks the register at offset 0x08.
       bit_offset: 2
       bit_size: 1
     - name: WDT0C_WP
+      description: >
+        Bit [3]: Locks the register at offset 0x0c.
       bit_offset: 3
       bit_size: 1
     - name: WDT10_WP
+      description: >
+        Bit [4]: Locks the register at offset 0x10.
       bit_offset: 4
       bit_size: 1
     - name: WDT14_WP
+      description: >
+        Bit [5]: Locks the register at offset 0x14.
       bit_offset: 5
       bit_size: 1
     - name: WDT18_WP
+      description: >
+        Bit [6]: Locks the register at offset 0x18.
       bit_offset: 6
       bit_size: 1
     - name: WDT1C_WP
+      description: >
+        Bit [7]: Locks the register at offset 0x1c.
       bit_offset: 7
       bit_size: 1
     - name: WDT20_WP
+      description: >
+        Bit [8]: Locks the register at offset 0x20.
       bit_offset: 8
       bit_size: 1
     - name: WDT24_WP
+      description: >
+        Bit [9]: Locks the register at offset 0x24.
       bit_offset: 9
       bit_size: 1
     - name: WDT28_WP
+      description: >
+        Bit [10]: Locks the register at offset 0x28.
       bit_offset: 10
       bit_size: 1
     - name: WDT2C_WP
+      description: >
+        Bit [11]: Locks the register at offset 0x2c.
       bit_offset: 11
       bit_size: 1
     - name: WDT30_WP
+      description: >
+        Bit [12]: Locks the register at offset 0x30.
       bit_offset: 12
       bit_size: 1
     - name: WDT34_WP
+      description: >
+        Bit [13]: Locks the register at offset 0x34.
       bit_offset: 13
       bit_size: 1
     - name: WDT38_WP
+      description: >
+        Bit [14]: Locks the register at offset 0x38.
       bit_offset: 14
       bit_size: 1
     - name: WDT3C_WP
+      description: >
+        Bit [15]: Locks the register at offset 0x3c.
       bit_offset: 15
       bit_size: 1
     - name: WDT40_WP
+      description: >
+        Bit [16]: Locks the register at offset 0x40.
       bit_offset: 16
       bit_size: 1
     - name: WDT44_WP
+      description: >
+        Bit [17]: Locks the register at offset 0x44.
       bit_offset: 17
       bit_size: 1
     - name: WDT48_WP
+      description: >
+        Bit [18]: Locks the register at offset 0x48.
       bit_offset: 18
       bit_size: 1
     - name: WDT4C_WP
+      description: >
+        Bit [19]: Locks the register at offset 0x4c.
       bit_offset: 19
       bit_size: 1
     - name: WDT50_WP
+      description: >
+        Bit [20]: Locks the register at offset 0x50.
       bit_offset: 20
       bit_size: 1
     - name: WDT54_WP
+      description: >
+        Bit [21]: Locks the register at offset 0x54.
       bit_offset: 21
       bit_size: 1
     - name: WDT58_WP
+      description: >
+        Bit [22]: Locks the register at offset 0x58.
       bit_offset: 22
       bit_size: 1
     - name: WDT5C_WP
+      description: >
+        Bit [23]: Locks the register at offset 0x5c.
       bit_offset: 23
       bit_size: 1
     - name: WDT60_WP
+      description: >
+        Bit [24]: Locks the register at offset 0x60.
       bit_offset: 24
       bit_size: 1
     - name: WDT64_WP
+      description: >
+        Bit [25]: Locks the register at offset 0x64.
       bit_offset: 25
       bit_size: 1
     - name: WDT68_WP
+      description: >
+        Bit [26]: Locks the register at offset 0x68.
       bit_offset: 26
       bit_size: 1
     - name: WDT6C_WP
+      description: >
+        Bit [27]: Locks the register at offset 0x6c.
       bit_offset: 27
       bit_size: 1
     - name: WDT70_WP
+      description: >
+        Bit [28]: Locks the register at offset 0x70.
       bit_offset: 28
       bit_size: 1
     - name: WDT74_WP
+      description: >
+        Bit [29]: Locks the register at offset 0x74.
       bit_offset: 29
-      bit_size: 1
-    - name: WDT3C_ALIAS_WP
-      bit_offset: 31
       bit_size: 1

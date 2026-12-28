@@ -10,10 +10,10 @@ type SSP struct {
 }
 
 // ReadCtrl reads CTRL: CM4F Coprocessor Control Register (SCU120/SCU160).
-func (p SSP) ReadCtrl() SSPCtrl { return SSPCtrl(reg.Read32(p.Base)) }
+func (p SSP) ReadCtrl() Ctrl { return Ctrl(reg.Read32(p.Base)) }
 
 // WriteCtrl writes CTRL.
-func (p SSP) WriteCtrl(v SSPCtrl) { reg.Write32(p.Base, uint32(v)) }
+func (p SSP) WriteCtrl(v Ctrl) { reg.Write32(p.Base, uint32(v)) }
 
 // ReadSRAMRemapBase reads SRAM_REMAP_BASE: System SRAM Remap Base (SCU124/SCU164). Physical = field_value << 4. Maps system SRAM into CM4F virtual space.
 func (p SSP) ReadSRAMRemapBase() RemapBase { return RemapBase(reg.Read32(p.Base + 0x4)) }
@@ -204,14 +204,14 @@ func (v CacheInval) WithDcacheEn(on bool) CacheInval {
 	return v &^ (1 << 31)
 }
 
-// SSPCtrl: CM4F Coprocessor Control Register (AST2700 v2).
-type SSPCtrl uint32
+// Ctrl: CM4F Coprocessor Control Register (AST2700 v2).
+type Ctrl uint32
 
 // En returns EN: CM4F Coprocessor Enable (0=disabled/reset, 1=enabled).
-func (v SSPCtrl) En() bool { return v&1 != 0 }
+func (v Ctrl) En() bool { return v&1 != 0 }
 
 // WithEn returns v with another En.
-func (v SSPCtrl) WithEn(on bool) SSPCtrl {
+func (v Ctrl) WithEn(on bool) Ctrl {
 	if on {
 		return v | 1
 	}
@@ -219,10 +219,10 @@ func (v SSPCtrl) WithEn(on bool) SSPCtrl {
 }
 
 // Reset returns RESET: CM4F Coprocessor Reset (active-high).
-func (v SSPCtrl) Reset() bool { return v&(1<<1) != 0 }
+func (v Ctrl) Reset() bool { return v&(1<<1) != 0 }
 
 // WithReset returns v with another Reset.
-func (v SSPCtrl) WithReset(on bool) SSPCtrl {
+func (v Ctrl) WithReset(on bool) Ctrl {
 	if on {
 		return v | 1<<1
 	}
@@ -230,10 +230,10 @@ func (v SSPCtrl) WithReset(on bool) SSPCtrl {
 }
 
 // DebugEn returns DEBUG_EN: CM4F external debug enable (new in v2).
-func (v SSPCtrl) DebugEn() bool { return v&(1<<2) != 0 }
+func (v Ctrl) DebugEn() bool { return v&(1<<2) != 0 }
 
 // WithDebugEn returns v with another DebugEn.
-func (v SSPCtrl) WithDebugEn(on bool) SSPCtrl {
+func (v Ctrl) WithDebugEn(on bool) Ctrl {
 	if on {
 		return v | 1<<2
 	}
@@ -241,10 +241,10 @@ func (v SSPCtrl) WithDebugEn(on bool) SSPCtrl {
 }
 
 // SRAMSleep returns SRAM_SLEEP: Coprocessor SRAM sleep mode (new in v2).
-func (v SSPCtrl) SRAMSleep() bool { return v&(1<<5) != 0 }
+func (v Ctrl) SRAMSleep() bool { return v&(1<<5) != 0 }
 
 // WithSRAMSleep returns v with another SRAMSleep.
-func (v SSPCtrl) WithSRAMSleep(on bool) SSPCtrl {
+func (v Ctrl) WithSRAMSleep(on bool) Ctrl {
 	if on {
 		return v | 1<<5
 	}
@@ -252,10 +252,10 @@ func (v SSPCtrl) WithSRAMSleep(on bool) SSPCtrl {
 }
 
 // SRAMDeepSleep returns SRAM_DEEP_SLEEP: Coprocessor SRAM deep sleep mode (new in v2).
-func (v SSPCtrl) SRAMDeepSleep() bool { return v&(1<<6) != 0 }
+func (v Ctrl) SRAMDeepSleep() bool { return v&(1<<6) != 0 }
 
 // WithSRAMDeepSleep returns v with another SRAMDeepSleep.
-func (v SSPCtrl) WithSRAMDeepSleep(on bool) SSPCtrl {
+func (v Ctrl) WithSRAMDeepSleep(on bool) Ctrl {
 	if on {
 		return v | 1<<6
 	}
@@ -263,10 +263,10 @@ func (v SSPCtrl) WithSRAMDeepSleep(on bool) SSPCtrl {
 }
 
 // SRAMShutdown returns SRAM_SHUTDOWN: Coprocessor SRAM shutdown mode (new in v2).
-func (v SSPCtrl) SRAMShutdown() bool { return v&(1<<7) != 0 }
+func (v Ctrl) SRAMShutdown() bool { return v&(1<<7) != 0 }
 
 // WithSRAMShutdown returns v with another SRAMShutdown.
-func (v SSPCtrl) WithSRAMShutdown(on bool) SSPCtrl {
+func (v Ctrl) WithSRAMShutdown(on bool) Ctrl {
 	if on {
 		return v | 1<<7
 	}

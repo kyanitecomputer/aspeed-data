@@ -724,6 +724,51 @@ peripherals:
     address: 0x14C12000
     description: "DMA for the UARTs and virtual UARTs"
 
+  - name:    WDT0
+    block:   wdt_ast2700_v1::WDT
+    address: 0x14C37000
+    description: "Watchdog 0"
+
+  - name:    WDT1
+    block:   wdt_ast2700_v1::WDT
+    address: 0x14C37080
+    description: "Watchdog 1"
+
+  - name:    WDT2
+    block:   wdt_ast2700_v1::WDT
+    address: 0x14C37100
+    description: "Watchdog 2"
+
+  - name:    WDT3
+    block:   wdt_ast2700_v1::WDT
+    address: 0x14C37180
+    description: "Watchdog 3"
+
+  - name:    WDT4
+    block:   wdt_ast2700_v1::WDT
+    address: 0x14C37200
+    description: "Watchdog 4"
+
+  - name:    WDT5
+    block:   wdt_ast2700_v1::WDT
+    address: 0x14C37280
+    description: "Watchdog 5"
+
+  - name:    WDT6
+    block:   wdt_ast2700_v1::WDT
+    address: 0x14C37300
+    description: "Watchdog 6"
+
+  - name:    WDT7
+    block:   wdt_ast2700_v1::WDT
+    address: 0x14C37380
+    description: "Watchdog 7"
+
+  - name:    WDTA
+    block:   wdt_ast2700_v1::WDT
+    address: 0x14C37400
+    description: "Watchdog of the alternate boot"
+
 interrupts:
   # Shared peripheral interrupts of the Cortex-A35 cores. The number at the GIC is 32 higher.
   # A line that is the output of an INTC0 or INTC1 group stands for all sources routed to it: see the INTCG and INTC1G blocks.
