@@ -106,6 +106,10 @@ pub const ACRY: acry_ast2600_v1::ACRY = unsafe {
 pub const SDHCI: sdhci_ast2600_v1::SDHCI = unsafe {
     sdhci_ast2600_v1::SDHCI::from_ptr(0x1e74_0000usize as _)
 };
+///eMMC host controller
+pub const EMMC: emmc_ast2600_v1::EMMC = unsafe {
+    emmc_ast2600_v1::EMMC::from_ptr(0x1e75_0000usize as _)
+};
 ///Real time clock
 pub const RTC: rtc_ast2600_v1::RTC = unsafe {
     rtc_ast2600_v1::RTC::from_ptr(0x1e78_1000usize as _)
@@ -6840,6 +6844,3815 @@ pub mod ehci_ast2600_v1 {
         #[inline(always)]
         fn from(val: EhciTxFifoThr) -> u8 {
             EhciTxFifoThr::to_bits(val)
+        }
+    }
+}
+pub mod emmc_ast2600_v1 {
+    ///eMMC host controller: common registers.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for EMMC {}
+    unsafe impl Sync for EMMC {}
+    impl EMMC {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///General information and global reset. Reset 0x00010000.
+        #[inline(always)]
+        pub const fn INFO(self) -> crate::common::Reg<EMMC_INFO, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Card detect debounce. Reset 0x00000005.
+        #[inline(always)]
+        pub const fn DEBOUNCE(
+            self,
+        ) -> crate::common::Reg<EMMC_DEBOUNCE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///DMA burst size. Reset 0.
+        #[inline(always)]
+        pub const fn BUS_CTRL(
+            self,
+        ) -> crate::common::Reg<EMMC_BUS_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Writing sets the value that slot 0 reads in CAP1. Reset 0.
+        #[inline(always)]
+        pub const fn SLOT0_CAP1_INIT(
+            self,
+        ) -> crate::common::Reg<EMMC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x10usize) as _)
+            }
+        }
+        ///Writing sets the value that slot 0 reads in CAP2. Reset 0.
+        #[inline(always)]
+        pub const fn SLOT0_CAP2_INIT(
+            self,
+        ) -> crate::common::Reg<EMMC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x14usize) as _)
+            }
+        }
+        ///Writing sets the value that slot 0 reads in MAX_CURRENT. Reset 0.
+        #[inline(always)]
+        pub const fn SLOT0_MAXCUR_INIT(
+            self,
+        ) -> crate::common::Reg<EMMC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x18usize) as _)
+            }
+        }
+        ///Write protect switch polarity. Reset 0.
+        #[inline(always)]
+        pub const fn WP_CTRL(
+            self,
+        ) -> crate::common::Reg<EMMC_WP_CTRL, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf0usize) as _)
+            }
+        }
+        ///Phase of the input and output clocks of the slots. Each phase value counts delay steps and only counts when its enable is set. Reset 0x00000101.
+        #[inline(always)]
+        pub const fn CLK_PHASE(
+            self,
+        ) -> crate::common::Reg<EMMC_CLK_PHASE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xf4usize) as _)
+            }
+        }
+        ///Interrupt pending. Reset 0x00010000.
+        #[inline(always)]
+        pub const fn INT_STATUS(
+            self,
+        ) -> crate::common::Reg<EMMC_INT_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0xfcusize) as _)
+            }
+        }
+        ///The slot.
+        #[inline(always)]
+        pub const fn SLOT(self) -> EMMC_SLOT {
+            unsafe { EMMC_SLOT::from_ptr(self.ptr.wrapping_add(0x0100usize) as _) }
+        }
+    }
+    ///eMMC slot, at base + 0x100.
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_SLOT {
+        ptr: *mut u8,
+    }
+    unsafe impl Send for EMMC_SLOT {}
+    unsafe impl Sync for EMMC_SLOT {}
+    impl EMMC_SLOT {
+        #[inline(always)]
+        pub const unsafe fn from_ptr(ptr: *mut ()) -> Self {
+            Self { ptr: ptr as _ }
+        }
+        #[inline(always)]
+        pub const fn as_ptr(&self) -> *mut () {
+            self.ptr as _
+        }
+        ///System address of the SDMA transfer. After a DMA interrupt for a buffer boundary, write the address to go on. Reset 0.
+        #[inline(always)]
+        pub const fn SDMA_ADDR(
+            self,
+        ) -> crate::common::Reg<EMMC_VALUE32, crate::common::RW> {
+            unsafe { crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0usize) as _) }
+        }
+        ///Block size and count. Reset 0.
+        #[inline(always)]
+        pub const fn BLOCK(
+            self,
+        ) -> crate::common::Reg<EMMC_SLOT_BLOCK, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x04usize) as _)
+            }
+        }
+        ///Argument of the command, bits 39:8 of the command. Reset 0.
+        #[inline(always)]
+        pub const fn ARGUMENT(
+            self,
+        ) -> crate::common::Reg<EMMC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x08usize) as _)
+            }
+        }
+        ///Command and transfer mode. Reset 0.
+        #[inline(always)]
+        pub const fn CMD(self) -> crate::common::Reg<EMMC_SLOT_CMD, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x0cusize) as _)
+            }
+        }
+        ///Response of the card, 128 bits in four words, lowest word first. Short responses (R1, R3 to R6) are in word 0, the bits 39:8 of the response. R2 (CID, CSD) is in the bits 119:0, bits 127:8 of the response. The Auto CMD12 response is in word 3. Reset 0.
+        #[inline(always)]
+        pub const fn RESP(
+            self,
+            n: usize,
+        ) -> crate::common::Reg<EMMC_VALUE32, crate::common::R> {
+            assert!(n < 4usize);
+            unsafe {
+                crate::common::Reg::from_ptr(
+                    self.ptr.wrapping_add(0x10usize + n * 4usize) as _,
+                )
+            }
+        }
+        ///Data port: read or write the data buffer one word at a time when DMA is not used. Reset 0.
+        #[inline(always)]
+        pub const fn BUF_DATA(
+            self,
+        ) -> crate::common::Reg<EMMC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x20usize) as _)
+            }
+        }
+        ///State of the slot. Reset 0.
+        #[inline(always)]
+        pub const fn PRESENT_STATE(
+            self,
+        ) -> crate::common::Reg<EMMC_SLOT_PRESENT_STATE, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x24usize) as _)
+            }
+        }
+        ///Bus width, power, DMA mode and block gap control. Reset 0.
+        #[inline(always)]
+        pub const fn HOST_CTRL0(
+            self,
+        ) -> crate::common::Reg<EMMC_SLOT_HOST_CTRL0, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x28usize) as _)
+            }
+        }
+        ///Clock, timeout and software reset. Reset bits stay set until cleared by software. Reset 0.
+        #[inline(always)]
+        pub const fn HOST_CTRL1(
+            self,
+        ) -> crate::common::Reg<EMMC_SLOT_HOST_CTRL1, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x2cusize) as _)
+            }
+        }
+        ///Interrupt status. Set by the events. Clear a bit by writing 1. Reset 0.
+        #[inline(always)]
+        pub const fn INT_STATUS(
+            self,
+        ) -> crate::common::Reg<EMMC_SLOT_INT_STATUS, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x30usize) as _)
+            }
+        }
+        ///Events allowed to set their bits in INT_STATUS. Reset 0.
+        #[inline(always)]
+        pub const fn INT_STATUS_EN(
+            self,
+        ) -> crate::common::Reg<EMMC_SLOT_INT_STATUS_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x34usize) as _)
+            }
+        }
+        ///Events that raise an interrupt. Reset 0.
+        #[inline(always)]
+        pub const fn INT_EN(
+            self,
+        ) -> crate::common::Reg<EMMC_SLOT_INT_EN, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x38usize) as _)
+            }
+        }
+        ///Errors of the automatic CMD12, and UHS mode control. Reset 0.
+        #[inline(always)]
+        pub const fn AUTO_CMD12_ERR(
+            self,
+        ) -> crate::common::Reg<EMMC_SLOT_AUTO_CMD12_ERR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x3cusize) as _)
+            }
+        }
+        ///Capabilities, part 1. Zero until set through the capability registers of the common block. Reset 0.
+        #[inline(always)]
+        pub const fn CAP1(self) -> crate::common::Reg<EMMC_SLOT_CAP1, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x40usize) as _)
+            }
+        }
+        ///Capabilities, part 2. Zero until set through the capability registers of the common block. Reset 0.
+        #[inline(always)]
+        pub const fn CAP2(self) -> crate::common::Reg<EMMC_SLOT_CAP2, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x44usize) as _)
+            }
+        }
+        ///Largest current of the slot, in steps of 4 mA, 0 = find out another way. Zero until set through the capability registers of the common block. Reset 0.
+        #[inline(always)]
+        pub const fn MAX_CURRENT(
+            self,
+        ) -> crate::common::Reg<EMMC_SLOT_MAX_CURRENT, crate::common::R> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x48usize) as _)
+            }
+        }
+        ///Write 1 to make an event happen, for testing. Reset 0.
+        #[inline(always)]
+        pub const fn FORCE_EVENT(
+            self,
+        ) -> crate::common::Reg<EMMC_SLOT_FORCE_EVENT, crate::common::W> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x50usize) as _)
+            }
+        }
+        ///ADMA error. Reset 0.
+        #[inline(always)]
+        pub const fn ADMA_ERR(
+            self,
+        ) -> crate::common::Reg<EMMC_SLOT_ADMA_ERR, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x54usize) as _)
+            }
+        }
+        ///Address of the ADMA descriptor table. On reading: the next descriptor, or after an error the one named by ADMA_ERR.STATE (the next one after the failed descriptor for STOP and TRANSFER, the failed one for FETCH). Reset 0.
+        #[inline(always)]
+        pub const fn ADMA_ADDR(
+            self,
+        ) -> crate::common::Reg<EMMC_VALUE32, crate::common::RW> {
+            unsafe {
+                crate::common::Reg::from_ptr(self.ptr.wrapping_add(0x58usize) as _)
+            }
+        }
+    }
+    ///DMA burst size.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_BUS_CTRL(pub u32);
+    impl EMMC_BUS_CTRL {
+        ///Bits \[3:0\]: Largest number of beats in one DMA burst.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BURST_LEN(&self) -> EmmcBurstLen {
+            let val = (self.0 >> 0usize) & 0x0f;
+            EmmcBurstLen::from_bits(val as u8)
+        }
+        ///Bits \[3:0\]: Largest number of beats in one DMA burst.
+        #[inline(always)]
+        pub const fn set_BURST_LEN(&mut self, val: EmmcBurstLen) {
+            self.0 = (self.0 & !(0x0f << 0usize))
+                | (((val.to_bits() as u32) & 0x0f) << 0usize);
+        }
+    }
+    impl Default for EMMC_BUS_CTRL {
+        #[inline(always)]
+        fn default() -> EMMC_BUS_CTRL {
+            EMMC_BUS_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_BUS_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_BUS_CTRL")
+                .field("BURST_LEN", &self.BURST_LEN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_BUS_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "EMMC_BUS_CTRL {{ BURST_LEN: {:?} }}", self.BURST_LEN())
+        }
+    }
+    ///Phase of the input and output clocks of the slots. Each phase value counts delay steps and only counts when its enable is set.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_CLK_PHASE(pub u32);
+    impl EMMC_CLK_PHASE {
+        ///Bits \[1:0\]: Use S0_OUT_PHASE: 3 = yes, any other value = no.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S0_OUT_PHASE_EN(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[1:0\]: Use S0_OUT_PHASE: 3 = yes, any other value = no.
+        #[inline(always)]
+        pub const fn set_S0_OUT_PHASE_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 0usize)) | (((val as u32) & 0x03) << 0usize);
+        }
+        ///Bit \[2\]: Use S0_IN_PHASE: 0 = no, 1 = yes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S0_IN_PHASE_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Use S0_IN_PHASE: 0 = no, 1 = yes.
+        #[inline(always)]
+        pub const fn set_S0_IN_PHASE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[7:3\]: Slot 0 output clock phase.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S0_OUT_PHASE(&self) -> u8 {
+            let val = (self.0 >> 3usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[7:3\]: Slot 0 output clock phase.
+        #[inline(always)]
+        pub const fn set_S0_OUT_PHASE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 3usize)) | (((val as u32) & 0x1f) << 3usize);
+        }
+        ///Bits \[9:8\]: Use S1_OUT_PHASE: 3 = yes, any other value = no.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S1_OUT_PHASE_EN(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[9:8\]: Use S1_OUT_PHASE: 3 = yes, any other value = no.
+        #[inline(always)]
+        pub const fn set_S1_OUT_PHASE_EN(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 8usize)) | (((val as u32) & 0x03) << 8usize);
+        }
+        ///Bit \[10\]: Use S1_IN_PHASE: 0 = no, 1 = yes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S1_IN_PHASE_EN(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\]: Use S1_IN_PHASE: 0 = no, 1 = yes.
+        #[inline(always)]
+        pub const fn set_S1_IN_PHASE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bits \[15:11\]: Slot 1 output clock phase.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S1_OUT_PHASE(&self) -> u8 {
+            let val = (self.0 >> 11usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[15:11\]: Slot 1 output clock phase.
+        #[inline(always)]
+        pub const fn set_S1_OUT_PHASE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 11usize)) | (((val as u32) & 0x1f) << 11usize);
+        }
+        ///Bits \[20:16\]: Slot 0 input clock phase.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S0_IN_PHASE(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[20:16\]: Slot 0 input clock phase.
+        #[inline(always)]
+        pub const fn set_S0_IN_PHASE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 16usize)) | (((val as u32) & 0x1f) << 16usize);
+        }
+        ///Bits \[25:21\]: Slot 1 input clock phase.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S1_IN_PHASE(&self) -> u8 {
+            let val = (self.0 >> 21usize) & 0x1f;
+            val as u8
+        }
+        ///Bits \[25:21\]: Slot 1 input clock phase.
+        #[inline(always)]
+        pub const fn set_S1_IN_PHASE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x1f << 21usize)) | (((val as u32) & 0x1f) << 21usize);
+        }
+    }
+    impl Default for EMMC_CLK_PHASE {
+        #[inline(always)]
+        fn default() -> EMMC_CLK_PHASE {
+            EMMC_CLK_PHASE(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_CLK_PHASE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_CLK_PHASE")
+                .field("S0_OUT_PHASE_EN", &self.S0_OUT_PHASE_EN())
+                .field("S0_IN_PHASE_EN", &self.S0_IN_PHASE_EN())
+                .field("S0_OUT_PHASE", &self.S0_OUT_PHASE())
+                .field("S1_OUT_PHASE_EN", &self.S1_OUT_PHASE_EN())
+                .field("S1_IN_PHASE_EN", &self.S1_IN_PHASE_EN())
+                .field("S1_OUT_PHASE", &self.S1_OUT_PHASE())
+                .field("S0_IN_PHASE", &self.S0_IN_PHASE())
+                .field("S1_IN_PHASE", &self.S1_IN_PHASE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_CLK_PHASE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EMMC_CLK_PHASE {{ S0_OUT_PHASE_EN: {=u8:?}, S0_IN_PHASE_EN: {=bool:?}, S0_OUT_PHASE: {=u8:?}, S1_OUT_PHASE_EN: {=u8:?}, S1_IN_PHASE_EN: {=bool:?}, S1_OUT_PHASE: {=u8:?}, S0_IN_PHASE: {=u8:?}, S1_IN_PHASE: {=u8:?} }}",
+                self.S0_OUT_PHASE_EN(), self.S0_IN_PHASE_EN(), self.S0_OUT_PHASE(), self
+                .S1_OUT_PHASE_EN(), self.S1_IN_PHASE_EN(), self.S1_OUT_PHASE(), self
+                .S0_IN_PHASE(), self.S1_IN_PHASE()
+            )
+        }
+    }
+    ///Card detect debounce.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_DEBOUNCE(pub u32);
+    impl EMMC_DEBOUNCE {
+        ///Bits \[23:0\]: Debounce time in bus clock periods.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PERIOD(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0x00ff_ffff;
+            val as u32
+        }
+        ///Bits \[23:0\]: Debounce time in bus clock periods.
+        #[inline(always)]
+        pub const fn set_PERIOD(&mut self, val: u32) {
+            self.0 = (self.0 & !(0x00ff_ffff << 0usize))
+                | (((val as u32) & 0x00ff_ffff) << 0usize);
+        }
+    }
+    impl Default for EMMC_DEBOUNCE {
+        #[inline(always)]
+        fn default() -> EMMC_DEBOUNCE {
+            EMMC_DEBOUNCE(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_DEBOUNCE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_DEBOUNCE").field("PERIOD", &self.PERIOD()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_DEBOUNCE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "EMMC_DEBOUNCE {{ PERIOD: {=u32:?} }}", self.PERIOD())
+        }
+    }
+    ///General information and global reset.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_INFO(pub u32);
+    impl EMMC_INFO {
+        ///Bit \[0\]: Reset all logic of the slot. Hardware clears it, wait for that before going on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SW_RESET(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Reset all logic of the slot. Hardware clears it, wait for that before going on.
+        #[inline(always)]
+        pub const fn set_SW_RESET(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[16\] (read-only): Slot is present.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLOT0_AVAIL(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): Slot is present.
+        #[inline(always)]
+        pub const fn set_SLOT0_AVAIL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[24\]: Slot bus width: 1 = 8 bits, 0 = 1 or 4 bits as set in the slot's HOST_CTRL0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S0_MMC8(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Slot bus width: 1 = 8 bits, 0 = 1 or 4 bits as set in the slot's HOST_CTRL0.
+        #[inline(always)]
+        pub const fn set_S0_MMC8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+    }
+    impl Default for EMMC_INFO {
+        #[inline(always)]
+        fn default() -> EMMC_INFO {
+            EMMC_INFO(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_INFO {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_INFO")
+                .field("SW_RESET", &self.SW_RESET())
+                .field("SLOT0_AVAIL", &self.SLOT0_AVAIL())
+                .field("S0_MMC8", &self.S0_MMC8())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_INFO {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EMMC_INFO {{ SW_RESET: {=bool:?}, SLOT0_AVAIL: {=bool:?}, S0_MMC8: {=bool:?} }}",
+                self.SW_RESET(), self.SLOT0_AVAIL(), self.S0_MMC8()
+            )
+        }
+    }
+    ///Interrupt pending.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_INT_STATUS(pub u32);
+    impl EMMC_INT_STATUS {
+        ///Bit \[0\]: The slot has an interrupt pending.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLOT0(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: The slot has an interrupt pending.
+        #[inline(always)]
+        pub const fn set_SLOT0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for EMMC_INT_STATUS {
+        #[inline(always)]
+        fn default() -> EMMC_INT_STATUS {
+            EMMC_INT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_INT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_INT_STATUS").field("SLOT0", &self.SLOT0()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_INT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "EMMC_INT_STATUS {{ SLOT0: {=bool:?} }}", self.SLOT0())
+        }
+    }
+    ///ADMA error.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_SLOT_ADMA_ERR(pub u32);
+    impl EMMC_SLOT_ADMA_ERR {
+        ///Bits \[1:0\]: State of the ADMA when it stopped.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STATE(&self) -> EmmcAdmaState {
+            let val = (self.0 >> 0usize) & 0x03;
+            EmmcAdmaState::from_bits(val as u8)
+        }
+        ///Bits \[1:0\]: State of the ADMA when it stopped.
+        #[inline(always)]
+        pub const fn set_STATE(&mut self, val: EmmcAdmaState) {
+            self.0 = (self.0 & !(0x03 << 0usize))
+                | (((val.to_bits() as u32) & 0x03) << 0usize);
+        }
+        ///Bit \[2\]: Set when the lengths of the descriptors do not match the block count and size, or are not a multiple of the block size.
+        #[must_use]
+        #[inline(always)]
+        pub const fn LEN_MISMATCH(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Set when the lengths of the descriptors do not match the block count and size, or are not a multiple of the block size.
+        #[inline(always)]
+        pub const fn set_LEN_MISMATCH(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+    }
+    impl Default for EMMC_SLOT_ADMA_ERR {
+        #[inline(always)]
+        fn default() -> EMMC_SLOT_ADMA_ERR {
+            EMMC_SLOT_ADMA_ERR(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_SLOT_ADMA_ERR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_SLOT_ADMA_ERR")
+                .field("STATE", &self.STATE())
+                .field("LEN_MISMATCH", &self.LEN_MISMATCH())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_SLOT_ADMA_ERR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "EMMC_SLOT_ADMA_ERR {{ STATE: {:?}, LEN_MISMATCH: {=bool:?} }}", self
+                .STATE(), self.LEN_MISMATCH()
+            )
+        }
+    }
+    ///Errors of the automatic CMD12, and UHS mode control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_SLOT_AUTO_CMD12_ERR(pub u32);
+    impl EMMC_SLOT_AUTO_CMD12_ERR {
+        ///Bit \[0\]: The Auto CMD12 could not be sent because of an error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn NOT_EXECUTED(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: The Auto CMD12 could not be sent because of an error.
+        #[inline(always)]
+        pub const fn set_NOT_EXECUTED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): No Auto CMD12 response within 64 SD clocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_ERR(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): No Auto CMD12 response within 64 SD clocks.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): CRC error in the Auto CMD12 response.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRC_ERR(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): CRC error in the Auto CMD12 response.
+        #[inline(always)]
+        pub const fn set_CRC_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (read-only): End bit of the Auto CMD12 response was 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn END_BIT_ERR(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (read-only): End bit of the Auto CMD12 response was 0.
+        #[inline(always)]
+        pub const fn set_END_BIT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (read-only): Wrong index in the Auto CMD12 response.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INDEX_ERR(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Wrong index in the Auto CMD12 response.
+        #[inline(always)]
+        pub const fn set_INDEX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[7\] (read-only): The next command was not started because of an Auto CMD12 error.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_NOT_ISSUED(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): The next command was not started because of an Auto CMD12 error.
+        #[inline(always)]
+        pub const fn set_CMD_NOT_ISSUED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[18:16\]: Bus speed mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn UHS_MODE(&self) -> EmmcUhsMode {
+            let val = (self.0 >> 16usize) & 0x07;
+            EmmcUhsMode::from_bits(val as u8)
+        }
+        ///Bits \[18:16\]: Bus speed mode.
+        #[inline(always)]
+        pub const fn set_UHS_MODE(&mut self, val: EmmcUhsMode) {
+            self.0 = (self.0 & !(0x07 << 16usize))
+                | (((val.to_bits() as u32) & 0x07) << 16usize);
+        }
+        ///Bit \[19\]: Use 1.8 V signalling: 0 = 3.3 V, 1 = 1.8 V.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SIGNAL_1V8(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Use 1.8 V signalling: 0 = 3.3 V, 1 = 1.8 V.
+        #[inline(always)]
+        pub const fn set_SIGNAL_1V8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bits \[21:20\]: Driver strength to tell the card.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DRIVER_STRENGTH(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[21:20\]: Driver strength to tell the card.
+        #[inline(always)]
+        pub const fn set_DRIVER_STRENGTH(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 20usize)) | (((val as u32) & 0x03) << 20usize);
+        }
+        ///Bit \[22\]: Start tuning.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EXEC_TUNING(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: Start tuning.
+        #[inline(always)]
+        pub const fn set_EXEC_TUNING(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: Tuned sampling clock. Write 0 to reset and disable the tuning block, a read of 1 says tuning is done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SAMPLING_CLK_SEL(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: Tuned sampling clock. Write 0 to reset and disable the tuning block, a read of 1 says tuning is done.
+        #[inline(always)]
+        pub const fn set_SAMPLING_CLK_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[30\]: Allow asynchronous interrupts.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASYNC_INT_EN(&self) -> bool {
+            let val = (self.0 >> 30usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[30\]: Allow asynchronous interrupts.
+        #[inline(always)]
+        pub const fn set_ASYNC_INT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 30usize)) | (((val as u32) & 0x01) << 30usize);
+        }
+        ///Bit \[31\]: Take the clock and driver values from preset values.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PRESET_EN(&self) -> bool {
+            let val = (self.0 >> 31usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[31\]: Take the clock and driver values from preset values.
+        #[inline(always)]
+        pub const fn set_PRESET_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 31usize)) | (((val as u32) & 0x01) << 31usize);
+        }
+    }
+    impl Default for EMMC_SLOT_AUTO_CMD12_ERR {
+        #[inline(always)]
+        fn default() -> EMMC_SLOT_AUTO_CMD12_ERR {
+            EMMC_SLOT_AUTO_CMD12_ERR(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_SLOT_AUTO_CMD12_ERR {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_SLOT_AUTO_CMD12_ERR")
+                .field("NOT_EXECUTED", &self.NOT_EXECUTED())
+                .field("TIMEOUT_ERR", &self.TIMEOUT_ERR())
+                .field("CRC_ERR", &self.CRC_ERR())
+                .field("END_BIT_ERR", &self.END_BIT_ERR())
+                .field("INDEX_ERR", &self.INDEX_ERR())
+                .field("CMD_NOT_ISSUED", &self.CMD_NOT_ISSUED())
+                .field("UHS_MODE", &self.UHS_MODE())
+                .field("SIGNAL_1V8", &self.SIGNAL_1V8())
+                .field("DRIVER_STRENGTH", &self.DRIVER_STRENGTH())
+                .field("EXEC_TUNING", &self.EXEC_TUNING())
+                .field("SAMPLING_CLK_SEL", &self.SAMPLING_CLK_SEL())
+                .field("ASYNC_INT_EN", &self.ASYNC_INT_EN())
+                .field("PRESET_EN", &self.PRESET_EN())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_SLOT_AUTO_CMD12_ERR {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EMMC_SLOT_AUTO_CMD12_ERR {{ NOT_EXECUTED: {=bool:?}, TIMEOUT_ERR: {=bool:?}, CRC_ERR: {=bool:?}, END_BIT_ERR: {=bool:?}, INDEX_ERR: {=bool:?}, CMD_NOT_ISSUED: {=bool:?}, UHS_MODE: {:?}, SIGNAL_1V8: {=bool:?}, DRIVER_STRENGTH: {=u8:?}, EXEC_TUNING: {=bool:?}, SAMPLING_CLK_SEL: {=bool:?}, ASYNC_INT_EN: {=bool:?}, PRESET_EN: {=bool:?} }}",
+                self.NOT_EXECUTED(), self.TIMEOUT_ERR(), self.CRC_ERR(), self
+                .END_BIT_ERR(), self.INDEX_ERR(), self.CMD_NOT_ISSUED(), self.UHS_MODE(),
+                self.SIGNAL_1V8(), self.DRIVER_STRENGTH(), self.EXEC_TUNING(), self
+                .SAMPLING_CLK_SEL(), self.ASYNC_INT_EN(), self.PRESET_EN()
+            )
+        }
+    }
+    ///Block size and count.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_SLOT_BLOCK(pub u32);
+    impl EMMC_SLOT_BLOCK {
+        ///Bits \[11:0\]: Bytes in a block, up to 2048. 0 = no data transfer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLOCK_SIZE(&self) -> u16 {
+            let val = (self.0 >> 0usize) & 0x0fff;
+            val as u16
+        }
+        ///Bits \[11:0\]: Bytes in a block, up to 2048. 0 = no data transfer.
+        #[inline(always)]
+        pub const fn set_BLOCK_SIZE(&mut self, val: u16) {
+            self.0 = (self.0 & !(0x0fff << 0usize))
+                | (((val as u32) & 0x0fff) << 0usize);
+        }
+        ///Bits \[14:12\]: SDMA buffer boundary where a DMA interrupt stops the transfer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_BOUNDARY(&self) -> EmmcDmaBoundary {
+            let val = (self.0 >> 12usize) & 0x07;
+            EmmcDmaBoundary::from_bits(val as u8)
+        }
+        ///Bits \[14:12\]: SDMA buffer boundary where a DMA interrupt stops the transfer.
+        #[inline(always)]
+        pub const fn set_DMA_BOUNDARY(&mut self, val: EmmcDmaBoundary) {
+            self.0 = (self.0 & !(0x07 << 12usize))
+                | (((val.to_bits() as u32) & 0x07) << 12usize);
+        }
+        ///Bits \[31:16\]: Number of blocks of the transfer, 0 to 65535.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLOCK_COUNT(&self) -> u16 {
+            let val = (self.0 >> 16usize) & 0xffff;
+            val as u16
+        }
+        ///Bits \[31:16\]: Number of blocks of the transfer, 0 to 65535.
+        #[inline(always)]
+        pub const fn set_BLOCK_COUNT(&mut self, val: u16) {
+            self.0 = (self.0 & !(0xffff << 16usize))
+                | (((val as u32) & 0xffff) << 16usize);
+        }
+    }
+    impl Default for EMMC_SLOT_BLOCK {
+        #[inline(always)]
+        fn default() -> EMMC_SLOT_BLOCK {
+            EMMC_SLOT_BLOCK(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_SLOT_BLOCK {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_SLOT_BLOCK")
+                .field("BLOCK_SIZE", &self.BLOCK_SIZE())
+                .field("DMA_BOUNDARY", &self.DMA_BOUNDARY())
+                .field("BLOCK_COUNT", &self.BLOCK_COUNT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_SLOT_BLOCK {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EMMC_SLOT_BLOCK {{ BLOCK_SIZE: {=u16:?}, DMA_BOUNDARY: {:?}, BLOCK_COUNT: {=u16:?} }}",
+                self.BLOCK_SIZE(), self.DMA_BOUNDARY(), self.BLOCK_COUNT()
+            )
+        }
+    }
+    ///Capabilities, part 1. Zero until set through the capability registers of the common block.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_SLOT_CAP1(pub u32);
+    impl EMMC_SLOT_CAP1 {
+        ///Bits \[5:0\] (read-only): Clock of the data timeout in the unit above, 0 = find out another way.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_CLK(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[5:0\] (read-only): Clock of the data timeout in the unit above, 0 = find out another way.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_CLK(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 0usize)) | (((val as u32) & 0x3f) << 0usize);
+        }
+        ///Bit \[7\] (read-only): Unit of TIMEOUT_CLK: 0 = kHz, 1 = MHz.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT_UNIT(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (read-only): Unit of TIMEOUT_CLK: 0 = kHz, 1 = MHz.
+        #[inline(always)]
+        pub const fn set_TIMEOUT_UNIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bits \[13:8\] (read-only): Base clock of the SD clock in MHz, 0 = find out another way.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BASE_CLK(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[13:8\] (read-only): Base clock of the SD clock in MHz, 0 = find out another way.
+        #[inline(always)]
+        pub const fn set_BASE_CLK(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 8usize)) | (((val as u32) & 0x3f) << 8usize);
+        }
+        ///Bits \[17:16\] (read-only): Longest block.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MAX_BLOCK(&self) -> EmmcMaxBlock {
+            let val = (self.0 >> 16usize) & 0x03;
+            EmmcMaxBlock::from_bits(val as u8)
+        }
+        ///Bits \[17:16\] (read-only): Longest block.
+        #[inline(always)]
+        pub const fn set_MAX_BLOCK(&mut self, val: EmmcMaxBlock) {
+            self.0 = (self.0 & !(0x03 << 16usize))
+                | (((val.to_bits() as u32) & 0x03) << 16usize);
+        }
+        ///Bit \[18\] (read-only): 8 bit embedded device is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn EMBEDDED_8BIT(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): 8 bit embedded device is supported.
+        #[inline(always)]
+        pub const fn set_EMBEDDED_8BIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (read-only): ADMA2 is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADMA2(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (read-only): ADMA2 is supported.
+        #[inline(always)]
+        pub const fn set_ADMA2(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\] (read-only): ADMA1 is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADMA1(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (read-only): ADMA1 is supported.
+        #[inline(always)]
+        pub const fn set_ADMA1(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\] (read-only): High speed is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HIGH_SPEED(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (read-only): High speed is supported.
+        #[inline(always)]
+        pub const fn set_HIGH_SPEED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\] (read-only): SDMA is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDMA(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\] (read-only): SDMA is supported.
+        #[inline(always)]
+        pub const fn set_SDMA(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\] (read-only): Suspend and resume are supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SUSPEND_RESUME(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (read-only): Suspend and resume are supported.
+        #[inline(always)]
+        pub const fn set_SUSPEND_RESUME(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\] (read-only): 3.3 V is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V3V3(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): 3.3 V is supported.
+        #[inline(always)]
+        pub const fn set_V3V3(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (read-only): 3.0 V is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V3V0(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (read-only): 3.0 V is supported.
+        #[inline(always)]
+        pub const fn set_V3V0(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (read-only): 1.8 V is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn V1V8(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (read-only): 1.8 V is supported.
+        #[inline(always)]
+        pub const fn set_V1V8(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+        ///Bit \[28\] (read-only): 64-bit system bus. Always 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS64(&self) -> bool {
+            let val = (self.0 >> 28usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[28\] (read-only): 64-bit system bus. Always 0.
+        #[inline(always)]
+        pub const fn set_BUS64(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 28usize)) | (((val as u32) & 0x01) << 28usize);
+        }
+        ///Bit \[29\] (read-only): Asynchronous interrupts are supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ASYNC_INT(&self) -> bool {
+            let val = (self.0 >> 29usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[29\] (read-only): Asynchronous interrupts are supported.
+        #[inline(always)]
+        pub const fn set_ASYNC_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 29usize)) | (((val as u32) & 0x01) << 29usize);
+        }
+        ///Bits \[31:30\] (read-only): Kind of slot.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SLOT_TYPE(&self) -> EmmcSlotType {
+            let val = (self.0 >> 30usize) & 0x03;
+            EmmcSlotType::from_bits(val as u8)
+        }
+        ///Bits \[31:30\] (read-only): Kind of slot.
+        #[inline(always)]
+        pub const fn set_SLOT_TYPE(&mut self, val: EmmcSlotType) {
+            self.0 = (self.0 & !(0x03 << 30usize))
+                | (((val.to_bits() as u32) & 0x03) << 30usize);
+        }
+    }
+    impl Default for EMMC_SLOT_CAP1 {
+        #[inline(always)]
+        fn default() -> EMMC_SLOT_CAP1 {
+            EMMC_SLOT_CAP1(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_SLOT_CAP1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_SLOT_CAP1")
+                .field("TIMEOUT_CLK", &self.TIMEOUT_CLK())
+                .field("TIMEOUT_UNIT", &self.TIMEOUT_UNIT())
+                .field("BASE_CLK", &self.BASE_CLK())
+                .field("MAX_BLOCK", &self.MAX_BLOCK())
+                .field("EMBEDDED_8BIT", &self.EMBEDDED_8BIT())
+                .field("ADMA2", &self.ADMA2())
+                .field("ADMA1", &self.ADMA1())
+                .field("HIGH_SPEED", &self.HIGH_SPEED())
+                .field("SDMA", &self.SDMA())
+                .field("SUSPEND_RESUME", &self.SUSPEND_RESUME())
+                .field("V3V3", &self.V3V3())
+                .field("V3V0", &self.V3V0())
+                .field("V1V8", &self.V1V8())
+                .field("BUS64", &self.BUS64())
+                .field("ASYNC_INT", &self.ASYNC_INT())
+                .field("SLOT_TYPE", &self.SLOT_TYPE())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_SLOT_CAP1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EMMC_SLOT_CAP1 {{ TIMEOUT_CLK: {=u8:?}, TIMEOUT_UNIT: {=bool:?}, BASE_CLK: {=u8:?}, MAX_BLOCK: {:?}, EMBEDDED_8BIT: {=bool:?}, ADMA2: {=bool:?}, ADMA1: {=bool:?}, HIGH_SPEED: {=bool:?}, SDMA: {=bool:?}, SUSPEND_RESUME: {=bool:?}, V3V3: {=bool:?}, V3V0: {=bool:?}, V1V8: {=bool:?}, BUS64: {=bool:?}, ASYNC_INT: {=bool:?}, SLOT_TYPE: {:?} }}",
+                self.TIMEOUT_CLK(), self.TIMEOUT_UNIT(), self.BASE_CLK(), self
+                .MAX_BLOCK(), self.EMBEDDED_8BIT(), self.ADMA2(), self.ADMA1(), self
+                .HIGH_SPEED(), self.SDMA(), self.SUSPEND_RESUME(), self.V3V3(), self
+                .V3V0(), self.V1V8(), self.BUS64(), self.ASYNC_INT(), self.SLOT_TYPE()
+            )
+        }
+    }
+    ///Capabilities, part 2. Zero until set through the capability registers of the common block.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_SLOT_CAP2(pub u32);
+    impl EMMC_SLOT_CAP2 {
+        ///Bit \[0\] (read-only): SDR50 is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDR50(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): SDR50 is supported.
+        #[inline(always)]
+        pub const fn set_SDR50(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): SDR104 is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SDR104(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): SDR104 is supported.
+        #[inline(always)]
+        pub const fn set_SDR104(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): DDR50 is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DDR50(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): DDR50 is supported.
+        #[inline(always)]
+        pub const fn set_DDR50(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[4\] (read-only): Type A driver at 1.8 V is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DRV_A(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (read-only): Type A driver at 1.8 V is supported.
+        #[inline(always)]
+        pub const fn set_DRV_A(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (read-only): Type C driver at 1.8 V is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DRV_C(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (read-only): Type C driver at 1.8 V is supported.
+        #[inline(always)]
+        pub const fn set_DRV_C(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (read-only): Type D driver at 1.8 V is supported.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DRV_D(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (read-only): Type D driver at 1.8 V is supported.
+        #[inline(always)]
+        pub const fn set_DRV_D(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bits \[11:8\] (read-only): Re-tuning timer: 0 = off, n = 2^(n-1) seconds for 1 to 11, 15 = find out another way.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RETUNE_TIMER(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[11:8\] (read-only): Re-tuning timer: 0 = off, n = 2^(n-1) seconds for 1 to 11, 15 = find out another way.
+        #[inline(always)]
+        pub const fn set_RETUNE_TIMER(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 8usize)) | (((val as u32) & 0x0f) << 8usize);
+        }
+        ///Bit \[13\] (read-only): Tuning is needed for SDR50.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TUNE_SDR50(&self) -> bool {
+            let val = (self.0 >> 13usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[13\] (read-only): Tuning is needed for SDR50.
+        #[inline(always)]
+        pub const fn set_TUNE_SDR50(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 13usize)) | (((val as u32) & 0x01) << 13usize);
+        }
+        ///Bits \[15:14\] (read-only): Re-tuning mode.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RETUNE_MODE(&self) -> u8 {
+            let val = (self.0 >> 14usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[15:14\] (read-only): Re-tuning mode.
+        #[inline(always)]
+        pub const fn set_RETUNE_MODE(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 14usize)) | (((val as u32) & 0x03) << 14usize);
+        }
+        ///Bits \[23:16\] (read-only): Clock multiplier.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_MULT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Clock multiplier.
+        #[inline(always)]
+        pub const fn set_CLK_MULT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for EMMC_SLOT_CAP2 {
+        #[inline(always)]
+        fn default() -> EMMC_SLOT_CAP2 {
+            EMMC_SLOT_CAP2(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_SLOT_CAP2 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_SLOT_CAP2")
+                .field("SDR50", &self.SDR50())
+                .field("SDR104", &self.SDR104())
+                .field("DDR50", &self.DDR50())
+                .field("DRV_A", &self.DRV_A())
+                .field("DRV_C", &self.DRV_C())
+                .field("DRV_D", &self.DRV_D())
+                .field("RETUNE_TIMER", &self.RETUNE_TIMER())
+                .field("TUNE_SDR50", &self.TUNE_SDR50())
+                .field("RETUNE_MODE", &self.RETUNE_MODE())
+                .field("CLK_MULT", &self.CLK_MULT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_SLOT_CAP2 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EMMC_SLOT_CAP2 {{ SDR50: {=bool:?}, SDR104: {=bool:?}, DDR50: {=bool:?}, DRV_A: {=bool:?}, DRV_C: {=bool:?}, DRV_D: {=bool:?}, RETUNE_TIMER: {=u8:?}, TUNE_SDR50: {=bool:?}, RETUNE_MODE: {=u8:?}, CLK_MULT: {=u8:?} }}",
+                self.SDR50(), self.SDR104(), self.DDR50(), self.DRV_A(), self.DRV_C(),
+                self.DRV_D(), self.RETUNE_TIMER(), self.TUNE_SDR50(), self.RETUNE_MODE(),
+                self.CLK_MULT()
+            )
+        }
+    }
+    ///Command and transfer mode.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_SLOT_CMD(pub u32);
+    impl EMMC_SLOT_CMD {
+        ///Bit \[0\]: Move the data by DMA.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Move the data by DMA.
+        #[inline(always)]
+        pub const fn set_DMA_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: Count blocks with BLOCK_COUNT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLOCK_COUNT_EN(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Count blocks with BLOCK_COUNT.
+        #[inline(always)]
+        pub const fn set_BLOCK_COUNT_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Send CMD12 by itself after the last block of a multi-block transfer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_CMD12_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Send CMD12 by itself after the last block of a multi-block transfer.
+        #[inline(always)]
+        pub const fn set_AUTO_CMD12_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[4\]: Direction: 0 = write to the card, 1 = read from the card.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READ(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: Direction: 0 = write to the card, 1 = read from the card.
+        #[inline(always)]
+        pub const fn set_READ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: Transfer: 0 = one block, 1 = many blocks.
+        #[must_use]
+        #[inline(always)]
+        pub const fn MULTI_BLOCK(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Transfer: 0 = one block, 1 = many blocks.
+        #[inline(always)]
+        pub const fn set_MULTI_BLOCK(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[17:16\]: Length of the response.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESP_TYPE(&self) -> EmmcRespType {
+            let val = (self.0 >> 16usize) & 0x03;
+            EmmcRespType::from_bits(val as u8)
+        }
+        ///Bits \[17:16\]: Length of the response.
+        #[inline(always)]
+        pub const fn set_RESP_TYPE(&mut self, val: EmmcRespType) {
+            self.0 = (self.0 & !(0x03 << 16usize))
+                | (((val.to_bits() as u32) & 0x03) << 16usize);
+        }
+        ///Bit \[19\]: Check the CRC of the response.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CRC_CHECK_EN(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Check the CRC of the response.
+        #[inline(always)]
+        pub const fn set_CRC_CHECK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Check that the index of the response equals CMD_INDEX.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INDEX_CHECK_EN(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Check that the index of the response equals CMD_INDEX.
+        #[inline(always)]
+        pub const fn set_INDEX_CHECK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: The command moves data over the data lines: 0 = no, 1 = yes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_PRESENT(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: The command moves data over the data lines: 0 = no, 1 = yes.
+        #[inline(always)]
+        pub const fn set_DATA_PRESENT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bits \[23:22\]: Kind of command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_TYPE(&self) -> EmmcCmdType {
+            let val = (self.0 >> 22usize) & 0x03;
+            EmmcCmdType::from_bits(val as u8)
+        }
+        ///Bits \[23:22\]: Kind of command.
+        #[inline(always)]
+        pub const fn set_CMD_TYPE(&mut self, val: EmmcCmdType) {
+            self.0 = (self.0 & !(0x03 << 22usize))
+                | (((val.to_bits() as u32) & 0x03) << 22usize);
+        }
+        ///Bits \[29:24\]: Command number, CMD0 to CMD63 (also for application commands).
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_INDEX(&self) -> u8 {
+            let val = (self.0 >> 24usize) & 0x3f;
+            val as u8
+        }
+        ///Bits \[29:24\]: Command number, CMD0 to CMD63 (also for application commands).
+        #[inline(always)]
+        pub const fn set_CMD_INDEX(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x3f << 24usize)) | (((val as u32) & 0x3f) << 24usize);
+        }
+    }
+    impl Default for EMMC_SLOT_CMD {
+        #[inline(always)]
+        fn default() -> EMMC_SLOT_CMD {
+            EMMC_SLOT_CMD(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_SLOT_CMD {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_SLOT_CMD")
+                .field("DMA_EN", &self.DMA_EN())
+                .field("BLOCK_COUNT_EN", &self.BLOCK_COUNT_EN())
+                .field("AUTO_CMD12_EN", &self.AUTO_CMD12_EN())
+                .field("READ", &self.READ())
+                .field("MULTI_BLOCK", &self.MULTI_BLOCK())
+                .field("RESP_TYPE", &self.RESP_TYPE())
+                .field("CRC_CHECK_EN", &self.CRC_CHECK_EN())
+                .field("INDEX_CHECK_EN", &self.INDEX_CHECK_EN())
+                .field("DATA_PRESENT", &self.DATA_PRESENT())
+                .field("CMD_TYPE", &self.CMD_TYPE())
+                .field("CMD_INDEX", &self.CMD_INDEX())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_SLOT_CMD {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EMMC_SLOT_CMD {{ DMA_EN: {=bool:?}, BLOCK_COUNT_EN: {=bool:?}, AUTO_CMD12_EN: {=bool:?}, READ: {=bool:?}, MULTI_BLOCK: {=bool:?}, RESP_TYPE: {:?}, CRC_CHECK_EN: {=bool:?}, INDEX_CHECK_EN: {=bool:?}, DATA_PRESENT: {=bool:?}, CMD_TYPE: {:?}, CMD_INDEX: {=u8:?} }}",
+                self.DMA_EN(), self.BLOCK_COUNT_EN(), self.AUTO_CMD12_EN(), self.READ(),
+                self.MULTI_BLOCK(), self.RESP_TYPE(), self.CRC_CHECK_EN(), self
+                .INDEX_CHECK_EN(), self.DATA_PRESENT(), self.CMD_TYPE(), self.CMD_INDEX()
+            )
+        }
+    }
+    ///Write 1 to make an event happen, for testing.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_SLOT_FORCE_EVENT(pub u32);
+    impl EMMC_SLOT_FORCE_EVENT {
+        ///Bit \[0\] (write-only): Trigger the command complete event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write-only): Trigger the command complete event.
+        #[inline(always)]
+        pub const fn set_CMD_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write-only): Trigger the transfer complete event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn XFER_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write-only): Trigger the transfer complete event.
+        #[inline(always)]
+        pub const fn set_XFER_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write-only): Trigger the block gap event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLOCK_GAP(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write-only): Trigger the block gap event.
+        #[inline(always)]
+        pub const fn set_BLOCK_GAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write-only): Trigger the DMA interrupt event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_INT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write-only): Trigger the DMA interrupt event.
+        #[inline(always)]
+        pub const fn set_DMA_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write-only): Trigger the buffer write ready event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUF_WRITE_READY(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write-only): Trigger the buffer write ready event.
+        #[inline(always)]
+        pub const fn set_BUF_WRITE_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[7\] (write-only): Trigger the card removal event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CARD_REMOVAL(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write-only): Trigger the card removal event.
+        #[inline(always)]
+        pub const fn set_CARD_REMOVAL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[16\] (write-only): Trigger the command timeout error event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_TIMEOUT_ERR(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write-only): Trigger the command timeout error event.
+        #[inline(always)]
+        pub const fn set_CMD_TIMEOUT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (write-only): Trigger the command CRC error event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_CRC_ERR(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write-only): Trigger the command CRC error event.
+        #[inline(always)]
+        pub const fn set_CMD_CRC_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (write-only): Trigger the command end bit error event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_END_BIT_ERR(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (write-only): Trigger the command end bit error event.
+        #[inline(always)]
+        pub const fn set_CMD_END_BIT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (write-only): Trigger the command index error event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_INDEX_ERR(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (write-only): Trigger the command index error event.
+        #[inline(always)]
+        pub const fn set_CMD_INDEX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\] (write-only): Trigger the data timeout error event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_TIMEOUT_ERR(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (write-only): Trigger the data timeout error event.
+        #[inline(always)]
+        pub const fn set_DATA_TIMEOUT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\] (write-only): Trigger the data CRC error event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_CRC_ERR(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (write-only): Trigger the data CRC error event.
+        #[inline(always)]
+        pub const fn set_DATA_CRC_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\] (write-only): Trigger the data end bit error event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_END_BIT_ERR(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\] (write-only): Trigger the data end bit error event.
+        #[inline(always)]
+        pub const fn set_DATA_END_BIT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\] (write-only): Trigger the current limit error event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CURRENT_LIMIT_ERR(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (write-only): Trigger the current limit error event.
+        #[inline(always)]
+        pub const fn set_CURRENT_LIMIT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\] (write-only): Trigger the Auto CMD12 error event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_CMD12_ERR(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (write-only): Trigger the Auto CMD12 error event.
+        #[inline(always)]
+        pub const fn set_AUTO_CMD12_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (write-only): Trigger the ADMA error event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADMA_ERR(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (write-only): Trigger the ADMA error event.
+        #[inline(always)]
+        pub const fn set_ADMA_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+    }
+    impl Default for EMMC_SLOT_FORCE_EVENT {
+        #[inline(always)]
+        fn default() -> EMMC_SLOT_FORCE_EVENT {
+            EMMC_SLOT_FORCE_EVENT(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_SLOT_FORCE_EVENT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_SLOT_FORCE_EVENT")
+                .field("CMD_COMPLETE", &self.CMD_COMPLETE())
+                .field("XFER_COMPLETE", &self.XFER_COMPLETE())
+                .field("BLOCK_GAP", &self.BLOCK_GAP())
+                .field("DMA_INT", &self.DMA_INT())
+                .field("BUF_WRITE_READY", &self.BUF_WRITE_READY())
+                .field("CARD_REMOVAL", &self.CARD_REMOVAL())
+                .field("CMD_TIMEOUT_ERR", &self.CMD_TIMEOUT_ERR())
+                .field("CMD_CRC_ERR", &self.CMD_CRC_ERR())
+                .field("CMD_END_BIT_ERR", &self.CMD_END_BIT_ERR())
+                .field("CMD_INDEX_ERR", &self.CMD_INDEX_ERR())
+                .field("DATA_TIMEOUT_ERR", &self.DATA_TIMEOUT_ERR())
+                .field("DATA_CRC_ERR", &self.DATA_CRC_ERR())
+                .field("DATA_END_BIT_ERR", &self.DATA_END_BIT_ERR())
+                .field("CURRENT_LIMIT_ERR", &self.CURRENT_LIMIT_ERR())
+                .field("AUTO_CMD12_ERR", &self.AUTO_CMD12_ERR())
+                .field("ADMA_ERR", &self.ADMA_ERR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_SLOT_FORCE_EVENT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EMMC_SLOT_FORCE_EVENT {{ CMD_COMPLETE: {=bool:?}, XFER_COMPLETE: {=bool:?}, BLOCK_GAP: {=bool:?}, DMA_INT: {=bool:?}, BUF_WRITE_READY: {=bool:?}, CARD_REMOVAL: {=bool:?}, CMD_TIMEOUT_ERR: {=bool:?}, CMD_CRC_ERR: {=bool:?}, CMD_END_BIT_ERR: {=bool:?}, CMD_INDEX_ERR: {=bool:?}, DATA_TIMEOUT_ERR: {=bool:?}, DATA_CRC_ERR: {=bool:?}, DATA_END_BIT_ERR: {=bool:?}, CURRENT_LIMIT_ERR: {=bool:?}, AUTO_CMD12_ERR: {=bool:?}, ADMA_ERR: {=bool:?} }}",
+                self.CMD_COMPLETE(), self.XFER_COMPLETE(), self.BLOCK_GAP(), self
+                .DMA_INT(), self.BUF_WRITE_READY(), self.CARD_REMOVAL(), self
+                .CMD_TIMEOUT_ERR(), self.CMD_CRC_ERR(), self.CMD_END_BIT_ERR(), self
+                .CMD_INDEX_ERR(), self.DATA_TIMEOUT_ERR(), self.DATA_CRC_ERR(), self
+                .DATA_END_BIT_ERR(), self.CURRENT_LIMIT_ERR(), self.AUTO_CMD12_ERR(),
+                self.ADMA_ERR()
+            )
+        }
+    }
+    ///Bus width, power, DMA mode and block gap control.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_SLOT_HOST_CTRL0(pub u32);
+    impl EMMC_SLOT_HOST_CTRL0 {
+        ///Bit \[1\]: Bus width: 0 = 1 bit, 1 = 4 bits.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WIDTH_4BIT(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: Bus width: 0 = 1 bit, 1 = 4 bits.
+        #[inline(always)]
+        pub const fn set_WIDTH_4BIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: High speed mode: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn HIGH_SPEED(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: High speed mode: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_HIGH_SPEED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bits \[4:3\]: DMA type.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_SEL(&self) -> EmmcDmaSel {
+            let val = (self.0 >> 3usize) & 0x03;
+            EmmcDmaSel::from_bits(val as u8)
+        }
+        ///Bits \[4:3\]: DMA type.
+        #[inline(always)]
+        pub const fn set_DMA_SEL(&mut self, val: EmmcDmaSel) {
+            self.0 = (self.0 & !(0x03 << 3usize))
+                | (((val.to_bits() as u32) & 0x03) << 3usize);
+        }
+        ///Bit \[5\]: 8 bit bus. Same effect as the 8 bit control in the common INFO register. 0 = width from WIDTH_4BIT.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WIDTH_8BIT(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: 8 bit bus. Same effect as the 8 bit control in the common INFO register. 0 = width from WIDTH_4BIT.
+        #[inline(always)]
+        pub const fn set_WIDTH_8BIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: Card detect level used with CD_TEST_SEL: 0 = no card, 1 = card.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CD_TEST_LEVEL(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: Card detect level used with CD_TEST_SEL: 0 = no card, 1 = card.
+        #[inline(always)]
+        pub const fn set_CD_TEST_LEVEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: Source of card detect: 0 = the slot pin, 1 = CD_TEST_LEVEL.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CD_TEST_SEL(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: Source of card detect: 0 = the slot pin, 1 = CD_TEST_LEVEL.
+        #[inline(always)]
+        pub const fn set_CD_TEST_SEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: Power of the bus: 0 = the controller does not drive CMD, DAT and the clock, 1 = on. Cleared by hardware when the card is removed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_POWER(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: Power of the bus: 0 = the controller does not drive CMD, DAT and the clock, 1 = on. Cleared by hardware when the card is removed.
+        #[inline(always)]
+        pub const fn set_BUS_POWER(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bits \[11:9\]: Voltage to tell the card.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUS_VOLTAGE(&self) -> EmmcBusVoltage {
+            let val = (self.0 >> 9usize) & 0x07;
+            EmmcBusVoltage::from_bits(val as u8)
+        }
+        ///Bits \[11:9\]: Voltage to tell the card.
+        #[inline(always)]
+        pub const fn set_BUS_VOLTAGE(&mut self, val: EmmcBusVoltage) {
+            self.0 = (self.0 & !(0x07 << 9usize))
+                | (((val.to_bits() as u32) & 0x07) << 9usize);
+        }
+        ///Bit \[16\]: Stop the transfer at the next block gap. Clear it before CONTINUE_REQ.
+        #[must_use]
+        #[inline(always)]
+        pub const fn STOP_AT_GAP(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: Stop the transfer at the next block gap. Clear it before CONTINUE_REQ.
+        #[inline(always)]
+        pub const fn set_STOP_AT_GAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: Write 1 to go on with a transfer stopped by STOP_AT_GAP. Clears itself.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CONTINUE_REQ(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: Write 1 to go on with a transfer stopped by STOP_AT_GAP. Clears itself.
+        #[inline(always)]
+        pub const fn set_CONTINUE_REQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: Use the read wait control: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READ_WAIT(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: Use the read wait control: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_READ_WAIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: Detect card interrupts at block gaps of multi-block transfers. Only with a 4 bit bus. Keep it 0 if the card cannot signal then.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_AT_GAP(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: Detect card interrupts at block gaps of multi-block transfers. Only with a 4 bit bus. Keep it 0 if the card cannot signal then.
+        #[inline(always)]
+        pub const fn set_INT_AT_GAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[24\]: Wake-up event on a card interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAKE_ON_CARD_INT(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Wake-up event on a card interrupt.
+        #[inline(always)]
+        pub const fn set_WAKE_ON_CARD_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Wake-up event when a card is inserted.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAKE_ON_INSERT(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Wake-up event when a card is inserted.
+        #[inline(always)]
+        pub const fn set_WAKE_ON_INSERT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Wake-up event when the card is removed.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WAKE_ON_REMOVAL(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Wake-up event when the card is removed.
+        #[inline(always)]
+        pub const fn set_WAKE_ON_REMOVAL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+    }
+    impl Default for EMMC_SLOT_HOST_CTRL0 {
+        #[inline(always)]
+        fn default() -> EMMC_SLOT_HOST_CTRL0 {
+            EMMC_SLOT_HOST_CTRL0(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_SLOT_HOST_CTRL0 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_SLOT_HOST_CTRL0")
+                .field("WIDTH_4BIT", &self.WIDTH_4BIT())
+                .field("HIGH_SPEED", &self.HIGH_SPEED())
+                .field("DMA_SEL", &self.DMA_SEL())
+                .field("WIDTH_8BIT", &self.WIDTH_8BIT())
+                .field("CD_TEST_LEVEL", &self.CD_TEST_LEVEL())
+                .field("CD_TEST_SEL", &self.CD_TEST_SEL())
+                .field("BUS_POWER", &self.BUS_POWER())
+                .field("BUS_VOLTAGE", &self.BUS_VOLTAGE())
+                .field("STOP_AT_GAP", &self.STOP_AT_GAP())
+                .field("CONTINUE_REQ", &self.CONTINUE_REQ())
+                .field("READ_WAIT", &self.READ_WAIT())
+                .field("INT_AT_GAP", &self.INT_AT_GAP())
+                .field("WAKE_ON_CARD_INT", &self.WAKE_ON_CARD_INT())
+                .field("WAKE_ON_INSERT", &self.WAKE_ON_INSERT())
+                .field("WAKE_ON_REMOVAL", &self.WAKE_ON_REMOVAL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_SLOT_HOST_CTRL0 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EMMC_SLOT_HOST_CTRL0 {{ WIDTH_4BIT: {=bool:?}, HIGH_SPEED: {=bool:?}, DMA_SEL: {:?}, WIDTH_8BIT: {=bool:?}, CD_TEST_LEVEL: {=bool:?}, CD_TEST_SEL: {=bool:?}, BUS_POWER: {=bool:?}, BUS_VOLTAGE: {:?}, STOP_AT_GAP: {=bool:?}, CONTINUE_REQ: {=bool:?}, READ_WAIT: {=bool:?}, INT_AT_GAP: {=bool:?}, WAKE_ON_CARD_INT: {=bool:?}, WAKE_ON_INSERT: {=bool:?}, WAKE_ON_REMOVAL: {=bool:?} }}",
+                self.WIDTH_4BIT(), self.HIGH_SPEED(), self.DMA_SEL(), self.WIDTH_8BIT(),
+                self.CD_TEST_LEVEL(), self.CD_TEST_SEL(), self.BUS_POWER(), self
+                .BUS_VOLTAGE(), self.STOP_AT_GAP(), self.CONTINUE_REQ(), self
+                .READ_WAIT(), self.INT_AT_GAP(), self.WAKE_ON_CARD_INT(), self
+                .WAKE_ON_INSERT(), self.WAKE_ON_REMOVAL()
+            )
+        }
+    }
+    ///Clock, timeout and software reset. Reset bits stay set until cleared by software.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_SLOT_HOST_CTRL1(pub u32);
+    impl EMMC_SLOT_HOST_CTRL1 {
+        ///Bit \[0\]: Run SDMCLK.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_CLK_EN(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Run SDMCLK.
+        #[inline(always)]
+        pub const fn set_INT_CLK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): SDMCLK is stable: 0 = no, 1 = yes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn INT_CLK_STABLE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): SDMCLK is stable: 0 = no, 1 = yes.
+        #[inline(always)]
+        pub const fn set_INT_CLK_STABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: Clock to the card: 0 = off, 1 = on.
+        #[must_use]
+        #[inline(always)]
+        pub const fn SD_CLK_EN(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: Clock to the card: 0 = off, 1 = on.
+        #[inline(always)]
+        pub const fn set_SD_CLK_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[5\]: Clock generator: 0 = 10-bit divider, 1 = programmable clock.
+        #[must_use]
+        #[inline(always)]
+        pub const fn PROG_CLK_MODE(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: Clock generator: 0 = 10-bit divider, 1 = programmable clock.
+        #[inline(always)]
+        pub const fn set_PROG_CLK_MODE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bits \[7:6\]: High 2 bits of the clock divider N. The SD clock period is 2 * N times the SDMCLK period, N = 0 gives the full SDMCLK rate.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_DIV_HI(&self) -> u8 {
+            let val = (self.0 >> 6usize) & 0x03;
+            val as u8
+        }
+        ///Bits \[7:6\]: High 2 bits of the clock divider N. The SD clock period is 2 * N times the SDMCLK period, N = 0 gives the full SDMCLK rate.
+        #[inline(always)]
+        pub const fn set_CLK_DIV_HI(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x03 << 6usize)) | (((val as u32) & 0x03) << 6usize);
+        }
+        ///Bits \[15:8\]: Low 8 bits of the clock divider N.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CLK_DIV_LO(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\]: Low 8 bits of the clock divider N.
+        #[inline(always)]
+        pub const fn set_CLK_DIV_LO(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[19:16\]: Data timeout in clocks of SDMCLK: 2^(13 + n) for n from 0 to 14, 15 is reserved.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TIMEOUT(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[19:16\]: Data timeout in clocks of SDMCLK: 2^(13 + n) for n from 0 to 14, 15 is reserved.
+        #[inline(always)]
+        pub const fn set_TIMEOUT(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 16usize)) | (((val as u32) & 0x0f) << 16usize);
+        }
+        ///Bit \[24\]: Reset the whole slot. Stays set, clear it by hand.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_ALL(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Reset the whole slot. Stays set, clear it by hand.
+        #[inline(always)]
+        pub const fn set_RESET_ALL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Reset command sending and response checking. Stays set, clear it by hand.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_CMD(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Reset command sending and response checking. Stays set, clear it by hand.
+        #[inline(always)]
+        pub const fn set_RESET_CMD(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Reset the data path including buffer and DMA. Stays set, clear it by hand.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RESET_DAT(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Reset the data path including buffer and DMA. Stays set, clear it by hand.
+        #[inline(always)]
+        pub const fn set_RESET_DAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+    }
+    impl Default for EMMC_SLOT_HOST_CTRL1 {
+        #[inline(always)]
+        fn default() -> EMMC_SLOT_HOST_CTRL1 {
+            EMMC_SLOT_HOST_CTRL1(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_SLOT_HOST_CTRL1 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_SLOT_HOST_CTRL1")
+                .field("INT_CLK_EN", &self.INT_CLK_EN())
+                .field("INT_CLK_STABLE", &self.INT_CLK_STABLE())
+                .field("SD_CLK_EN", &self.SD_CLK_EN())
+                .field("PROG_CLK_MODE", &self.PROG_CLK_MODE())
+                .field("CLK_DIV_HI", &self.CLK_DIV_HI())
+                .field("CLK_DIV_LO", &self.CLK_DIV_LO())
+                .field("TIMEOUT", &self.TIMEOUT())
+                .field("RESET_ALL", &self.RESET_ALL())
+                .field("RESET_CMD", &self.RESET_CMD())
+                .field("RESET_DAT", &self.RESET_DAT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_SLOT_HOST_CTRL1 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EMMC_SLOT_HOST_CTRL1 {{ INT_CLK_EN: {=bool:?}, INT_CLK_STABLE: {=bool:?}, SD_CLK_EN: {=bool:?}, PROG_CLK_MODE: {=bool:?}, CLK_DIV_HI: {=u8:?}, CLK_DIV_LO: {=u8:?}, TIMEOUT: {=u8:?}, RESET_ALL: {=bool:?}, RESET_CMD: {=bool:?}, RESET_DAT: {=bool:?} }}",
+                self.INT_CLK_EN(), self.INT_CLK_STABLE(), self.SD_CLK_EN(), self
+                .PROG_CLK_MODE(), self.CLK_DIV_HI(), self.CLK_DIV_LO(), self.TIMEOUT(),
+                self.RESET_ALL(), self.RESET_CMD(), self.RESET_DAT()
+            )
+        }
+    }
+    ///Events that raise an interrupt.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_SLOT_INT_EN(pub u32);
+    impl EMMC_SLOT_INT_EN {
+        ///Bit \[0\]: The end bit of the response arrived. Not for the response of the automatic CMD12. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: The end bit of the response arrived. Not for the response of the automatic CMD12. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_CMD_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: The transfer over the data lines is complete. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn XFER_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: The transfer over the data lines is complete. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_XFER_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: A transfer stopped at a block gap. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLOCK_GAP(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: A transfer stopped at a block gap. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_BLOCK_GAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: SDMA reached the buffer boundary, or an ADMA descriptor with its interrupt flag was done. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_INT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: SDMA reached the buffer boundary, or an ADMA descriptor with its interrupt flag was done. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_DMA_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: The buffer can be written. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUF_WRITE_READY(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: The buffer can be written. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_BUF_WRITE_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: The buffer can be read. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUF_READ_READY(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: The buffer can be read. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_BUF_READ_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: A card was inserted. 0 also while debouncing. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CARD_INSERT(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: A card was inserted. 0 also while debouncing. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_CARD_INSERT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: A card was removed. 0 also while debouncing. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CARD_REMOVAL(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: A card was removed. 0 also while debouncing. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_CARD_REMOVAL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): The card raises an interrupt. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CARD_INT(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): The card raises an interrupt. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_CARD_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[12\]: RETUNE_REQ in PRESENT_STATE went from 0 to 1. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RETUNE_EVENT(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: RETUNE_REQ in PRESENT_STATE went from 0 to 1. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_RETUNE_EVENT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[16\]: No response within 64 SD clocks after the command. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_TIMEOUT_ERR(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: No response within 64 SD clocks after the command. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_CMD_TIMEOUT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: CRC error in the response. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_CRC_ERR(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: CRC error in the response. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_CMD_CRC_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: The end bit of the response was 0. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_END_BIT_ERR(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: The end bit of the response was 0. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_CMD_END_BIT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: The index of the response is wrong. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_INDEX_ERR(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: The index of the response is wrong. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_CMD_INDEX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Timeout: busy after a response or write data, write CRC status or read data. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_TIMEOUT_ERR(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Timeout: busy after a response or write data, write CRC status or read data. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_DATA_TIMEOUT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: CRC error in read data, or the write CRC status was not 010. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_CRC_ERR(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: CRC error in read data, or the write CRC status was not 010. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_DATA_CRC_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: The end bit of read data or of the write CRC status was 0. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_END_BIT_ERR(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: The end bit of read data or of the write CRC status was 0. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_DATA_END_BIT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: The card is not powered because of a fault. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CURRENT_LIMIT_ERR(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: The card is not powered because of a fault. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_CURRENT_LIMIT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Error in the automatic CMD12. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_CMD12_ERR(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Error in the automatic CMD12. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_AUTO_CMD12_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Error during an ADMA transfer. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADMA_ERR(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Error during an ADMA transfer. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_ADMA_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Tuning block was wrong. 0 = masked, 1 = raises an interrupt for the event.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TUNING_ERR(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Tuning block was wrong. 0 = masked, 1 = raises an interrupt for the event.
+        #[inline(always)]
+        pub const fn set_TUNING_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+    }
+    impl Default for EMMC_SLOT_INT_EN {
+        #[inline(always)]
+        fn default() -> EMMC_SLOT_INT_EN {
+            EMMC_SLOT_INT_EN(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_SLOT_INT_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_SLOT_INT_EN")
+                .field("CMD_COMPLETE", &self.CMD_COMPLETE())
+                .field("XFER_COMPLETE", &self.XFER_COMPLETE())
+                .field("BLOCK_GAP", &self.BLOCK_GAP())
+                .field("DMA_INT", &self.DMA_INT())
+                .field("BUF_WRITE_READY", &self.BUF_WRITE_READY())
+                .field("BUF_READ_READY", &self.BUF_READ_READY())
+                .field("CARD_INSERT", &self.CARD_INSERT())
+                .field("CARD_REMOVAL", &self.CARD_REMOVAL())
+                .field("CARD_INT", &self.CARD_INT())
+                .field("RETUNE_EVENT", &self.RETUNE_EVENT())
+                .field("CMD_TIMEOUT_ERR", &self.CMD_TIMEOUT_ERR())
+                .field("CMD_CRC_ERR", &self.CMD_CRC_ERR())
+                .field("CMD_END_BIT_ERR", &self.CMD_END_BIT_ERR())
+                .field("CMD_INDEX_ERR", &self.CMD_INDEX_ERR())
+                .field("DATA_TIMEOUT_ERR", &self.DATA_TIMEOUT_ERR())
+                .field("DATA_CRC_ERR", &self.DATA_CRC_ERR())
+                .field("DATA_END_BIT_ERR", &self.DATA_END_BIT_ERR())
+                .field("CURRENT_LIMIT_ERR", &self.CURRENT_LIMIT_ERR())
+                .field("AUTO_CMD12_ERR", &self.AUTO_CMD12_ERR())
+                .field("ADMA_ERR", &self.ADMA_ERR())
+                .field("TUNING_ERR", &self.TUNING_ERR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_SLOT_INT_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EMMC_SLOT_INT_EN {{ CMD_COMPLETE: {=bool:?}, XFER_COMPLETE: {=bool:?}, BLOCK_GAP: {=bool:?}, DMA_INT: {=bool:?}, BUF_WRITE_READY: {=bool:?}, BUF_READ_READY: {=bool:?}, CARD_INSERT: {=bool:?}, CARD_REMOVAL: {=bool:?}, CARD_INT: {=bool:?}, RETUNE_EVENT: {=bool:?}, CMD_TIMEOUT_ERR: {=bool:?}, CMD_CRC_ERR: {=bool:?}, CMD_END_BIT_ERR: {=bool:?}, CMD_INDEX_ERR: {=bool:?}, DATA_TIMEOUT_ERR: {=bool:?}, DATA_CRC_ERR: {=bool:?}, DATA_END_BIT_ERR: {=bool:?}, CURRENT_LIMIT_ERR: {=bool:?}, AUTO_CMD12_ERR: {=bool:?}, ADMA_ERR: {=bool:?}, TUNING_ERR: {=bool:?} }}",
+                self.CMD_COMPLETE(), self.XFER_COMPLETE(), self.BLOCK_GAP(), self
+                .DMA_INT(), self.BUF_WRITE_READY(), self.BUF_READ_READY(), self
+                .CARD_INSERT(), self.CARD_REMOVAL(), self.CARD_INT(), self
+                .RETUNE_EVENT(), self.CMD_TIMEOUT_ERR(), self.CMD_CRC_ERR(), self
+                .CMD_END_BIT_ERR(), self.CMD_INDEX_ERR(), self.DATA_TIMEOUT_ERR(), self
+                .DATA_CRC_ERR(), self.DATA_END_BIT_ERR(), self.CURRENT_LIMIT_ERR(), self
+                .AUTO_CMD12_ERR(), self.ADMA_ERR(), self.TUNING_ERR()
+            )
+        }
+    }
+    ///Interrupt status. Set by the events. Clear a bit by writing 1.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_SLOT_INT_STATUS(pub u32);
+    impl EMMC_SLOT_INT_STATUS {
+        ///Bit \[0\] (write 1 to clear): The end bit of the response arrived. Not for the response of the automatic CMD12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (write 1 to clear): The end bit of the response arrived. Not for the response of the automatic CMD12.
+        #[inline(always)]
+        pub const fn set_CMD_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (write 1 to clear): The transfer over the data lines is complete.
+        #[must_use]
+        #[inline(always)]
+        pub const fn XFER_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (write 1 to clear): The transfer over the data lines is complete.
+        #[inline(always)]
+        pub const fn set_XFER_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (write 1 to clear): A transfer stopped at a block gap.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLOCK_GAP(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (write 1 to clear): A transfer stopped at a block gap.
+        #[inline(always)]
+        pub const fn set_BLOCK_GAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\] (write 1 to clear): SDMA reached the buffer boundary, or an ADMA descriptor with its interrupt flag was done.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_INT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\] (write 1 to clear): SDMA reached the buffer boundary, or an ADMA descriptor with its interrupt flag was done.
+        #[inline(always)]
+        pub const fn set_DMA_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\] (write 1 to clear): The buffer can be written.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUF_WRITE_READY(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\] (write 1 to clear): The buffer can be written.
+        #[inline(always)]
+        pub const fn set_BUF_WRITE_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\] (write 1 to clear): The buffer can be read.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUF_READ_READY(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\] (write 1 to clear): The buffer can be read.
+        #[inline(always)]
+        pub const fn set_BUF_READ_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\] (write 1 to clear): A card was inserted. 0 also while debouncing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CARD_INSERT(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\] (write 1 to clear): A card was inserted. 0 also while debouncing.
+        #[inline(always)]
+        pub const fn set_CARD_INSERT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\] (write 1 to clear): A card was removed. 0 also while debouncing.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CARD_REMOVAL(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\] (write 1 to clear): A card was removed. 0 also while debouncing.
+        #[inline(always)]
+        pub const fn set_CARD_REMOVAL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\] (read-only): The card raises an interrupt.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CARD_INT(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): The card raises an interrupt.
+        #[inline(always)]
+        pub const fn set_CARD_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[12\] (write 1 to clear): RETUNE_REQ in PRESENT_STATE went from 0 to 1.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RETUNE_EVENT(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\] (write 1 to clear): RETUNE_REQ in PRESENT_STATE went from 0 to 1.
+        #[inline(always)]
+        pub const fn set_RETUNE_EVENT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[15\] (read-only): Any of the error bits 26:16 is set.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ERR_INT(&self) -> bool {
+            let val = (self.0 >> 15usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[15\] (read-only): Any of the error bits 26:16 is set.
+        #[inline(always)]
+        pub const fn set_ERR_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 15usize)) | (((val as u32) & 0x01) << 15usize);
+        }
+        ///Bit \[16\] (write 1 to clear): No response within 64 SD clocks after the command.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_TIMEOUT_ERR(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (write 1 to clear): No response within 64 SD clocks after the command.
+        #[inline(always)]
+        pub const fn set_CMD_TIMEOUT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (write 1 to clear): CRC error in the response.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_CRC_ERR(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (write 1 to clear): CRC error in the response.
+        #[inline(always)]
+        pub const fn set_CMD_CRC_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (write 1 to clear): The end bit of the response was 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_END_BIT_ERR(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (write 1 to clear): The end bit of the response was 0.
+        #[inline(always)]
+        pub const fn set_CMD_END_BIT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (write 1 to clear): The index of the response is wrong.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_INDEX_ERR(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (write 1 to clear): The index of the response is wrong.
+        #[inline(always)]
+        pub const fn set_CMD_INDEX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\] (write 1 to clear): Timeout: busy after a response or write data, write CRC status or read data.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_TIMEOUT_ERR(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\] (write 1 to clear): Timeout: busy after a response or write data, write CRC status or read data.
+        #[inline(always)]
+        pub const fn set_DATA_TIMEOUT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\] (write 1 to clear): CRC error in read data, or the write CRC status was not 010.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_CRC_ERR(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\] (write 1 to clear): CRC error in read data, or the write CRC status was not 010.
+        #[inline(always)]
+        pub const fn set_DATA_CRC_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\] (write 1 to clear): The end bit of read data or of the write CRC status was 0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_END_BIT_ERR(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\] (write 1 to clear): The end bit of read data or of the write CRC status was 0.
+        #[inline(always)]
+        pub const fn set_DATA_END_BIT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\] (write 1 to clear): The card is not powered because of a fault.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CURRENT_LIMIT_ERR(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\] (write 1 to clear): The card is not powered because of a fault.
+        #[inline(always)]
+        pub const fn set_CURRENT_LIMIT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\] (write 1 to clear): Error in the automatic CMD12.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_CMD12_ERR(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (write 1 to clear): Error in the automatic CMD12.
+        #[inline(always)]
+        pub const fn set_AUTO_CMD12_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\] (write 1 to clear): Error during an ADMA transfer.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADMA_ERR(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\] (write 1 to clear): Error during an ADMA transfer.
+        #[inline(always)]
+        pub const fn set_ADMA_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\] (write 1 to clear): Tuning block was wrong.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TUNING_ERR(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\] (write 1 to clear): Tuning block was wrong.
+        #[inline(always)]
+        pub const fn set_TUNING_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+    }
+    impl Default for EMMC_SLOT_INT_STATUS {
+        #[inline(always)]
+        fn default() -> EMMC_SLOT_INT_STATUS {
+            EMMC_SLOT_INT_STATUS(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_SLOT_INT_STATUS {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_SLOT_INT_STATUS")
+                .field("CMD_COMPLETE", &self.CMD_COMPLETE())
+                .field("XFER_COMPLETE", &self.XFER_COMPLETE())
+                .field("BLOCK_GAP", &self.BLOCK_GAP())
+                .field("DMA_INT", &self.DMA_INT())
+                .field("BUF_WRITE_READY", &self.BUF_WRITE_READY())
+                .field("BUF_READ_READY", &self.BUF_READ_READY())
+                .field("CARD_INSERT", &self.CARD_INSERT())
+                .field("CARD_REMOVAL", &self.CARD_REMOVAL())
+                .field("CARD_INT", &self.CARD_INT())
+                .field("RETUNE_EVENT", &self.RETUNE_EVENT())
+                .field("ERR_INT", &self.ERR_INT())
+                .field("CMD_TIMEOUT_ERR", &self.CMD_TIMEOUT_ERR())
+                .field("CMD_CRC_ERR", &self.CMD_CRC_ERR())
+                .field("CMD_END_BIT_ERR", &self.CMD_END_BIT_ERR())
+                .field("CMD_INDEX_ERR", &self.CMD_INDEX_ERR())
+                .field("DATA_TIMEOUT_ERR", &self.DATA_TIMEOUT_ERR())
+                .field("DATA_CRC_ERR", &self.DATA_CRC_ERR())
+                .field("DATA_END_BIT_ERR", &self.DATA_END_BIT_ERR())
+                .field("CURRENT_LIMIT_ERR", &self.CURRENT_LIMIT_ERR())
+                .field("AUTO_CMD12_ERR", &self.AUTO_CMD12_ERR())
+                .field("ADMA_ERR", &self.ADMA_ERR())
+                .field("TUNING_ERR", &self.TUNING_ERR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_SLOT_INT_STATUS {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EMMC_SLOT_INT_STATUS {{ CMD_COMPLETE: {=bool:?}, XFER_COMPLETE: {=bool:?}, BLOCK_GAP: {=bool:?}, DMA_INT: {=bool:?}, BUF_WRITE_READY: {=bool:?}, BUF_READ_READY: {=bool:?}, CARD_INSERT: {=bool:?}, CARD_REMOVAL: {=bool:?}, CARD_INT: {=bool:?}, RETUNE_EVENT: {=bool:?}, ERR_INT: {=bool:?}, CMD_TIMEOUT_ERR: {=bool:?}, CMD_CRC_ERR: {=bool:?}, CMD_END_BIT_ERR: {=bool:?}, CMD_INDEX_ERR: {=bool:?}, DATA_TIMEOUT_ERR: {=bool:?}, DATA_CRC_ERR: {=bool:?}, DATA_END_BIT_ERR: {=bool:?}, CURRENT_LIMIT_ERR: {=bool:?}, AUTO_CMD12_ERR: {=bool:?}, ADMA_ERR: {=bool:?}, TUNING_ERR: {=bool:?} }}",
+                self.CMD_COMPLETE(), self.XFER_COMPLETE(), self.BLOCK_GAP(), self
+                .DMA_INT(), self.BUF_WRITE_READY(), self.BUF_READ_READY(), self
+                .CARD_INSERT(), self.CARD_REMOVAL(), self.CARD_INT(), self
+                .RETUNE_EVENT(), self.ERR_INT(), self.CMD_TIMEOUT_ERR(), self
+                .CMD_CRC_ERR(), self.CMD_END_BIT_ERR(), self.CMD_INDEX_ERR(), self
+                .DATA_TIMEOUT_ERR(), self.DATA_CRC_ERR(), self.DATA_END_BIT_ERR(), self
+                .CURRENT_LIMIT_ERR(), self.AUTO_CMD12_ERR(), self.ADMA_ERR(), self
+                .TUNING_ERR()
+            )
+        }
+    }
+    ///Events allowed to set their bits in INT_STATUS.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_SLOT_INT_STATUS_EN(pub u32);
+    impl EMMC_SLOT_INT_STATUS_EN {
+        ///Bit \[0\]: The end bit of the response arrived. Not for the response of the automatic CMD12. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: The end bit of the response arrived. Not for the response of the automatic CMD12. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_CMD_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\]: The transfer over the data lines is complete. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn XFER_COMPLETE(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\]: The transfer over the data lines is complete. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_XFER_COMPLETE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\]: A transfer stopped at a block gap. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BLOCK_GAP(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\]: A transfer stopped at a block gap. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_BLOCK_GAP(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: SDMA reached the buffer boundary, or an ADMA descriptor with its interrupt flag was done. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DMA_INT(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: SDMA reached the buffer boundary, or an ADMA descriptor with its interrupt flag was done. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_DMA_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[4\]: The buffer can be written. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUF_WRITE_READY(&self) -> bool {
+            let val = (self.0 >> 4usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[4\]: The buffer can be written. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_BUF_WRITE_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 4usize)) | (((val as u32) & 0x01) << 4usize);
+        }
+        ///Bit \[5\]: The buffer can be read. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUF_READ_READY(&self) -> bool {
+            let val = (self.0 >> 5usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[5\]: The buffer can be read. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_BUF_READ_READY(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 5usize)) | (((val as u32) & 0x01) << 5usize);
+        }
+        ///Bit \[6\]: A card was inserted. 0 also while debouncing. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CARD_INSERT(&self) -> bool {
+            let val = (self.0 >> 6usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[6\]: A card was inserted. 0 also while debouncing. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_CARD_INSERT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 6usize)) | (((val as u32) & 0x01) << 6usize);
+        }
+        ///Bit \[7\]: A card was removed. 0 also while debouncing. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CARD_REMOVAL(&self) -> bool {
+            let val = (self.0 >> 7usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[7\]: A card was removed. 0 also while debouncing. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_CARD_REMOVAL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 7usize)) | (((val as u32) & 0x01) << 7usize);
+        }
+        ///Bit \[8\]: The card raises an interrupt. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CARD_INT(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\]: The card raises an interrupt. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_CARD_INT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[12\]: RETUNE_REQ in PRESENT_STATE went from 0 to 1. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RETUNE_EVENT(&self) -> bool {
+            let val = (self.0 >> 12usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[12\]: RETUNE_REQ in PRESENT_STATE went from 0 to 1. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_RETUNE_EVENT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 12usize)) | (((val as u32) & 0x01) << 12usize);
+        }
+        ///Bit \[16\]: No response within 64 SD clocks after the command. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_TIMEOUT_ERR(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\]: No response within 64 SD clocks after the command. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_CMD_TIMEOUT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\]: CRC error in the response. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_CRC_ERR(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\]: CRC error in the response. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_CMD_CRC_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\]: The end bit of the response was 0. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_END_BIT_ERR(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\]: The end bit of the response was 0. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_CMD_END_BIT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\]: The index of the response is wrong. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_INDEX_ERR(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\]: The index of the response is wrong. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_CMD_INDEX_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bit \[20\]: Timeout: busy after a response or write data, write CRC status or read data. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_TIMEOUT_ERR(&self) -> bool {
+            let val = (self.0 >> 20usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[20\]: Timeout: busy after a response or write data, write CRC status or read data. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_DATA_TIMEOUT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 20usize)) | (((val as u32) & 0x01) << 20usize);
+        }
+        ///Bit \[21\]: CRC error in read data, or the write CRC status was not 010. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_CRC_ERR(&self) -> bool {
+            let val = (self.0 >> 21usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[21\]: CRC error in read data, or the write CRC status was not 010. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_DATA_CRC_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 21usize)) | (((val as u32) & 0x01) << 21usize);
+        }
+        ///Bit \[22\]: The end bit of read data or of the write CRC status was 0. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DATA_END_BIT_ERR(&self) -> bool {
+            let val = (self.0 >> 22usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[22\]: The end bit of read data or of the write CRC status was 0. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_DATA_END_BIT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 22usize)) | (((val as u32) & 0x01) << 22usize);
+        }
+        ///Bit \[23\]: The card is not powered because of a fault. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CURRENT_LIMIT_ERR(&self) -> bool {
+            let val = (self.0 >> 23usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[23\]: The card is not powered because of a fault. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_CURRENT_LIMIT_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 23usize)) | (((val as u32) & 0x01) << 23usize);
+        }
+        ///Bit \[24\]: Error in the automatic CMD12. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn AUTO_CMD12_ERR(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\]: Error in the automatic CMD12. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_AUTO_CMD12_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+        ///Bit \[25\]: Error during an ADMA transfer. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn ADMA_ERR(&self) -> bool {
+            let val = (self.0 >> 25usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[25\]: Error during an ADMA transfer. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_ADMA_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 25usize)) | (((val as u32) & 0x01) << 25usize);
+        }
+        ///Bit \[26\]: Tuning block was wrong. 0 = masked, 1 = lets the event set its status bit.
+        #[must_use]
+        #[inline(always)]
+        pub const fn TUNING_ERR(&self) -> bool {
+            let val = (self.0 >> 26usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[26\]: Tuning block was wrong. 0 = masked, 1 = lets the event set its status bit.
+        #[inline(always)]
+        pub const fn set_TUNING_ERR(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 26usize)) | (((val as u32) & 0x01) << 26usize);
+        }
+    }
+    impl Default for EMMC_SLOT_INT_STATUS_EN {
+        #[inline(always)]
+        fn default() -> EMMC_SLOT_INT_STATUS_EN {
+            EMMC_SLOT_INT_STATUS_EN(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_SLOT_INT_STATUS_EN {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_SLOT_INT_STATUS_EN")
+                .field("CMD_COMPLETE", &self.CMD_COMPLETE())
+                .field("XFER_COMPLETE", &self.XFER_COMPLETE())
+                .field("BLOCK_GAP", &self.BLOCK_GAP())
+                .field("DMA_INT", &self.DMA_INT())
+                .field("BUF_WRITE_READY", &self.BUF_WRITE_READY())
+                .field("BUF_READ_READY", &self.BUF_READ_READY())
+                .field("CARD_INSERT", &self.CARD_INSERT())
+                .field("CARD_REMOVAL", &self.CARD_REMOVAL())
+                .field("CARD_INT", &self.CARD_INT())
+                .field("RETUNE_EVENT", &self.RETUNE_EVENT())
+                .field("CMD_TIMEOUT_ERR", &self.CMD_TIMEOUT_ERR())
+                .field("CMD_CRC_ERR", &self.CMD_CRC_ERR())
+                .field("CMD_END_BIT_ERR", &self.CMD_END_BIT_ERR())
+                .field("CMD_INDEX_ERR", &self.CMD_INDEX_ERR())
+                .field("DATA_TIMEOUT_ERR", &self.DATA_TIMEOUT_ERR())
+                .field("DATA_CRC_ERR", &self.DATA_CRC_ERR())
+                .field("DATA_END_BIT_ERR", &self.DATA_END_BIT_ERR())
+                .field("CURRENT_LIMIT_ERR", &self.CURRENT_LIMIT_ERR())
+                .field("AUTO_CMD12_ERR", &self.AUTO_CMD12_ERR())
+                .field("ADMA_ERR", &self.ADMA_ERR())
+                .field("TUNING_ERR", &self.TUNING_ERR())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_SLOT_INT_STATUS_EN {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EMMC_SLOT_INT_STATUS_EN {{ CMD_COMPLETE: {=bool:?}, XFER_COMPLETE: {=bool:?}, BLOCK_GAP: {=bool:?}, DMA_INT: {=bool:?}, BUF_WRITE_READY: {=bool:?}, BUF_READ_READY: {=bool:?}, CARD_INSERT: {=bool:?}, CARD_REMOVAL: {=bool:?}, CARD_INT: {=bool:?}, RETUNE_EVENT: {=bool:?}, CMD_TIMEOUT_ERR: {=bool:?}, CMD_CRC_ERR: {=bool:?}, CMD_END_BIT_ERR: {=bool:?}, CMD_INDEX_ERR: {=bool:?}, DATA_TIMEOUT_ERR: {=bool:?}, DATA_CRC_ERR: {=bool:?}, DATA_END_BIT_ERR: {=bool:?}, CURRENT_LIMIT_ERR: {=bool:?}, AUTO_CMD12_ERR: {=bool:?}, ADMA_ERR: {=bool:?}, TUNING_ERR: {=bool:?} }}",
+                self.CMD_COMPLETE(), self.XFER_COMPLETE(), self.BLOCK_GAP(), self
+                .DMA_INT(), self.BUF_WRITE_READY(), self.BUF_READ_READY(), self
+                .CARD_INSERT(), self.CARD_REMOVAL(), self.CARD_INT(), self
+                .RETUNE_EVENT(), self.CMD_TIMEOUT_ERR(), self.CMD_CRC_ERR(), self
+                .CMD_END_BIT_ERR(), self.CMD_INDEX_ERR(), self.DATA_TIMEOUT_ERR(), self
+                .DATA_CRC_ERR(), self.DATA_END_BIT_ERR(), self.CURRENT_LIMIT_ERR(), self
+                .AUTO_CMD12_ERR(), self.ADMA_ERR(), self.TUNING_ERR()
+            )
+        }
+    }
+    ///Largest current of the slot, in steps of 4 mA, 0 = find out another way. Zero until set through the capability registers of the common block.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_SLOT_MAX_CURRENT(pub u32);
+    impl EMMC_SLOT_MAX_CURRENT {
+        ///Bits \[7:0\] (read-only): Current at 3.3 V.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I_3V3(&self) -> u8 {
+            let val = (self.0 >> 0usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[7:0\] (read-only): Current at 3.3 V.
+        #[inline(always)]
+        pub const fn set_I_3V3(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 0usize)) | (((val as u32) & 0xff) << 0usize);
+        }
+        ///Bits \[15:8\] (read-only): Current at 3.0 V.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I_3V0(&self) -> u8 {
+            let val = (self.0 >> 8usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[15:8\] (read-only): Current at 3.0 V.
+        #[inline(always)]
+        pub const fn set_I_3V0(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 8usize)) | (((val as u32) & 0xff) << 8usize);
+        }
+        ///Bits \[23:16\] (read-only): Current at 1.8 V.
+        #[must_use]
+        #[inline(always)]
+        pub const fn I_1V8(&self) -> u8 {
+            let val = (self.0 >> 16usize) & 0xff;
+            val as u8
+        }
+        ///Bits \[23:16\] (read-only): Current at 1.8 V.
+        #[inline(always)]
+        pub const fn set_I_1V8(&mut self, val: u8) {
+            self.0 = (self.0 & !(0xff << 16usize)) | (((val as u32) & 0xff) << 16usize);
+        }
+    }
+    impl Default for EMMC_SLOT_MAX_CURRENT {
+        #[inline(always)]
+        fn default() -> EMMC_SLOT_MAX_CURRENT {
+            EMMC_SLOT_MAX_CURRENT(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_SLOT_MAX_CURRENT {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_SLOT_MAX_CURRENT")
+                .field("I_3V3", &self.I_3V3())
+                .field("I_3V0", &self.I_3V0())
+                .field("I_1V8", &self.I_1V8())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_SLOT_MAX_CURRENT {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EMMC_SLOT_MAX_CURRENT {{ I_3V3: {=u8:?}, I_3V0: {=u8:?}, I_1V8: {=u8:?} }}",
+                self.I_3V3(), self.I_3V0(), self.I_1V8()
+            )
+        }
+    }
+    ///State of the slot.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_SLOT_PRESENT_STATE(pub u32);
+    impl EMMC_SLOT_PRESENT_STATE {
+        ///Bit \[0\] (read-only): No command can be started now.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_INHIBIT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\] (read-only): No command can be started now.
+        #[inline(always)]
+        pub const fn set_CMD_INHIBIT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+        ///Bit \[1\] (read-only): A command that uses the data lines cannot be started now.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_INHIBIT_DAT(&self) -> bool {
+            let val = (self.0 >> 1usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[1\] (read-only): A command that uses the data lines cannot be started now.
+        #[inline(always)]
+        pub const fn set_CMD_INHIBIT_DAT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 1usize)) | (((val as u32) & 0x01) << 1usize);
+        }
+        ///Bit \[2\] (read-only): The data lines are in use.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAT_ACTIVE(&self) -> bool {
+            let val = (self.0 >> 2usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[2\] (read-only): The data lines are in use.
+        #[inline(always)]
+        pub const fn set_DAT_ACTIVE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 2usize)) | (((val as u32) & 0x01) << 2usize);
+        }
+        ///Bit \[3\]: Tuning has to be done again.
+        #[must_use]
+        #[inline(always)]
+        pub const fn RETUNE_REQ(&self) -> bool {
+            let val = (self.0 >> 3usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[3\]: Tuning has to be done again.
+        #[inline(always)]
+        pub const fn set_RETUNE_REQ(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 3usize)) | (((val as u32) & 0x01) << 3usize);
+        }
+        ///Bit \[8\] (read-only): A write transfer is running.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WRITE_ACTIVE(&self) -> bool {
+            let val = (self.0 >> 8usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[8\] (read-only): A write transfer is running.
+        #[inline(always)]
+        pub const fn set_WRITE_ACTIVE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 8usize)) | (((val as u32) & 0x01) << 8usize);
+        }
+        ///Bit \[9\] (read-only): A read transfer is running.
+        #[must_use]
+        #[inline(always)]
+        pub const fn READ_ACTIVE(&self) -> bool {
+            let val = (self.0 >> 9usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[9\] (read-only): A read transfer is running.
+        #[inline(always)]
+        pub const fn set_READ_ACTIVE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 9usize)) | (((val as u32) & 0x01) << 9usize);
+        }
+        ///Bit \[10\] (read-only): There is room to write data into the buffer when DMA is not used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUF_WRITE_EN(&self) -> bool {
+            let val = (self.0 >> 10usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[10\] (read-only): There is room to write data into the buffer when DMA is not used.
+        #[inline(always)]
+        pub const fn set_BUF_WRITE_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 10usize)) | (((val as u32) & 0x01) << 10usize);
+        }
+        ///Bit \[11\] (read-only): Data is ready to read in the buffer when DMA is not used.
+        #[must_use]
+        #[inline(always)]
+        pub const fn BUF_READ_EN(&self) -> bool {
+            let val = (self.0 >> 11usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[11\] (read-only): Data is ready to read in the buffer when DMA is not used.
+        #[inline(always)]
+        pub const fn set_BUF_READ_EN(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 11usize)) | (((val as u32) & 0x01) << 11usize);
+        }
+        ///Bit \[16\] (read-only): A card is in the slot. Always stable.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CARD_INSERTED(&self) -> bool {
+            let val = (self.0 >> 16usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[16\] (read-only): A card is in the slot. Always stable.
+        #[inline(always)]
+        pub const fn set_CARD_INSERTED(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 16usize)) | (((val as u32) & 0x01) << 16usize);
+        }
+        ///Bit \[17\] (read-only): Card detect pin is stable: 0 = no, 1 = yes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CD_STABLE(&self) -> bool {
+            let val = (self.0 >> 17usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[17\] (read-only): Card detect pin is stable: 0 = no, 1 = yes.
+        #[inline(always)]
+        pub const fn set_CD_STABLE(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 17usize)) | (((val as u32) & 0x01) << 17usize);
+        }
+        ///Bit \[18\] (read-only): Level of the card detect pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CD_LEVEL(&self) -> bool {
+            let val = (self.0 >> 18usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[18\] (read-only): Level of the card detect pin.
+        #[inline(always)]
+        pub const fn set_CD_LEVEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 18usize)) | (((val as u32) & 0x01) << 18usize);
+        }
+        ///Bit \[19\] (read-only): Level of the write protect pin.
+        #[must_use]
+        #[inline(always)]
+        pub const fn WP_LEVEL(&self) -> bool {
+            let val = (self.0 >> 19usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[19\] (read-only): Level of the write protect pin.
+        #[inline(always)]
+        pub const fn set_WP_LEVEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 19usize)) | (((val as u32) & 0x01) << 19usize);
+        }
+        ///Bits \[23:20\] (read-only): Level of the DAT lines, bit 23 is DAT3 and bit 20 is DAT0.
+        #[must_use]
+        #[inline(always)]
+        pub const fn DAT_LEVEL(&self) -> u8 {
+            let val = (self.0 >> 20usize) & 0x0f;
+            val as u8
+        }
+        ///Bits \[23:20\] (read-only): Level of the DAT lines, bit 23 is DAT3 and bit 20 is DAT0.
+        #[inline(always)]
+        pub const fn set_DAT_LEVEL(&mut self, val: u8) {
+            self.0 = (self.0 & !(0x0f << 20usize)) | (((val as u32) & 0x0f) << 20usize);
+        }
+        ///Bit \[24\] (read-only): Level of the CMD line.
+        #[must_use]
+        #[inline(always)]
+        pub const fn CMD_LEVEL(&self) -> bool {
+            let val = (self.0 >> 24usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[24\] (read-only): Level of the CMD line.
+        #[inline(always)]
+        pub const fn set_CMD_LEVEL(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 24usize)) | (((val as u32) & 0x01) << 24usize);
+        }
+    }
+    impl Default for EMMC_SLOT_PRESENT_STATE {
+        #[inline(always)]
+        fn default() -> EMMC_SLOT_PRESENT_STATE {
+            EMMC_SLOT_PRESENT_STATE(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_SLOT_PRESENT_STATE {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_SLOT_PRESENT_STATE")
+                .field("CMD_INHIBIT", &self.CMD_INHIBIT())
+                .field("CMD_INHIBIT_DAT", &self.CMD_INHIBIT_DAT())
+                .field("DAT_ACTIVE", &self.DAT_ACTIVE())
+                .field("RETUNE_REQ", &self.RETUNE_REQ())
+                .field("WRITE_ACTIVE", &self.WRITE_ACTIVE())
+                .field("READ_ACTIVE", &self.READ_ACTIVE())
+                .field("BUF_WRITE_EN", &self.BUF_WRITE_EN())
+                .field("BUF_READ_EN", &self.BUF_READ_EN())
+                .field("CARD_INSERTED", &self.CARD_INSERTED())
+                .field("CD_STABLE", &self.CD_STABLE())
+                .field("CD_LEVEL", &self.CD_LEVEL())
+                .field("WP_LEVEL", &self.WP_LEVEL())
+                .field("DAT_LEVEL", &self.DAT_LEVEL())
+                .field("CMD_LEVEL", &self.CMD_LEVEL())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_SLOT_PRESENT_STATE {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f,
+                "EMMC_SLOT_PRESENT_STATE {{ CMD_INHIBIT: {=bool:?}, CMD_INHIBIT_DAT: {=bool:?}, DAT_ACTIVE: {=bool:?}, RETUNE_REQ: {=bool:?}, WRITE_ACTIVE: {=bool:?}, READ_ACTIVE: {=bool:?}, BUF_WRITE_EN: {=bool:?}, BUF_READ_EN: {=bool:?}, CARD_INSERTED: {=bool:?}, CD_STABLE: {=bool:?}, CD_LEVEL: {=bool:?}, WP_LEVEL: {=bool:?}, DAT_LEVEL: {=u8:?}, CMD_LEVEL: {=bool:?} }}",
+                self.CMD_INHIBIT(), self.CMD_INHIBIT_DAT(), self.DAT_ACTIVE(), self
+                .RETUNE_REQ(), self.WRITE_ACTIVE(), self.READ_ACTIVE(), self
+                .BUF_WRITE_EN(), self.BUF_READ_EN(), self.CARD_INSERTED(), self
+                .CD_STABLE(), self.CD_LEVEL(), self.WP_LEVEL(), self.DAT_LEVEL(), self
+                .CMD_LEVEL()
+            )
+        }
+    }
+    ///A plain 32-bit value.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_VALUE32(pub u32);
+    impl EMMC_VALUE32 {
+        ///The register value.
+        #[must_use]
+        #[inline(always)]
+        pub const fn VALUE(&self) -> u32 {
+            let val = (self.0 >> 0usize) & 0xffff_ffff;
+            val as u32
+        }
+        ///The register value.
+        #[inline(always)]
+        pub const fn set_VALUE(&mut self, val: u32) {
+            self.0 = (self.0 & !(0xffff_ffff << 0usize))
+                | (((val as u32) & 0xffff_ffff) << 0usize);
+        }
+    }
+    impl Default for EMMC_VALUE32 {
+        #[inline(always)]
+        fn default() -> EMMC_VALUE32 {
+            EMMC_VALUE32(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_VALUE32 {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_VALUE32").field("VALUE", &self.VALUE()).finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_VALUE32 {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(f, "EMMC_VALUE32 {{ VALUE: {=u32:?} }}", self.VALUE())
+        }
+    }
+    ///Write protect switch polarity.
+    #[repr(transparent)]
+    #[derive(Copy, Clone, Eq, PartialEq)]
+    pub struct EMMC_WP_CTRL(pub u32);
+    impl EMMC_WP_CTRL {
+        ///Bit \[0\]: Invert the write protect input: 0 = no, 1 = yes.
+        #[must_use]
+        #[inline(always)]
+        pub const fn S0_WP_INVERT(&self) -> bool {
+            let val = (self.0 >> 0usize) & 0x01;
+            val != 0
+        }
+        ///Bit \[0\]: Invert the write protect input: 0 = no, 1 = yes.
+        #[inline(always)]
+        pub const fn set_S0_WP_INVERT(&mut self, val: bool) {
+            self.0 = (self.0 & !(0x01 << 0usize)) | (((val as u32) & 0x01) << 0usize);
+        }
+    }
+    impl Default for EMMC_WP_CTRL {
+        #[inline(always)]
+        fn default() -> EMMC_WP_CTRL {
+            EMMC_WP_CTRL(0)
+        }
+    }
+    impl core::fmt::Debug for EMMC_WP_CTRL {
+        fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+            f.debug_struct("EMMC_WP_CTRL")
+                .field("S0_WP_INVERT", &self.S0_WP_INVERT())
+                .finish()
+        }
+    }
+    #[cfg(feature = "defmt")]
+    impl defmt::Format for EMMC_WP_CTRL {
+        fn format(&self, f: defmt::Formatter) {
+            defmt::write!(
+                f, "EMMC_WP_CTRL {{ S0_WP_INVERT: {=bool:?} }}", self.S0_WP_INVERT()
+            )
+        }
+    }
+    ///State of the ADMA.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum EmmcAdmaState {
+        ///Stopped.
+        STOP = 0x0,
+        ///Fetching a descriptor.
+        FETCH = 0x01,
+        _RESERVED_2 = 0x02,
+        ///Transferring data.
+        TRANSFER = 0x03,
+    }
+    impl EmmcAdmaState {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> EmmcAdmaState {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for EmmcAdmaState {
+        #[inline(always)]
+        fn from(val: u8) -> EmmcAdmaState {
+            EmmcAdmaState::from_bits(val)
+        }
+    }
+    impl From<EmmcAdmaState> for u8 {
+        #[inline(always)]
+        fn from(val: EmmcAdmaState) -> u8 {
+            EmmcAdmaState::to_bits(val)
+        }
+    }
+    ///Beats in a DMA burst.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum EmmcBurstLen {
+        _RESERVED_0 = 0x0,
+        ///1.
+        BEATS_1 = 0x01,
+        ///2.
+        BEATS_2 = 0x02,
+        ///4.
+        BEATS_4 = 0x03,
+        ///8.
+        BEATS_8 = 0x04,
+        ///16.
+        BEATS_16 = 0x05,
+        ///32.
+        BEATS_32 = 0x06,
+        ///64.
+        BEATS_64 = 0x07,
+        ///128.
+        BEATS_128 = 0x08,
+        ///256.
+        BEATS_256 = 0x09,
+        ///512.
+        BEATS_512 = 0x0a,
+        ///1024.
+        BEATS_1024 = 0x0b,
+        ///2048, also for 0 and 13 to 15.
+        BEATS_2048 = 0x0c,
+        _RESERVED_d = 0x0d,
+        _RESERVED_e = 0x0e,
+        _RESERVED_f = 0x0f,
+    }
+    impl EmmcBurstLen {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> EmmcBurstLen {
+            unsafe { core::mem::transmute(val & 0x0f) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for EmmcBurstLen {
+        #[inline(always)]
+        fn from(val: u8) -> EmmcBurstLen {
+            EmmcBurstLen::from_bits(val)
+        }
+    }
+    impl From<EmmcBurstLen> for u8 {
+        #[inline(always)]
+        fn from(val: EmmcBurstLen) -> u8 {
+            EmmcBurstLen::to_bits(val)
+        }
+    }
+    ///Bus voltage.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum EmmcBusVoltage {
+        _RESERVED_0 = 0x0,
+        _RESERVED_1 = 0x01,
+        _RESERVED_2 = 0x02,
+        _RESERVED_3 = 0x03,
+        _RESERVED_4 = 0x04,
+        ///1.8 V.
+        V1_8 = 0x05,
+        ///3.0 V.
+        V3_0 = 0x06,
+        ///3.3 V.
+        V3_3 = 0x07,
+    }
+    impl EmmcBusVoltage {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> EmmcBusVoltage {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for EmmcBusVoltage {
+        #[inline(always)]
+        fn from(val: u8) -> EmmcBusVoltage {
+            EmmcBusVoltage::from_bits(val)
+        }
+    }
+    impl From<EmmcBusVoltage> for u8 {
+        #[inline(always)]
+        fn from(val: EmmcBusVoltage) -> u8 {
+            EmmcBusVoltage::to_bits(val)
+        }
+    }
+    ///Kind of command.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum EmmcCmdType {
+        ///Normal.
+        NORMAL = 0x0,
+        ///Resume.
+        RESUME = 0x01,
+        ///Suspend.
+        SUSPEND = 0x02,
+        ///Abort.
+        ABORT = 0x03,
+    }
+    impl EmmcCmdType {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> EmmcCmdType {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for EmmcCmdType {
+        #[inline(always)]
+        fn from(val: u8) -> EmmcCmdType {
+            EmmcCmdType::from_bits(val)
+        }
+    }
+    impl From<EmmcCmdType> for u8 {
+        #[inline(always)]
+        fn from(val: EmmcCmdType) -> u8 {
+            EmmcCmdType::to_bits(val)
+        }
+    }
+    ///SDMA buffer boundary.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum EmmcDmaBoundary {
+        ///4 KiB.
+        KB4 = 0x0,
+        ///8 KiB.
+        KB8 = 0x01,
+        ///16 KiB.
+        KB16 = 0x02,
+        ///32 KiB.
+        KB32 = 0x03,
+        ///64 KiB.
+        KB64 = 0x04,
+        ///128 KiB.
+        KB128 = 0x05,
+        ///256 KiB.
+        KB256 = 0x06,
+        ///512 KiB.
+        KB512 = 0x07,
+    }
+    impl EmmcDmaBoundary {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> EmmcDmaBoundary {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for EmmcDmaBoundary {
+        #[inline(always)]
+        fn from(val: u8) -> EmmcDmaBoundary {
+            EmmcDmaBoundary::from_bits(val)
+        }
+    }
+    impl From<EmmcDmaBoundary> for u8 {
+        #[inline(always)]
+        fn from(val: EmmcDmaBoundary) -> u8 {
+            EmmcDmaBoundary::to_bits(val)
+        }
+    }
+    ///DMA type.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum EmmcDmaSel {
+        ///SDMA.
+        SDMA = 0x0,
+        ///ADMA1.
+        ADMA1 = 0x01,
+        ///ADMA2.
+        ADMA2 = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl EmmcDmaSel {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> EmmcDmaSel {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for EmmcDmaSel {
+        #[inline(always)]
+        fn from(val: u8) -> EmmcDmaSel {
+            EmmcDmaSel::from_bits(val)
+        }
+    }
+    impl From<EmmcDmaSel> for u8 {
+        #[inline(always)]
+        fn from(val: EmmcDmaSel) -> u8 {
+            EmmcDmaSel::to_bits(val)
+        }
+    }
+    ///Longest block.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum EmmcMaxBlock {
+        ///512 bytes.
+        B512 = 0x0,
+        ///1024 bytes.
+        B1024 = 0x01,
+        ///2048 bytes.
+        B2048 = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl EmmcMaxBlock {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> EmmcMaxBlock {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for EmmcMaxBlock {
+        #[inline(always)]
+        fn from(val: u8) -> EmmcMaxBlock {
+            EmmcMaxBlock::from_bits(val)
+        }
+    }
+    impl From<EmmcMaxBlock> for u8 {
+        #[inline(always)]
+        fn from(val: EmmcMaxBlock) -> u8 {
+            EmmcMaxBlock::to_bits(val)
+        }
+    }
+    ///Length of the response.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum EmmcRespType {
+        ///No response.
+        NONE = 0x0,
+        ///136 bits.
+        R136 = 0x01,
+        ///48 bits.
+        R48 = 0x02,
+        ///48 bits, then the card signals busy.
+        R48_BUSY = 0x03,
+    }
+    impl EmmcRespType {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> EmmcRespType {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for EmmcRespType {
+        #[inline(always)]
+        fn from(val: u8) -> EmmcRespType {
+            EmmcRespType::from_bits(val)
+        }
+    }
+    impl From<EmmcRespType> for u8 {
+        #[inline(always)]
+        fn from(val: EmmcRespType) -> u8 {
+            EmmcRespType::to_bits(val)
+        }
+    }
+    ///Kind of slot.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum EmmcSlotType {
+        ///Removable card slot.
+        REMOVABLE = 0x0,
+        ///Embedded slot for one device.
+        EMBEDDED = 0x01,
+        ///Shared bus slot.
+        SHARED = 0x02,
+        _RESERVED_3 = 0x03,
+    }
+    impl EmmcSlotType {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> EmmcSlotType {
+            unsafe { core::mem::transmute(val & 0x03) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for EmmcSlotType {
+        #[inline(always)]
+        fn from(val: u8) -> EmmcSlotType {
+            EmmcSlotType::from_bits(val)
+        }
+    }
+    impl From<EmmcSlotType> for u8 {
+        #[inline(always)]
+        fn from(val: EmmcSlotType) -> u8 {
+            EmmcSlotType::to_bits(val)
+        }
+    }
+    ///Bus speed mode.
+    #[repr(u8)]
+    #[derive(Copy, Clone, Debug, Eq, PartialEq, Ord, PartialOrd)]
+    #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+    pub enum EmmcUhsMode {
+        ///SDR12.
+        SDR12 = 0x0,
+        ///SDR25.
+        SDR25 = 0x01,
+        ///SDR50.
+        SDR50 = 0x02,
+        ///SDR104.
+        SDR104 = 0x03,
+        ///DDR50.
+        DDR50 = 0x04,
+        _RESERVED_5 = 0x05,
+        _RESERVED_6 = 0x06,
+        _RESERVED_7 = 0x07,
+    }
+    impl EmmcUhsMode {
+        #[inline(always)]
+        pub const fn from_bits(val: u8) -> EmmcUhsMode {
+            unsafe { core::mem::transmute(val & 0x07) }
+        }
+        #[inline(always)]
+        pub const fn to_bits(self) -> u8 {
+            unsafe { core::mem::transmute(self) }
+        }
+    }
+    impl From<u8> for EmmcUhsMode {
+        #[inline(always)]
+        fn from(val: u8) -> EmmcUhsMode {
+            EmmcUhsMode::from_bits(val)
+        }
+    }
+    impl From<EmmcUhsMode> for u8 {
+        #[inline(always)]
+        fn from(val: EmmcUhsMode) -> u8 {
+            EmmcUhsMode::to_bits(val)
         }
     }
 }

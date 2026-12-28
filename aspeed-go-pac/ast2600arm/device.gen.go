@@ -77,4 +77,6 @@ const (
 	EHCI2Base = 0x1e6a3000
 	// SD and SDIO host controller
 	SDHCIBase = 0x1e740000
+	// eMMC host controller
+	EMMCBase = 0x1e750000
 )

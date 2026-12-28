@@ -199,4 +199,9 @@ peripherals:
     address: 0x1E740000
     description: "SD and SDIO host controller"
 
+  - name:    EMMC
+    block:   emmc_ast2600_v1::EMMC
+    address: 0x1E750000
+    description: "eMMC host controller"
+
 interrupts: []
