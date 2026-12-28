@@ -187,6 +187,11 @@ peripherals:
     address: 0x1E788000
     description: "Pass-through of the host to UART 1 or 2"
 
+  - name:    SDHCI
+    block:   sdhci_ast2500_v1::SDHCI
+    address: 0x1E740000
+    description: "SD/SDIO host controller with two slots"
+
 # Inputs of the VIC.
 interrupts:
   - { name: SDRAM, number: 0, description: "SDRAM controller" }

@@ -65,6 +65,8 @@ const (
 	VUARTBase = 0x1e787000
 	// Pass-through of the host to UART 1 or 2
 	PuartBase = 0x1e788000
+	// SD/SDIO host controller with two slots
+	SDHCIBase = 0x1e740000
 )
 
 // Interrupt numbers.
